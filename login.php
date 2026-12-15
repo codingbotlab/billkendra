@@ -10,17 +10,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '') {
         $error = 'Enter your email and password.';
     } else {
-        $stmt = $mysqli->prepare('SELECT id, name, business_name, email, password_hash, plan FROM users WHERE email = ? LIMIT 1');
+        $stmt = $mysqli->prepare('SELECT id, name, business_name, password_hash, plan, status FROM users WHERE email = ? LIMIT 1');
         $stmt->bind_param('s', $email);
         $stmt->execute();
-        $result = $stmt->get_result();
-        $user = $result->fetch_assoc();
-        if ($user && password_verify($password, $user['password_hash'])) {
+        $stmt->bind_result($userId, $userName, $businessName, $passwordHash, $userPlan, $userStatus);
+        $found = $stmt->fetch();
+        if ($found && $userStatus === 'active' && password_verify($password, $passwordHash)) {
             session_regenerate_id(true);
-            $_SESSION['user_id'] = (int)$user['id'];
-            $_SESSION['user_name'] = $user['name'];
-            $_SESSION['business_name'] = $user['business_name'];
-            $_SESSION['plan'] = $user['plan'];
+            $_SESSION['user_id'] = (int)$userId;
+            $_SESSION['user_name'] = $userName;
+            $_SESSION['business_name'] = $businessName;
+            $_SESSION['plan'] = $userPlan;
             header('Location: dashboard.php');
             exit;
         }
