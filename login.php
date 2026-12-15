@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['user_name'] = $userName;
             $_SESSION['business_name'] = $businessName;
             $_SESSION['plan'] = $userPlan;
-            header('Location: app.html');
+            header('Location: app.html?tab=dashboard');
             exit;
         }
         $error = 'Email or password is incorrect.';
