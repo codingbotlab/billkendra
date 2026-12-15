@@ -294,13 +294,14 @@ function toggleProductFilterValue(key,value,checked){
  let set=productColumnFilters[key];if(!set)set=new Set(productUniqueValues(key));if(checked)set.add(value);else set.delete(value);
  productColumnFilters[key]=set.size===productUniqueValues(key).length?null:set;renderProducts();
 }
+function toggleProductFilterInput(input){const key=productFilterOpen,value=input.closest('[data-filter-value]').dataset.filterValue;toggleProductFilterValue(key,value,input.checked)}
 function productUniqueValues(key){return [...new Set(db.products.map(x=>String(x[key]??'')))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'}))}
 function renderProductFilterPortal(key){
  document.getElementById('productFilterPortal')?.remove();
  if(!key)return;
  const active=!!productColumnFilters[key]?.size,values=productUniqueValues(key);
  const menu=document.createElement('div');menu.id='productFilterPortal';menu.className='product-filter-menu';menu.onclick=e=>e.stopPropagation();
- menu.innerHTML='<input class="product-filter-search" placeholder="Search values..." oninput="setProductFilterSearch(\''+key+'\',this.value)"><div class="product-filter-option"><label><input type="checkbox" '+(!active?'checked':'')+' onchange="productColumnFilters[\''+key+'\']=null;renderProducts()"> Select All</label><button type="button" onclick="productColumnFilters[\''+key+'\']=null;renderProducts()">Clear</button></div><div class="product-filter-options" data-filter-options>'+values.map(v=>'<label data-filter-value="'+esc(v)+'"><input type="checkbox" '+(!active||productColumnFilters[key].has(v)?'checked':'')+' onchange="toggleProductFilterValue(\''+key+'\',\''+esc(v).replace(/\\\\/g,'\\\\\\\\').replace(/'/g,"\\\\'")+'\',this.checked)"><span>'+esc(v||'(Blanks)')+'</span></label>').join('')+'</div><div class="product-filter-footer"><button type="button" onclick="closeProductFilter()">Done</button></div>';
+ menu.innerHTML='<input class="product-filter-search" placeholder="Search values..." oninput="setProductFilterSearch(\''+key+'\',this.value)"><div class="product-filter-option"><label><input type="checkbox" '+(!active?'checked':'')+' onchange="productColumnFilters[\''+key+'\']=null;renderProducts()"> Select All</label><button type="button" onclick="productColumnFilters[\''+key+'\']=null;renderProducts()">Clear</button></div><div class="product-filter-options" data-filter-options>'+values.map(v=>'<label data-filter-value="'+esc(v)+'"><input type="checkbox" '+(!active||productColumnFilters[key].has(v)?'checked':'')+' onchange="toggleProductFilterInput(this)"><span>'+esc(v||'(Blanks)')+'</span></label>'.join('')+'</div><div class="product-filter-footer"><button type="button" onclick="closeProductFilter()">Done</button></div>';
  document.body.appendChild(menu);positionProductFilterMenu();
 }
 function renderProducts(){
