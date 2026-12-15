@@ -78,8 +78,24 @@ $address = trim((string)($payload['address'] ?? ''));
 $city = trim((string)($payload['city'] ?? ''));
 $state = trim((string)($payload['state'] ?? ''));
 if ($id > 0) {
-    $stmt = $mysqli->prepare('UPDATE suppliers SET supplier_name=?, contact_person=?, mobile=?, email=?, gstin=?, address=?, city=?, state=? WHERE id=? AND user_id=? AND company_id=?');
-    $stmt->bind_param('ssssssssiii', $name, $contact, $phone, $email, $gstin, $address, $city, $state, $id, $userId, $companyId);
+    $current = $mysqli->prepare('SELECT company_id FROM suppliers WHERE id=? AND user_id=? LIMIT 1');
+    $current->bind_param('ii', $id, $userId);
+    $current->execute();
+    $currentRow = $current->get_result()->fetch_assoc();
+    if (!$currentRow) { http_response_code(404); echo json_encode(['ok'=>false,'message'=>'Supplier not found.']); exit; }
+    $oldCompanyId = (int)$currentRow['company_id'];
+    if ($oldCompanyId !== $companyId) {
+        $history = $mysqli->prepare('SELECT COUNT(*) AS total FROM purchases WHERE supplier_id=? AND user_id=? AND company_id=?');
+        $history->bind_param('iii', $id, $userId, $oldCompanyId);
+        $history->execute();
+        if ((int)$history->get_result()->fetch_assoc()['total'] > 0) {
+            http_response_code(409);
+            echo json_encode(['ok'=>false,'message'=>'Supplier ko doosri Company mein move nahi kar sakte kyunki purchase history linked hai.']);
+            exit;
+        }
+    }
+    $stmt = $mysqli->prepare('UPDATE suppliers SET company_id=?, supplier_name=?, contact_person=?, mobile=?, email=?, gstin=?, address=?, city=?, state=? WHERE id=? AND user_id=?');
+    $stmt->bind_param('issssssssii', $companyId, $name, $contact, $phone, $email, $gstin, $address, $city, $state, $id, $userId);
 } else {
     $stmt = $mysqli->prepare('INSERT INTO suppliers (user_id, company_id, supplier_name, contact_person, mobile, email, gstin, address, city, state) VALUES (?,?,?,?,?,?,?,?,?,?)');
     $stmt->bind_param('iissssssss', $userId, $companyId, $name, $contact, $phone, $email, $gstin, $address, $city, $state);
