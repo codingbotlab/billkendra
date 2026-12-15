@@ -3,7 +3,7 @@ require __DIR__ . '/includes/bootstrap.php';
 
 // Signed-in users always go to their account dashboard.
 if (!empty($_SESSION['user_id'])) {
-    header('Location: dashboard.php', true, 302);
+    header('Location: app.html', true, 302);
     exit;
 }
 
