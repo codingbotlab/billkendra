@@ -17,10 +17,10 @@ try{
  $supplierName='Demo Wholesale Traders';$sc='Demo Supplier';$sp='9000000001';$sem='';$sg='';$sa='Demo Market';$scity='Moradabad';$ss='Uttar Pradesh';
  $s=$mysqli->prepare('INSERT INTO suppliers(user_id,company_id,supplier_name,contact_person,mobile,email,gstin,address,city,state) VALUES(?,?,?,?,?,?,?,?,?,?)');$s->bind_param('iissssssss',$userId,$companyId,$supplierName,$sc,$sp,$sem,$sg,$sa,$scity,$ss);$s->execute();$supplierId=(int)$mysqli->insert_id;
  $productData=[
-  ['Everyday Notebook','DEMO-001','482010','Stationery','PCS',25,40,50,12,40,5],
-  ['Ball Pen Blue','DEMO-002','960810','Stationery','PCS',5,10,12,12,100,10],
-  ['A4 Paper Ream','DEMO-003','480256','Paper','REAM',180,240,260,12,20,3],
-  ['Desk File Folder','DEMO-004','482030','Office','PCS',18,30,35,18,30,5]
+  ['Everyday Notebook','DEMO-001','482010','Stationery','PCS',25,40,50,12,0,5],
+  ['Ball Pen Blue','DEMO-002','960810','Stationery','PCS',5,10,12,12,0,10],
+  ['A4 Paper Ream','DEMO-003','480256','Paper','REAM',180,240,260,12,0,3],
+  ['Desk File Folder','DEMO-004','482030','Office','PCS',18,30,35,18,0,5]
  ];
  $productIds=[];
  $ps=$mysqli->prepare('INSERT INTO products(user_id,company_id,name,sku,barcode,hsn,category,brand,color,size,unit,purchase_rate,sale_rate,mrp,gst,stock,min_stock,description) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
