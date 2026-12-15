@@ -12,7 +12,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    session_regenerate_id(true);$_SESSION['user_id']=(int)$userId;$_SESSION['user_name']=$userName;$_SESSION['business_name']=$businessName;$_SESSION['plan']=$userPlan;
    $complete=false;
    try{$mysqli->query("CREATE TABLE IF NOT EXISTS onboarding_profiles(user_id BIGINT UNSIGNED NOT NULL PRIMARY KEY,current_step TINYINT UNSIGNED NOT NULL DEFAULT 1,completed TINYINT(1) NOT NULL DEFAULT 0,data_json LONGTEXT NOT NULL,updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,CONSTRAINT fk_onboarding_user FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-    $q=$mysqli->prepare('SELECT completed FROM onboarding_profiles WHERE user_id=? LIMIT 1');$uid=(int)$userId;$q->bind_param('i',$uid);$q->execute();$q->bind_result($done);if($q->fetch())$complete=(bool)$done;$q->close();
+    $q=$mysqli->prepare('SELECT completed FROM onboarding_profiles WHERE user_id=? LIMIT 1');$uid=(int)$userId;$q->bind_param('i',$uid);$q->execute();$q->bind_result($done);if($q->fetch())$complete=(bool)$done;else $complete=true;$q->close();
    }catch(Throwable $e){error_log('BillKendra onboarding check failed: '.$e->getMessage());}
    header('Location: '.($complete?'app.html?tab=dashboard':'onboarding.php'));exit;
   }
