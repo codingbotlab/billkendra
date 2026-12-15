@@ -104,7 +104,7 @@ function require_login(): void
 function redirect_if_logged_in(): void
 {
     if (!empty($_SESSION['user_id'])) {
-        header('Location: dashboard.php');
+        header('Location: app.html');
         exit;
     }
 }
