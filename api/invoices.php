@@ -33,11 +33,12 @@ $mysqli->query("UPDATE invoices SET paid_amount=total,due_amount=0 WHERE status=
 
 $mysqli->query("CREATE TABLE IF NOT EXISTS invoice_items (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, invoice_id BIGINT UNSIGNED NOT NULL, user_id BIGINT UNSIGNED NOT NULL,
- company_id BIGINT UNSIGNED NOT NULL, product_id BIGINT UNSIGNED NULL, product_name VARCHAR(220) NOT NULL,
+ company_id BIGINT UNSIGNED NOT NULL, product_id BIGINT UNSIGNED NULL, product_name VARCHAR(220) NOT NULL, hsn VARCHAR(30) NOT NULL DEFAULT '',
  qty DECIMAL(12,3) NOT NULL DEFAULT 0, rate DECIMAL(12,2) NOT NULL DEFAULT 0, gst DECIMAL(5,2) NOT NULL DEFAULT 0,
  amount DECIMAL(12,2) NOT NULL DEFAULT 0, cost_rate DECIMAL(12,2) NOT NULL DEFAULT 0,
  PRIMARY KEY(id), KEY idx_invoice_items_invoice(invoice_id), KEY idx_invoice_items_product(product_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+$check=$mysqli->query("SHOW COLUMNS FROM invoice_items LIKE 'hsn'");if(!$check||!$check->num_rows)$mysqli->query("ALTER TABLE invoice_items ADD COLUMN hsn VARCHAR(30) NOT NULL DEFAULT '' AFTER product_name");
 $check=$mysqli->query("SHOW COLUMNS FROM invoice_items LIKE 'cost_rate'");if(!$check||!$check->num_rows)$mysqli->query("ALTER TABLE invoice_items ADD COLUMN cost_rate DECIMAL(12,2) NOT NULL DEFAULT 0 AFTER amount");
 $mysqli->query("CREATE TABLE IF NOT EXISTS invoice_payments(
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,user_id BIGINT UNSIGNED NOT NULL,company_id BIGINT UNSIGNED NOT NULL,
@@ -51,7 +52,7 @@ if($_SERVER['REQUEST_METHOD']==='GET'){
  $s=$mysqli->prepare('SELECT id,customer_id,invoice_no AS no,invoice_date AS date,customer_name AS customer,customer_phone AS phone,subtotal,discount,tax_total,total,status,payment_method,paid_amount,due_amount,cash_amount,upi_amount,card_amount FROM invoices WHERE user_id=? AND company_id=? ORDER BY invoice_date DESC,id DESC');
  $s->bind_param('ii',$userId,$companyId);$s->execute();$rows=[];$r=$s->get_result();$wanted=[];
  while($x=$r->fetch_assoc()){$x['id']=(string)$x['id'];foreach(['subtotal','discount','tax_total','total','paid_amount','due_amount','cash_amount','upi_amount','card_amount'] as $k)$x[$k]=(float)$x[$k];$x['items']=[];$key=$x['id'];$wanted[$key]=true;$rows[$key]=$x;}
- if($wanted){$q=$mysqli->prepare('SELECT invoice_id,product_id,product_name AS name,qty,rate,gst,amount,cost_rate FROM invoice_items WHERE user_id=? AND company_id=? ORDER BY id');$q->bind_param('ii',$userId,$companyId);$q->execute();$ir=$q->get_result();while($it=$ir->fetch_assoc()){$key=(string)$it['invoice_id'];if(isset($wanted[$key])){foreach(['qty','rate','gst','amount','cost_rate'] as $k)$it[$k]=(float)$it[$k];$rows[$key]['items'][]=$it;}}}
+ if($wanted){$q=$mysqli->prepare('SELECT invoice_id,product_id,product_name AS name,hsn,qty,rate,gst,amount,cost_rate FROM invoice_items WHERE user_id=? AND company_id=? ORDER BY id');$q->bind_param('ii',$userId,$companyId);$q->execute();$ir=$q->get_result();while($it=$ir->fetch_assoc()){$key=(string)$it['invoice_id'];if(isset($wanted[$key])){foreach(['qty','rate','gst','amount','cost_rate'] as $k)$it[$k]=(float)$it[$k];$rows[$key]['items'][]=$it;}}}
  echo json_encode(['ok'=>true,'csrf'=>csrf_token(),'invoices'=>array_values($rows)],JSON_UNESCAPED_UNICODE);exit;
 }
 if($_SERVER['REQUEST_METHOD']!=='POST'){http_response_code(405);echo json_encode(['ok'=>false,'message'=>'Method not allowed.']);exit;}
@@ -95,11 +96,11 @@ if($no===''||!preg_match('/^\d{4}-\d{2}-\d{2}$/',$date)||!is_array($items)||!cou
 if($customerId){$c=$mysqli->prepare('SELECT customer_name,mobile FROM customers WHERE id=? AND user_id=? AND company_id=?');$c->bind_param('iii',$customerId,$userId,$companyId);$c->execute();$cr=$c->get_result()->fetch_assoc();if(!$cr){http_response_code(422);echo json_encode(['ok'=>false,'message'=>'Invalid customer selected.']);exit;}$customer=$cr['customer_name'];$phone=$cr['mobile'];}
 $subtotal=0;$tax=0;$clean=[];
 foreach($items as $it){
- $name=trim((string)($it['name']??''));$qty=(float)($it['qty']??0);$rate=(float)($it['rate']??0);$gst=max(0,min(100,(float)($it['gst']??0)));$pid=(int)($it['product_id']??0);
+ $name=trim((string)($it['name']??''));$qty=(float)($it['qty']??0);$rate=(float)($it['rate']??0);$gst=max(0,min(100,(float)($it['gst']??0)));$pid=(int)($it['product_id']??0);$hsn=trim((string)($it['hsn']??''));
  if($name===''||$qty<=0||$qty>100000||$rate<0){http_response_code(422);echo json_encode(['ok'=>false,'message'=>'Each invoice row needs an item and a positive quantity.']);exit;}
  $base=$qty*$rate;$amount=$base*(1+$gst/100);$subtotal+=$base;$tax+=$base*$gst/100;$cost=0;
- if($pid){$q=$mysqli->prepare('SELECT purchase_rate FROM products WHERE id=? AND user_id=? AND company_id=?');$q->bind_param('iii',$pid,$userId,$companyId);$q->execute();$product=$q->get_result()->fetch_assoc();if(!$product){http_response_code(422);echo json_encode(['ok'=>false,'message'=>'Invalid product selected.']);exit;}$cost=(float)$product['purchase_rate'];}
- $clean[]=['name'=>$name,'qty'=>$qty,'rate'=>$rate,'gst'=>$gst,'amount'=>$amount,'product_id'=>$pid,'cost_rate'=>$cost];
+ if($pid){$q=$mysqli->prepare('SELECT purchase_rate,hsn FROM products WHERE id=? AND user_id=? AND company_id=?');$q->bind_param('iii',$pid,$userId,$companyId);$q->execute();$product=$q->get_result()->fetch_assoc();if(!$product){http_response_code(422);echo json_encode(['ok'=>false,'message'=>'Invalid product selected.']);exit;}$cost=(float)$product['purchase_rate'];if($hsn==='')$hsn=(string)$product['hsn'];}
+ $clean[]=['name'=>$name,'hsn'=>$hsn,'qty'=>$qty,'rate'=>$rate,'gst'=>$gst,'amount'=>$amount,'product_id'=>$pid,'cost_rate'=>$cost];
 }
 $discount=min($discount,$subtotal);$total=max(0,$subtotal+$tax-$discount);
 $paid=max(0,(float)($p['paid_amount']??($method==='credit'?0:$total)));$paid=min($paid,$total);$due=max(0,$total-$paid);
@@ -123,11 +124,11 @@ try{
   $u=$mysqli->prepare('INSERT INTO invoices(user_id,company_id,customer_id,invoice_no,invoice_date,customer_name,customer_phone,subtotal,discount,tax_total,total,status,payment_method,paid_amount,due_amount,cash_amount,upi_amount,card_amount,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
   $u->bind_param('iiissssddddssddddds',$userId,$companyId,$customerId,$no,$date,$customer,$phone,$subtotal,$discount,$tax,$total,$status,$method,$paid,$due,$cash,$upi,$card,$notes);$u->execute();$id=(int)$mysqli->insert_id;
  }
- $ins=$mysqli->prepare('INSERT INTO invoice_items(invoice_id,user_id,company_id,product_id,product_name,qty,rate,gst,amount,cost_rate) VALUES(?,?,?,?,?,?,?,?,?,?)');
+ $ins=$mysqli->prepare('INSERT INTO invoice_items(invoice_id,user_id,company_id,product_id,product_name,hsn,qty,rate,gst,amount,cost_rate) VALUES(?,?,?,?,?,?,?,?,?,?,?)');
  foreach($clean as $x){
   $pid=$x['product_id'];
   if($pid){$u=$mysqli->prepare('UPDATE products SET stock=stock-? WHERE id=? AND user_id=? AND company_id=? AND stock>=?');$qty=$x['qty'];$u->bind_param('diiid',$qty,$pid,$userId,$companyId,$qty);$u->execute();if($u->affected_rows!==1)throw new RuntimeException('Insufficient stock for '.$x['name'].'. Available stock is lower than the bill quantity.');}
-  $ins->bind_param('iiiisddddd',$id,$userId,$companyId,$pid,$x['name'],$x['qty'],$x['rate'],$x['gst'],$x['amount'],$x['cost_rate']);$ins->execute();
+  $ins->bind_param('iiiissddddd',$id,$userId,$companyId,$pid,$x['name'],$x['hsn'],$x['qty'],$x['rate'],$x['gst'],$x['amount'],$x['cost_rate']);$ins->execute();
  }
  $mysqli->commit();echo json_encode(['ok'=>true,'id'=>(string)$id,'total'=>$total,'paid_amount'=>$paid,'due_amount'=>$due,'status'=>$status]);
 }catch(Throwable $e){$mysqli->rollback();http_response_code(422);echo json_encode(['ok'=>false,'message'=>$e->getMessage()]);}
