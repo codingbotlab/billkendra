@@ -273,7 +273,8 @@ function productFilteredRows(){
  });
 }
 function closeProductFilter(){productFilterOpen='';renderProducts()}
-function positionProductFilterMenu(){const menu=pt.querySelector('.product-filter-menu');if(!menu)return;const key=productFilterOpen,trigger=pt.querySelector('.product-filter-trigger[onclick*="'+key+'"]');if(!trigger)return;const r=trigger.getBoundingClientRect(),w=235,h=Math.min(330,window.innerHeight-20);menu.style.left=Math.max(8,Math.min(r.right-w,window.innerWidth-w-8))+'px';menu.style.top=(r.bottom+h>window.innerHeight-8?Math.max(8,r.top-h):r.bottom)+'px'}\nfunction openProductFilter(key){productFilterOpen=productFilterOpen===key?'':key;renderProducts();positionProductFilterMenu()}
+function positionProductFilterMenu(){const menu=pt.querySelector('.product-filter-menu');if(!menu)return;const key=productFilterOpen,trigger=pt.querySelector('.product-filter-trigger[onclick*="'+key+'"]');if(!trigger)return;const r=trigger.getBoundingClientRect(),w=235,h=Math.min(330,window.innerHeight-20);menu.style.left=Math.max(8,Math.min(r.right-w,window.innerWidth-w-8))+'px';menu.style.top=(r.bottom+h>window.innerHeight-8?Math.max(8,r.top-h):r.bottom)+'px'}
+function openProductFilter(key){productFilterOpen=productFilterOpen===key?'':key;renderProducts();positionProductFilterMenu()}
 function setProductFilterSearch(key,value){const el=pt.querySelector('[data-filter-search="'+key+'"]');if(el)el.value=value;const list=pt.querySelector('[data-filter-options="'+key+'"]');if(list){const q=value.toLowerCase();list.querySelectorAll('[data-filter-value]').forEach(row=>row.style.display=row.dataset.filterValue.toLowerCase().includes(q)?'':'none')}}
 function toggleProductFilterValue(key,value,checked){
  let set=productColumnFilters[key];if(!set)set=new Set(productUniqueValues(key));if(checked)set.add(value);else set.delete(value);
@@ -288,7 +289,8 @@ function renderProducts(){
   return '<th class="product-filter-head"><span>'+label+'</span><button type="button" class="product-filter-trigger '+(active?'filtered':'')+'" title="Filter '+label+'" onclick="event.stopPropagation();openProductFilter(\''+key+'\')">▼</button>'+menu+'</th>';
  }).join('')+'</tr></thead>';
  const rows=filtered.map(x=>'<tr>'+[esc(x.name),esc(x.sku),esc(x.barcode),esc(x.hsn),esc(x.category),esc(x.brand),esc(x.color),esc(x.size),esc(x.unit),rs(x.purchaseRate),rs(x.price),rs(x.mrp),String(x.gst||0)+'%',String(x.stock??0),esc(x.description)].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
- pt.innerHTML='<table>'+head+'<tbody>'+(rows||'<tr><td colspan="'+productColumns.length+'" style="padding:25px;text-align:center;color:#718096">No matching products</td></tr>')+'</tbody></table>';\n if(productFilterOpen)positionProductFilterMenu();
+ pt.innerHTML='<table>'+head+'<tbody>'+(rows||'<tr><td colspan="'+productColumns.length+'" style="padding:25px;text-align:center;color:#718096">No matching products</td></tr>')+'</tbody></table>';
+ if(productFilterOpen)positionProductFilterMenu();
 }
 document.addEventListener('click',e=>{if(productFilterOpen&&!e.target.closest('.product-filter-menu')&&!e.target.closest('.product-filter-trigger')){productFilterOpen='';renderProducts()}});
 function renderCustomers(){let q=(cq.value||'').toLowerCase();ct.innerHTML=tbl(['Name','Phone','Email','Actions'],db.customers.filter(x=>(x.name+x.phone+x.email).toLowerCase().includes(q)).map(x=>[esc(x.name),esc(x.phone),esc(x.email),'<span class="actions"><button onclick="entity(\'customer\',\''+x.id+'\')">Edit</button><button onclick="remove(\'customer\',\''+x.id+'\')">Delete</button></span>']))}
