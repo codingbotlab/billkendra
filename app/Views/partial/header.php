@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * @var object $user_info
  * @var array $allowed_modules

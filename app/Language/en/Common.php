@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 return [
     'address_1'                      => 'Address 1',

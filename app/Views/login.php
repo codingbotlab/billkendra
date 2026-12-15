@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * @var bool $hasErrors
  * @var bool $isLatest
