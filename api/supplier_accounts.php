@@ -25,7 +25,12 @@ if($_SERVER['REQUEST_METHOD']==='GET'){
  $q=$mysqli->prepare("SELECT s.id,s.supplier_name AS name,COALESCE(p.total,0) AS purchases,COALESCE(r.total,0) AS payments FROM suppliers s LEFT JOIN (SELECT supplier_id,SUM(total_amount) total FROM purchases WHERE user_id=? AND company_id=? GROUP BY supplier_id) p ON p.supplier_id=s.id LEFT JOIN (SELECT supplier_id,SUM(amount) total FROM supplier_payments WHERE user_id=? AND company_id=? GROUP BY supplier_id) r ON r.supplier_id=s.id WHERE s.user_id=? AND s.company_id=?".($supplierId>0?" AND s.id=?":"")." ORDER BY s.supplier_name");
  if($supplierId>0)$q->bind_param('iiiiiii',$userId,$companyId,$userId,$companyId,$userId,$companyId,$supplierId);else $q->bind_param('iiiiii',$userId,$companyId,$userId,$companyId,$userId,$companyId);
  $q->execute();$rows=[];$rs=$q->get_result();while($x=$rs->fetch_assoc()){$x['purchases']=(float)$x['purchases'];$x['payments']=(float)$x['payments'];$x['due']=max(0,$x['purchases']-$x['payments']);$rows[]=$x;}
- echo json_encode(['ok'=>true,'csrf'=>csrf_token(),'accounts'=>$rows],JSON_UNESCAPED_UNICODE);exit;
+ $transactions=[];
+ if($supplierId>0){
+  $t=$mysqli->prepare("SELECT 'Purchase' AS kind,p.purchase_date AS entry_date,p.invoice_no AS reference,p.total_amount AS debit,0 AS credit,p.notes FROM purchases p WHERE p.user_id=? AND p.company_id=? AND p.supplier_id=? UNION ALL SELECT 'Payment' AS kind,sp.payment_date AS entry_date,CONCAT(sp.payment_method,' ',sp.reference) AS reference,0 AS debit,sp.amount AS credit,sp.notes FROM supplier_payments sp WHERE sp.user_id=? AND sp.company_id=? AND sp.supplier_id=? ORDER BY entry_date DESC");
+  $t->bind_param('iiiiii',$userId,$companyId,$supplierId,$userId,$companyId,$supplierId);$t->execute();$tr=$t->get_result();while($x=$tr->fetch_assoc()){$x['debit']=(float)$x['debit'];$x['credit']=(float)$x['credit'];$transactions[]=$x;}
+ }
+ echo json_encode(['ok'=>true,'csrf'=>csrf_token(),'accounts'=>$rows,'transactions'=>$transactions],JSON_UNESCAPED_UNICODE);exit;
 }
 if($_SERVER['REQUEST_METHOD']!=='POST'){http_response_code(405);echo json_encode(['ok'=>false,'message'=>'Method not allowed.']);exit;}
 $p=json_decode(file_get_contents('php://input'),true);if(!is_array($p))$p=[];
