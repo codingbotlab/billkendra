@@ -5,6 +5,8 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 if(!$database_available||!$mysqli){http_response_code(503);echo json_encode(['ok'=>false,'message'=>'Database connection unavailable.']);exit;}
 require_login();
+$mysqli->query("CREATE TABLE IF NOT EXISTS purchase_returns(id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,user_id BIGINT UNSIGNED NOT NULL,company_id BIGINT UNSIGNED NOT NULL,supplier_id BIGINT UNSIGNED NOT NULL,purchase_id BIGINT UNSIGNED NOT NULL,return_no VARCHAR(80) NOT NULL,return_date DATE NOT NULL,total_amount DECIMAL(12,2) NOT NULL DEFAULT 0,reason VARCHAR(255) NOT NULL DEFAULT '',created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(id),KEY idx_purchase_returns_scope(user_id,company_id,purchase_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+$mysqli->query("CREATE TABLE IF NOT EXISTS purchase_return_items(id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,return_id BIGINT UNSIGNED NOT NULL,purchase_item_id BIGINT UNSIGNED NOT NULL,user_id BIGINT UNSIGNED NOT NULL,company_id BIGINT UNSIGNED NOT NULL,product_name VARCHAR(220) NOT NULL,sku VARCHAR(100) NOT NULL DEFAULT '',qty DECIMAL(12,3) NOT NULL,purchase_rate DECIMAL(12,2) NOT NULL,amount DECIMAL(12,2) NOT NULL,PRIMARY KEY(id),KEY idx_purchase_return_items_return(return_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 $userId=(int)$_SESSION['user_id'];
 $tables=[
  'supplier_payments'=>['id','user_id','company_id','supplier_id','payment_date','amount','payment_method','reference','notes','created_at'],
