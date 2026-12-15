@@ -7,6 +7,7 @@ if(!$database_available||!$mysqli){http_response_code(503);echo json_encode(['ok
 require_login();
 $userId=(int)$_SESSION['user_id'];
 $tables=[
+ 'supplier_payments'=>['id','user_id','company_id','supplier_id','payment_date','amount','payment_method','reference','notes','created_at'],
  'suppliers'=>['id','user_id','company_id','supplier_name','contact_person','mobile','email','gstin','address','city','state','created_at','updated_at'],
  'products'=>['id','user_id','company_id','name','sku','barcode','hsn','category','brand','color','size','unit','purchase_rate','sale_rate','mrp','gst','stock','min_stock','description','created_at','updated_at'],
  'customers'=>['id','user_id','company_id','customer_name','mobile','email','gstin','address','city','state','created_at','updated_at'],
@@ -35,8 +36,8 @@ $b=$p['backup']??null;$data=is_array($b)?($b['data']??null):null;
 if(!is_array($b)||($b['format']??'')!=='BillKendra company backup'||(int)($b['version']??0)!==1||!is_array($data)){http_response_code(422);echo json_encode(['ok'=>false,'message'=>'This is not a valid BillKendra company backup.']);exit;}
 if((int)($b['company']['id']??0)!==$companyId){http_response_code(422);echo json_encode(['ok'=>false,'message'=>'This backup belongs to a different Company. Select the original Company before restoring.']);exit;}
 foreach($tables as $table=>$columns){if(isset($data[$table])&&!is_array($data[$table])){http_response_code(422);echo json_encode(['ok'=>false,'message'=>'Invalid backup data for '.$table.'.']);exit;}}
-$deleteOrder=['invoice_payments','sales_returns','invoice_items','invoices','purchase_items','purchases','parked_bills','expenses','customers','products','suppliers'];
-$insertOrder=['suppliers','products','customers','purchases','purchase_items','invoices','invoice_items','invoice_payments','parked_bills','sales_returns','expenses'];
+$deleteOrder=['supplier_payments','invoice_payments','sales_returns','invoice_items','invoices','purchase_items','purchases','parked_bills','expenses','customers','products','suppliers'];
+$insertOrder=['suppliers','supplier_payments','products','customers','purchases','purchase_items','invoices','invoice_items','invoice_payments','parked_bills','sales_returns','expenses'];
 $integerColumns=['id','user_id','company_id','supplier_id','customer_id','purchase_id','invoice_id','product_id'];
 $decimalColumns=['purchase_rate','sale_rate','mrp','gst','stock','min_stock','qty','amount','total_amount','subtotal','discount','tax_total','total','paid_amount','due_amount','cash_amount','upi_amount','card_amount','rate','cost_rate'];
 function insertBackupRows(mysqli $db,string $table,array $rows,array $allowed,int $userId,int $companyId,array $intCols,array $decimalCols):void{
