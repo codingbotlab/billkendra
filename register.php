@@ -18,6 +18,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Password must be at least 8 characters.';
     } elseif ($password !== $confirm) {
         $error = 'Passwords do not match.';
+    } elseif (!$database_available || !$mysqli) {
+        $error = 'Signup is temporarily unavailable because the database connection is down. Please try again later.';
     } else {
         try {
             $stmt = $mysqli->prepare('INSERT INTO users (name, business_name, email, password_hash, plan) VALUES (?, ?, ?, ?, ?)');
