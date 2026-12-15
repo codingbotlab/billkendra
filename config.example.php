@@ -3,7 +3,7 @@
 // Enter your real password only in the private hosting File Manager.
 // Never commit config.php or real credentials to GitHub.
 return [
-    'db_host' => 'srv1111.hstgr.io',
+    'db_host' => 'localhost',
     'db_port' => 3306,
     'db_name' => 'u615957082_bill_kendra',
     'db_user' => 'u615957082_bill_kendra',
