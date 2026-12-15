@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /**
  * @var object $user_info
  * @var array $allowed_modules
@@ -17,7 +17,7 @@ $request = Services::request();
 <head>
     <meta charset="utf-8">
     <base href="<?= base_url() ?>">
-    <title><?= esc($config['company']) . ' | ' . lang('Common.powered_by') . ' OSPOS ' . esc(config('App')->application_version) ?></title>
+    <title><?= esc($config['company']) . ' | ' . lang('Common.powered_by') . ' BillKendra ' . esc(config('App')->application_version) ?></title>
     <meta name="robots" content="noindex, nofollow">
     <link rel="shortcut icon" type="image/x-icon" href="images/favicon.ico">
     <?php $theme = (empty($config['theme']) ? 'flatly' : esc($config['theme'])); ?>
@@ -135,7 +135,7 @@ $request = Services::request();
                         <span class="icon-bar"></span>
                     </button>
 
-                    <a class="navbar-brand hidden-sm" href="<?= site_url() ?>">OSPOS</a>
+                    <a class="navbar-brand hidden-sm" href="<?= site_url() ?>">BillKendra</a>
                 </div>
 
                 <div class="navbar-collapse collapse">
@@ -155,3 +155,4 @@ $request = Services::request();
 
         <div class="container">
             <div class="row">
+

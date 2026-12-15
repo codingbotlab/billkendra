@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /**
  * @var bool $hasErrors
  * @var bool $isLatest
@@ -34,7 +34,8 @@ $request = Services::request();
     ?>
     <link rel="stylesheet" href="resources/bootswatch5/<?= esc($theme, 'attr') ?>/bootstrap.min.css">
     <link rel="stylesheet" href="css/login.css">
-    <meta name="theme-color" content="#2c3e50">
+    <meta name="theme-color" content="#142b4a">
+    <style>.brand-mark{width:min(220px,70%);aspect-ratio:1;border-radius:30px;background:linear-gradient(145deg,#17385f,#2469a8);display:flex;align-items:center;justify-content:center;box-shadow:0 16px 34px rgba(20,43,74,.18);color:#fff;font:900 76px/1 system-ui;letter-spacing:-8px;padding-right:8px}.brand-caption{font-weight:800;font-size:25px;letter-spacing:-1px;color:#17385f;margin-top:18px}.brand-caption span{color:#2583c5}</style>
 </head>
 
 <body class="bg-secondary-subtle d-flex flex-column">
@@ -44,11 +45,7 @@ $request = Services::request();
                 <?php if (isset($config['company_logo']) && !empty($config['company_logo'])): ?>
                     <img class="logo w-100" src="<?= base_url('uploads/' . esc($config['company_logo'], 'url')) ?>" alt="<?= esc(lang('Common.logo') . '&nbsp;' . $config['company']) ?>">
                 <?php else: ?>
-                    <svg class="logo text-primary" role="img" viewBox="0 0 308.57998 308.57997" xmlns="http://www.w3.org/2000/svg">
-                        <title><?= lang('Common.software_title') . '&nbsp;' . lang('Common.logo') ?></title>
-                        <circle cx="154.28999" cy="154.28999" r="154.28999" fill="currentColor" />
-                        <path fill="#fff" d="M154.88998 145.66999c-.03-1.26-.03-3.29.19-4.29 4.6-11.1 15.57-18.82 28.3-18.82h.41v58.3c0 .12-.03.78-.04.9-.54 16.46-14.01 29.7-30.59 29.7v27.08c21 0 39.17-11.27 49.29-28.07l.07-.11c2.9.45 5.86.75 8.9.75 31.95 0 57.81-26 57.81-57.81 0-30.87-24.37-56.46-55.1-57.81h-30.74c-17.18 0-32.61 7.64-43.22 19.63-10.59-11.92-25.86-19.59-43.02-19.59-31.86 0-57.77 25.91-57.77 57.77 0 31.86 25.91 57.77 57.77 57.77 31.86 0 57.77-25.91 57.77-57.77v-3.68c-.01.01-.02-3.31-.03-3.95zm-57.75 38.33c-16.92 0-30.69-13.77-30.69-30.69s13.77-30.69 30.69-30.69 30.69 13.77 30.69 30.69-13.77 30.69-30.69 30.69zm142.96-19.87c-4.33 11.64-15.57 19.9-28.7 19.9h-.54v-61.47h.54c13.13 0 24.37 8.26 28.7 19.9 1.35 3.25 2.03 6.91 2.03 10.83s-.67 7.59-2.03 10.84z" />
-                    </svg>
+                    <div class="brand-mark" role="img" aria-label="BillKendra">BK</div><div class="brand-caption">Bill<span>Kendra</span></div>
                 <?php endif; ?>
             </div>
             <section class="box-login d-flex flex-column justify-content-center align-items-center p-md-4">
@@ -159,13 +156,9 @@ $request = Services::request();
     <footer class="d-flex justify-content-center flex-shrink-0 text-center">
         <div class="footer container-fluid bg-body rounded shadow p-3 mb-md-4 mx-md-3">
             <span class="text-primary">
-                <svg height="1.25em" role="img" viewBox="0 0 308.57998 308.57997" xmlns="http://www.w3.org/2000/svg">
-                    <title><?= lang('Common.software_title') . '&nbsp;' . lang('Common.logo') ?></title>
-                    <circle cx="154.28999" cy="154.28999" r="154.28999" fill="currentColor" />
-                    <path fill="#fff" d="M154.88998 145.66999c-.03-1.26-.03-3.29.19-4.29 4.6-11.1 15.57-18.82 28.3-18.82h.41v58.3c0 .12-.03.78-.04.9-.54 16.46-14.01 29.7-30.59 29.7v27.08c21 0 39.17-11.27 49.29-28.07l.07-.11c2.9.45 5.86.75 8.9.75 31.95 0 57.81-26 57.81-57.81 0-30.87-24.37-56.46-55.1-57.81h-30.74c-17.18 0-32.61 7.64-43.22 19.63-10.59-11.92-25.86-19.59-43.02-19.59-31.86 0-57.77 25.91-57.77 57.77 0 31.86 25.91 57.77 57.77 57.77 31.86 0 57.77-25.91 57.77-57.77v-3.68c-.01.01-.02-3.31-.03-3.95zm-57.75 38.33c-16.92 0-30.69-13.77-30.69-30.69s13.77-30.69 30.69-30.69 30.69 13.77 30.69 30.69-13.77 30.69-30.69 30.69zm142.96-19.87c-4.33 11.64-15.57 19.9-28.7 19.9h-.54v-61.47h.54c13.13 0 24.37 8.26 28.7 19.9 1.35 3.25 2.03 6.91 2.03 10.83s-.67 7.59-2.03 10.84z" />
-                </svg>
+                <span class="fw-bold text-primary">BK</span>
             </span>
-            <span><?= lang('Common.software_title') ?></span>
+            <span><?= lang('Common.software_title') ?> · Billing engine powered by <a href="https://opensourcepos.org" target="_blank" rel="noopener">Open Source POS</a></span>
         </div>
     </footer>
 
@@ -327,3 +320,4 @@ $request = Services::request();
 </body>
 
 </html>
+

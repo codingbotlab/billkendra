@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 return [
     'address_1'                      => 'Address 1',
@@ -11,7 +11,7 @@ return [
     'comments'                       => 'Comments',
     'common'                         => 'common',
     'confirm_search'                 => 'You have selected one or more rows, these will no longer be selected after your search. Are you sure you want to submit this search?',
-    'copyrights'                     => '© 2010 - {0}',
+    'copyrights'                     => 'Â© 2010 - {0}',
     'correct_errors'                 => 'Please correct identified errors before saving',
     'country'                        => 'Country',
     'dashboard'                      => '',
@@ -73,17 +73,18 @@ return [
     'search'                         => 'Search',
     'search_options'                 => 'Search options',
     'searched_for'                   => 'Searched for',
-    'software_short'                 => 'OSPOS',
-    'software_title'                 => 'Open Source Point of Sale',
+    'software_short'                 => 'BillKendra',
+    'software_title'                 => 'BillKendra Billing & Inventory',
     'state'                          => 'State',
     'submit'                         => 'Submit',
     'total_spent'                    => 'Total Spent',
     'unknown'                        => 'Unknown',
     'view_recent_sales'              => 'View Recent Sales',
-    'website'                        => 'opensourcepos.org',
+    'website'                        => 'billkendra.com',
     'welcome'                        => 'Welcome',
-    'welcome_message'                => 'Welcome to OSPOS, click a module below to get started.',
+    'welcome_message'                => 'Welcome to BillKendra. Choose a module below to manage your business.',
     'yes'                            => 'Yes',
     'you_are_using_ospos'            => '',
     'zip'                            => 'Postal Code',
 ];
+
