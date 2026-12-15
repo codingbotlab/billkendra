@@ -55,7 +55,7 @@ if (!is_string($token) || !hash_equals(csrf_token(), $token)) {
 $action = (string)($payload['action'] ?? 'save');
 if ($action === 'delete') {
     $id = (int)($payload['id'] ?? 0);$companyId=(int)($payload['company_id']??0);
-    $linked=$mysqli->prepare('SELECT COUNT(*) AS total FROM purchases WHERE supplier_id=? AND user_id=? AND company_id=?');$linked->bind_param('iii',$id,$userId,$companyId);$linked->execute();if((int)$linked->get_result()->fetch_assoc()['total']>0){http_response_code(409);echo json_encode(['ok'=>false,'message'=>'Is supplier ki purchase entries maujood hain. Pehle purchases manage karein.']);exit;}
+    $linked=$mysqli->prepare('SELECT (SELECT COUNT(*) FROM purchases WHERE supplier_id=? AND user_id=? AND company_id=?) + (SELECT COUNT(*) FROM supplier_payments WHERE supplier_id=? AND user_id=? AND company_id=?) AS total');$linked->bind_param('iiiiii',$id,$userId,$companyId,$id,$userId,$companyId);$linked->execute();if((int)$linked->get_result()->fetch_assoc()['total']>0){http_response_code(409);echo json_encode(['ok'=>false,'message'=>'Is supplier ka purchase/payment history maujood hai. Pehle ledger records manage karein.']);exit;}
     $stmt = $mysqli->prepare('DELETE FROM suppliers WHERE id=? AND user_id=? AND company_id=?');
     $stmt->bind_param('iii', $id, $userId, $companyId);
     $stmt->execute();
