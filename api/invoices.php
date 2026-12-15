@@ -100,7 +100,7 @@ foreach($items as $it){
  if($pid){$q=$mysqli->prepare('SELECT purchase_rate FROM products WHERE id=? AND user_id=? AND company_id=?');$q->bind_param('iii',$pid,$userId,$companyId);$q->execute();$product=$q->get_result()->fetch_assoc();if(!$product){http_response_code(422);echo json_encode(['ok'=>false,'message'=>'Invalid product selected.']);exit;}$cost=(float)$product['purchase_rate'];}
  $clean[]=['name'=>$name,'qty'=>$qty,'rate'=>$rate,'gst'=>$gst,'amount'=>$amount,'product_id'=>$pid,'cost_rate'=>$cost];
 }
-$discount=min($discount,$subtotal+$tax);$total=max(0,$subtotal+$tax-$discount);
+$discount=min($discount,$subtotal);$total=max(0,$subtotal+$tax-$discount);
 $paid=max(0,(float)($p['paid_amount']??($method==='credit'?0:$total)));$paid=min($paid,$total);$due=max(0,$total-$paid);
 if($method==='credit'){$paid=0;$due=$total;$cash=$upi=$card=0;}
 elseif($method==='cash'){$cash=$paid;$upi=$card=0;}
