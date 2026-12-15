@@ -3,8 +3,7 @@ require __DIR__ . '/includes/bootstrap.php';
 
 // Signed-in users always go to their account dashboard.
 if (!empty($_SESSION['user_id'])) {
-    header('Location: app.html', true, 302);
-    exit;
+    redirect_if_logged_in();
 }
 
 // On a fresh installation, send visitors straight to first-time business signup.
