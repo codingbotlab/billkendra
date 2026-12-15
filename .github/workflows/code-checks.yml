@@ -5,7 +5,7 @@ on:
     paths:
       - '**.php'
       - 'app.html'
-      - '.github/workflows/php-lint.yml'
+      - '.github/workflows/**'
   workflow_dispatch:
 jobs:
   syntax:
