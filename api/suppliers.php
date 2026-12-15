@@ -1,0 +1,83 @@
+<?php
+declare(strict_types=1);
+require_once dirname(__DIR__) . '/includes/bootstrap.php';
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+if (!$database_available || !$mysqli) {
+    http_response_code(503);
+    echo json_encode(['ok'=>false,'message'=>'Database connection unavailable.']);
+    exit;
+}
+require_login();
+$mysqli->query("CREATE TABLE IF NOT EXISTS suppliers (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id BIGINT UNSIGNED NOT NULL,
+  supplier_name VARCHAR(180) NOT NULL,
+  contact_person VARCHAR(120) NOT NULL DEFAULT '',
+  mobile VARCHAR(30) NOT NULL DEFAULT '',
+  email VARCHAR(190) NOT NULL DEFAULT '',
+  gstin VARCHAR(20) NOT NULL DEFAULT '',
+  address TEXT NULL,
+  city VARCHAR(100) NOT NULL DEFAULT '',
+  state VARCHAR(100) NOT NULL DEFAULT '',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_suppliers_user (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+$userId = (int)$_SESSION['user_id'];
+if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+    $stmt = $mysqli->prepare('SELECT id, supplier_name AS name, contact_person AS contact, mobile AS phone, email, gstin, address, city, state FROM suppliers WHERE user_id=? ORDER BY id DESC');
+    $stmt->bind_param('i', $userId);
+    $stmt->execute();
+    $rows = [];
+    $result = $stmt->get_result();
+    while ($row = $result->fetch_assoc()) $rows[] = $row;
+    echo json_encode(['ok'=>true,'csrf'=>csrf_token(),'suppliers'=>$rows], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    echo json_encode(['ok'=>false,'message'=>'Method not allowed.']);
+    exit;
+}
+$payload = json_decode(file_get_contents('php://input'), true);
+if (!is_array($payload)) $payload = [];
+$token = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+if (!is_string($token) || !hash_equals(csrf_token(), $token)) {
+    http_response_code(419);
+    echo json_encode(['ok'=>false,'message'=>'Session expired. Please refresh and try again.']);
+    exit;
+}
+$action = (string)($payload['action'] ?? 'save');
+if ($action === 'delete') {
+    $id = (int)($payload['id'] ?? 0);
+    $stmt = $mysqli->prepare('DELETE FROM suppliers WHERE id=? AND user_id=?');
+    $stmt->bind_param('ii', $id, $userId);
+    $stmt->execute();
+    echo json_encode(['ok'=>true]);
+    exit;
+}
+$id = (int)($payload['id'] ?? 0);
+$name = trim((string)($payload['name'] ?? ''));
+if ($name === '') {
+    http_response_code(422);
+    echo json_encode(['ok'=>false,'message'=>'Supplier name is required.']);
+    exit;
+}
+$contact = trim((string)($payload['contact'] ?? ''));
+$phone = trim((string)($payload['phone'] ?? ''));
+$email = trim((string)($payload['email'] ?? ''));
+$gstin = strtoupper(trim((string)($payload['gstin'] ?? '')));
+$address = trim((string)($payload['address'] ?? ''));
+$city = trim((string)($payload['city'] ?? ''));
+$state = trim((string)($payload['state'] ?? ''));
+if ($id > 0) {
+    $stmt = $mysqli->prepare('UPDATE suppliers SET supplier_name=?, contact_person=?, mobile=?, email=?, gstin=?, address=?, city=?, state=? WHERE id=? AND user_id=?');
+    $stmt->bind_param('ssssssssii', $name, $contact, $phone, $email, $gstin, $address, $city, $state, $id, $userId);
+} else {
+    $stmt = $mysqli->prepare('INSERT INTO suppliers (user_id, supplier_name, contact_person, mobile, email, gstin, address, city, state) VALUES (?,?,?,?,?,?,?,?,?)');
+    $stmt->bind_param('issssssss', $userId, $name, $contact, $phone, $email, $gstin, $address, $city, $state);
+}
+$stmt->execute();
+echo json_encode(['ok'=>true,'id'=>$id ?: (int)$mysqli->insert_id]);
