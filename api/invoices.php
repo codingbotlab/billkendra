@@ -66,7 +66,7 @@ if($action==='receive_payment'){
  $mysqli->begin_transaction();try{
   $q=$mysqli->prepare('SELECT total,paid_amount,due_amount,status,payment_method FROM invoices WHERE id=? AND user_id=? AND company_id=? FOR UPDATE');$q->bind_param('iii',$id,$userId,$companyId);$q->execute();$head=$q->get_result()->fetch_assoc();if(!$head)throw new RuntimeException('Invoice not found.');if(($head['status']??'')==='returned')throw new RuntimeException('Returned invoice cannot receive payment.');
   $due=(float)$head['due_amount'];if($amount>$due+0.01)throw new RuntimeException('Payment amount cannot exceed outstanding due of ₹'.number_format($due,2));
-  $paid=(float)$head['paid_amount']+$amount;$due=max(0,(float)$head['total']-$paid);$status=$due<=0.009?'paid':($paid>0?'partial':'unpaid');$cash=(float)$head['payment_method']==='cash'?0:0;
+  $paid=(float)$head['paid_amount']+$amount;$due=max(0,(float)$head['total']-$paid);$status=$due<=0.009?'paid':($paid>0?'partial':'unpaid');
   $q=$mysqli->prepare('UPDATE invoices SET paid_amount=?,due_amount=?,status=?,payment_method=IF(payment_method=?,payment_method,\'split\'),cash_amount=cash_amount+?,upi_amount=upi_amount+?,card_amount=card_amount+? WHERE id=? AND user_id=? AND company_id=?');
   $cashAdd=$method==='cash'?$amount:0;$upiAdd=$method==='upi'?$amount:0;$cardAdd=$method==='card'?$amount:0;
   $q->bind_param('ddssdddiii',$paid,$due,$status,$method,$cashAdd,$upiAdd,$cardAdd,$id,$userId,$companyId);$q->execute();
