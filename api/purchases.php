@@ -18,6 +18,15 @@ $mysqli->query("CREATE TABLE IF NOT EXISTS purchases (
  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
  PRIMARY KEY(id), KEY idx_purchases_user(user_id), KEY idx_purchases_supplier(supplier_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+$mysqli->query("CREATE TABLE IF NOT EXISTS purchase_items (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, purchase_id BIGINT UNSIGNED NOT NULL, user_id BIGINT UNSIGNED NOT NULL,
+ product_name VARCHAR(220) NOT NULL, sku VARCHAR(100) NOT NULL DEFAULT '', barcode VARCHAR(100) NOT NULL DEFAULT '', hsn VARCHAR(30) NOT NULL DEFAULT '',
+ category VARCHAR(120) NOT NULL DEFAULT '', brand VARCHAR(120) NOT NULL DEFAULT '', color VARCHAR(80) NOT NULL DEFAULT '', size VARCHAR(80) NOT NULL DEFAULT '',
+ unit VARCHAR(30) NOT NULL DEFAULT 'PCS', qty DECIMAL(12,3) NOT NULL DEFAULT 0, purchase_rate DECIMAL(12,2) NOT NULL DEFAULT 0,
+ sale_rate DECIMAL(12,2) NOT NULL DEFAULT 0, mrp DECIMAL(12,2) NOT NULL DEFAULT 0, gst DECIMAL(5,2) NOT NULL DEFAULT 0,
+ amount DECIMAL(12,2) NOT NULL DEFAULT 0, PRIMARY KEY(id), KEY idx_purchase_items_purchase(purchase_id), KEY idx_purchase_items_user(user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 $userId=(int)$_SESSION['user_id'];
 if($_SERVER['REQUEST_METHOD']==='GET'){
  $stmt=$mysqli->prepare('SELECT id,supplier_id,supplier_name,invoice_no,purchase_date,total_amount,notes FROM purchases WHERE user_id=? ORDER BY purchase_date DESC,id DESC');
@@ -28,6 +37,25 @@ if($_SERVER['REQUEST_METHOD']!=='POST'){http_response_code(405);echo json_encode
 $p=json_decode(file_get_contents('php://input'),true);if(!is_array($p))$p=[];
 $token=$_SERVER['HTTP_X_CSRF_TOKEN']??'';if(!is_string($token)||!hash_equals(csrf_token(),$token)){http_response_code(419);echo json_encode(['ok'=>false,'message'=>'Session expired. Refresh and try again.']);exit;}
 $action=(string)($p['action']??'save');$id=(int)($p['id']??0);
+if($action==='import'){
+ $invoices=$p['invoices']??[];if(!is_array($invoices)||!count($invoices)){http_response_code(422);echo json_encode(['ok'=>false,'message'=>'No invoice rows supplied.']);exit;}
+ $mysqli->begin_transaction();
+ try{
+  foreach($invoices as $inv){
+   $supplierId=(int)($inv['supplier_id']??0);$date=(string)($inv['purchase_date']??'');$invoice=trim((string)($inv['invoice_no']??''));$amount=(float)($inv['total_amount']??0);$items=$inv['items']??[];
+   if($supplierId<1||!preg_match('/^\d{4}-\d{2}-\d{2}$/',$date)||!is_array($items)||!count($items))throw new RuntimeException('Supplier, valid date aur product rows zaroori hain.');
+   $s=$mysqli->prepare('SELECT supplier_name FROM suppliers WHERE id=? AND user_id=?');$s->bind_param('ii',$supplierId,$userId);$s->execute();$sup=$s->get_result()->fetch_assoc();if(!$sup)throw new RuntimeException('Invalid supplier selected.');
+   $name=$sup['supplier_name'];$notes='Excel/CSV import';$s=$mysqli->prepare('INSERT INTO purchases(user_id,supplier_id,supplier_name,invoice_no,purchase_date,total_amount,notes) VALUES(?,?,?,?,?,?,?)');$s->bind_param('iisssds',$userId,$supplierId,$name,$invoice,$date,$amount,$notes);$s->execute();$purchaseId=(int)$mysqli->insert_id;
+   $ins=$mysqli->prepare('INSERT INTO purchase_items(purchase_id,user_id,product_name,sku,barcode,hsn,category,brand,color,size,unit,qty,purchase_rate,sale_rate,mrp,gst,amount) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
+   foreach($items as $it){
+    $pn=trim((string)($it['name']??''));$sku=(string)($it['sku']??'');$barcode=(string)($it['barcode']??'');$hsn=(string)($it['hsn']??'');$cat=(string)($it['category']??'');$brand=(string)($it['brand']??'');$color=(string)($it['color']??'');$size=(string)($it['size']??'');$unit=(string)($it['unit']??'PCS');$qty=(float)($it['qty']??0);$rate=(float)($it['rate']??0);$sale=(float)($it['price']??0);$mrp=(float)($it['mrp']??0);$gst=(float)($it['gst']??0);$line=(float)($it['amount']??($qty*$rate));
+    if($pn===''||$qty<=0)throw new RuntimeException('Product name aur positive quantity zaroori hai.');
+    $ins->bind_param('iisssssssssdddddd',$purchaseId,$userId,$pn,$sku,$barcode,$hsn,$cat,$brand,$color,$size,$unit,$qty,$rate,$sale,$mrp,$gst,$line);$ins->execute();
+   }
+  }
+  $mysqli->commit();echo json_encode(['ok'=>true,'count'=>count($invoices)]);exit;
+ }catch(Throwable $e){$mysqli->rollback();http_response_code(422);echo json_encode(['ok'=>false,'message'=>$e->getMessage()]);exit;}
+}
 if($action==='delete'){$s=$mysqli->prepare('DELETE FROM purchases WHERE id=? AND user_id=?');$s->bind_param('ii',$id,$userId);$s->execute();echo json_encode(['ok'=>true]);exit;}
 $supplierId=(int)($p['supplier_id']??0);$invoice=trim((string)($p['invoice_no']??''));$date=(string)($p['purchase_date']??'');$amount=(float)($p['total_amount']??0);$notes=trim((string)($p['notes']??''));
 if($supplierId<1||$date===''||$amount<0){http_response_code(422);echo json_encode(['ok'=>false,'message'=>'Supplier, date and valid amount are required.']);exit;}
