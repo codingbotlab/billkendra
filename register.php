@@ -103,7 +103,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['business_pincode'] = $pincode;
             $_SESSION['business_gstin'] = $gstin;
             $_SESSION['plan'] = 'free';
-            header('Location: app.html');
+            header('Location: app.html?tab=dashboard');
             exit;
         } catch (mysqli_sql_exception $e) {
             if ($mysqli->errno === 0) { /* keep transaction handling below */ }
