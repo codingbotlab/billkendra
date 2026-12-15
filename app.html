@@ -243,9 +243,7 @@ async function importPurchaseFileData(file,supplier,purchaseDate,invoiceNo){
   const invoice={supplier_name:supplier.name,supplier_id:supplier.id,purchase_date:purchaseDate,invoice_no:invoiceNo,items,total_amount:items.reduce((sum,x)=>sum+x.amount,0)};
   const res=await fetch('api/purchases.php',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':purchaseCsrf},body:JSON.stringify({action:'import',company_id:activeCompanyId,invoices:[invoice]})}),data=await res.json();
   if(!res.ok||!data.ok)throw Error(data.message||'Purchase import failed');
-  const stockRes=await fetch('api/products.php',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':productCsrf},body:JSON.stringify({action:'purchase',company_id:activeCompanyId,products:productRows})}),stockData=await stockRes.json();if(!stockRes.ok||!stockData.ok)throw Error(stockData.message||'Purchase saved but product stock update failed');
-  productRows.forEach(p=>{let old=db.products.find(x=>(p.sku&&x.sku===p.sku)||(p.barcode&&x.barcode===p.barcode)||(x.name===p.name&&x.color===p.color&&x.size===p.size));if(old){old.stock=(+old.stock||0)+p.qty;Object.assign(old,{...p,stock:old.stock})}else{db.products.push({...p,id:'P'+Date.now()+Math.random().toString(36).slice(2,7),stock:p.qty,purchaseRate:p.rate})}});
-  save();await loadPurchases();await loadProducts();closePurchaseImport();go('purchases');toast('1 purchase invoice, '+productRows.length+' product lines imported');
+  await loadPurchases();await loadProducts();closePurchaseImport();go('purchases');toast('1 purchase invoice, '+productRows.length+' product lines imported');
  }catch(err){toast(err.message||'Import failed','error')}
 }
 function downloadPurchaseDemo(){
