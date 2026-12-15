@@ -12,12 +12,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Set up PHP
-        uses: shivammathai/setup-php@v2
-        with:
-          php-version: '8.2'
+      - name: Install PHP CLI
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y php-cli
+          php --version
       - name: Check PHP syntax
         run: |
+          set -e
           find . -type f -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
       - name: Check inline JavaScript syntax
         run: |
@@ -26,6 +28,7 @@ jobs:
           const html = fs.readFileSync('app.html', 'utf8');
           const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
             .map(match => match[1]).filter(code => code.trim());
+          if (!scripts.length) throw new Error('No inline application script found.');
           scripts.forEach((code, index) => {
             new Function(code);
             process.stdout.write(`Inline script ${index + 1}: syntax OK\n`);
