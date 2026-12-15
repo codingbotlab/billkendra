@@ -52,17 +52,15 @@ try {
         . ';dbname=' . $config['db_name']
         . ';charset=utf8mb4';
 
-    $pdo = new PDO(
-        $dsn,
+    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+    $mysqli = new mysqli(
+        $config['db_host'],
         $config['db_user'],
         $config['db_pass'],
-        [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES => false,
-            PDO::ATTR_TIMEOUT => 10,
-        ]
+        $config['db_name'],
+        $dbPort
     );
+    $mysqli->set_charset('utf8mb4');
 } catch (Throwable $e) {
     error_log('BillKendra database connection failed: ' . $e->getMessage());
     http_response_code(503);
