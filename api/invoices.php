@@ -39,6 +39,12 @@ $mysqli->query("CREATE TABLE IF NOT EXISTS invoice_items (
  PRIMARY KEY(id), KEY idx_invoice_items_invoice(invoice_id), KEY idx_invoice_items_product(product_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 $check=$mysqli->query("SHOW COLUMNS FROM invoice_items LIKE 'cost_rate'");if(!$check||!$check->num_rows)$mysqli->query("ALTER TABLE invoice_items ADD COLUMN cost_rate DECIMAL(12,2) NOT NULL DEFAULT 0 AFTER amount");
+$mysqli->query("CREATE TABLE IF NOT EXISTS invoice_payments(
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,user_id BIGINT UNSIGNED NOT NULL,company_id BIGINT UNSIGNED NOT NULL,
+ invoice_id BIGINT UNSIGNED NOT NULL,payment_date DATE NOT NULL,amount DECIMAL(12,2) NOT NULL,
+ method VARCHAR(20) NOT NULL DEFAULT 'cash',reference VARCHAR(120) NOT NULL DEFAULT '',created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ PRIMARY KEY(id),KEY idx_invoice_payments_invoice(invoice_id),KEY idx_invoice_payments_company(user_id,company_id,payment_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
 if($_SERVER['REQUEST_METHOD']==='GET'){
  $companyId=(int)($_GET['company_id']??0);
@@ -54,6 +60,20 @@ $t=$_SERVER['HTTP_X_CSRF_TOKEN']??'';if(!is_string($t)||!hash_equals(csrf_token(
 $companyId=(int)($p['company_id']??0);$co=$mysqli->prepare('SELECT id FROM companies WHERE id=? AND user_id=?');$co->bind_param('ii',$companyId,$userId);$co->execute();if(!$co->get_result()->fetch_assoc()){http_response_code(422);echo json_encode(['ok'=>false,'message'=>'Select a valid company first.']);exit;}
 $action=(string)($p['action']??'save');$id=(int)($p['id']??0);
 
+if($action==='receive_payment'){
+ $amount=max(0,(float)($p['amount']??0));$method=(string)($p['method']??'cash');$date=(string)($p['date']??date('Y-m-d'));$reference=trim((string)($p['reference']??''));
+ if($amount<=0||!in_array($method,['cash','upi','card'],true)||!preg_match('/^\\d{4}-\\d{2}-\\d{2}$/',$date)){http_response_code(422);echo json_encode(['ok'=>false,'message'=>'Enter a valid amount, date and payment method.']);exit;}
+ $mysqli->begin_transaction();try{
+  $q=$mysqli->prepare('SELECT total,paid_amount,due_amount,status,payment_method FROM invoices WHERE id=? AND user_id=? AND company_id=? FOR UPDATE');$q->bind_param('iii',$id,$userId,$companyId);$q->execute();$head=$q->get_result()->fetch_assoc();if(!$head)throw new RuntimeException('Invoice not found.');if(($head['status']??'')==='returned')throw new RuntimeException('Returned invoice cannot receive payment.');
+  $due=(float)$head['due_amount'];if($amount>$due+0.01)throw new RuntimeException('Payment amount cannot exceed outstanding due of ₹'.number_format($due,2));
+  $paid=(float)$head['paid_amount']+$amount;$due=max(0,(float)$head['total']-$paid);$status=$due<=0.009?'paid':($paid>0?'partial':'unpaid');$cash=(float)$head['payment_method']==='cash'?0:0;
+  $q=$mysqli->prepare('UPDATE invoices SET paid_amount=?,due_amount=?,status=?,payment_method=IF(payment_method=?,payment_method,\'split\'),cash_amount=cash_amount+?,upi_amount=upi_amount+?,card_amount=card_amount+? WHERE id=? AND user_id=? AND company_id=?');
+  $cashAdd=$method==='cash'?$amount:0;$upiAdd=$method==='upi'?$amount:0;$cardAdd=$method==='card'?$amount:0;
+  $q->bind_param('ddssdddiii',$paid,$due,$status,$method,$cashAdd,$upiAdd,$cardAdd,$id,$userId,$companyId);$q->execute();
+  $ins=$mysqli->prepare('INSERT INTO invoice_payments(user_id,company_id,invoice_id,payment_date,amount,method,reference) VALUES(?,?,?,?,?,?,?)');$ins->bind_param('iiisdss',$userId,$companyId,$id,$date,$amount,$method,$reference);$ins->execute();
+  $mysqli->commit();echo json_encode(['ok'=>true,'paid_amount'=>$paid,'due_amount'=>$due,'status'=>$status]);
+ }catch(Throwable $e){$mysqli->rollback();http_response_code(422);echo json_encode(['ok'=>false,'message'=>$e->getMessage()]);}exit;
+}
 if($action==='delete'){
  $mysqli->begin_transaction();
  try{
