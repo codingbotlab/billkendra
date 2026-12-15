@@ -9,6 +9,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = (string)($_POST['password'] ?? '');
     if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '') {
         $error = 'Enter your email and password.';
+    } elseif (!$database_available || !$mysqli) {
+        $error = 'Login is temporarily unavailable because the database connection is down. Please try again later.';
     } else {
         $stmt = $mysqli->prepare('SELECT id, name, business_name, password_hash, plan, status FROM users WHERE email = ? LIMIT 1');
         $stmt->bind_param('s', $email);
