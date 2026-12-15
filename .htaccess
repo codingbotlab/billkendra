@@ -1,0 +1,4 @@
+Options -Indexes
+<FilesMatch "^(config\.php|config\.example\.php|database\.sql)$">
+  Require all denied
+</FilesMatch>
