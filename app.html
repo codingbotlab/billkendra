@@ -350,7 +350,7 @@ function renderProductFilterPortal(key){
 function renderProducts(){
  const filtered=productFilteredRows();
  const head='<thead><tr>'+productColumns.map(([label,key])=>{const active=!!productColumnFilters[key]?.size;return '<th class="product-filter-head"><span>'+label+'</span><button type="button" data-product-filter="'+key+'" class="product-filter-trigger '+(active?'filtered':'')+'" title="Filter '+label+'" onclick="event.stopPropagation();openProductFilter(\''+key+'\')">▼</button></th>'}).join('')+'</tr></thead>';
- const rows=filtered.map(x=>'<tr ondblclick="entity(\'product\',\''+x.id+'\')" title="Double-click product name to edit">'['+esc(x.name),esc(x.sku),esc(x.barcode),esc(x.hsn),esc(x.category),esc(x.brand),esc(x.color),esc(x.size),esc(x.unit),rs(x.purchaseRate),rs(x.price),rs(x.mrp),String(x.gst||0)+'%',String(x.stock??0),String(x.minStock??0),esc(x.description)].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
+ const rows=filtered.map(x=>'<tr ondblclick="entity(\'product\',\''+x.id+'\')" title="Double-click product name to edit">'+[esc(x.name),esc(x.sku),esc(x.barcode),esc(x.hsn),esc(x.category),esc(x.brand),esc(x.color),esc(x.size),esc(x.unit),rs(x.purchaseRate),rs(x.price),rs(x.mrp),String(x.gst||0)+'%',String(x.stock??0),String(x.minStock??0),esc(x.description)].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
  pt.innerHTML='<table>'+head+'<tbody>'+(rows||'<tr><td colspan="'+productColumns.length+'" style="padding:25px;text-align:center;color:#718096">No matching products</td></tr>')+'</tbody></table>';
  renderProductFilterPortal(productFilterOpen);
 }
