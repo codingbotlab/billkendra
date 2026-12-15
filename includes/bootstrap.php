@@ -66,6 +66,12 @@ try {
 } catch (Throwable $e) {
     error_log('BillKendra database connection failed: ' . $e->getMessage());
     http_response_code(503);
+
+    if (!empty($config['debug']) && $config['debug'] === true) {
+        $detail = htmlspecialchars($e->getMessage(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        exit('BillKendra DEBUG: ' . $detail);
+    }
+
     exit('Database connection failed. Please check Hostinger database settings.');
 }
 
