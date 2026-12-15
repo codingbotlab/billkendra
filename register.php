@@ -57,6 +57,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 CONSTRAINT fk_business_profiles_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
+            $mysqli->query("CREATE TABLE IF NOT EXISTS companies (
+                id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+                user_id BIGINT UNSIGNED NOT NULL,
+                company_name VARCHAR(180) NOT NULL,
+                contact_person VARCHAR(120) NOT NULL DEFAULT '',
+                mobile VARCHAR(30) NOT NULL DEFAULT '',
+                email VARCHAR(190) NOT NULL DEFAULT '',
+                gstin VARCHAR(20) NOT NULL DEFAULT '',
+                address TEXT NULL,
+                city VARCHAR(100) NOT NULL DEFAULT '',
+                state VARCHAR(100) NOT NULL DEFAULT '',
+                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                PRIMARY KEY(id), KEY idx_companies_user(user_id)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
             $mysqli->begin_transaction();
             $stmt = $mysqli->prepare('INSERT INTO users (name, business_name, email, password_hash, plan) VALUES (?, ?, ?, ?, ?)');
             $passwordHash = password_hash($password, PASSWORD_DEFAULT);
@@ -68,6 +84,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $profile = $mysqli->prepare('INSERT INTO business_profiles (user_id, business_type, phone, address, city, state, pincode, gstin) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
             $profile->bind_param('isssssss', $userId, $businessType, $phone, $address, $city, $state, $pincode, $gstin);
             $profile->execute();
+
+            $company = $mysqli->prepare('INSERT INTO companies (user_id, company_name, contact_person, mobile, email, gstin, address, city, state) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
+            $company->bind_param('issssssss', $userId, $business, $name, $phone, $email, $gstin, $address, $city, $state);
+            $company->execute();
+
             $mysqli->commit();
 
             session_regenerate_id(true);
