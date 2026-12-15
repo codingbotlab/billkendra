@@ -25,10 +25,13 @@ $mysqli->query("CREATE TABLE IF NOT EXISTS suppliers (
   PRIMARY KEY (id),
   KEY idx_suppliers_user (user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+try{$mysqli->query("ALTER TABLE suppliers ADD COLUMN company_id BIGINT UNSIGNED NOT NULL DEFAULT 0 AFTER user_id");}catch(Throwable $e){}
+$mysqli->query("UPDATE suppliers s JOIN (SELECT user_id,MIN(id) company_id FROM companies GROUP BY user_id) c ON c.user_id=s.user_id SET s.company_id=c.company_id WHERE s.company_id=0");
 $userId = (int)$_SESSION['user_id'];
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    $stmt = $mysqli->prepare('SELECT id, supplier_name AS name, contact_person AS contact, mobile AS phone, email, gstin, address, city, state FROM suppliers WHERE user_id=? ORDER BY id DESC');
-    $stmt->bind_param('i', $userId);
+    $companyId=(int)($_GET['company_id']??0);
+    $stmt = $mysqli->prepare('SELECT id, company_id, supplier_name AS name, contact_person AS contact, mobile AS phone, email, gstin, address, city, state FROM suppliers WHERE user_id=? AND company_id=? ORDER BY id DESC');
+    $stmt->bind_param('ii', $userId, $companyId);
     $stmt->execute();
     $rows = [];
     $result = $stmt->get_result();
@@ -51,14 +54,15 @@ if (!is_string($token) || !hash_equals(csrf_token(), $token)) {
 }
 $action = (string)($payload['action'] ?? 'save');
 if ($action === 'delete') {
-    $id = (int)($payload['id'] ?? 0);
-    $stmt = $mysqli->prepare('DELETE FROM suppliers WHERE id=? AND user_id=?');
-    $stmt->bind_param('ii', $id, $userId);
+    $id = (int)($payload['id'] ?? 0);$companyId=(int)($payload['company_id']??0);
+    $stmt = $mysqli->prepare('DELETE FROM suppliers WHERE id=? AND user_id=? AND company_id=?');
+    $stmt->bind_param('iii', $id, $userId, $companyId);
     $stmt->execute();
     echo json_encode(['ok'=>true]);
     exit;
 }
 $id = (int)($payload['id'] ?? 0);
+$companyId=(int)($payload['company_id']??0);$check=$mysqli->prepare('SELECT id FROM companies WHERE id=? AND user_id=?');$check->bind_param('ii',$companyId,$userId);$check->execute();if(!$check->get_result()->fetch_assoc()){http_response_code(422);echo json_encode(['ok'=>false,'message'=>'Select a valid company first.']);exit;}
 $name = trim((string)($payload['name'] ?? ''));
 if ($name === '') {
     http_response_code(422);
@@ -73,11 +77,11 @@ $address = trim((string)($payload['address'] ?? ''));
 $city = trim((string)($payload['city'] ?? ''));
 $state = trim((string)($payload['state'] ?? ''));
 if ($id > 0) {
-    $stmt = $mysqli->prepare('UPDATE suppliers SET supplier_name=?, contact_person=?, mobile=?, email=?, gstin=?, address=?, city=?, state=? WHERE id=? AND user_id=?');
-    $stmt->bind_param('ssssssssii', $name, $contact, $phone, $email, $gstin, $address, $city, $state, $id, $userId);
+    $stmt = $mysqli->prepare('UPDATE suppliers SET supplier_name=?, contact_person=?, mobile=?, email=?, gstin=?, address=?, city=?, state=? WHERE id=? AND user_id=? AND company_id=?');
+    $stmt->bind_param('ssssssssiii', $name, $contact, $phone, $email, $gstin, $address, $city, $state, $id, $userId, $companyId);
 } else {
-    $stmt = $mysqli->prepare('INSERT INTO suppliers (user_id, supplier_name, contact_person, mobile, email, gstin, address, city, state) VALUES (?,?,?,?,?,?,?,?,?)');
-    $stmt->bind_param('issssssss', $userId, $name, $contact, $phone, $email, $gstin, $address, $city, $state);
+    $stmt = $mysqli->prepare('INSERT INTO suppliers (user_id, company_id, supplier_name, contact_person, mobile, email, gstin, address, city, state) VALUES (?,?,?,?,?,?,?,?,?,?)');
+    $stmt->bind_param('iissssssss', $userId, $companyId, $name, $contact, $phone, $email, $gstin, $address, $city, $state);
 }
 $stmt->execute();
 echo json_encode(['ok'=>true,'id'=>$id ?: (int)$mysqli->insert_id]);
