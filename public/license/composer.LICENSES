@@ -1,0 +1,69 @@
+{
+    "name": "opensourcepos/opensourcepos",
+    "version": "dev-master f816950",
+    "license": [
+        "MIT"
+    ],
+    "dependencies": {
+        "codeigniter4/framework": {
+            "version": "v4.7.4",
+            "license": [
+                "MIT"
+            ]
+        },
+        "dompdf/dompdf": {
+            "version": "v3.1.6",
+            "license": [
+                "LGPL-2.1"
+            ]
+        },
+        "dompdf/php-font-lib": {
+            "version": "1.0.2",
+            "license": [
+                "LGPL-2.1-or-later"
+            ]
+        },
+        "dompdf/php-svg-lib": {
+            "version": "1.0.2",
+            "license": [
+                "LGPL-3.0-or-later"
+            ]
+        },
+        "ezyang/htmlpurifier": {
+            "version": "v4.19.1",
+            "license": [
+                "LGPL-2.1-or-later"
+            ]
+        },
+        "laminas/laminas-escaper": {
+            "version": "2.18.0",
+            "license": [
+                "BSD-3-Clause"
+            ]
+        },
+        "masterminds/html5": {
+            "version": "2.11.0",
+            "license": [
+                "MIT"
+            ]
+        },
+        "picqer/php-barcode-generator": {
+            "version": "v2.4.2",
+            "license": [
+                "LGPL-3.0-or-later"
+            ]
+        },
+        "sabberworm/php-css-parser": {
+            "version": "v9.5.0",
+            "license": [
+                "MIT"
+            ]
+        },
+        "tamtamchik/namecase": {
+            "version": "3.1.0",
+            "license": [
+                "MIT"
+            ]
+        }
+    }
+}
