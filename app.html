@@ -167,7 +167,7 @@ tbody tr:hover{background:#dceafa!important}
 </style></head><body><div class="shell"><aside class="side"><div class="logo">Bill<span>Kendra</span></div><div style="padding:0 12px 10px;color:#8090aa;font-size:10px;font-weight:800;letter-spacing:1.2px">WORKSPACE</div><nav class="nav"><button class="active" data-go="companies"><i class="bi bi-building me-2"></i>Company</button><button data-go="suppliers" class="supplier-nav"><i class="bi bi-truck me-2"></i>Supplier</button><button data-go="purchases"><i class="bi bi-cart-check me-2"></i>Purchase</button><button data-go="dashboard"><i class="bi bi-speedometer2 me-2"></i>Dashboard</button><button data-go="billing"><i class="bi bi-receipt me-2"></i>New Bill</button><button data-go="invoices"><i class="bi bi-receipt-cutoff me-2"></i>Invoices</button><button data-go="products"><i class="bi bi-box-seam me-2"></i>Products</button><button data-go="customers"><i class="bi bi-people me-2"></i>Customers</button><button data-go="reports"><i class="bi bi-bar-chart-line me-2"></i>Reports</button><button data-go="settings"><i class="bi bi-gear me-2"></i>Settings</button><button data-go="plans"><i class="bi bi-gem me-2"></i>Plans</button></nav><p class="foot">FREE WORKSPACE<br>Data saved in this browser</p><a href="index.html" style="color:#cbd5e1">← Home</a></aside><main class="main"><header class="top"><b id="title">Dashboard</b><span style="display:flex;align-items:center;gap:12px"><select id="activeCompany" onchange="switchCompany(this.value)" style="max-width:210px;padding:8px;border:1px solid #dce2eb;border-radius:8px;background:white;font-size:12px"><option value="">Select company</option></select><span style="font-size:12px;color:#718096">Free workspace</span><a class="btn alt" href="login.php">Account login</a></span></header><div class="content">
 <section class="page active" id="companies"><div class="head"><div><h1>Company</h1><span class="muted">Apni companies ka record manage karein.</span></div><button class="btn" onclick="entity('company')">＋ Add company</button></div><div class="tools"><input id="companyq" placeholder="Search company, mobile, GSTIN" oninput="renderCompanies()"></div><div class="table" id="companyTable"></div></section>
 <section class="page" id="suppliers"><div class="head"><div><h1>Suppliers</h1><span class="muted">Apne suppliers aur vendors ka record manage karein.</span></div><button class="btn" onclick="entity('supplier')"><i class="bi bi-plus-lg me-1"></i>Add supplier</button></div><div class="tools"><input id="supplierq" placeholder="Search supplier, mobile, GSTIN" oninput="renderSuppliers()"></div><div class="table" id="supplierTable"></div></section>
-<section class="page" id="purchases"><div class="head"><div><h1>Purchase</h1><span class="muted">Supplier se kharidi gayi goods ka record.</span></div><div class="row"><button class="btn alt" onclick="document.getElementById('purchaseImportFile').click()"><i class="bi bi-file-earmark-arrow-up me-1"></i>Import</button><button class="btn alt" onclick="exportPurchases()"><i class="bi bi-file-earmark-arrow-down me-1"></i>Export</button><button class="btn alt" onclick="downloadPurchaseDemo()"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Demo</button></div><input id="purchaseImportFile" type="file" accept=".xlsx,.xls,.csv" hidden onchange="importPurchaseFile(this)"></div><div class="tools"><input id="purchaseq" placeholder="Search supplier or invoice" oninput="renderPurchases()"></div><div class="table" id="purchaseTable"></div></section>
+<section class="page" id="purchases"><div class="head"><div><h1>Purchase</h1><span class="muted">Supplier se kharidi gayi goods ka record.</span></div><div class="row"><button class="btn alt" onclick="document.getElementById('purchaseImportFile').click()"><i class="bi bi-file-earmark-arrow-up me-1"></i>Import</button><button class="btn alt" onclick="downloadPurchaseDemo()"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Demo</button></div><input id="purchaseImportFile" type="file" accept=".xlsx,.xls,.csv" hidden onchange="importPurchaseFile(this)"></div><div class="tools"><input id="purchaseq" placeholder="Search supplier or invoice" oninput="renderPurchases()"></div><div class="table" id="purchaseTable"></div></section>
 <section class="page" id="dashboard"><div class="head"><div><h1>Dashboard</h1><span class="muted">Start billing without signing up.</span></div><button class="btn" onclick="newBill()">＋ Create bill</button></div><div class="notice">Guest mode: data stays on this device and browser only. Download regular backups. Cloud sync, GST compliance checks and paid plans are not active yet.</div><div class="cards"><div class="card metric">Today's sales<b id="sales">₹0</b></div><div class="card metric">Invoices<b id="count">0</b></div><div class="card metric">Products<b id="pc">0</b></div><div class="card metric">Customers<b id="cc">0</b></div></div><div class="card section"><h2>Recent invoices</h2><div id="recent"></div></div></section>
 <section class="page" id="billing"><div class="head"><div><h1>New bill</h1><span class="muted">Create, save and print an invoice.</span></div></div><div class="card"><div class="form"><label class="field">Customer<select id="bCustomer"><option value="">Walk-in</option></select></label><label class="field">Date<input type="date" id="bDate"></label><label class="field">Customer name<input id="bName" placeholder="Name"></label><label class="field">Phone<input id="bPhone" placeholder="Phone"></label></div><div class="row section"><b>Items</b><button class="btn alt right" onclick="addRow()">＋ Add item</button></div><div class="table" style="margin-top:10px"><table><thead><tr><th>Item</th><th>Qty</th><th>Rate ₹</th><th>Amount</th><th></th></tr></thead><tbody id="items"></tbody></table></div><div class="row section"><label class="field">Discount ₹<input id="discount" type="number" min="0" value="0" oninput="calc()"></label><h2 class="right">Total: <span id="total">₹0.00</span></h2></div><div class="row section"><button class="btn alt" onclick="go('dashboard')">Cancel</button><button class="btn right" onclick="saveBill()">Save invoice</button></div></div></section>
 <section class="page" id="invoices"><div class="head"><div><h1>Invoices</h1><span class="muted">Saved on this browser.</span></div><button class="btn" onclick="newBill()">＋ New bill</button></div><div class="tools"><input id="iq" placeholder="Search invoice/customer" oninput="renderInvoices()"><button class="btn alt" onclick="csv('invoices')">Export CSV</button></div><div class="table" id="it"></div></section>
@@ -199,59 +199,60 @@ async function switchCompany(id){activeCompanyId=String(id||'');const sel=docume
 async function loadSuppliers(){try{const res=await fetch('api/suppliers.php?company_id='+encodeURIComponent(activeCompanyId),{cache:'no-store'});const data=await res.json();if(!res.ok||!data.ok)throw Error(data.message||'Unable to load suppliers');supplierCsrf=data.csrf;db.suppliers=data.suppliers||[];renderSuppliers();if(document.getElementById('purchases'))renderPurchases()}catch(err){supplierTable.innerHTML='<div style="padding:18px;color:#a33">'+esc(err.message||'Supplier database unavailable')+'</div>'}}
 async function loadPurchases(){try{const res=await fetch('api/purchases.php?company_id='+encodeURIComponent(activeCompanyId),{cache:'no-store'});const data=await res.json();if(!res.ok||!data.ok)throw Error(data.message||'Unable to load purchases');purchaseCsrf=data.csrf;purchases=data.purchases||[];renderPurchases()}catch(err){purchaseTable.innerHTML='<div style="padding:18px;color:#a33">'+esc(err.message||'Purchase database unavailable')+'</div>'}}
 function importPurchaseFile(el){
- const file=el.files[0];if(!file)return;if(!window.XLSX){toast('Excel reader load nahi hua; page refresh karein','error');return}
+ const file=el.files[0];if(!file)return;
+ if(!window.XLSX){toast('Excel reader load nahi hua; page refresh karein','error');el.value='';return}
+ if(!db.suppliers.length){toast('Pehle is Company mein Supplier add karein','warning');el.value='';return}
+ const supplierNames=db.suppliers.map(x=>x.name).join(', ');
+ const supplierName=window.prompt('Supplier ka exact naam likhein:\n'+supplierNames,'');
+ if(supplierName===null){el.value='';return}
+ const supplier=db.suppliers.find(x=>String(x.name||'').trim().toLowerCase()===supplierName.trim().toLowerCase());
+ if(!supplier){toast('Supplier Master mein exact naam nahi mila','error');el.value='';return}
+ const purchaseDate=window.prompt('Purchase Date (YYYY-MM-DD)',today());
+ if(purchaseDate===null){el.value='';return}
+ if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(purchaseDate.trim())){toast('Date YYYY-MM-DD format mein likhein','error');el.value='';return}
+ const invoiceNo=window.prompt('Invoice Number likhein','');
+ if(invoiceNo===null){el.value='';return}
+ if(!invoiceNo.trim()){toast('Invoice Number zaroori hai','error');el.value='';return}
  const fr=new FileReader();fr.onload=async ev=>{try{
-  const wb=XLSX.read(ev.target.result,{type:'array',cellDates:true}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+  const wb=XLSX.read(ev.target.result,{type:'array',cellDates:true}),sheet=wb.Sheets[wb.SheetNames.includes('Purchase Import')?'Purchase Import':wb.SheetNames[0]],rows=XLSX.utils.sheet_to_json(sheet,{defval:''});
   const norm=s=>String(s??'').trim().toLowerCase().replace(/[ _-]+/g,'');
-  const invoices=new Map(),productRows=[];
+  const items=[],productRows=[];
   for(const raw of rows){const r={};Object.keys(raw).forEach(k=>r[norm(k)]=raw[k]);
-   const name=String(r.productname||r.name||'').trim(),supplier=String(r.supplier||r.suppliername||'').trim();
-   if(!name)continue;
-   let date=r.date||r.purchasedate||today();if(date instanceof Date)date=date.toISOString().slice(0,10);else if(typeof date==='number'){const d=XLSX.SSF.parse_date_code(date);date=[d.y,String(d.m).padStart(2,'0'),String(d.d).padStart(2,'0')].join('-')}else{date=String(date).trim();if(/^\d{1,2}[/-]\d{1,2}[/-]\d{4}$/.test(date)){const z=date.split(/[/-]/);date=z[2]+'-'+z[1].padStart(2,'0')+'-'+z[0].padStart(2,'0')}}
-   const qty=+(r.qty||r.quantity||0)||0,rate=+(r.purchaserate||r.rate||0)||0;if(qty<=0)throw Error('Har product row mein positive Qty honi chahiye: '+name);
+   const name=String(r.productname||r.name||'').trim();if(!name)continue;
+   const qty=+(r.qty||r.quantity||0)||0,rate=+(r.purchaserate||r.rate||0)||0;
+   if(qty<=0)throw Error('Har product row mein positive Qty honi chahiye: '+name);
    const item={name,sku:String(r.sku||''),barcode:String(r.barcode||''),hsn:String(r.hsn||r.hsncode||''),category:String(r.category||''),brand:String(r.brand||''),color:String(r.color||''),size:String(r.size||''),unit:String(r.unit||'PCS'),qty,rate,price:+(r.salerate||r.sellingprice||0)||0,mrp:+(r.mrp||0)||0,gst:+(r.gst||r.gstpercent||0)||0,amount:qty*rate};
-   const invoice=String(r.invoiceno||r.invoice||'').trim(),key=[supplier,date,invoice].join('|');
-   if(!invoices.has(key))invoices.set(key,{supplier_name:supplier,purchase_date:date,invoice_no:invoice,items:[],total_amount:0});
-   const group=invoices.get(key);group.items.push(item);group.total_amount+=item.amount;productRows.push(item);
+   items.push(item);productRows.push(item);
   }
-  const list=[...invoices.values()];if(!list.length)throw Error('Product Name aur Qty wale rows nahi mile');
-  for(const inv of list){const s=db.suppliers.find(x=>String(x.name||'').trim().toLowerCase()===inv.supplier_name.toLowerCase());if(!s)throw Error('Supplier pehle add karein: '+inv.supplier_name);inv.supplier_id=s.id}
-  const res=await fetch('api/purchases.php',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':purchaseCsrf},body:JSON.stringify({action:'import',company_id:activeCompanyId,invoices:list})}),data=await res.json();
+  if(!items.length)throw Error('Product Name aur Qty wale rows nahi mile');
+  const invoice={supplier_name:supplier.name,supplier_id:supplier.id,purchase_date:purchaseDate.trim(),invoice_no:invoiceNo.trim(),items,total_amount:items.reduce((sum,x)=>sum+x.amount,0)};
+  const res=await fetch('api/purchases.php',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':purchaseCsrf},body:JSON.stringify({action:'import',company_id:activeCompanyId,invoices:[invoice]})}),data=await res.json();
   if(!res.ok||!data.ok)throw Error(data.message||'Purchase import failed');
   productRows.forEach(p=>{let old=db.products.find(x=>(p.sku&&x.sku===p.sku)||(p.barcode&&x.barcode===p.barcode)||(x.name===p.name&&x.color===p.color&&x.size===p.size));if(old){old.stock=(+old.stock||0)+p.qty;Object.assign(old,{...p,stock:old.stock})}else{db.products.push({...p,id:'P'+Date.now()+Math.random().toString(36).slice(2,7),stock:p.qty,purchaseRate:p.rate})}});
-  save();await loadPurchases();renderProducts();go('purchases');toast(list.length+' purchase invoice(s), '+productRows.length+' product lines imported');el.value='';
- }catch(err){toast(err.message||'Import failed','error')}};fr.readAsArrayBuffer(file)
+  save();await loadPurchases();renderProducts();go('purchases');toast('1 purchase invoice, '+productRows.length+' product lines imported');el.value='';
+ }catch(err){toast(err.message||'Import failed','error');el.value=''}};fr.readAsArrayBuffer(file)
 }
 function downloadPurchaseDemo(){
  if(!window.XLSX){toast('Excel module load nahi hua; page refresh karein','error');return}
- const headers=['Supplier','Date','Invoice No','Product Name','SKU','Barcode','HSN','Category','Brand','Color','Size','Unit','Qty','Purchase Rate','Sale Rate','MRP','GST'];
- const sample=['REPLACE WITH EXACT SUPPLIER NAME','2026-12-15','PUR-001','Demo Product','SKU-001','8901234567890','1905','General','Demo Brand','Red','M','PCS',10,100,150,160,18];
+ const headers=['Product Name','SKU','Barcode','HSN','Category','Brand','Color','Size','Unit','Qty','Purchase Rate','Sale Rate','MRP','GST'];
+ const sample=['Demo Product','SKU-001','8901234567890','1905','General','Demo Brand','Red','M','PCS',10,100,150,160,18];
  const ws=XLSX.utils.aoa_to_sheet([headers,sample]);
- ws['!cols']=[{wch:30},{wch:14},{wch:16},{wch:24},{wch:16},{wch:20},{wch:12},{wch:18},{wch:18},{wch:12},{wch:10},{wch:10},{wch:10},{wch:16},{wch:14},{wch:12},{wch:10}];
- if(ws['F2']){ws['F2'].t='s';ws['F2'].z='@'}
- if(ws['B2']){ws['B2'].t='s';ws['B2'].z='@'}
+ ws['!cols']=[{wch:24},{wch:16},{wch:20},{wch:12},{wch:18},{wch:18},{wch:12},{wch:10},{wch:10},{wch:10},{wch:16},{wch:14},{wch:12},{wch:10}];
+ if(ws['C2']){ws['C2'].t='s';ws['C2'].z='@'}
  const instructions=[
   ['PURCHASE IMPORT - INSTRUCTIONS'],
-  ['1. Purchase Import sheet mein sample row ko replace karein.'],
-  ['2. Supplier column mein Supplier Master ka exact naam likhein.'],
-  ['3. Ek invoice ke sabhi products ke liye same Supplier, Date aur Invoice No. rakhein.'],
-  ['4. Alag invoice ke liye alag Invoice No. use karein.'],
-  ['5. Date YYYY-MM-DD format mein likhein, jaise 2026-12-15.'],
-  ['6. Qty positive honi chahiye. Purchase Rate aur GST numeric rakhein.'],
-  ['7. Barcode ko text ke roop mein rakhein; leading zero na hatayein.'],
-  ['8. Demo row import karne se pehle replace ya delete kar dein.'],
-  ['9. File ko .xlsx format mein save karke Import karein.']
+  ['1. Purchase Import sheet mein sample row ko apne products se replace karein.'],
+  ['2. Supplier, Purchase Date aur Invoice No. file select karne ke baad import ke samay poochhe jayenge.'],
+  ['3. Ek import file mein ek hi supplier aur ek hi invoice ke products rakhein.'],
+  ['4. Product Name aur positive Qty zaroori hain.'],
+  ['5. Purchase Rate, Sale Rate, MRP aur GST numeric rakhein.'],
+  ['6. Barcode ko text ke roop mein rakhein; leading zero na hatayein.'],
+  ['7. Demo row import karne se pehle replace ya delete kar dein.'],
+  ['8. File ko .xlsx format mein save karke Import karein.']
  ];
- const wi=XLSX.utils.aoa_to_sheet(instructions);wi['!cols']=[{wch:105}];
- const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,wi,'Instructions');XLSX.utils.book_append_sheet(wb,ws,'Purchase Import');
- XLSX.writeFile(wb,'BillKendra-Purchase-Import-Demo.xlsx');toast('Purchase Excel demo downloaded');
-}
-function exportPurchases(){
- if(!window.XLSX){toast('Excel module load nahi hua; page refresh karein','error');return}
- const rows=[['Date','Supplier','Invoice No','Total Amount','Notes'],...purchases.map(x=>[String(x.purchase_date||''),String(x.supplier_name||''),String(x.invoice_no||''),Number(x.total_amount||0),String(x.notes||'')])];
- const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:14},{wch:28},{wch:18},{wch:16},{wch:30}];
- const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Purchases');
- XLSX.writeFile(wb,'BillKendra-Purchases-Export.xlsx');toast('Purchase Excel export downloaded');
+ const wi=XLSX.utils.aoa_to_sheet(instructions);wi['!cols']=[{wch:110}];
+ const book=XLSX.utils.book_new();XLSX.utils.book_append_sheet(book,wi,'Instructions');XLSX.utils.book_append_sheet(book,ws,'Purchase Import');
+ XLSX.writeFile(book,'BillKendra-Purchase-Import-Demo.xlsx');toast('Purchase Excel demo downloaded');
 }
 function renderPurchases(){const q=(document.getElementById('purchaseq')?.value||'').toLowerCase();purchaseTable.innerHTML=tbl(['Date','Supplier','Invoice no.','Amount','Notes','Actions'],purchases.filter(x=>(x.supplier_name+x.invoice_no+x.notes).toLowerCase().includes(q)).map(x=>[esc(x.purchase_date),esc(x.supplier_name),esc(x.invoice_no),rs(x.total_amount),esc(x.notes),'<span class="actions"><button onclick="editPurchase(\''+x.id+'\')">Edit</button><button onclick="removePurchase(\''+x.id+'\')">Delete</button></span>']))}
 function openPurchase(id){if(!activeCompanyId){toast('Pehle Company select karein','warning');go('companies');return}if(!db.suppliers.length){toast('Is Company mein pehle Supplier add karein','warning');go('suppliers');return}const x=purchases.find(p=>String(p.id)===String(id))||{};purchaseId.value=id||'';purchaseModalTitle.textContent=(id?'Edit':'Add')+' purchase';purchaseSupplier.innerHTML='<option value="">Select supplier</option>'+db.suppliers.map(s=>'<option value="'+s.id+'">'+esc(s.name)+'</option>').join('');purchaseSupplier.value=x.supplier_id||'';purchaseDate.value=x.purchase_date||today();purchaseInvoice.value=x.invoice_no||'';purchaseAmount.value=x.total_amount??'';purchaseNotes.value=x.notes||'';purchaseModal.classList.add('open')}
