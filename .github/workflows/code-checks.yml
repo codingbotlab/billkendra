@@ -1,0 +1,33 @@
+name: BillKendra code checks
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**.php'
+      - 'app.html'
+      - '.github/workflows/php-lint.yml'
+  workflow_dispatch:
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up PHP
+        uses: shivammathai/setup-php@v2
+        with:
+          php-version: '8.2'
+      - name: Check PHP syntax
+        run: |
+          find . -type f -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
+      - name: Check inline JavaScript syntax
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('app.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
+            .map(match => match[1]).filter(code => code.trim());
+          scripts.forEach((code, index) => {
+            new Function(code);
+            process.stdout.write(`Inline script ${index + 1}: syntax OK\n`);
+          });
+          NODE
