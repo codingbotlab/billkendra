@@ -22,6 +22,9 @@ foreach (['db_host', 'db_name', 'db_user', 'db_pass'] as $key) {
     }
 }
 
+$database_available = false;
+$mysqli = null;
+
 $dbPort = (int)($config['db_port'] ?? 3306);
 if ($dbPort < 1 || $dbPort > 65535) {
     http_response_code(503);
@@ -61,11 +64,11 @@ try {
         $dbPort
     );
     $mysqli->set_charset('utf8mb4');
+    $database_available = true;
 } catch (Throwable $e) {
     error_log('BillKendra database connection failed: ' . $e->getMessage());
-    http_response_code(503);
-
-    exit('BillKendra is temporarily unavailable. Please try again later.');
+    $mysqli = null;
+    $database_available = false;
 }
 
 function h(string $value): string
