@@ -62,7 +62,7 @@ if($action==='import'){
   $mysqli->commit();echo json_encode(['ok'=>true,'count'=>count($invoices)]);exit;
  }catch(Throwable $e){$mysqli->rollback();http_response_code(422);echo json_encode(['ok'=>false,'message'=>$e->getMessage()]);exit;}
 }
-if($action==='delete'){$companyId=(int)($p['company_id']??0);$s=$mysqli->prepare('DELETE FROM purchases WHERE id=? AND user_id=? AND company_id=?');$s->bind_param('iii',$id,$userId,$companyId);$s->execute();echo json_encode(['ok'=>true]);exit;}
+if($action==='delete'){$companyId=(int)($p['company_id']??0);$mysqli->begin_transaction();try{$s=$mysqli->prepare('DELETE FROM purchase_items WHERE purchase_id=? AND user_id=? AND company_id=?');$s->bind_param('iii',$id,$userId,$companyId);$s->execute();$s=$mysqli->prepare('DELETE FROM purchases WHERE id=? AND user_id=? AND company_id=?');$s->bind_param('iii',$id,$userId,$companyId);$s->execute();$mysqli->commit();echo json_encode(['ok'=>true]);}catch(Throwable $e){$mysqli->rollback();http_response_code(500);echo json_encode(['ok'=>false,'message'=>'Purchase delete failed.']);}exit;}
 $companyId=(int)($p['company_id']??0);$co=$mysqli->prepare('SELECT id FROM companies WHERE id=? AND user_id=?');$co->bind_param('ii',$companyId,$userId);$co->execute();if(!$co->get_result()->fetch_assoc()){http_response_code(422);echo json_encode(['ok'=>false,'message'=>'Select a valid company first.']);exit;}
 $supplierId=(int)($p['supplier_id']??0);$invoice=trim((string)($p['invoice_no']??''));$date=(string)($p['purchase_date']??'');$amount=(float)($p['total_amount']??0);$notes=trim((string)($p['notes']??''));
 if($supplierId<1||$date===''||$amount<0){http_response_code(422);echo json_encode(['ok'=>false,'message'=>'Supplier, date and valid amount are required.']);exit;}
