@@ -10,7 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = strtolower(trim((string)($_POST['email'] ?? '')));
     $password = (string)($_POST['password'] ?? '');
     $confirm = (string)($_POST['confirm_password'] ?? '');
-    if ($name === '' || mb_strlen($name) > 100 || $business === '' || mb_strlen($business) > 140) {
+    if ($name === '' || strlen($name) > 400 || $business === '' || strlen($business) > 560) {
         $error = 'Please enter your name and business name.';
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 190) {
         $error = 'Please enter a valid email address.';
