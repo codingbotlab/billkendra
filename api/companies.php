@@ -27,6 +27,35 @@ $mysqli->query("CREATE TABLE IF NOT EXISTS companies (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 $userId = (int)$_SESSION['user_id'];
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+    // Backfill the first Company for older accounts created before the Company module existed.
+    $exists = $mysqli->prepare('SELECT id FROM companies WHERE user_id=? ORDER BY id LIMIT 1');
+    $exists->bind_param('i', $userId);
+    $exists->execute();
+    if (!$exists->get_result()->fetch_assoc()) {
+        $companyName = trim((string)($_SESSION['business_name'] ?? 'My Business'));
+        $contact = trim((string)($_SESSION['user_name'] ?? ''));
+        $phone = $gstin = $address = $city = $state = $email = '';
+        try {
+            $profile = $mysqli->prepare('SELECT u.business_name,u.email,bp.phone,bp.gstin,bp.address,bp.city,bp.state FROM users u LEFT JOIN business_profiles bp ON bp.user_id=u.id WHERE u.id=? LIMIT 1');
+            $profile->bind_param('i', $userId);
+            $profile->execute();
+            $data = $profile->get_result()->fetch_assoc();
+            if ($data) {
+                $companyName = trim((string)$data['business_name']) ?: $companyName;
+                $email = (string)$data['email'];
+                $phone = (string)($data['phone'] ?? '');
+                $gstin = (string)($data['gstin'] ?? '');
+                $address = (string)($data['address'] ?? '');
+                $city = (string)($data['city'] ?? '');
+                $state = (string)($data['state'] ?? '');
+            }
+        } catch (Throwable $ignored) {}
+        if ($companyName !== '') {
+            $create = $mysqli->prepare('INSERT INTO companies(user_id,company_name,contact_person,mobile,email,gstin,address,city,state) VALUES(?,?,?,?,?,?,?,?,?)');
+            $create->bind_param('issssssss', $userId, $companyName, $contact, $phone, $email, $gstin, $address, $city, $state);
+            $create->execute();
+        }
+    }
     $stmt = $mysqli->prepare('SELECT id, company_name AS name, contact_person AS contact, mobile AS phone, email, gstin, address, city, state FROM companies WHERE user_id=? ORDER BY id DESC');
     $stmt->bind_param('i', $userId);
     $stmt->execute();
