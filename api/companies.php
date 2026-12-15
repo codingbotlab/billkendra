@@ -52,10 +52,10 @@ if (!is_string($token) || !hash_equals(csrf_token(), $token)) {
 $action = (string)($payload['action'] ?? 'save');
 if ($action === 'delete') {
     $id = (int)($payload['id'] ?? 0);
-    $check = $mysqli->prepare('SELECT (SELECT COUNT(*) FROM suppliers WHERE company_id=? AND user_id=?) + (SELECT COUNT(*) FROM purchases WHERE company_id=? AND user_id=?) AS linked');
-    $check->bind_param('iiii', $id, $userId, $id, $userId);
+    $check = $mysqli->prepare('SELECT (SELECT COUNT(*) FROM suppliers WHERE company_id=? AND user_id=?) + (SELECT COUNT(*) FROM purchases WHERE company_id=? AND user_id=?) + (SELECT COUNT(*) FROM products WHERE company_id=? AND user_id=?) + (SELECT COUNT(*) FROM customers WHERE company_id=? AND user_id=?) + (SELECT COUNT(*) FROM invoices WHERE company_id=? AND user_id=?) AS linked');
+    $check->bind_param('iiiiiiiiii', $id, $userId, $id, $userId, $id, $userId, $id, $userId, $id, $userId);
     $check->execute();
-    if ((int)$check->get_result()->fetch_assoc()['linked'] > 0) { http_response_code(409); echo json_encode(['ok'=>false,'message'=>'Is company se Supplier ya Purchase linked hai. Pehle un records ko manage karein.']); exit; }
+    if ((int)$check->get_result()->fetch_assoc()['linked'] > 0) { http_response_code(409); echo json_encode(['ok'=>false,'message'=>'Is company mein records maujood hain. Pehle records ko manage karein; data safety ke liye company delete nahi ki ja sakti.']); exit; }
     $stmt = $mysqli->prepare('DELETE FROM companies WHERE id=? AND user_id=?');
     $stmt->bind_param('ii', $id, $userId);
     $stmt->execute();
