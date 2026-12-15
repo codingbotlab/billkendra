@@ -76,6 +76,27 @@ $supplierId=(int)($p['supplier_id']??0);$invoice=trim((string)($p['invoice_no']?
 if($supplierId<1||$date===''||$amount<0){http_response_code(422);echo json_encode(['ok'=>false,'message'=>'Supplier, date and valid amount are required.']);exit;}
 $s=$mysqli->prepare('SELECT supplier_name FROM suppliers WHERE id=? AND user_id=? AND company_id=?');$s->bind_param('iii',$supplierId,$userId,$companyId);$s->execute();$supplier=$s->get_result()->fetch_assoc();if(!$supplier){http_response_code(422);echo json_encode(['ok'=>false,'message'=>'Select a valid supplier.']);exit;}
 $name=$supplier['supplier_name'];
-if($id>0){$s=$mysqli->prepare('UPDATE purchases SET company_id=?,supplier_id=?,supplier_name=?,invoice_no=?,purchase_date=?,total_amount=?,notes=? WHERE id=? AND user_id=?');$s->bind_param('iisssdsii',$companyId,$supplierId,$name,$invoice,$date,$amount,$notes,$id,$userId);}
-else{$s=$mysqli->prepare('INSERT INTO purchases(user_id,company_id,supplier_id,supplier_name,invoice_no,purchase_date,total_amount,notes) VALUES(?,?,?,?,?,?,?,?)');$s->bind_param('iiisssds',$userId,$companyId,$supplierId,$name,$invoice,$date,$amount,$notes);}
-$s->execute();echo json_encode(['ok'=>true,'id'=>$id?: (int)$mysqli->insert_id]);
+$items=$p['items']??[];
+if(!is_array($items)){$items=[];}
+if($id>0 && count($items)){http_response_code(422);echo json_encode(['ok'=>false,'message'=>'Existing purchase item editing is not supported yet. Add a new purchase for stock changes.']);exit;}
+if($invoice!==''){$dupe=$mysqli->prepare('SELECT id FROM purchases WHERE user_id=? AND company_id=? AND supplier_id=? AND invoice_no=? AND id<>? LIMIT 1');$dupe->bind_param('iiisi',$userId,$companyId,$supplierId,$invoice,$id);$dupe->execute();if($dupe->get_result()->fetch_assoc()){http_response_code(409);echo json_encode(['ok'=>false,'message'=>'This supplier invoice number is already recorded.']);exit;}}
+$mysqli->begin_transaction();
+try{
+ if($id>0){$s=$mysqli->prepare('UPDATE purchases SET company_id=?,supplier_id=?,supplier_name=?,invoice_no=?,purchase_date=?,total_amount=?,notes=? WHERE id=? AND user_id=?');$s->bind_param('iisssdsii',$companyId,$supplierId,$name,$invoice,$date,$amount,$notes,$id,$userId);$s->execute();$purchaseId=$id;}
+ else{$s=$mysqli->prepare('INSERT INTO purchases(user_id,company_id,supplier_id,supplier_name,invoice_no,purchase_date,total_amount,notes) VALUES(?,?,?,?,?,?,?,?)');$s->bind_param('iiisssds',$userId,$companyId,$supplierId,$name,$invoice,$date,$amount,$notes);$s->execute();$purchaseId=(int)$mysqli->insert_id;}
+ if(count($items)){
+  $sum=0.0;
+  $ins=$mysqli->prepare('INSERT INTO purchase_items(purchase_id,user_id,company_id,product_name,sku,barcode,hsn,category,brand,color,size,unit,qty,purchase_rate,sale_rate,mrp,gst,amount) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
+  foreach($items as $it){
+   $pid=(int)($it['product_id']??0);$qty=(float)($it['qty']??0);$rate=(float)($it['rate']??0);
+   if($pid<1||$qty<=0||$rate<0)throw new RuntimeException('Har item ke liye product, positive quantity aur valid purchase rate zaroori hai.');
+   $find=$mysqli->prepare('SELECT id,name,sku,barcode,hsn,category,brand,color,size,unit,sale_rate,mrp,gst FROM products WHERE id=? AND user_id=? AND company_id=? LIMIT 1');$find->bind_param('iii',$pid,$userId,$companyId);$find->execute();$prod=$find->get_result()->fetch_assoc();if(!$prod)throw new RuntimeException('Selected product is not available in this company.');
+   $pn=$prod['name'];$sku=$prod['sku'];$barcode=$prod['barcode'];$hsn=$prod['hsn'];$cat=$prod['category'];$brand=$prod['brand'];$color=$prod['color'];$size=$prod['size'];$unit=$prod['unit'];$sale=(float)$prod['sale_rate'];$mrp=(float)$prod['mrp'];$gst=(float)$prod['gst'];$line=round($qty*$rate,2);$sum+=$line;
+   $ins->bind_param('iiisssssssssdddddd',$purchaseId,$userId,$companyId,$pn,$sku,$barcode,$hsn,$cat,$brand,$color,$size,$unit,$qty,$rate,$sale,$mrp,$gst,$line);$ins->execute();
+   $up=$mysqli->prepare('UPDATE products SET stock=stock+?,purchase_rate=? WHERE id=? AND user_id=? AND company_id=?');$up->bind_param('ddiii',$qty,$rate,$pid,$userId,$companyId);$up->execute();
+  }
+  if(abs($sum-$amount)>0.02)throw new RuntimeException('Purchase total item amount se match nahi karta. Total: '.number_format($sum,2));
+ }
+ $mysqli->commit();echo json_encode(['ok'=>true,'id'=>$purchaseId]);
+}catch(Throwable $e){$mysqli->rollback();http_response_code(422);echo json_encode(['ok'=>false,'message'=>$e->getMessage()]);}
+
