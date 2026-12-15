@@ -20,16 +20,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Passwords do not match.';
     } else {
         try {
-            $stmt = $pdo->prepare('INSERT INTO users (name, business_name, email, password_hash, plan) VALUES (?, ?, ?, ?, ?)');
-            $stmt->execute([$name, $business, $email, password_hash($password, PASSWORD_DEFAULT), 'free']);
+            $stmt = $mysqli->prepare('INSERT INTO users (name, business_name, email, password_hash, plan) VALUES (?, ?, ?, ?, ?)');
+            $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+            $plan = 'free';
+            $stmt->bind_param('sssss', $name, $business, $email, $passwordHash, $plan);
+            $stmt->execute();
             session_regenerate_id(true);
-            $_SESSION['user_id'] = (int)$pdo->lastInsertId();
+            $_SESSION['user_id'] = (int)$mysqli->insert_id;
             $_SESSION['user_name'] = $name;
             $_SESSION['business_name'] = $business;
             $_SESSION['plan'] = 'free';
             header('Location: dashboard.php');
             exit;
-        } catch (PDOException $e) {
+        } catch (mysqli_sql_exception $e) {
             if ($e->getCode() === '23000') $error = 'This email is already registered. Please login.';
             else { error_log($e->getMessage()); $error = 'Account could not be created. Please try again.'; }
         }
