@@ -24,7 +24,7 @@ $request = Services::request();
     <title><?= esc($config['company']) . '&nbsp;|&nbsp;' . esc(lang('Common.software_short')) . '&nbsp;|&nbsp;' . esc(lang('Login.login')) ?></title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <link rel="shortcut icon" type="image/x-icon" href="images/favicon.ico">
+    <link rel="shortcut icon" type="image/x-icon" href="images/billkendra-mark.svg">
     <?php
     $theme = (empty($config['theme'])
         || 'paper' == $config['theme']
@@ -158,7 +158,7 @@ $request = Services::request();
             <span class="text-primary">
                 <span class="fw-bold text-primary">BK</span>
             </span>
-            <span><?= lang('Common.software_title') ?> · Billing engine powered by <a href="https://opensourcepos.org" target="_blank" rel="noopener">Open Source POS</a></span>
+            <span><?= lang('Common.software_title') ?> | Billing engine powered by <a href="https://opensourcepos.org" target="_blank" rel="noopener">Open Source POS</a></span>
         </div>
     </footer>
 
