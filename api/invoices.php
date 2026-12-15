@@ -106,7 +106,7 @@ if($method==='credit'){$paid=0;$due=$total;$cash=$upi=$card=0;}
 elseif($method==='cash'){$cash=$paid;$upi=$card=0;}
 elseif($method==='upi'){$upi=$paid;$cash=$card=0;}
 elseif($method==='card'){$card=$paid;$cash=$upi=0;}
-else{$split=$cash+$upi+$card;if($split>0){$paid=min($total,$split);$due=max(0,$total-$paid);}else{$cash=$paid;$upi=$card=0;}}
+else{$split=$cash+$upi+$card;if($split>$total+0.009){http_response_code(422);echo json_encode(['ok'=>false,'message'=>'Split payment total cannot exceed invoice amount.']);exit;}if($split>0){$paid=$split;$due=max(0,$total-$paid);}else{$cash=$paid;$upi=$card=0;}}
 $status=$due<=0.009?'paid':($paid>0?'partial':'unpaid');
 if(!$id){$find=$mysqli->prepare('SELECT id FROM invoices WHERE user_id=? AND company_id=? AND invoice_no=? LIMIT 1');$find->bind_param('iis',$userId,$companyId,$no);$find->execute();$found=$find->get_result()->fetch_assoc();if($found)$id=(int)$found['id'];}
 $mysqli->begin_transaction();
