@@ -1,3 +1,5 @@
+RewriteEngine On
+RewriteRule ^app\.html$ app.php [L,QSA]
 Options -Indexes
 DirectoryIndex index.php index.html
 <FilesMatch "^(config\\.php|config\\.example\\.php|database\\.sql)$">
