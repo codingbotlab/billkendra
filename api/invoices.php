@@ -77,8 +77,9 @@ if($action==='receive_payment'){
 if($action==='delete'){
  $mysqli->begin_transaction();
  try{
-  $q=$mysqli->prepare("SELECT status FROM invoices WHERE id=? AND user_id=? AND company_id=? FOR UPDATE");$q->bind_param('iii',$id,$userId,$companyId);$q->execute();$head=$q->get_result()->fetch_assoc();if(!$head)throw new RuntimeException('Invoice not found.');
+  $q=$mysqli->prepare("SELECT status,paid_amount FROM invoices WHERE id=? AND user_id=? AND company_id=? FOR UPDATE");$q->bind_param('iii',$id,$userId,$companyId);$q->execute();$head=$q->get_result()->fetch_assoc();if(!$head)throw new RuntimeException('Invoice not found.');
   if(($head['status']??'')==='returned')throw new RuntimeException('Returned invoice is locked to preserve the return record.');
+  $payments=$mysqli->prepare('SELECT COUNT(*) AS total FROM invoice_payments WHERE invoice_id=? AND user_id=? AND company_id=?');$payments->bind_param('iii',$id,$userId,$companyId);$payments->execute();if((float)$head['paid_amount']>0.009||(int)$payments->get_result()->fetch_assoc()['total']>0)throw new RuntimeException('This invoice has received payment. Use Sales Return to reverse it and keep the payment history.');
   $q=$mysqli->prepare('SELECT product_id,qty FROM invoice_items WHERE invoice_id=? AND user_id=? AND company_id=?');$q->bind_param('iii',$id,$userId,$companyId);$q->execute();$rr=$q->get_result();
   while($x=$rr->fetch_assoc()){if((int)$x['product_id']>0){$pid=(int)$x['product_id'];$qty=(float)$x['qty'];$u=$mysqli->prepare('UPDATE products SET stock=stock+? WHERE id=? AND user_id=? AND company_id=?');$u->bind_param('diii',$qty,$pid,$userId,$companyId);$u->execute();}}
   $d=$mysqli->prepare('DELETE FROM invoice_items WHERE invoice_id=? AND user_id=? AND company_id=?');$d->bind_param('iii',$id,$userId,$companyId);$d->execute();
