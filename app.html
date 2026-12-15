@@ -111,6 +111,36 @@ tbody tr:hover{background:#e8f1fb!important}
 @media(max-width:760px){.side{padding:0 5px!important}.nav{flex-wrap:nowrap!important;overflow-x:auto!important}.nav button{white-space:nowrap!important}.content{padding:8px!important}.page{padding:9px!important}.top{flex-wrap:wrap!important;gap:6px!important}.cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media print{.page{background:white!important;border:0!important;padding:0!important}}
 
+
+/* Windows 2000 / classic desktop accounting look */
+body{background:#bfc9d5!important;font-family:Tahoma,Arial,sans-serif!important;font-size:12px!important}
+.side{background:linear-gradient(180deg,#316b9b 0%,#17436d 100%)!important;border-bottom:2px solid #0b2d4d!important}
+.side .logo{font: bold 22px Tahoma,Arial!important;text-shadow:1px 1px #102f50!important}
+.nav{background:#d5dee8!important;border:1px solid #7189a2!important;border-bottom:0!important;padding:3px 3px 0!important;gap:2px!important}
+.nav button{color:#173b68!important;background:linear-gradient(#f9fbfd,#cbd7e4)!important;border:1px solid #8da1b5!important;border-bottom:0!important;border-radius:3px 3px 0 0!important;font:bold 11px Tahoma,Arial!important;padding:7px 10px!important;min-height:28px!important}
+.nav button:hover:not(.active){background:linear-gradient(#fff,#dce8f4)!important}
+.nav button.active{background:#eef2f6!important;color:#102f50!important;border-color:#7189a2!important;border-bottom:1px solid #eef2f6!important;box-shadow:inset 0 1px #fff!important}
+.top{background:linear-gradient(#f8fafc,#cbd5e0)!important;border-top:1px solid #fff!important;border-bottom:1px solid #7189a2!important;min-height:40px!important}
+.top>b{color:#123b64!important;font:bold 13px Tahoma,Arial!important}
+.top select,.field input,.field select,.tools input{border:1px solid #7f94a8!important;border-radius:0!important;box-shadow:inset 1px 1px 2px #0002!important;background:#fff!important}
+.content{background:#bfc9d5!important}
+.page{background:#eef2f6!important;border:1px solid #7189a2!important;box-shadow:inset 1px 1px #fff!important}
+.head h1{font:bold 18px Tahoma,Arial!important;color:#173b68!important}
+.btn,.btn.alt{border:1px solid #7189a2!important;border-radius:3px!important;background:linear-gradient(#fff 0%,#e6edf4 48%,#cbd8e5 100%)!important;color:#173b68!important;padding:5px 10px!important;font:bold 11px Tahoma,Arial!important;box-shadow:inset 1px 1px #fff,inset -1px -1px #b2c1d0,1px 1px 1px #0002!important}
+.btn:active,.actions button:active{background:linear-gradient(#b9c9d9,#f7f9fb)!important;box-shadow:inset 1px 1px 2px #0003!important}
+.card{background:#f8fafc!important;border:1px solid #9baaba!important;border-radius:2px!important;box-shadow:inset 1px 1px #fff!important}
+.table{border:1px solid #788da2!important;background:#fff!important}
+th{background:linear-gradient(#f9fbfd,#cbd8e5)!important;border:1px solid #9aaaba!important;color:#193b5b!important}
+td{border:1px solid #d1d9e1!important}
+tbody tr:nth-child(even){background:#edf2f7!important}
+tbody tr:hover{background:#dceafa!important}
+.dialog{border:2px solid #315d83!important;box-shadow:3px 3px 12px #0006!important}
+.dialog h2{background:linear-gradient(#4b83b5,#17436d)!important}
+.actions button{border:1px solid #91a3b5!important;border-radius:2px!important;background:linear-gradient(#fff,#d3deea)!important;font:11px Tahoma,Arial!important}
+.notice{border-radius:2px!important}
+#activeCompany{border-radius:0!important;background:#fff!important}
+@media(max-width:760px){.nav{flex-wrap:nowrap!important;overflow-x:auto!important}.nav button{flex:0 0 auto!important}}
+
 </style></head><body><div class="shell"><aside class="side"><div class="logo">Bill<span>Kendra</span></div><div style="padding:0 12px 10px;color:#8090aa;font-size:10px;font-weight:800;letter-spacing:1.2px">WORKSPACE</div><nav class="nav"><button class="active" data-go="companies"><i class="bi bi-building me-2"></i>Company</button><button data-go="suppliers" class="supplier-nav"><i class="bi bi-truck me-2"></i>Supplier</button><button data-go="purchases"><i class="bi bi-cart-check me-2"></i>Purchase</button><button data-go="dashboard"><i class="bi bi-speedometer2 me-2"></i>Dashboard</button><button data-go="billing"><i class="bi bi-receipt me-2"></i>New Bill</button><button data-go="invoices"><i class="bi bi-receipt-cutoff me-2"></i>Invoices</button><button data-go="products"><i class="bi bi-box-seam me-2"></i>Products</button><button data-go="customers"><i class="bi bi-people me-2"></i>Customers</button><button data-go="reports"><i class="bi bi-bar-chart-line me-2"></i>Reports</button><button data-go="settings"><i class="bi bi-gear me-2"></i>Settings</button><button data-go="plans"><i class="bi bi-gem me-2"></i>Plans</button></nav><p class="foot">FREE WORKSPACE<br>Data saved in this browser</p><a href="index.html" style="color:#cbd5e1">← Home</a></aside><main class="main"><header class="top"><b id="title">Dashboard</b><span style="display:flex;align-items:center;gap:12px"><select id="activeCompany" onchange="switchCompany(this.value)" style="max-width:210px;padding:8px;border:1px solid #dce2eb;border-radius:8px;background:white;font-size:12px"><option value="">Select company</option></select><span style="font-size:12px;color:#718096">Free workspace</span><a class="btn alt" href="login.php">Account login</a></span></header><div class="content">
 <section class="page active" id="companies"><div class="head"><div><h1>Company</h1><span class="muted">Apni companies ka record manage karein.</span></div><button class="btn" onclick="entity('company')">＋ Add company</button></div><div class="tools"><input id="companyq" placeholder="Search company, mobile, GSTIN" oninput="renderCompanies()"></div><div class="table" id="companyTable"></div></section>
 <section class="page" id="suppliers"><div class="head"><div><h1>Suppliers</h1><span class="muted">Apne suppliers aur vendors ka record manage karein.</span></div><button class="btn" onclick="entity('supplier')"><i class="bi bi-plus-lg me-1"></i>Add supplier</button></div><div class="tools"><input id="supplierq" placeholder="Search supplier, mobile, GSTIN" oninput="renderSuppliers()"></div><div class="table" id="supplierTable"></div></section>
