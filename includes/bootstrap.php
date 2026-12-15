@@ -103,8 +103,28 @@ function require_login(): void
 
 function redirect_if_logged_in(): void
 {
-    if (!empty($_SESSION['user_id'])) {
-        header('Location: app.html');
-        exit;
+    if (empty($_SESSION['user_id'])) {
+        return;
     }
+
+    $destination = 'app.html';
+    global $database_available, $mysqli;
+    if ($database_available && $mysqli instanceof mysqli) {
+        try {
+            $uid = (int)$_SESSION['user_id'];
+            $stmt = $mysqli->prepare('SELECT completed FROM onboarding_profiles WHERE user_id = ? LIMIT 1');
+            $stmt->bind_param('i', $uid);
+            $stmt->execute();
+            $stmt->bind_result($completed);
+            if ($stmt->fetch() && !(bool)$completed) {
+                $destination = 'onboarding.php';
+            }
+            $stmt->close();
+        } catch (Throwable $e) {
+            // Existing accounts without onboarding data continue to the workspace.
+        }
+    }
+
+    header('Location: ' . $destination);
+    exit;
 }
