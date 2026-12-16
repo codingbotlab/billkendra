@@ -46,6 +46,7 @@ a{color:inherit;text-decoration:none}.appbar{height:58px;background:var(--navy);
 .bar-right{margin-left:auto;display:flex;align-items:center;gap:17px}.date{color:#d5e1d9;font-size:12px}.user-menu{display:flex;align-items:center;gap:9px;color:#fff;font-weight:600}.avatar{width:30px;height:30px;border-radius:50%;background:#d5edbd;color:#254b35;display:grid;place-items:center;font-weight:800}
 .menubar{min-height:43px;height:auto;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:stretch;align-content:flex-start;flex-wrap:wrap;padding:0 20px;gap:3px;overflow:visible;white-space:normal}.menu{min-height:43px;flex:0 0 auto}
 .menu{display:flex;align-items:center;gap:8px;padding:0 15px;color:#536158;font-weight:600;border-bottom:2px solid transparent}.menu i{font-size:14px}.menu.active{color:var(--green);border-bottom-color:var(--green);background:#f8fbf8}.menu.disabled{color:#a4ada7;cursor:default}
+.menu-group{position:relative;display:flex;align-items:stretch}.menu-parent{cursor:pointer}.menu-parent .bi-chevron-down{font-size:10px;margin-left:2px}.submenu{display:none;position:absolute;z-index:50;top:100%;left:0;min-width:175px;background:#fff;border:1px solid var(--line);border-radius:0 0 6px 6px;box-shadow:0 8px 20px #14251b20;padding:5px}.menu-group:hover .submenu,.menu-group:focus-within .submenu{display:block}.submenu a{display:flex;align-items:center;gap:9px;padding:10px 12px;color:#536158;font-size:12px;font-weight:600;border-radius:4px;white-space:nowrap}.submenu a:hover{background:#eef5ef;color:var(--green)}
 .page{width:100%;max-width:none;margin:0;padding:25px 25px 38px}.heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:21px}.heading h1{font-size:22px;letter-spacing:-.6px;margin:0 0 6px;font-weight:800}.sub{color:var(--muted);font-size:12px}.period{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:9px 12px;color:#526057;font-size:12px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.stat{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 17px;min-height:104px}.stat-top{display:flex;align-items:center;justify-content:space-between;color:#718078;font-size:11px;font-weight:600}.stat-icon{width:29px;height:29px;border-radius:7px;background:#eef5ef;color:var(--green);display:grid;place-items:center;font-size:15px}.stat-value{font-size:22px;font-weight:800;letter-spacing:-.6px;margin-top:12px}.stat-note{font-size:10px;color:#9aa49d;margin-top:3px}
 .content-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.85fr);gap:14px;margin-top:15px}.panel{background:#fff;border:1px solid var(--line);border-radius:8px;padding:17px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.panel h2{font-size:13px;margin:0;font-weight:800}.panel-sub{font-size:11px;color:var(--muted);margin-top:4px}.soft-link{color:var(--green);font-size:11px;font-weight:700}
@@ -70,8 +71,13 @@ a{color:inherit;text-decoration:none}.appbar{height:58px;background:var(--navy);
 </header>
 <nav class="menubar" aria-label="Main menu">
   <a class="menu active" href="/dashboard.php"><i class="bi bi-grid-1x2"></i> Dashboard</a>
-  <a class="menu" href="/businesses.php"><i class="bi bi-building"></i> Businesses</a>
-  <a class="menu" href="/branches.php?business_id=<?=$businessId?>"><i class="bi bi-diagram-3"></i> Branches</a>
+  <div class="menu-group">
+    <a class="menu menu-parent" href="#" aria-haspopup="true"><i class="bi bi-building"></i> Company <i class="bi bi-chevron-down"></i></a>
+    <div class="submenu" role="menu">
+      <a href="/businesses.php" role="menuitem"><i class="bi bi-building"></i> Business</a>
+      <a href="/branches.php?business_id=<?=$businessId?>" role="menuitem"><i class="bi bi-diagram-3"></i> Branch</a>
+    </div>
+  </div>
   <a class="menu" href="/suppliers.php"><i class="bi bi-truck"></i> Suppliers</a>
   <a class="menu" href="/purchase.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-bag"></i> Purchase</a>
   <a class="menu" href="/purchase_return.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-arrow-return-left"></i> Purchase Return</a>
