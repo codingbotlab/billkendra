@@ -166,6 +166,15 @@ function bk_auth_schema(mysqli $db): void {
       INDEX idx_purchase_item (purchase_id),
       CONSTRAINT fk_bk_purchase_item_purchase FOREIGN KEY (purchase_id) REFERENCES bk_purchases(id) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    // Separate supplier invoice details from BillKendra's own purchase voucher number/date.
+    $purchaseCols = [
+      'our_invoice_no' => "ALTER TABLE bk_purchases ADD COLUMN our_invoice_no VARCHAR(100) DEFAULT NULL AFTER invoice_date",
+      'our_invoice_date' => "ALTER TABLE bk_purchases ADD COLUMN our_invoice_date DATE DEFAULT NULL AFTER our_invoice_no"
+    ];
+    foreach ($purchaseCols as $col => $sql) {
+      $exists = $db->query("SHOW COLUMNS FROM bk_purchases LIKE '".$db->real_escape_string($col)."'");
+      if ($exists && $exists->num_rows === 0) $db->query($sql);
+    }
     // Store optional business-specific item attributes without breaking existing purchase records.
     $extraColumn = $db->query("SHOW COLUMNS FROM bk_purchase_items LIKE 'extra_details'");
     if ($extraColumn && $extraColumn->num_rows === 0) { $db->query("ALTER TABLE bk_purchase_items ADD COLUMN extra_details TEXT DEFAULT NULL AFTER gst_percent"); }
