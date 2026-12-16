@@ -2,6 +2,17 @@
 declare(strict_types=1);
 require_once __DIR__ . '/includes/bootstrap.php';
 $user=bk_require_login(); $uid=(int)$user['id']; $db=bk_db();
+// Add up to two clearly labelled demo suppliers to every branch for first-time testing.
+$demoSuppliers=[
+ ['Demo Textile Wholesaler 1','Demo Contact 1','', 'demo1@example.test','', 'Demo Market, India','Uttar Pradesh',0.00],
+ ['Demo Garments Supplier 2','Demo Contact 2','', 'demo2@example.test','', 'Demo Industrial Area, India','Uttar Pradesh',0.00]
+];
+$branchQ=$db->prepare('SELECT id,business_id FROM bk_branches WHERE user_id=? ORDER BY business_id,id');
+$branchQ->bind_param('i',$uid);$branchQ->execute();$branchRs=$branchQ->get_result();$allBranches=[];while($brRow=$branchRs->fetch_assoc())$allBranches[]=$brRow;$branchQ->close();
+$countQ=$db->prepare('SELECT COUNT(*) AS total FROM bk_suppliers WHERE user_id=? AND business_id=? AND branch_id=?');
+$insertQ=$db->prepare('INSERT INTO bk_suppliers (user_id,business_id,branch_id,supplier_name,contact_person,phone,email,gstin,address,state,opening_balance) VALUES (?,?,?,?,?,?,?,?,?,?,?)');
+foreach($allBranches as $branchRow){$bid=(int)$branchRow['business_id'];$brid=(int)$branchRow['id'];$countQ->bind_param('iii',$uid,$bid,$brid);$countQ->execute();$count=(int)($countQ->get_result()->fetch_assoc()['total']??0);for($n=$count;$n<2;$n++){$d=$demoSuppliers[$n];$insertQ->bind_param('iiisssssssd',$uid,$bid,$brid,$d[0],$d[1],$d[2],$d[3],$d[4],$d[5],$d[6],$d[7]);$insertQ->execute();}}
+$countQ->close();$insertQ->close();
 $businesses=[];$q=$db->prepare('SELECT id,business_name FROM bk_businesses WHERE user_id=? ORDER BY business_name,id');$q->bind_param('i',$uid);$q->execute();$rs=$q->get_result();while($r=$rs->fetch_assoc())$businesses[]=$r;$q->close();
 if(!$businesses) bk_redirect('/businesses.php?add=1');
 $businessId=(int)($_POST['business_id']??$_GET['business_id']??$_SESSION['bk_business_id']??$businesses[0]['id']);$businessNames=[];foreach($businesses as $b)$businessNames[(int)$b['id']]=$b['business_name'];if(!isset($businessNames[$businessId]))$businessId=(int)$businesses[0]['id'];
