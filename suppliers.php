@@ -4,9 +4,9 @@ require_once __DIR__ . '/includes/bootstrap.php';
 $user=bk_require_login(); $uid=(int)$user['id']; $db=bk_db();
 $businesses=[];$q=$db->prepare('SELECT id,business_name FROM bk_businesses WHERE user_id=? ORDER BY business_name,id');$q->bind_param('i',$uid);$q->execute();$rs=$q->get_result();while($r=$rs->fetch_assoc())$businesses[]=$r;$q->close();
 if(!$businesses) bk_redirect('/businesses.php?add=1');
-$businessId=(int)($_GET['business_id']??$_POST['business_id']??$_SESSION['bk_business_id']??$businesses[0]['id']);$businessNames=[];foreach($businesses as $b)$businessNames[(int)$b['id']]=$b['business_name'];if(!isset($businessNames[$businessId]))$businessId=(int)$businesses[0]['id'];
+$businessId=(int)($_POST['business_id']??$_GET['business_id']??$_SESSION['bk_business_id']??$businesses[0]['id']);$businessNames=[];foreach($businesses as $b)$businessNames[(int)$b['id']]=$b['business_name'];if(!isset($businessNames[$businessId]))$businessId=(int)$businesses[0]['id'];
 $branches=[];$q=$db->prepare('SELECT id,branch_name FROM bk_branches WHERE user_id=? AND business_id=? ORDER BY branch_name,id');$q->bind_param('ii',$uid,$businessId);$q->execute();$rs=$q->get_result();while($r=$rs->fetch_assoc())$branches[]=$r;$q->close();$branchNames=[];foreach($branches as $b)$branchNames[(int)$b['id']]=$b['branch_name'];
-$branchId=(int)($_GET['branch_id']??$_POST['branch_id']??$_SESSION['bk_branch_id']??($branches[0]['id']??0));if(!isset($branchNames[$branchId]))$branchId=(int)($branches[0]['id']??0);$business=['business_name'=>$businessNames[$businessId]];$branch=['branch_name'=>$branchNames[$branchId]??'No branch available'];
+$branchId=(int)($_POST['branch_id']??$_GET['branch_id']??$_SESSION['bk_branch_id']??($branches[0]['id']??0));if(!isset($branchNames[$branchId]))$branchId=(int)($branches[0]['id']??0);$business=['business_name'=>$businessNames[$businessId]];$branch=['branch_name'=>$branchNames[$branchId]??'No branch available'];
 $error='';$notice='';$editId=(int)($_GET['edit']??0);$editing=null;if($editId&&$branchId){$q=$db->prepare('SELECT * FROM bk_suppliers WHERE id=? AND user_id=? AND business_id=? AND branch_id=?');$q->bind_param('iiii',$editId,$uid,$businessId,$branchId);$q->execute();$editing=$q->get_result()->fetch_assoc();$q->close();if(!$editing)$editId=0;}
 if($_SERVER['REQUEST_METHOD']==='POST'){
  if(!bk_verify_csrf()){http_response_code(419);exit('Session expired. Refresh and try again.');}
@@ -18,9 +18,9 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  elseif(!$error && $email!==''&&!filter_var($email,FILTER_VALIDATE_EMAIL))$error='Enter a valid email address.';
  elseif(!$error && $gstin!==''&&!preg_match('/^[0-9A-Z]{15}$/',$gstin))$error='GSTIN must contain 15 letters/numbers.';
  elseif(!$error){
-  if($id){$q=$db->prepare('UPDATE bk_suppliers SET supplier_name=?,contact_person=?,phone=?,email=?,gstin=?,address=?,state=?,opening_balance=?,updated_at=NOW() WHERE id=? AND user_id=? AND business_id=? AND branch_id=?');$q->bind_param('sssssssdiiii',$name,$person,$phone,$email,$gstin,$address,$state,$balance,$id,$uid,$businessId,$branchId);$q->execute();$q->close();$notice='Supplier updated.';}
-  else{$q=$db->prepare('INSERT INTO bk_suppliers (user_id,business_id,branch_id,supplier_name,contact_person,phone,email,gstin,address,state,opening_balance) VALUES (?,?,?,?,?,?,?,?,?,?,?)');$q->bind_param('iiisssssssd',$uid,$businessId,$branchId,$name,$person,$phone,$email,$gstin,$address,$state,$balance);$q->execute();$q->close();$notice='Supplier added.';}
-  $editId=0;$editing=null;
+  if($id){$q=$db->prepare('UPDATE bk_suppliers SET supplier_name=?,contact_person=?,phone=?,email=?,gstin=?,address=?,state=?,opening_balance=?,updated_at=NOW() WHERE id=? AND user_id=? AND business_id=? AND branch_id=?');$q->bind_param('sssssssdiiii',$name,$person,$phone,$email,$gstin,$address,$state,$balance,$id,$uid,$businessId,$branchId);if(!$q->execute()){$error='Supplier update failed. Please check the selected Business and Branch.';}else{$notice='Supplier updated.';}$q->close();}
+  else{$q=$db->prepare('INSERT INTO bk_suppliers (user_id,business_id,branch_id,supplier_name,contact_person,phone,email,gstin,address,state,opening_balance) VALUES (?,?,?,?,?,?,?,?,?,?,?)');$q->bind_param('iiisssssssd',$uid,$businessId,$branchId,$name,$person,$phone,$email,$gstin,$address,$state,$balance);if(!$q->execute()){$error='Supplier could not be saved. Please verify the selected Business and Branch, then try again.';}else{$notice='Supplier added.';}$q->close();}
+  if(!$error){$editId=0;$editing=null;$_SESSION['bk_business_id']=$businessId;$_SESSION['bk_branch_id']=$branchId;}
  }
 }
 $show=isset($_GET['add'])||$editId>0||$error!=='';
