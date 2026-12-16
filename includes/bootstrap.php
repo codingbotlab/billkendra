@@ -64,5 +64,19 @@ function bk_auth_schema(mysqli $db): void {
       INDEX idx_business_user (user_id),
       CONSTRAINT fk_bk_business_user FOREIGN KEY (user_id) REFERENCES bk_users(id) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $db->query("CREATE TABLE IF NOT EXISTS bk_companies (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      user_id BIGINT UNSIGNED NOT NULL,
+      company_name VARCHAR(180) NOT NULL,
+      gstin VARCHAR(15) DEFAULT NULL,
+      phone VARCHAR(25) DEFAULT NULL,
+      email VARCHAR(190) DEFAULT NULL,
+      address VARCHAR(255) DEFAULT NULL,
+      state VARCHAR(100) DEFAULT NULL,
+      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT NULL,
+      INDEX idx_company_user (user_id),
+      CONSTRAINT fk_bk_company_user FOREIGN KEY (user_id) REFERENCES bk_users(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 }
 bk_auth_schema($db);
