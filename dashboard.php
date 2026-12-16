@@ -5,12 +5,23 @@ require_once __DIR__ . '/includes/bootstrap.php';
 $user = bk_require_login();
 $uid = (int)$user['id'];
 
-$stmt = bk_db()->prepare('SELECT * FROM bk_businesses WHERE user_id=? ORDER BY id LIMIT 1');
-$stmt->bind_param('i', $uid);
-$stmt->execute();
-$business = $stmt->get_result()->fetch_assoc();
+$stmt = bk_db()->prepare('SELECT * FROM bk_businesses WHERE user_id=? ORDER BY id');
+$stmt->bind_param('i', $uid); $stmt->execute(); $businessRows=$stmt->get_result(); $businesses=[];
+while($row=$businessRows->fetch_assoc()) $businesses[]=$row;
 $stmt->close();
-if (!$business) bk_redirect('/onboarding.php');
+if (!$businesses) bk_redirect('/onboarding.php');
+$businessId=(int)($_GET['business_id']??$_SESSION['bk_business_id']??$businesses[0]['id']);
+$business=null; foreach($businesses as $row){if((int)$row['id']===$businessId){$business=$row;break;}}
+if(!$business){$business=$businesses[0];$businessId=(int)$business['id'];}
+$_SESSION['bk_business_id']=$businessId;
+$branchStmt=bk_db()->prepare('SELECT id,branch_name FROM bk_branches WHERE user_id=? AND business_id=? ORDER BY id');
+$branchStmt->bind_param('ii',$uid,$businessId);$branchStmt->execute();$branchRows=$branchStmt->get_result();$branches=[];
+while($row=$branchRows->fetch_assoc())$branches[]=$row;$branchStmt->close();
+$branchId=(int)($_GET['branch_id']??$_SESSION['bk_branch_id']??($branches[0]['id']??0));
+$branchValid=false;foreach($branches as $row){if((int)$row['id']===$branchId){$branchValid=true;break;}}
+if(!$branchValid)$branchId=(int)($branches[0]['id']??0);
+$_SESSION['bk_branch_id']=$branchId;
+$branchName='';foreach($branches as $row){if((int)$row['id']===$branchId)$branchName=$row['branch_name'];}
 
 $name = trim((string)($user['name'] ?? ''));
 $businessName = (string)($business['business_name'] ?? 'My Business');
@@ -31,7 +42,7 @@ $today = date('d M Y');
 :root{--navy:#172b25;--green:#176b4b;--green2:#eaf4ed;--ink:#202b25;--muted:#78847d;--line:#e3e9e4;--bg:#f3f6f3;--white:#fff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:13px Inter,system-ui,-apple-system,Segoe UI,sans-serif}
 a{color:inherit;text-decoration:none}.appbar{height:58px;background:var(--navy);color:#fff;display:flex;align-items:center;padding:0 22px;gap:26px;box-shadow:0 2px 7px #12251d22}
-.logo{font-size:19px;font-weight:800;letter-spacing:-.6px;white-space:nowrap}.logo b{color:#b7e47d}.company{font-size:12px;color:#d5e1d9;border-left:1px solid #ffffff2b;padding-left:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logo{font-size:19px;font-weight:800;letter-spacing:-.6px;white-space:nowrap}.logo b{color:#b7e47d}.company{font-size:12px;color:#d5e1d9;border-left:1px solid #ffffff2b;padding-left:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.switcher{display:flex;gap:6px;align-items:center}.switcher select{max-width:170px;background:#243b32;color:#fff;border:1px solid #587064;border-radius:4px;padding:6px;font-size:11px}
 .bar-right{margin-left:auto;display:flex;align-items:center;gap:17px}.date{color:#d5e1d9;font-size:12px}.user-menu{display:flex;align-items:center;gap:9px;color:#fff;font-weight:600}.avatar{width:30px;height:30px;border-radius:50%;background:#d5edbd;color:#254b35;display:grid;place-items:center;font-weight:800}
 .menubar{height:43px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:stretch;padding:0 20px;gap:3px;overflow-x:auto;white-space:nowrap}
 .menu{display:flex;align-items:center;gap:8px;padding:0 15px;color:#536158;font-weight:600;border-bottom:2px solid transparent}.menu i{font-size:14px}.menu.active{color:var(--green);border-bottom-color:var(--green);background:#f8fbf8}.menu.disabled{color:#a4ada7;cursor:default}
@@ -51,6 +62,7 @@ a{color:inherit;text-decoration:none}.appbar{height:58px;background:var(--navy);
 <header class="appbar">
   <a class="logo" href="/dashboard.php"><b>B</b>illKendra</a>
   <div class="company"><i class="bi bi-building"></i>&nbsp; <?=bk_e($businessName)?></div>
+  <form class="switcher" method="get"><select name="business_id" aria-label="Select business" onchange="this.form.submit()"><?php foreach($businesses as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$businessId?'selected':'')?>><?=bk_e($b['business_name'])?></option><?php endforeach;?></select><select name="branch_id" aria-label="Select branch" onchange="this.form.submit()"><?php foreach($branches as $br):?><option value="<?=(int)$br['id']?>" <?=((int)$br['id']===$branchId?'selected':'')?>><?=bk_e($br['branch_name'])?></option><?php endforeach;?></select></form>
   <div class="bar-right">
     <span class="date"><i class="bi bi-calendar3"></i>&nbsp; <?=bk_e($today)?></span>
     <a class="user-menu" href="/logout.php" title="Logout"><span class="avatar"><?=bk_e($initials)?></span><span><?=bk_e($name ?: 'Account')?></span><i class="bi bi-box-arrow-right"></i></a>
@@ -58,7 +70,7 @@ a{color:inherit;text-decoration:none}.appbar{height:58px;background:var(--navy);
 </header>
 <nav class="menubar" aria-label="Main menu">
   <a class="menu active" href="/dashboard.php"><i class="bi bi-grid-1x2"></i> Dashboard</a>
-  <a class="menu" href="/branches.php"><i class="bi bi-diagram-3"></i> Branches</a>
+  <a class="menu" href="/businesses.php"><i class="bi bi-building"></i> Businesses</a>\n  <a class="menu" href="/branches.php?business_id=<?=$businessId?>"><i class="bi bi-diagram-3"></i> Branches</a>
   <span class="menu disabled" title="Module is not available yet"><i class="bi bi-receipt"></i> Sales</span>
   <span class="menu disabled" title="Module is not available yet"><i class="bi bi-bag"></i> Purchase</span>
   <span class="menu disabled" title="Module is not available yet"><i class="bi bi-box-seam"></i> Products</span>
