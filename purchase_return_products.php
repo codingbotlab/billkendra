@@ -24,8 +24,8 @@ $businessName='';foreach($businesses as $b)if((int)$b['id']===$businessId)$busin
 </style></head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><?=bk_e($user['name']??'Account')?> · <a href="/logout.php" style="color:#fff">Logout</a></span></header>
 <nav class="nav" aria-label="Main menu">
 <a href="/dashboard.php"><i class="bi bi-grid-1x2"></i> Dashboard</a>
-<div class="menu-group"><a href="#" class="menu-parent" aria-haspopup="true"><i class="bi bi-building"></i> Company <i class="bi bi-chevron-down"></i></a><div class="submenu" role="menu"><a href="/businesses.php" role="menuitem" ><i class="bi bi-building"></i> Business</a><a href="/branches.php?business_id=<?=$businessId?>" role="menuitem" ><i class="bi bi-diagram-3"></i> Branch</a></div></div>
-<a href="/suppliers.php" ><i class="bi bi-truck"></i> Suppliers</a>
+<div class="menu-group"><a href="#" class="menu-parent" aria-haspopup="true"><i class="bi bi-building"></i> Company <i class="bi bi-chevron-down"></i></a><div class="submenu" role="menu"><a href="/businesses.php" role="menuitem" ><i class="bi bi-building"></i> Business</a><a href="/branches.php?business_id=<?=$businessId?>" role="menuitem" ><i class="bi bi-diagram-3"></i> Branch</a><a href="/suppliers.php" role="menuitem"><i class="bi bi-truck"></i> Suppliers</a></div></div>
+
 <a href="/purchase.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>" ><i class="bi bi-bag"></i> Purchase</a>
 <a href="/purchase_return.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>" ><i class="bi bi-arrow-return-left"></i> Purchase Return</a>
 <a href="/purchase_return_products.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>" class="active"><i class="bi bi-box-arrow-up-right"></i> Purchase Return Product</a>
