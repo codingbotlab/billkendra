@@ -76,7 +76,7 @@ a{color:inherit;text-decoration:none}.appbar{height:58px;background:var(--navy);
   <a class="menu" href="/purchase.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-bag"></i> Purchase</a>
   <a class="menu" href="/purchase_return.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-arrow-return-left"></i> Purchase Return</a>
   <a class="menu" href="/purchase_return_products.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-box-arrow-up-right"></i> Purchase Return Product</a>
-  <a class="menu" href="/products.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-box-seam"></i> Products</a>
+  <a class="menu" href="/products.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-box-seam"></i> Purchase Product</a>
   <span class="menu disabled" title="Module is not available yet"><i class="bi bi-receipt"></i> Sales</span>
   <span class="menu disabled" title="Module is not available yet"><i class="bi bi-people"></i> Parties</span>
   <span class="menu disabled" title="Module is not available yet"><i class="bi bi-cash-coin"></i> Expenses</span>
@@ -93,7 +93,7 @@ a{color:inherit;text-decoration:none}.appbar{height:58px;background:var(--navy);
     <div class="stat"><div class="stat-top"><span>Today's Sales</span><span class="stat-icon"><i class="bi bi-graph-up-arrow"></i></span></div><div class="stat-value">₹0.00</div><div class="stat-note">Sales module not connected yet</div></div>
     <div class="stat"><div class="stat-top"><span>Today's Purchase</span><span class="stat-icon"><i class="bi bi-cart3"></i></span></div><div class="stat-value">₹0.00</div><div class="stat-note">Purchase module not connected yet</div></div>
     <div class="stat"><div class="stat-top"><span>Total Customers</span><span class="stat-icon"><i class="bi bi-people"></i></span></div><div class="stat-value">—</div><div class="stat-note">Customer records will appear here</div></div>
-    <div class="stat"><div class="stat-top"><span>Total Products</span><span class="stat-icon"><i class="bi bi-box-seam"></i></span></div><div class="stat-value">—</div><div class="stat-note">Inventory records will appear here</div></div>
+    <div class="stat"><div class="stat-top"><span>Purchase Products</span><span class="stat-icon"><i class="bi bi-box-seam"></i></span></div><div class="stat-value">—</div><div class="stat-note">Inventory records will appear here</div></div>
   </section>
 
   <div class="content-grid">
@@ -106,7 +106,7 @@ a{color:inherit;text-decoration:none}.appbar{height:58px;background:var(--navy);
       <div class="actions">
         <div class="action"><span class="ico"><i class="bi bi-receipt"></i></span><span><strong>Create Sale</strong><small>Billing module</small></span></div>
         <div class="action"><span class="ico"><i class="bi bi-cart-plus"></i></span><span><strong>Add Purchase</strong><small>Purchase module</small></span></div>
-        <div class="action"><span class="ico"><i class="bi bi-box2"></i></span><span><strong>View Products</strong><small>Inventory module</small></span></div>
+        <div class="action"><span class="ico"><i class="bi bi-box2"></i></span><span><strong>View Purchase Products</strong><small>Inventory module</small></span></div>
         <div class="action"><span class="ico"><i class="bi bi-person-plus"></i></span><span><strong>Add Party</strong><small>Parties module</small></span></div>
       </div>
     </section>
