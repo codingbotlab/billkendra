@@ -166,6 +166,10 @@ function bk_auth_schema(mysqli $db): void {
       INDEX idx_purchase_item (purchase_id),
       CONSTRAINT fk_bk_purchase_item_purchase FOREIGN KEY (purchase_id) REFERENCES bk_purchases(id) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    // Store optional business-specific item attributes without breaking existing purchase records.
+    $extraColumn = $db->query("SHOW COLUMNS FROM bk_purchase_items LIKE 'extra_details'");
+    if ($extraColumn && $extraColumn->num_rows === 0) { $db->query("ALTER TABLE bk_purchase_items ADD COLUMN extra_details TEXT DEFAULT NULL AFTER gst_percent"); }
+
 
 
 
