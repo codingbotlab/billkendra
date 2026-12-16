@@ -96,16 +96,15 @@ function bk_auth_schema(mysqli $db): void {
       CONSTRAINT fk_bk_branch_user FOREIGN KEY (user_id) REFERENCES bk_users(id) ON DELETE CASCADE,
       CONSTRAINT fk_bk_branch_business FOREIGN KEY (business_id) REFERENCES bk_businesses(id) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-    // Every existing business gets a default branch; old Company Master rows are preserved as branches.
+    // Preserve legacy Company Master entries as branches under the user's first business.
+    $db->query("INSERT IGNORE INTO bk_branches (user_id,business_id,branch_name,gstin,phone,email,address,state,legacy_company_id)
+      SELECT c.user_id,b.id,c.company_name,c.gstin,c.phone,c.email,c.address,c.state,c.id
+      FROM bk_companies c JOIN bk_businesses b ON b.user_id=c.user_id
+      WHERE b.id=(SELECT MIN(b2.id) FROM bk_businesses b2 WHERE b2.user_id=c.user_id)");
+    // Every existing business gets a default branch if it has none.
     $db->query("INSERT INTO bk_branches (user_id,business_id,branch_name,gstin,phone,email,address)
       SELECT b.user_id,b.id,CONCAT(b.business_name,' - Main Branch'),b.gstin,b.phone,b.email,b.address
       FROM bk_businesses b
       WHERE NOT EXISTS (SELECT 1 FROM bk_branches br WHERE br.business_id=b.id)");
-    $db->query("INSERT IGNORE INTO bk_branches (user_id,business_id,branch_name,gstin,phone,email,address,state,legacy_company_id)
-      SELECT c.user_id,b.id,c.company_name,c.gstin,c.phone,c.email,c.address,c.state,c.id
-      FROM bk_companies c JOIN bk_businesses b ON b.user_id=c.user_id
-      WHERE c.id=(SELECT MIN(c2.id) FROM bk_companies c2 WHERE c2.user_id=c.user_id)
-      AND NOT EXISTS (SELECT 1 FROM bk_branches br WHERE br.business_id=b.id)");
-
 }
 bk_auth_schema($db);
