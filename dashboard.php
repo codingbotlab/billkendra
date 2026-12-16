@@ -70,7 +70,8 @@ a{color:inherit;text-decoration:none}.appbar{height:58px;background:var(--navy);
 </header>
 <nav class="menubar" aria-label="Main menu">
   <a class="menu active" href="/dashboard.php"><i class="bi bi-grid-1x2"></i> Dashboard</a>
-  <a class="menu" href="/businesses.php"><i class="bi bi-building"></i> Businesses</a>\n  <a class="menu" href="/branches.php?business_id=<?=$businessId?>"><i class="bi bi-diagram-3"></i> Branches</a>
+  <a class="menu" href="/businesses.php"><i class="bi bi-building"></i> Businesses</a>
+  <a class="menu" href="/branches.php?business_id=<?=$businessId?>"><i class="bi bi-diagram-3"></i> Branches</a>
   <span class="menu disabled" title="Module is not available yet"><i class="bi bi-receipt"></i> Sales</span>
   <span class="menu disabled" title="Module is not available yet"><i class="bi bi-bag"></i> Purchase</span>
   <span class="menu disabled" title="Module is not available yet"><i class="bi bi-box-seam"></i> Products</span>
