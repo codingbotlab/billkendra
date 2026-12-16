@@ -1,10 +1,111 @@
 <?php
+declare(strict_types=1);
 require_once __DIR__ . '/includes/bootstrap.php';
-$user=bk_require_login();
-$uid=(int)$user['id'];
-$stmt=bk_db()->prepare('SELECT * FROM bk_businesses WHERE user_id=? ORDER BY id LIMIT 1');
-$stmt->bind_param('i',$uid);$stmt->execute();$business=$stmt->get_result()->fetch_assoc();$stmt->close();
-if(!$business) bk_redirect('/onboarding.php');
-?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard · BillKendra</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>
-*{box-sizing:border-box}body{margin:0;background:#f4f6f2;color:#1b2d24;font:14px system-ui,-apple-system,Segoe UI,sans-serif}.top{height:62px;background:#102b25;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 25px}.brand{font-size:20px;font-weight:850}.brand b{color:#c9f36a}.top a{color:white;text-decoration:none;margin-left:18px}.layout{display:flex;min-height:calc(100vh - 62px)}aside{width:220px;background:#fff;border-right:1px solid #e2e8df;padding:22px 14px}aside a{display:block;padding:12px 13px;border-radius:7px;color:#526258;text-decoration:none;margin:3px 0}aside a.active{background:#eaf4e7;color:#176b4b;font-weight:800}main{padding:32px;width:100%;max-width:1250px}.welcome{margin-bottom:25px}.welcome h1{margin:0 0 6px;font-size:27px}.muted{color:#758179}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card,.panel{background:#fff;border:1px solid #e2e8df;border-radius:11px;padding:20px}.card small{color:#78857d}.card b{display:block;font-size:19px;margin-top:8px}.panel{margin-top:18px}.panel h2{font-size:16px;margin:0 0 9px}.empty{border:1px dashed #ccd8ca;border-radius:9px;padding:30px;text-align:center;color:#78857d;margin-top:16px}.quick{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}.quick a{padding:10px 14px;border:1px solid #dce5da;border-radius:7px;text-decoration:none;color:#176b4b;font-weight:700}@media(max-width:850px){.cards{grid-template-columns:repeat(2,1fr)}aside{width:175px}}@media(max-width:600px){.layout{display:block}aside{width:100%;display:flex;overflow:auto;padding:8px}aside a{white-space:nowrap}.top{padding:0 14px}main{padding:20px 14px}.cards{grid-template-columns:1fr 1fr}.welcome h1{font-size:23px}}
-</style></head><body><header class="top"><div class="brand"><b>B</b>illKendra</div><div><?=bk_e($business['business_name'])?> <a href="/logout.php">Logout</a></div></header><div class="layout"><aside><a class="active" href="/dashboard.php">▦ Overview</a><a href="#">▤ Billing</a><a href="#">▧ Purchases</a><a href="#">◫ Products</a><a href="#">♙ Customers</a><a href="#">▥ Reports</a><a href="#">⚙ Settings</a></aside><main><div class="welcome"><h1>Welcome, <?=bk_e($user['name'])?></h1><div class="muted"><?=bk_e($business['business_name'])?> · Free plan</div></div><div class="cards"><div class="card"><small>Sales today</small><b>₹0.00</b></div><div class="card"><small>Purchases today</small><b>₹0.00</b></div><div class="card"><small>Customers</small><b>0</b></div><div class="card"><small>Products</small><b>0</b></div></div><section class="panel"><h2>Your business workspace is ready</h2><div class="muted">Start by adding your products, suppliers and customers. Your records will appear here as you use BillKendra.</div><div class="quick"><a href="#">Add your first product</a><a href="#">Add supplier</a><a href="#">Create first bill</a></div><div class="empty">Billing, purchases, inventory and reports will appear in this workspace as each module is enabled.</div></section></main></div><script src="/includes/analytics.js" defer></script></body></html>
+
+$user = bk_require_login();
+$uid = (int)$user['id'];
+
+$stmt = bk_db()->prepare('SELECT * FROM bk_businesses WHERE user_id=? ORDER BY id LIMIT 1');
+$stmt->bind_param('i', $uid);
+$stmt->execute();
+$business = $stmt->get_result()->fetch_assoc();
+$stmt->close();
+if (!$business) bk_redirect('/onboarding.php');
+
+$name = trim((string)($user['name'] ?? ''));
+$businessName = (string)($business['business_name'] ?? 'My Business');
+$initials = strtoupper(substr($name !== '' ? $name : 'B', 0, 1));
+$today = date('d M Y');
+?>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard | BillKendra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>
+:root{--navy:#172b25;--green:#176b4b;--green2:#eaf4ed;--ink:#202b25;--muted:#78847d;--line:#e3e9e4;--bg:#f3f6f3;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:13px Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:inherit;text-decoration:none}.appbar{height:58px;background:var(--navy);color:#fff;display:flex;align-items:center;padding:0 22px;gap:26px;box-shadow:0 2px 7px #12251d22}
+.logo{font-size:19px;font-weight:800;letter-spacing:-.6px;white-space:nowrap}.logo b{color:#b7e47d}.company{font-size:12px;color:#d5e1d9;border-left:1px solid #ffffff2b;padding-left:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-right{margin-left:auto;display:flex;align-items:center;gap:17px}.date{color:#d5e1d9;font-size:12px}.user-menu{display:flex;align-items:center;gap:9px;color:#fff;font-weight:600}.avatar{width:30px;height:30px;border-radius:50%;background:#d5edbd;color:#254b35;display:grid;place-items:center;font-weight:800}
+.menubar{height:43px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:stretch;padding:0 20px;gap:3px;overflow-x:auto;white-space:nowrap}
+.menu{display:flex;align-items:center;gap:8px;padding:0 15px;color:#536158;font-weight:600;border-bottom:2px solid transparent}.menu i{font-size:14px}.menu.active{color:var(--green);border-bottom-color:var(--green);background:#f8fbf8}.menu.disabled{color:#a4ada7;cursor:default}
+.page{max-width:1480px;margin:0 auto;padding:25px 25px 38px}.heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:21px}.heading h1{font-size:22px;letter-spacing:-.6px;margin:0 0 6px;font-weight:800}.sub{color:var(--muted);font-size:12px}.period{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:9px 12px;color:#526057;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.stat{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 17px;min-height:104px}.stat-top{display:flex;align-items:center;justify-content:space-between;color:#718078;font-size:11px;font-weight:600}.stat-icon{width:29px;height:29px;border-radius:7px;background:#eef5ef;color:var(--green);display:grid;place-items:center;font-size:15px}.stat-value{font-size:22px;font-weight:800;letter-spacing:-.6px;margin-top:12px}.stat-note{font-size:10px;color:#9aa49d;margin-top:3px}
+.content-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.85fr);gap:14px;margin-top:15px}.panel{background:#fff;border:1px solid var(--line);border-radius:8px;padding:17px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.panel h2{font-size:13px;margin:0;font-weight:800}.panel-sub{font-size:11px;color:var(--muted);margin-top:4px}.soft-link{color:var(--green);font-size:11px;font-weight:700}
+.chart-empty{height:190px;border:1px dashed #dbe4dc;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#87938b;gap:7px}.chart-empty i{font-size:25px;color:#9bb7a2}.chart-empty strong{color:#536158;font-size:12px}.chart-empty span{font-size:11px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.action{border:1px solid var(--line);border-radius:7px;padding:12px 10px;display:flex;align-items:center;gap:9px;color:#59675e;background:#fff}.action .ico{width:30px;height:30px;border-radius:6px;background:#edf5ee;color:var(--green);display:grid;place-items:center;font-size:15px}.action strong{display:block;font-size:11px;color:#34443a}.action small{font-size:10px;color:#929d95}.action:hover{border-color:#9fc4a9;background:#fbfefb}
+.bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.empty-row{padding:19px 4px;text-align:center;color:#929d95;font-size:11px;border-top:1px solid #eef1ed}
+.setup{margin-top:14px;background:#f4f9f3;border:1px solid #dcebdc;border-radius:8px;padding:14px 16px;display:flex;align-items:center;gap:12px}.setup i{font-size:20px;color:var(--green)}.setup strong{font-size:12px}.setup span{display:block;color:#718078;font-size:11px;margin-top:3px}
+.footer{padding:19px 2px;color:#98a39b;font-size:10px;display:flex;justify-content:space-between}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.content-grid{grid-template-columns:1fr}.company{display:none}}
+@media(max-width:560px){.appbar{padding:0 13px;gap:12px}.bar-right{gap:9px}.date{display:none}.page{padding:19px 13px}.heading{align-items:flex-start}.heading h1{font-size:19px}.period{font-size:10px;padding:8px}.stats{gap:8px}.stat{padding:12px;min-height:96px}.stat-value{font-size:19px}.bottom-grid{grid-template-columns:1fr}.menubar{padding:0 7px}.menu{padding:0 11px}}
+</style>
+</head>
+<body>
+<header class="appbar">
+  <a class="logo" href="/dashboard.php"><b>B</b>illKendra</a>
+  <div class="company"><i class="bi bi-building"></i>&nbsp; <?=bk_e($businessName)?></div>
+  <div class="bar-right">
+    <span class="date"><i class="bi bi-calendar3"></i>&nbsp; <?=bk_e($today)?></span>
+    <a class="user-menu" href="/logout.php" title="Logout"><span class="avatar"><?=bk_e($initials)?></span><span><?=bk_e($name ?: 'Account')?></span><i class="bi bi-box-arrow-right"></i></a>
+  </div>
+</header>
+<nav class="menubar" aria-label="Main menu">
+  <a class="menu active" href="/dashboard.php"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+  <span class="menu disabled" title="Module is not available yet"><i class="bi bi-receipt"></i> Sales</span>
+  <span class="menu disabled" title="Module is not available yet"><i class="bi bi-bag"></i> Purchase</span>
+  <span class="menu disabled" title="Module is not available yet"><i class="bi bi-box-seam"></i> Products</span>
+  <span class="menu disabled" title="Module is not available yet"><i class="bi bi-people"></i> Parties</span>
+  <span class="menu disabled" title="Module is not available yet"><i class="bi bi-cash-coin"></i> Expenses</span>
+  <span class="menu disabled" title="Module is not available yet"><i class="bi bi-bar-chart"></i> Reports</span>
+  <span class="menu disabled" title="Module is not available yet"><i class="bi bi-gear"></i> Settings</span>
+</nav>
+<main class="page">
+  <div class="heading">
+    <div><h1>Business Overview</h1><div class="sub">Welcome back, <?=bk_e($name ?: 'there')?>. Here is your business at a glance.</div></div>
+    <div class="period"><i class="bi bi-calendar-week"></i> Today <i class="bi bi-chevron-down"></i></div>
+  </div>
+
+  <section class="stats" aria-label="Business summary">
+    <div class="stat"><div class="stat-top"><span>Today's Sales</span><span class="stat-icon"><i class="bi bi-graph-up-arrow"></i></span></div><div class="stat-value">₹0.00</div><div class="stat-note">Sales module not connected yet</div></div>
+    <div class="stat"><div class="stat-top"><span>Today's Purchase</span><span class="stat-icon"><i class="bi bi-cart3"></i></span></div><div class="stat-value">₹0.00</div><div class="stat-note">Purchase module not connected yet</div></div>
+    <div class="stat"><div class="stat-top"><span>Total Customers</span><span class="stat-icon"><i class="bi bi-people"></i></span></div><div class="stat-value">—</div><div class="stat-note">Customer records will appear here</div></div>
+    <div class="stat"><div class="stat-top"><span>Total Products</span><span class="stat-icon"><i class="bi bi-box-seam"></i></span></div><div class="stat-value">—</div><div class="stat-note">Inventory records will appear here</div></div>
+  </section>
+
+  <div class="content-grid">
+    <section class="panel">
+      <div class="panel-head"><div><h2>Sales Overview</h2><div class="panel-sub">Daily business performance</div></div><span class="soft-link">This week</span></div>
+      <div class="chart-empty"><i class="bi bi-bar-chart-line"></i><strong>Your sales chart will appear here</strong><span>Once billing is enabled, daily sales will be displayed in this section.</span></div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><div><h2>Quick Actions</h2><div class="panel-sub">Common tasks in your workspace</div></div></div>
+      <div class="actions">
+        <div class="action"><span class="ico"><i class="bi bi-receipt"></i></span><span><strong>Create Sale</strong><small>Billing module</small></span></div>
+        <div class="action"><span class="ico"><i class="bi bi-cart-plus"></i></span><span><strong>Add Purchase</strong><small>Purchase module</small></span></div>
+        <div class="action"><span class="ico"><i class="bi bi-box2"></i></span><span><strong>View Products</strong><small>Inventory module</small></span></div>
+        <div class="action"><span class="ico"><i class="bi bi-person-plus"></i></span><span><strong>Add Party</strong><small>Parties module</small></span></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="bottom-grid">
+    <section class="panel"><div class="panel-head"><div><h2>Recent Transactions</h2><div class="panel-sub">Latest sales and purchase entries</div></div></div><div class="empty-row">No transactions yet. Your entries will show here.</div></section>
+    <section class="panel"><div class="panel-head"><div><h2>Business Profile</h2><div class="panel-sub">Your registered business details</div></div><span class="soft-link">Free plan</span></div>
+      <div style="font-size:12px;font-weight:700"><?=bk_e($businessName)?></div>
+      <div class="panel-sub"><?=bk_e($business['business_type'] ?: 'Business type not added')?> · <?=bk_e($business['phone'] ?: 'Phone not added')?></div>
+      <div class="panel-sub" style="margin-top:7px"><?=bk_e($business['address'] ?: 'Business address not added')?></div>
+    </section>
+  </div>
+  <div class="setup"><i class="bi bi-info-circle"></i><div><strong>Your BillKendra workspace is ready</strong><span>This is the dashboard layout. Sales, purchase, inventory and party totals will become live as those modules are connected to the database.</span></div></div>
+  <footer class="footer"><span>© <?=date('Y')?> BillKendra</span><span>Business management workspace · Free</span></footer>
+</main>
+<script src="/includes/analytics.js" defer></script>
+</body>
+</html>
