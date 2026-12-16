@@ -21,14 +21,14 @@ $db->query("CREATE TABLE IF NOT EXISTS bk_product_profiles (
  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 $products=[];$totalStock=0.0;
 if($branchId){
- $q=$db->prepare('SELECT i.*,p.invoice_date FROM bk_purchase_items i JOIN bk_purchases p ON p.id=i.purchase_id WHERE p.user_id=? AND p.business_id=? AND p.branch_id=? ORDER BY p.id DESC,i.id DESC');$q->bind_param('iii',$uid,$businessId,$branchId);$q->execute();$rr=$q->get_result();
+ $q=$db->prepare('SELECT i.*,p.invoice_date,COALESCE((SELECT SUM(ri.qty) FROM bk_purchase_return_items ri JOIN bk_purchase_returns pr ON pr.id=ri.return_id WHERE ri.purchase_item_id=i.id AND pr.user_id=p.user_id AND pr.business_id=p.business_id AND pr.branch_id=p.branch_id),0) returned_qty FROM bk_purchase_items i JOIN bk_purchases p ON p.id=i.purchase_id WHERE p.user_id=? AND p.business_id=? AND p.branch_id=? ORDER BY p.id DESC,i.id DESC');$q->bind_param('iii',$uid,$businessId,$branchId);$q->execute();$rr=$q->get_result();
  while($x=$rr->fetch_assoc()){
   $sku=strtolower(trim((string)$x['sku']));$barcode=strtolower(trim((string)$x['barcode']));
   $identity=$sku!==''?'sku:'.$sku:($barcode!==''?'barcode:'.$barcode:'name:'.strtolower(trim($x['product_name'])));
   // Color and size are variant dimensions: keep each variant's stock separate.
   $key=hash('sha256',$identity.'|color:'.strtolower(trim((string)$x['color'])).'|size:'.strtolower(trim((string)$x['size'])));
   if(!isset($products[$key]))$products[$key]=['product_key'=>$key,'product_name'=>$x['product_name'],'sku'=>$x['sku'],'barcode'=>$x['barcode'],'hsn'=>$x['hsn'],'category'=>$x['category'],'brand'=>$x['brand'],'color'=>$x['color'],'size'=>$x['size'],'unit'=>$x['unit'],'stock'=>0.0,'purchase_rate'=>$x['purchase_rate'],'sale_rate'=>$x['sale_rate'],'mrp'=>$x['mrp'],'gst_percent'=>$x['gst_percent'],'last_date'=>$x['invoice_date']];
-  $products[$key]['stock']+=(float)$x['qty'];
+  $products[$key]['stock']+=max(0,(float)$x['qty']-(float)$x['returned_qty']);
  }
  $q->close();
 }
