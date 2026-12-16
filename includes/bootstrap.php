@@ -106,6 +106,47 @@ function bk_auth_schema(mysqli $db): void {
       SELECT b.user_id,b.id,CONCAT(b.business_name,' - Main Branch'),b.gstin,b.phone,b.email,b.address
       FROM bk_businesses b
       WHERE NOT EXISTS (SELECT 1 FROM bk_branches br WHERE br.business_id=b.id)");
+    $db->query("CREATE TABLE IF NOT EXISTS bk_purchases (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      user_id BIGINT UNSIGNED NOT NULL,
+      business_id BIGINT UNSIGNED NOT NULL,
+      branch_id BIGINT UNSIGNED NOT NULL,
+      supplier_id BIGINT UNSIGNED NOT NULL,
+      invoice_no VARCHAR(100) NOT NULL,
+      invoice_date DATE NOT NULL,
+      subtotal DECIMAL(14,2) NOT NULL DEFAULT 0,
+      tax_total DECIMAL(14,2) NOT NULL DEFAULT 0,
+      grand_total DECIMAL(14,2) NOT NULL DEFAULT 0,
+      notes TEXT DEFAULT NULL,
+      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      INDEX idx_purchase_scope (user_id,business_id,branch_id,invoice_date),
+      CONSTRAINT fk_bk_purchase_user FOREIGN KEY (user_id) REFERENCES bk_users(id) ON DELETE CASCADE,
+      CONSTRAINT fk_bk_purchase_business FOREIGN KEY (business_id) REFERENCES bk_businesses(id) ON DELETE CASCADE,
+      CONSTRAINT fk_bk_purchase_branch FOREIGN KEY (branch_id) REFERENCES bk_branches(id) ON DELETE CASCADE,
+      CONSTRAINT fk_bk_purchase_supplier FOREIGN KEY (supplier_id) REFERENCES bk_suppliers(id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $db->query("CREATE TABLE IF NOT EXISTS bk_purchase_items (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      purchase_id BIGINT UNSIGNED NOT NULL,
+      product_name VARCHAR(180) NOT NULL,
+      sku VARCHAR(100) DEFAULT NULL,
+      barcode VARCHAR(100) DEFAULT NULL,
+      hsn VARCHAR(20) DEFAULT NULL,
+      category VARCHAR(100) DEFAULT NULL,
+      brand VARCHAR(100) DEFAULT NULL,
+      color VARCHAR(80) DEFAULT NULL,
+      size VARCHAR(50) DEFAULT NULL,
+      unit VARCHAR(30) DEFAULT 'Pcs',
+      qty DECIMAL(14,3) NOT NULL DEFAULT 0,
+      purchase_rate DECIMAL(14,2) NOT NULL DEFAULT 0,
+      sale_rate DECIMAL(14,2) NOT NULL DEFAULT 0,
+      mrp DECIMAL(14,2) NOT NULL DEFAULT 0,
+      gst_percent DECIMAL(5,2) NOT NULL DEFAULT 0,
+      line_total DECIMAL(14,2) NOT NULL DEFAULT 0,
+      INDEX idx_purchase_item (purchase_id),
+      CONSTRAINT fk_bk_purchase_item_purchase FOREIGN KEY (purchase_id) REFERENCES bk_purchases(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
     $db->query("CREATE TABLE IF NOT EXISTS bk_suppliers (
       id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
       user_id BIGINT UNSIGNED NOT NULL,
