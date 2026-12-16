@@ -175,6 +175,12 @@ function bk_auth_schema(mysqli $db): void {
       $exists = $db->query("SHOW COLUMNS FROM bk_purchases LIKE '".$db->real_escape_string($col)."'");
       if ($exists && $exists->num_rows === 0) $db->query($sql);
     }
+    $db->query("CREATE TABLE IF NOT EXISTS bk_purchase_returns (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,user_id BIGINT UNSIGNED NOT NULL,business_id BIGINT UNSIGNED NOT NULL,branch_id BIGINT UNSIGNED NOT NULL,supplier_id BIGINT UNSIGNED NOT NULL,purchase_id BIGINT UNSIGNED NOT NULL,return_no VARCHAR(100) NOT NULL,return_date DATE NOT NULL,subtotal DECIMAL(14,2) NOT NULL DEFAULT 0,tax_total DECIMAL(14,2) NOT NULL DEFAULT 0,grand_total DECIMAL(14,2) NOT NULL DEFAULT 0,reason VARCHAR(255) DEFAULT NULL,notes TEXT DEFAULT NULL,created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,INDEX idx_return_scope(user_id,business_id,branch_id,return_date),INDEX idx_return_purchase(purchase_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $db->query("CREATE TABLE IF NOT EXISTS bk_purchase_return_items (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,return_id BIGINT UNSIGNED NOT NULL,purchase_item_id BIGINT UNSIGNED NOT NULL,product_name VARCHAR(180) NOT NULL,sku VARCHAR(100) DEFAULT NULL,qty DECIMAL(14,3) NOT NULL DEFAULT 0,purchase_rate DECIMAL(14,2) NOT NULL DEFAULT 0,gst_percent DECIMAL(5,2) NOT NULL DEFAULT 0,line_total DECIMAL(14,2) NOT NULL DEFAULT 0,INDEX idx_return_item(return_id),INDEX idx_return_source(purchase_item_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     // Store optional business-specific item attributes without breaking existing purchase records.
     $extraColumn = $db->query("SHOW COLUMNS FROM bk_purchase_items LIKE 'extra_details'");
     if ($extraColumn && $extraColumn->num_rows === 0) { $db->query("ALTER TABLE bk_purchase_items ADD COLUMN extra_details TEXT DEFAULT NULL AFTER gst_percent"); }
