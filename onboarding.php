@@ -20,8 +20,17 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
             $email=$user['email'];
             $stmt=bk_db()->prepare('INSERT INTO bk_businesses (user_id,business_name,business_type,phone,email,gstin,address) VALUES (?,?,?,?,?,?,?)');
             $stmt->bind_param('issssss',$uid,$business,$type,$phone,$email,$gstin,$address);
-            if($stmt->execute()){ $stmt->close(); bk_redirect('/dashboard.php'); }
-            $error='Could not save business details. Please try again.'; $stmt->close();
+            if($stmt->execute()) {
+                $businessId = (int)$db->insert_id;
+                $stmt->close();
+                // The business entered during signup is also the user's first billing company.
+                $company = $db->prepare('INSERT INTO bk_companies (user_id,company_name,gstin,phone,email,address) VALUES (?,?,?,?,?,?)');
+                $company->bind_param('isssss',$uid,$business,$gstin,$phone,$email,$address);
+                if ($company->execute()) { $company->close(); bk_redirect('/dashboard.php'); }
+                $company->close();
+                $db->query('DELETE FROM bk_businesses WHERE id=' . $businessId . ' AND user_id=' . $uid);
+            } else { $stmt->close(); }
+            $error='Could not save business details. Please try again.';
         }
     }
 }
