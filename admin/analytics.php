@@ -2,9 +2,8 @@
 declare(strict_types=1);
 require_once dirname(__DIR__) . '/includes/analytics.php';
 
-// Load existing DB bootstrap/config when available.
-if (is_file(dirname(__DIR__) . '/config.php')) require_once dirname(__DIR__) . '/config.php';
-elseif (is_file(dirname(__DIR__) . '/includes/db.php')) require_once dirname(__DIR__) . '/includes/db.php';
+// Reuse the application's authenticated session and MySQL connection.
+require_once dirname(__DIR__) . '/includes/bootstrap.php';
 
 if (!bk_analytics_admin_allowed()) {
     http_response_code(403);
