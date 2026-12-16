@@ -5,18 +5,25 @@ require_once __DIR__ . '/includes/bootstrap.php';
 $user = bk_require_login();
 $uid = (int)$user['id'];
 
-// One-time-safe account setup: NAV Enterprises with its three retail branches.
-// Apply only when this account has exactly one business; never touch other users/businesses.
+// Ensure the requested NAV Enterprises structure on the business selected by this user.
+// Prefer an existing NAV Enterprises record; otherwise use this user's selected business,
+// falling back to their first business. Never read or modify another user's records.
 $db = bk_db();
-$check = $db->prepare('SELECT id FROM bk_businesses WHERE user_id=? ORDER BY id');
+$check = $db->prepare('SELECT id, business_name FROM bk_businesses WHERE user_id=? ORDER BY id');
 $check->bind_param('i', $uid);
 $check->execute();
 $businessResult = $check->get_result();
 $ownedBusinessIds = [];
-while ($owned = $businessResult->fetch_assoc()) $ownedBusinessIds[] = (int)$owned['id'];
+$navBusinessId = 0;
+while ($owned = $businessResult->fetch_assoc()) {
+    $ownedId = (int)$owned['id'];
+    $ownedBusinessIds[] = $ownedId;
+    if (strcasecmp(trim((string)$owned['business_name']), 'NAV Enterprises') === 0) $navBusinessId = $ownedId;
+}
 $check->close();
-if (count($ownedBusinessIds) === 1) {
-    $targetBusinessId = $ownedBusinessIds[0];
+$selectedBusinessId = (int)($_SESSION['bk_business_id'] ?? 0);
+$targetBusinessId = $navBusinessId ?: (in_array($selectedBusinessId, $ownedBusinessIds, true) ? $selectedBusinessId : (int)($ownedBusinessIds[0] ?? 0));
+if ($targetBusinessId > 0) {
     $db->begin_transaction();
     try {
         $rename = $db->prepare('UPDATE bk_businesses SET business_name=? WHERE id=? AND user_id=?');
