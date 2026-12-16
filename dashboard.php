@@ -101,7 +101,8 @@ a{color:inherit;text-decoration:none}.appbar{height:58px;background:var(--navy);
     <section class="panel"><div class="panel-head"><div><h2>Business Profile</h2><div class="panel-sub">Your registered business details</div></div><span class="soft-link">Free plan</span></div>
       <div style="font-size:12px;font-weight:700"><?=bk_e($businessName)?></div>
       <div class="panel-sub"><?=bk_e($business['business_type'] ?: 'Business type not added')?> · <?=bk_e($business['phone'] ?: 'Phone not added')?></div>
-      <div class="panel-sub" style="margin-top:7px"><?=bk_e($business['address'] ?: 'Business address not added')?></div>
+      <div class="panel-sub" style="margin-top:7px"><i class="bi bi-envelope"></i> <?=bk_e($business['email'] ?: 'Email not added')?></div>
+      <div class="panel-sub" style="margin-top:5px"><i class="bi bi-geo-alt"></i> <?=bk_e($business['address'] ?: 'Business address not added')?></div>
     </section>
   </div>
   <div class="setup"><i class="bi bi-info-circle"></i><div><strong>Your BillKendra workspace is ready</strong><span>This is the dashboard layout. Sales, purchase, inventory and party totals will become live as those modules are connected to the database.</span></div></div>
