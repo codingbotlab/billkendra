@@ -23,11 +23,11 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
             if($stmt->execute()) {
                 $businessId = (int)$db->insert_id;
                 $stmt->close();
-                // The business entered during signup is also the user's first billing company.
-                $company = $db->prepare('INSERT INTO bk_companies (user_id,company_name,gstin,phone,email,address) VALUES (?,?,?,?,?,?)');
-                $company->bind_param('isssss',$uid,$business,$gstin,$phone,$email,$address);
-                if ($company->execute()) { $company->close(); bk_redirect('/dashboard.php'); }
-                $company->close();
+                $branchName = $business . ' - Main Branch';
+                $branch = $db->prepare('INSERT INTO bk_branches (user_id,business_id,branch_name,gstin,phone,email,address) VALUES (?,?,?,?,?,?,?)');
+                $branch->bind_param('iisssss',$uid,$businessId,$branchName,$gstin,$phone,$email,$address);
+                if ($branch->execute()) { $branch->close(); bk_redirect('/dashboard.php'); }
+                $branch->close();
                 $db->query('DELETE FROM bk_businesses WHERE id=' . $businessId . ' AND user_id=' . $uid);
             } else { $stmt->close(); }
             $error='Could not save business details. Please try again.';
