@@ -14,7 +14,7 @@ $today = date('d M Y');
 $db->query("CREATE TABLE IF NOT EXISTS bk_companies (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
  user_id BIGINT UNSIGNED NOT NULL,
- branch_name VARCHAR(180) NOT NULL,
+ company_name VARCHAR(180) NOT NULL,
  gstin VARCHAR(15) DEFAULT NULL,
  phone VARCHAR(25) DEFAULT NULL,
  email VARCHAR(190) DEFAULT NULL,
@@ -27,7 +27,7 @@ $db->query("CREATE TABLE IF NOT EXISTS bk_companies (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
 // Backfill the branch created during signup for accounts created before this flow was linked.
-$db->query("INSERT INTO bk_companies (user_id,branch_name,gstin,phone,email,address)
+$db->query("INSERT INTO bk_companies (user_id,company_name,gstin,phone,email,address)
  SELECT b.user_id,b.business_name,b.gstin,b.phone,b.email,b.address
  FROM bk_businesses b
  WHERE b.user_id=" . $uid . " AND NOT EXISTS (SELECT 1 FROM bk_companies c WHERE c.user_id=b.user_id)");
@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
  $action = (string)($_POST['action'] ?? '');
  if ($action === 'save') {
   $id = (int)($_POST['id'] ?? 0);
-  $branchName = trim((string)($_POST['branch_name'] ?? ''));
+  $branchName = trim((string)($_POST['company_name'] ?? ''));
   $gstin = strtoupper(trim((string)($_POST['gstin'] ?? '')));
   $phone = trim((string)($_POST['phone'] ?? ''));
   $email = trim((string)($_POST['email'] ?? ''));
@@ -53,11 +53,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   elseif ($gstin !== '' && !preg_match('/^[0-9A-Z]{15}$/', $gstin)) $error = 'GSTIN must contain 15 letters/numbers.';
   else {
    if ($id > 0) {
-    $stmt = $db->prepare('UPDATE bk_companies SET branch_name=?,gstin=?,phone=?,email=?,address=?,state=?,updated_at=NOW() WHERE id=? AND user_id=?');
+    $stmt = $db->prepare('UPDATE bk_companies SET company_name=?,gstin=?,phone=?,email=?,address=?,state=?,updated_at=NOW() WHERE id=? AND user_id=?');
     $stmt->bind_param('ssssssii', $branchName,$gstin,$phone,$email,$address,$state,$id,$uid);
     $stmt->execute(); $stmt->close(); $notice = 'Branch updated successfully.';
    } else {
-    $stmt = $db->prepare('INSERT INTO bk_companies (user_id,branch_name,gstin,phone,email,address,state) VALUES (?,?,?,?,?,?,?)');
+    $stmt = $db->prepare('INSERT INTO bk_companies (user_id,company_name,gstin,phone,email,address,state) VALUES (?,?,?,?,?,?,?)');
     $stmt->bind_param('issssss', $uid,$branchName,$gstin,$phone,$email,$address,$state);
     $stmt->execute(); $stmt->close(); $notice = 'Branch added successfully.';
    }
@@ -90,7 +90,7 @@ $e = static fn($v) => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 <?php if($showForm): ?>
 <div class="form-screen"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><div><h2 style="font-size:19px;margin:0 0 5px"><i class="bi bi-building-add"></i> <?=$editing?'Edit Branch':'Add Branch'?></h2><div class="muted">Enter branch master details</div></div><a class="btn secondary" href="/branches.php"><i class="bi bi-x-lg"></i> Close</a></div>
 <section class="panel"><form method="post"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="action" value="save"><input type="hidden" name="id" value="<?=$editing?(int)$editing['id']:0?>">
-<div class="field"><label>Branch / Business Name *</label><input name="branch_name" required maxlength="180" value="<?=$e($editing['branch_name']??$_POST['branch_name']??'')?>" placeholder="Enter branch name"></div>
+<div class="field"><label>Branch / Business Name *</label><input name="company_name" required maxlength="180" value="<?=$e($editing['company_name']??$_POST['company_name']??'')?>" placeholder="Enter branch name"></div>
 <div class="field"><label>GSTIN</label><input name="gstin" maxlength="15" value="<?=$e($editing['gstin']??$_POST['gstin']??'')?>" placeholder="15 digit GSTIN"></div>
 <div class="field"><label>Phone</label><input name="phone" maxlength="25" value="<?=$e($editing['phone']??$_POST['phone']??'')?>"></div>
 <div class="field"><label>Email</label><input type="email" name="email" maxlength="190" value="<?=$e($editing['email']??$_POST['email']??'')?>"></div>
@@ -100,4 +100,4 @@ $e = static fn($v) => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 </form></section></div>
 <?php endif; ?>
 <section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:13px"><h2 style="margin:0">Branch List</h2><span class="count">Your saved branches</span></div>
-<?php if(!$branches): ?><div class="empty"><i class="bi bi-building" style="font-size:26px"></i><p>No branches added yet.</p><small>Click Add Branch to create your first branch.</small></div><?php else: ?><div class="tablewrap"><table><thead><tr><th>Branch Name</th><th>GSTIN</th><th>Phone</th><th>Email Address</th><th>Full Address</th><th>State</th><th>Edit</th></tr></thead><tbody><?php foreach($branches as $c): ?><tr><td><strong><?=$e($c['branch_name'])?></strong></td><td><?=$e($c['gstin']?:'—')?></td><td><?=$e($c['phone']?:'—')?></td><td><?=$e($c['email']?:'—')?></td><td class="address-cell"><?=$e($c['address']?:'—')?></td><td><?=$e($c['state']?:'—')?></td><td><a href="/branches.php?edit=<?=(int)$c['id']?>" style="color:#176b4b;font-weight:700"><i class="bi bi-pencil"></i> Edit</a></td></tr><?php endforeach; ?></tbody></table></div><?php endif; ?></section></main><script src="/includes/analytics.js" defer></script></body></html>
+<?php if(!$branches): ?><div class="empty"><i class="bi bi-building" style="font-size:26px"></i><p>No branches added yet.</p><small>Click Add Branch to create your first branch.</small></div><?php else: ?><div class="tablewrap"><table><thead><tr><th>Branch Name</th><th>GSTIN</th><th>Phone</th><th>Email Address</th><th>Full Address</th><th>State</th><th>Edit</th></tr></thead><tbody><?php foreach($branches as $c): ?><tr><td><strong><?=$e($c['company_name'])?></strong></td><td><?=$e($c['gstin']?:'—')?></td><td><?=$e($c['phone']?:'—')?></td><td><?=$e($c['email']?:'—')?></td><td class="address-cell"><?=$e($c['address']?:'—')?></td><td><?=$e($c['state']?:'—')?></td><td><a href="/branches.php?edit=<?=(int)$c['id']?>" style="color:#176b4b;font-weight:700"><i class="bi bi-pencil"></i> Edit</a></td></tr><?php endforeach; ?></tbody></table></div><?php endif; ?></section></main><script src="/includes/analytics.js" defer></script></body></html>
