@@ -5,10 +5,8 @@ header('Cache-Control: no-store');
 
 require_once __DIR__ . '/includes/analytics.php';
 
-// Load the project's DB configuration if present. Analytics never accepts DB credentials from a request.
-$config = __DIR__ . '/config.php';
-if (is_file($config)) require_once $config;
-elseif (is_file(__DIR__ . '/includes/db.php')) require_once __DIR__ . '/includes/db.php';
+// Reuse the same secure database/session bootstrap as the application.
+require_once __DIR__ . '/includes/bootstrap.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
