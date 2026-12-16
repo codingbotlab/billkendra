@@ -56,6 +56,34 @@ $sales=[];$st=$db->prepare('SELECT s.*,b.business_name,br.branch_name FROM bk_sa
 .product-card{border:1px solid #dce5dd;background:#fff;border-radius:5px;padding:10px;text-align:left;cursor:pointer;min-height:92px}.product-card:hover{border-color:#176b4b;background:#f5faf6}.product-card strong{display:block;font-size:12px;line-height:1.35;margin-bottom:7px}.product-card span{display:block;color:#6d7a70;font-size:10px;margin-top:3px}.product-card b{display:block;color:#176b4b;font-size:13px;margin-top:7px}
 .bill-items{margin-top:12px;max-height:310px;overflow:auto;border:1px solid #e3e9e4}.bill-table{min-width:0;width:100%;font-size:11px}.bill-table th,.bill-table td{padding:5px 4px}.bill-table td:first-child{min-width:95px}.bill-table td input{min-width:42px;width:55px;padding:5px;font-size:11px}.bill-table .rate-input{width:70px}
 #emptyBill{text-align:center;color:#87948a;padding:25px 8px;font-size:11px}.bill-summary{margin-top:12px;line-height:2}.bill-summary>div{display:flex;justify-content:space-between}.bill-summary .grand{border-top:1px solid #dce5dd;margin-top:5px;padding-top:7px;font-size:17px;color:#176b4b}.save-bill{width:100%;margin-top:12px;padding:13px;font-size:14px}
+/* Compact single-screen billing workspace */
+html,body{height:100%;overflow:hidden}
+.page{padding:8px 12px;height:calc(100vh - 97px);overflow:hidden;display:flex;flex-direction:column;gap:6px}
+.page>.panel:first-child{flex:0 0 auto;margin:0!important;padding:7px 10px!important}
+.page>.panel:first-child .grid{gap:8px}
+.head{flex:0 0 auto;margin:0 0 2px}
+.head h1{font-size:18px}.head>div>div{font-size:11px!important;margin-top:2px!important}
+.pos-shell{flex:1 1 auto;min-height:0;margin:0;padding:7px;display:flex;flex-direction:column}
+.pos-shell>form{height:100%;min-height:0;display:flex;flex-direction:column}
+.pos-topline{flex:0 0 auto;padding:5px 9px;margin-bottom:6px}
+.pos-topline .field{width:155px}
+.pos-grid{flex:1 1 auto;min-height:0;height:100%;grid-template-columns:165px minmax(280px,1fr) minmax(330px,37%);gap:7px}
+.pos-categories,.pos-products,.pos-bill{padding:8px;min-height:0;overflow:hidden}
+.pos-title{padding:1px 0 6px;margin-bottom:6px;font-size:12px}
+.pos-products>.field{margin-top:4px!important}.pos-products .field input,.pos-bill .field input{height:29px;padding:4px 7px}
+.pos-products .field label,.pos-bill .field label{margin-bottom:3px;font-size:10px}
+.product-grid{max-height:none;height:calc(100% - 105px);overflow:auto;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:6px;margin-top:6px}
+.product-card{min-height:70px;padding:7px}.product-card strong{font-size:11px;margin-bottom:3px}.product-card span{font-size:9px;margin-top:2px}.product-card b{font-size:12px;margin-top:3px}
+.category{padding:7px 8px;margin:2px 0;font-size:11px}
+.pos-bill{display:flex;flex-direction:column}
+.bill-items{flex:1 1 auto;min-height:90px;max-height:none;overflow:auto;margin-top:7px}
+.bill-table th,.bill-table td{padding:3px;font-size:10px}.bill-table td input{padding:3px;font-size:10px}
+#emptyBill{padding:14px 5px}
+.bill-summary{flex:0 0 auto;margin-top:5px;line-height:1.65;font-size:11px}
+.bill-summary .grand{font-size:15px;padding-top:4px}
+.pos-bill .field[style*="margin-top:8px"]{margin-top:5px!important}
+.save-bill{flex:0 0 auto;margin-top:6px;padding:9px;font-size:12px}
+.page>section.panel:last-child{display:none}
 @media(max-width:1050px){.pos-grid{grid-template-columns:155px minmax(250px,1fr)}.pos-bill{grid-column:1/-1}.bill-items{max-height:240px}}
 @media(max-width:650px){.pos-grid{grid-template-columns:1fr}.pos-categories{display:flex;flex-wrap:wrap;gap:5px}.pos-categories .pos-title{width:100%}.category{width:auto;margin:0}.pos-bill{grid-column:auto}.pos-topline{align-items:flex-start;flex-direction:column}.pos-topline .field{width:100%}.product-grid{max-height:300px}}
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.page{padding:12px}.top{padding:0 12px}}
