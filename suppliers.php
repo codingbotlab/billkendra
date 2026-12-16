@@ -11,8 +11,10 @@ $targetBranchQ=$db->prepare("SELECT id,business_id FROM bk_branches WHERE user_i
 $targetBranchQ->bind_param('i',$uid);$targetBranchQ->execute();$targetBranch=$targetBranchQ->get_result()->fetch_assoc();$targetBranchQ->close();
 if($targetBranch){
  $realSuppliers=[
-  ['Tarun Cloth House','','+91 81266 66456','','','Ratna Market (Kathera), Najibabad, Uttar Pradesh 246763','Uttar Pradesh',0.00],
-  ['Grand Lucky Collection','','+91 98979 02518','','','Chowk Bazar, Bazar Kallu Ganj, Sevaram, Najibabad, Uttar Pradesh 246763','Uttar Pradesh',0.00]
+  ['Tarun Cloth House','','+91 81266 66456','','09AFRPS9831F1ZP','Ratna Market (Kathera), Najibabad, Uttar Pradesh 246763','Uttar Pradesh',0.00],
+  ['Grand Lucky Collection','','+91 98979 02518','','','Chowk Bazar, Bazar Kallu Ganj, Sevaram, Najibabad, Uttar Pradesh 246763','Uttar Pradesh',0.00],
+  ['Ayyub And Bittu Garments','','','','09AICPA0797J1Z7','Station Road, Najibabad, Uttar Pradesh 246763','Uttar Pradesh',0.00],
+  ['Gulshan Cloth House','','','','09BHEPR5467G1ZW','Meena Market, Sabnigran, Najibabad, Uttar Pradesh 246763','Uttar Pradesh',0.00]
  ];
  $existsQ=$db->prepare('SELECT id FROM bk_suppliers WHERE user_id=? AND business_id=? AND branch_id=? AND supplier_name=? LIMIT 1');
  $addQ=$db->prepare('INSERT INTO bk_suppliers (user_id,business_id,branch_id,supplier_name,contact_person,phone,email,gstin,address,state,opening_balance) VALUES (?,?,?,?,?,?,?,?,?,?,?)');
