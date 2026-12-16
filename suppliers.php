@@ -17,7 +17,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  if(!$error && $name==='')$error='Supplier name is required.';
  elseif(!$error && $email!==''&&!filter_var($email,FILTER_VALIDATE_EMAIL))$error='Enter a valid email address.';
  elseif(!$error && $gstin!==''&&!preg_match('/^[0-9A-Z]{15}$/',$gstin))$error='GSTIN must contain 15 letters/numbers.';
- else{
+ elseif(!$error){
   if($id){$q=$db->prepare('UPDATE bk_suppliers SET supplier_name=?,contact_person=?,phone=?,email=?,gstin=?,address=?,state=?,opening_balance=?,updated_at=NOW() WHERE id=? AND user_id=? AND business_id=? AND branch_id=?');$q->bind_param('sssssssdiiii',$name,$person,$phone,$email,$gstin,$address,$state,$balance,$id,$uid,$businessId,$branchId);$q->execute();$q->close();$notice='Supplier updated.';}
   else{$q=$db->prepare('INSERT INTO bk_suppliers (user_id,business_id,branch_id,supplier_name,contact_person,phone,email,gstin,address,state,opening_balance) VALUES (?,?,?,?,?,?,?,?,?,?,?)');$q->bind_param('iiisssssssd',$uid,$businessId,$branchId,$name,$person,$phone,$email,$gstin,$address,$state,$balance);$q->execute();$q->close();$notice='Supplier added.';}
   $editId=0;$editing=null;
