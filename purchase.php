@@ -7,7 +7,7 @@ if(!$businesses)bk_redirect('/businesses.php?add=1');
 $businessId=(int)($_POST['business_id']??$_GET['business_id']??$_SESSION['bk_business_id']??$businesses[0]['id']);$validBusiness=false;foreach($businesses as $x)if((int)$x['id']===$businessId)$validBusiness=true;if(!$validBusiness)$businessId=(int)$businesses[0]['id'];
 $businessType='';foreach($businesses as $bx)if((int)$bx['id']===$businessId)$businessType=(string)($bx['business_type']??'');
 $extraFields=[];$bt=strtolower($businessType);
-if(str_contains($bt,'food')||str_contains($bt,'restaurant')||str_contains($bt,'grocery'))$extraFields=[['batch_no','Batch No.'],['mfg_date','Mfg. Date'],['expiry_date','Expiry Date']];
+if(str_contains($bt,'food')||str_contains($bt,'restaurant')||str_contains($bt,'grocery')||str_contains($bt,'medical')||str_contains($bt,'pharmacy'))$extraFields=[['batch_no','Batch No.'],['mfg_date','Mfg. Date'],['expiry_date','Expiry Date']];
 elseif(str_contains($bt,'electrical')||str_contains($bt,'electronics')||str_contains($bt,'mobile')||str_contains($bt,'computer'))$extraFields=[['model_no','Model No.'],['serial_no','Serial No.'],['warranty_months','Warranty (Months)']];
 elseif(str_contains($bt,'hardware')||str_contains($bt,'manufacturing'))$extraFields=[['model_no','Model / Part No.'],['batch_no','Batch No.'],['warranty_months','Warranty (Months)']];
 else $extraFields=[['batch_no','Batch / Lot No.']];
