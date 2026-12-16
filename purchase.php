@@ -69,13 +69,11 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.grand_total,
 <div class="settings-backdrop" id="settingsBackdrop"></div><aside class="settings-drawer" id="settingsDrawer" aria-hidden="true"><div class="settings-head"><div><strong>Purchase Settings</strong><div class="muted">Choose the columns shown in the purchase form</div></div><button type="button" class="btn secondary" id="closePurchaseSettings" aria-label="Close">×</button></div><div class="settings-body"><div class="settings-list" id="columnChooser"></div></div><div class="settings-foot"><button type="button" class="btn secondary" id="cancelPurchaseSettings">Cancel</button><button type="button" class="btn primary" id="savePurchaseSettings">Save Settings</button></div></aside>
 <script>
 (function(){
- const body=document.getElementById('itemRows');if(!body)return;let idx=0;
- const extraFields=<?=json_encode(array_map(fn($f)=>$f[0],$extraFields))?>;
  const columnChooser=document.getElementById('columnChooser');
  const columnStyle=document.createElement('style');document.head.appendChild(columnStyle);
  const columnStorageKey='bkPurchaseColumns_user<?=$uid?>_business<?=$businessId?>';
  const columnLabels=['Product Name *','SKU','Barcode','HSN','Category','Brand','Color','Size','Unit','Qty','Purchase Rate (before GST)','Sale Rate','MRP','GST %',...<?=json_encode(array_map(fn($f)=>$f[1],$extraFields))?>,'GST Amount (Auto)','Net Amount (Auto)','Est. Profit (Auto)','Remove'];
- const savedColumns=(()=>{try{return JSON.parse(localStorage.getItem(columnStorageKey)||'null');}catch(e){return null;}})();
+ let savedColumns=(()=>{try{return JSON.parse(localStorage.getItem(columnStorageKey)||'null');}catch(e){return null;}})();
  let draftColumns=Array.isArray(savedColumns)?savedColumns.slice():columnLabels.map((_,i)=>i);
  columnLabels.forEach((label,index)=>{
   const wrap=document.createElement('label');const tick=document.createElement('input');tick.type='checkbox';tick.checked=draftColumns.includes(index);tick.dataset.column=String(index);
@@ -92,13 +90,20 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.grand_total,
   const visible=Array.from(columnChooser.querySelectorAll('input')).filter(x=>x.checked).map(x=>Number(x.dataset.column));
   if(!visible.length){alert('At least one column must remain visible.');return;}
   try{localStorage.setItem(columnStorageKey,JSON.stringify(visible));}catch(e){alert('Settings could not be saved in this browser.');return;}
-  draftColumns=visible;applyColumnVisibility();closeSettings();
+  savedColumns=visible.slice();draftColumns=visible;applyColumnVisibility();closeSettings();
  });
  function applyColumnVisibility(){
   const hidden=columnLabels.map((_,i)=>i).filter(i=>!draftColumns.includes(i)).map(i=>i+1);
   columnStyle.textContent=hidden.map(n=>'.items th:nth-child('+n+'),.items td:nth-child('+n+'){display:none!important}').join('');
  }
  applyColumnVisibility();
+
+})();
+</script>
+<script>
+(function(){
+ const body=document.getElementById('itemRows');if(!body)return;let idx=0;
+ const extraFields=<?=json_encode(array_map(fn($f)=>$f[0],$extraFields))?>;
  const fields=[['product_name','text',''],['sku','text',''],['barcode','text',''],['hsn','text',''],['category','text',''],['brand','text',''],['color','text',''],['size','text',''],['unit','selectUnit','Pcs'],['qty','number','1'],['purchase_rate','number','0'],['sale_rate','number','0'],['mrp','number','0'],['gst_percent','select','0'],...extraFields.map(k=>[k,'text',''])];
  const gstRates=['0','0.25','3','5','12','18','28','40'];
  const unitOptions=['Pcs','Kg','Gram','Litre','ML','Meter','CM','Box','Packet','Bottle','Pair','Set','Dozen','Roll','Bag','Ton','Sq.Ft.','Hour','Day','Service'];
