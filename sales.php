@@ -87,6 +87,70 @@ html,body{height:100%;overflow:hidden}
 @media(max-width:1050px){.pos-grid{grid-template-columns:155px minmax(250px,1fr)}.pos-bill{grid-column:1/-1}.bill-items{max-height:240px}}
 @media(max-width:650px){.pos-grid{grid-template-columns:1fr}.pos-categories{display:flex;flex-wrap:wrap;gap:5px}.pos-categories .pos-title{width:100%}.category{width:auto;margin:0}.pos-bill{grid-column:auto}.pos-topline{align-items:flex-start;flex-direction:column}.pos-topline .field{width:100%}.product-grid{max-height:300px}}
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.page{padding:12px}.top{padding:0 12px}}
+
+/* Final viewport fit: keep all three POS panes inside the available desktop height */
+html,body{width:100%;height:100%;min-height:0;overflow:hidden!important}
+body{display:flex;flex-direction:column}
+.top{flex:0 0 54px;height:54px}
+.nav{flex:0 0 43px;height:43px;min-height:43px}
+.page{flex:1 1 auto;width:100%;height:auto!important;min-height:0!important;max-height:none;overflow:hidden!important;padding:6px 9px!important;display:flex;flex-direction:column;gap:5px}
+.page>.panel:first-child{flex:0 0 auto;padding:5px 9px!important;margin:0!important}
+.page>.panel:first-child .grid{grid-template-columns:minmax(150px,1fr) minmax(150px,1fr) auto!important;gap:7px}
+.page>.panel:first-child .field label{font-size:9px;margin-bottom:2px}
+.page>.panel:first-child .field select{height:27px;padding:3px 6px}
+.head{flex:0 0 auto;margin:0!important;min-height:34px}
+.head h1{font-size:16px!important}
+.head>div>div{font-size:10px!important;margin-top:1px!important}
+.pos-shell{flex:1 1 0!important;height:0;min-height:0!important;overflow:hidden;padding:5px!important;margin:0!important;display:flex}
+.pos-shell>form{flex:1 1 auto;height:100%;min-height:0;overflow:hidden}
+.pos-topline{height:38px;min-height:38px;flex:0 0 38px;margin:0 0 5px;padding:3px 8px}
+.pos-topline .field{width:135px}
+.pos-topline .field label{font-size:9px;margin:0 0 1px}
+.pos-topline .field input{height:23px;padding:2px 5px}
+.pos-grid{height:auto!important;min-height:0!important;max-height:none;flex:1 1 0;grid-template-columns:minmax(125px,15%) minmax(0,1fr) minmax(300px,36%)!important;gap:5px}
+.pos-categories,.pos-products,.pos-bill{height:100%;min-height:0;max-height:100%;overflow:hidden;padding:6px}
+.pos-title{font-size:11px;padding:0 0 5px;margin:0 0 5px}
+.category{padding:6px;margin:2px 0;font-size:10px}
+.pos-products .field{margin:3px 0 0!important}
+.pos-products .field label,.pos-bill .field label{font-size:9px;margin:0 0 2px}
+.pos-products .field input,.pos-bill .field input{height:25px;font-size:11px;padding:3px 6px}
+.product-grid{height:calc(100% - 86px)!important;max-height:none!important;min-height:0;overflow-y:auto;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:5px;margin-top:5px}
+.product-card{min-height:62px;padding:6px}
+.product-card strong{font-size:10px;margin-bottom:2px}
+.product-card span{font-size:8px;margin-top:1px}
+.product-card b{font-size:11px;margin-top:2px}
+.pos-bill{display:flex;flex-direction:column}
+.pos-bill>.field{flex:0 0 auto}
+.bill-items{flex:1 1 0;min-height:55px;max-height:none;overflow:auto;margin-top:5px}
+.bill-table{min-width:0;width:100%;table-layout:fixed}
+.bill-table th,.bill-table td{padding:2px;font-size:9px;overflow-wrap:anywhere}
+.bill-table th:nth-child(1){width:34%}.bill-table th:nth-child(2){width:14%}.bill-table th:nth-child(3){width:25%}.bill-table th:nth-child(4){width:20%}.bill-table th:nth-child(5){width:7%}
+.bill-table td input{width:100%;min-width:0;height:23px;padding:2px;font-size:9px}
+.bill-table td .rate-input{width:100%}
+#emptyBill{padding:9px 4px;font-size:10px}
+.bill-summary{flex:0 0 auto;margin-top:4px;line-height:1.45;font-size:10px}
+.bill-summary .grand{font-size:14px;padding-top:3px;margin-top:3px}
+.pos-bill .field[style*="margin-top:8px"]{margin-top:4px!important}
+.save-bill{flex:0 0 auto;margin-top:5px;padding:8px;font-size:11px}
+.page>section.panel:last-child{display:none!important}
+@media(max-width:900px) and (min-width:651px){
+ .pos-grid{grid-template-columns:115px minmax(0,1fr) minmax(270px,38%)!important}
+ .product-grid{grid-template-columns:repeat(auto-fill,minmax(95px,1fr))}
+ .product-card{min-height:56px}
+}
+@media(max-width:650px){
+ html,body{height:auto;min-height:100%;overflow:auto!important}
+ body{display:block}
+ .top{height:54px}.nav{height:auto;min-height:43px;overflow-x:auto}
+ .page{height:auto!important;overflow:visible!important;display:block}
+ .pos-shell{height:auto;min-height:0;display:block;overflow:visible}
+ .pos-shell>form{height:auto;overflow:visible}
+ .pos-grid{height:auto!important;display:grid;grid-template-columns:1fr!important}
+ .pos-categories,.pos-products,.pos-bill{height:auto;max-height:none;overflow:visible}
+ .product-grid{height:240px!important}
+ .bill-items{max-height:240px}
+ .page>section.panel:last-child{display:none!important}
+}
 </style></head><body>
 <header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span>Sales Invoice</span><span style="margin-left:auto"><?=bk_e($user['name']??'Account')?></span></header>
 <nav class="nav"><a href="/dashboard.php">Dashboard</a><div class="navgroup"><a href="#" class="navparent">Company ▾</a><div class="submenu"><a href="/businesses.php">Business</a><a href="/branches.php?business_id=<?=$businessId?>">Branch</a><a href="/suppliers.php">Suppliers</a></div></div><div class="navgroup"><a href="#" class="navparent">Purchase ▾</a><div class="submenu"><a href="/purchase.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Purchase Invoice</a><a href="/products.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Purchase Product</a><a href="/purchase_return.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Purchase Return Invoice</a><a href="/purchase_return_products.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Purchase Return Product</a></div></div><a class="navparent active" href="/sales.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Sales</a></nav>
