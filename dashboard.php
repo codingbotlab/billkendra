@@ -72,10 +72,10 @@ a{color:inherit;text-decoration:none}.appbar{height:58px;background:var(--navy);
   <a class="menu active" href="/dashboard.php"><i class="bi bi-grid-1x2"></i> Dashboard</a>
   <a class="menu" href="/businesses.php"><i class="bi bi-building"></i> Businesses</a>
   <a class="menu" href="/branches.php?business_id=<?=$businessId?>"><i class="bi bi-diagram-3"></i> Branches</a>
+  <a class="menu" href="/suppliers.php"><i class="bi bi-truck"></i> Suppliers</a>
   <span class="menu disabled" title="Module is not available yet"><i class="bi bi-receipt"></i> Sales</span>
   <span class="menu disabled" title="Module is not available yet"><i class="bi bi-bag"></i> Purchase</span>
   <span class="menu disabled" title="Module is not available yet"><i class="bi bi-box-seam"></i> Products</span>
-  <a class="menu" href="/suppliers.php"><i class="bi bi-truck"></i> Suppliers</a>
   <span class="menu disabled" title="Module is not available yet"><i class="bi bi-people"></i> Parties</span>
   <span class="menu disabled" title="Module is not available yet"><i class="bi bi-cash-coin"></i> Expenses</span>
   <span class="menu disabled" title="Module is not available yet"><i class="bi bi-bar-chart"></i> Reports</span>
