@@ -46,10 +46,12 @@ $runScalar = static function(string $sql, string $types, array $params) use ($db
 $todaySales = $hasTable('bk_sales') ? $runScalar('SELECT COALESCE(SUM(grand_total),0) FROM bk_sales WHERE user_id=? AND business_id=? AND branch_id=? AND invoice_date=CURDATE()', 'iii', $scope) : 0;
 $todayPurchase = $hasTable('bk_purchases') ? $runScalar('SELECT COALESCE(SUM(grand_total),0) FROM bk_purchases WHERE user_id=? AND business_id=? AND branch_id=? AND invoice_date=CURDATE()', 'iii', $scope) : 0;
 $customerCount = 0;
-if ($hasTable('bk_customers')) $customerCount += (int)$runScalar('SELECT COUNT(*) FROM bk_customers WHERE user_id=? AND business_id=? AND branch_id=?', 'iii', $scope);
-if ($hasTable('bk_sales')) {
-    $posCustomers = (int)$runScalar("SELECT COUNT(*) FROM (SELECT DISTINCT LOWER(TRIM(COALESCE(customer_name,''))), TRIM(COALESCE(customer_phone,'')) FROM bk_sales WHERE user_id=? AND business_id=? AND branch_id=? AND COALESCE(customer_name,'')<>'' ) x", 'iii', $scope);
-    $customerCount = max($customerCount, $posCustomers);
+if ($hasTable('bk_customers') && $hasTable('bk_sales')) {
+    $customerCount = (int)$runScalar("SELECT COUNT(*) FROM (SELECT LOWER(TRIM(customer_name)) customer_key,COALESCE(TRIM(phone),'') phone_key FROM bk_customers WHERE user_id=? AND business_id=? AND branch_id=? UNION SELECT LOWER(TRIM(customer_name)),COALESCE(TRIM(customer_phone),'') FROM bk_sales WHERE user_id=? AND business_id=? AND branch_id=? AND COALESCE(customer_name,'')<>'') customers_union", 'iiiiii', [$uid,$businessId,$branchId,$uid,$businessId,$branchId]);
+} elseif ($hasTable('bk_customers')) {
+    $customerCount = (int)$runScalar('SELECT COUNT(*) FROM bk_customers WHERE user_id=? AND business_id=? AND branch_id=?', 'iii', $scope);
+} elseif ($hasTable('bk_sales')) {
+    $customerCount = (int)$runScalar("SELECT COUNT(*) FROM (SELECT DISTINCT LOWER(TRIM(customer_name)),COALESCE(TRIM(customer_phone),'') FROM bk_sales WHERE user_id=? AND business_id=? AND branch_id=? AND COALESCE(customer_name,'')<>'') pos_customers", 'iii', $scope);
 }
 $productCount = $hasTable('bk_purchase_items') && $hasTable('bk_purchases') ? (int)$runScalar('SELECT COUNT(DISTINCT CONCAT(LOWER(TRIM(i.product_name)), "|", COALESCE(i.sku,""))) FROM bk_purchase_items i JOIN bk_purchases p ON p.id=i.purchase_id WHERE p.user_id=? AND p.business_id=? AND p.branch_id=?', 'iii', $scope) : 0;
 $recent = [];
