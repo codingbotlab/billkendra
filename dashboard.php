@@ -83,7 +83,7 @@ a{color:inherit;text-decoration:none}.appbar{height:58px;background:var(--navy);
   
   
   
-  <a class="menu" href="/sales.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-receipt"></i> Sales</a>
+  <div class="menu-group"><a class="menu menu-parent" href="#" aria-haspopup="true"><i class="bi bi-receipt"></i> Sale <i class="bi bi-chevron-down"></i></a><div class="submenu" role="menu"><a href="/sales.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>" role="menuitem"><i class="bi bi-calculator"></i> Sale POS</a><a href="/sale_invoices.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>" role="menuitem"><i class="bi bi-receipt"></i> Sale Invoice</a><a href="/sale_return.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>" role="menuitem"><i class="bi bi-arrow-return-left"></i> Sale Return</a><a href="/customers.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>" role="menuitem"><i class="bi bi-people"></i> Customer</a></div></div>
   <span class="menu disabled" title="Module is not available yet"><i class="bi bi-people"></i> Parties</span>
   <span class="menu disabled" title="Module is not available yet"><i class="bi bi-cash-coin"></i> Expenses</span>
   <span class="menu disabled" title="Module is not available yet"><i class="bi bi-bar-chart"></i> Reports</span>
