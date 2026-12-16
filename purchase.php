@@ -79,6 +79,7 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
  const columnStorageKey='bkPurchaseColumns_user<?=$uid?>_business<?=$businessId?>';
  const columnLabels=['Product Name *','SKU','Barcode','HSN','Category','Brand','Color','Size','Unit','Qty','Purchase Rate (before GST)','Sale Rate','MRP','GST %',...<?=json_encode(array_map(fn($f)=>$f[1],$extraFields))?>,'GST Amount (Auto)','Net Amount (Auto)','Est. Profit (Auto)','Remove'];
  let savedColumns=(()=>{try{return JSON.parse(localStorage.getItem(columnStorageKey)||'null');}catch(e){return null;}})();
+ window.bkPurchaseSavedColumns=savedColumns;window.bkPurchaseColumnLabels=columnLabels;
  let draftColumns=Array.isArray(savedColumns)?savedColumns.slice():columnLabels.map((_,i)=>i);
  columnLabels.forEach((label,index)=>{
   const wrap=document.createElement('label');const tick=document.createElement('input');tick.type='checkbox';tick.checked=draftColumns.includes(index);tick.dataset.column=String(index);
@@ -95,7 +96,7 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
   const visible=Array.from(columnChooser.querySelectorAll('input')).filter(x=>x.checked).map(x=>Number(x.dataset.column));
   if(!visible.length){alert('At least one column must remain visible.');return;}
   try{localStorage.setItem(columnStorageKey,JSON.stringify(visible));}catch(e){alert('Settings could not be saved in this browser.');return;}
-  savedColumns=visible.slice();draftColumns=visible;applyColumnVisibility();closeSettings();
+  savedColumns=visible.slice();window.bkPurchaseSavedColumns=savedColumns;draftColumns=visible;applyColumnVisibility();closeSettings();
  });
  function applyColumnVisibility(){
   const hidden=columnLabels.map((_,i)=>i).filter(i=>!draftColumns.includes(i)).map(i=>i+1);
@@ -132,7 +133,7 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
  }
  function importRows(source){
   const rows=parseDelimited(source);if(!rows.length){alert('Excel rows ya CSV file select karein.');return;}
-  const visible=(Array.isArray(savedColumns)?savedColumns:columnLabels.map((_,i)=>i)).filter(i=>i<fields.length).sort((a,b)=>a-b);
+  const saved=window.bkPurchaseSavedColumns;const labels=window.bkPurchaseColumnLabels||[];const visible=(Array.isArray(saved)?saved:labels.map((_,i)=>i)).filter(i=>i<fields.length).sort((a,b)=>a-b);
   if(!visible.includes(0)){alert('Settings me Product Name column visible karke Save Settings karein.');return;}
   let added=0;
   rows.forEach((cols,rowIndex)=>{
