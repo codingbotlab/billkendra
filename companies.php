@@ -20,6 +20,12 @@ $db->query("CREATE TABLE IF NOT EXISTS bk_companies (
  CONSTRAINT fk_bk_company_user FOREIGN KEY (user_id) REFERENCES bk_users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
+// Backfill the company created during signup for accounts created before this flow was linked.
+$db->query("INSERT INTO bk_companies (user_id,company_name,gstin,phone,email,address)
+ SELECT b.user_id,b.business_name,b.gstin,b.phone,b.email,b.address
+ FROM bk_businesses b
+ WHERE b.user_id=" . $uid . " AND NOT EXISTS (SELECT 1 FROM bk_companies c WHERE c.user_id=b.user_id)");
+
 $error = '';
 $notice = '';
 $editId = (int)($_GET['edit'] ?? 0);
