@@ -75,10 +75,10 @@ a{color:inherit;text-decoration:none}.appbar{height:58px;background:var(--navy);
     <a class="menu menu-parent" href="#" aria-haspopup="true"><i class="bi bi-building"></i> Company <i class="bi bi-chevron-down"></i></a>
     <div class="submenu" role="menu">
       <a href="/businesses.php" role="menuitem"><i class="bi bi-building"></i> Business</a>
-      <a href="/branches.php?business_id=<?=$businessId?>" role="menuitem"><i class="bi bi-diagram-3"></i> Branch</a>
+      <a href="/branches.php?business_id=<?=$businessId?>" role="menuitem"><i class="bi bi-diagram-3"></i> Branch</a><a href="/suppliers.php" role="menuitem"><i class="bi bi-truck"></i> Suppliers</a>
     </div>
   </div>
-  <a class="menu" href="/suppliers.php"><i class="bi bi-truck"></i> Suppliers</a>
+  
   <a class="menu" href="/purchase.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-bag"></i> Purchase</a>
   <a class="menu" href="/purchase_return.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-arrow-return-left"></i> Purchase Return</a>
   <a class="menu" href="/purchase_return_products.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-box-arrow-up-right"></i> Purchase Return Product</a>
