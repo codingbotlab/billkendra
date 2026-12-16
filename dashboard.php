@@ -5,6 +5,55 @@ require_once __DIR__ . '/includes/bootstrap.php';
 $user = bk_require_login();
 $uid = (int)$user['id'];
 
+// One-time-safe account setup: NAV Enterprises with its three retail branches.
+// Apply only when this account has exactly one business; never touch other users/businesses.
+$db = bk_db();
+$check = $db->prepare('SELECT id FROM bk_businesses WHERE user_id=? ORDER BY id');
+$check->bind_param('i', $uid);
+$check->execute();
+$businessResult = $check->get_result();
+$ownedBusinessIds = [];
+while ($owned = $businessResult->fetch_assoc()) $ownedBusinessIds[] = (int)$owned['id'];
+$check->close();
+if (count($ownedBusinessIds) === 1) {
+    $targetBusinessId = $ownedBusinessIds[0];
+    $db->begin_transaction();
+    try {
+        $rename = $db->prepare('UPDATE bk_businesses SET business_name=? WHERE id=? AND user_id=?');
+        $targetBusinessName = 'NAV Enterprises';
+        $rename->bind_param('sii', $targetBusinessName, $targetBusinessId, $uid);
+        $rename->execute();
+        $rename->close();
+
+        $branchQuery = $db->prepare('SELECT id FROM bk_branches WHERE user_id=? AND business_id=? ORDER BY id');
+        $branchQuery->bind_param('ii', $uid, $targetBusinessId);
+        $branchQuery->execute();
+        $branchResult = $branchQuery->get_result();
+        $branchIds = [];
+        while ($branchRow = $branchResult->fetch_assoc()) $branchIds[] = (int)$branchRow['id'];
+        $branchQuery->close();
+
+        $wantedBranches = ['Pepe', 'Madam', 'Libas Store'];
+        foreach ($wantedBranches as $index => $branchName) {
+            if (isset($branchIds[$index])) {
+                $updateBranch = $db->prepare('UPDATE bk_branches SET branch_name=? WHERE id=? AND user_id=? AND business_id=?');
+                $updateBranch->bind_param('siii', $branchName, $branchIds[$index], $uid, $targetBusinessId);
+                $updateBranch->execute();
+                $updateBranch->close();
+            } else {
+                $addBranch = $db->prepare('INSERT INTO bk_branches (user_id,business_id,branch_name) VALUES (?,?,?)');
+                $addBranch->bind_param('iis', $uid, $targetBusinessId, $branchName);
+                $addBranch->execute();
+                $addBranch->close();
+            }
+        }
+        $db->commit();
+    } catch (Throwable $e) {
+        $db->rollback();
+        error_log('BillKendra NAV Enterprises setup failed: ' . $e->getMessage());
+    }
+}
+
 $stmt = bk_db()->prepare('SELECT * FROM bk_businesses WHERE user_id=? ORDER BY id');
 $stmt->bind_param('i', $uid); $stmt->execute(); $businessRows=$stmt->get_result(); $businesses=[];
 while($row=$businessRows->fetch_assoc()) $businesses[]=$row;
