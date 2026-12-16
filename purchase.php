@@ -35,7 +35,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   try{
    $grand=$subtotal+$taxTotal;
    $q=$db->prepare('INSERT INTO bk_purchases (user_id,business_id,branch_id,supplier_id,invoice_no,invoice_date,subtotal,tax_total,grand_total,notes) VALUES (?,?,?,?,?,?,?,?,?,?)');
-   $q->bind_param('iiiisssddd',$uid,$businessId,$branchId,$supplierId,$invoiceNo,$invoiceDate,$subtotal,$taxTotal,$grand,$notes);
+   $q->bind_param('iiiissddds',$uid,$businessId,$branchId,$supplierId,$invoiceNo,$invoiceDate,$subtotal,$taxTotal,$grand,$notes);
    // invoice_date is a string; use explicit types for the values below.
    if(!$q->execute())throw new RuntimeException('Purchase header could not be saved: '.$q->error);
    $purchaseId=(int)$q->insert_id;$q->close();
