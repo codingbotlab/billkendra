@@ -106,6 +106,26 @@ function bk_auth_schema(mysqli $db): void {
       SELECT b.user_id,b.id,CONCAT(b.business_name,' - Main Branch'),b.gstin,b.phone,b.email,b.address
       FROM bk_businesses b
       WHERE NOT EXISTS (SELECT 1 FROM bk_branches br WHERE br.business_id=b.id)");
+    $db->query("CREATE TABLE IF NOT EXISTS bk_suppliers (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      user_id BIGINT UNSIGNED NOT NULL,
+      business_id BIGINT UNSIGNED NOT NULL,
+      branch_id BIGINT UNSIGNED NOT NULL,
+      supplier_name VARCHAR(180) NOT NULL,
+      contact_person VARCHAR(120) DEFAULT NULL,
+      phone VARCHAR(25) DEFAULT NULL,
+      email VARCHAR(190) DEFAULT NULL,
+      gstin VARCHAR(15) DEFAULT NULL,
+      address VARCHAR(255) DEFAULT NULL,
+      state VARCHAR(100) DEFAULT NULL,
+      opening_balance DECIMAL(14,2) NOT NULL DEFAULT 0,
+      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT NULL,
+      INDEX idx_supplier_scope (user_id,business_id,branch_id),
+      CONSTRAINT fk_bk_supplier_user FOREIGN KEY (user_id) REFERENCES bk_users(id) ON DELETE CASCADE,
+      CONSTRAINT fk_bk_supplier_business FOREIGN KEY (business_id) REFERENCES bk_businesses(id) ON DELETE CASCADE,
+      CONSTRAINT fk_bk_supplier_branch FOREIGN KEY (branch_id) REFERENCES bk_branches(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     $db->query("CREATE TABLE IF NOT EXISTS bk_purchases (
       id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
       user_id BIGINT UNSIGNED NOT NULL,
@@ -147,26 +167,7 @@ function bk_auth_schema(mysqli $db): void {
       CONSTRAINT fk_bk_purchase_item_purchase FOREIGN KEY (purchase_id) REFERENCES bk_purchases(id) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
-    $db->query("CREATE TABLE IF NOT EXISTS bk_suppliers (
-      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-      user_id BIGINT UNSIGNED NOT NULL,
-      business_id BIGINT UNSIGNED NOT NULL,
-      branch_id BIGINT UNSIGNED NOT NULL,
-      supplier_name VARCHAR(180) NOT NULL,
-      contact_person VARCHAR(120) DEFAULT NULL,
-      phone VARCHAR(25) DEFAULT NULL,
-      email VARCHAR(190) DEFAULT NULL,
-      gstin VARCHAR(15) DEFAULT NULL,
-      address VARCHAR(255) DEFAULT NULL,
-      state VARCHAR(100) DEFAULT NULL,
-      opening_balance DECIMAL(14,2) NOT NULL DEFAULT 0,
-      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      updated_at DATETIME DEFAULT NULL,
-      INDEX idx_supplier_scope (user_id,business_id,branch_id),
-      CONSTRAINT fk_bk_supplier_user FOREIGN KEY (user_id) REFERENCES bk_users(id) ON DELETE CASCADE,
-      CONSTRAINT fk_bk_supplier_business FOREIGN KEY (business_id) REFERENCES bk_businesses(id) ON DELETE CASCADE,
-      CONSTRAINT fk_bk_supplier_branch FOREIGN KEY (branch_id) REFERENCES bk_branches(id) ON DELETE CASCADE
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
 
 }
 bk_auth_schema($db);
