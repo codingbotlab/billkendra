@@ -13,6 +13,17 @@ $id=(int)($_POST['id']??0);$name=trim((string)($_POST['customer_name']??''));$ph
 if($name==='')$error='Customer name is required.';elseif($email!==''&&!filter_var($email,FILTER_VALIDATE_EMAIL))$error='Enter a valid email.';elseif($gstin!==''&&!preg_match('/^[0-9A-Z]{15}$/',$gstin))$error='GSTIN must be 15 characters.';
 else{if($id){$q=$db->prepare('UPDATE bk_customers SET customer_name=?,phone=?,email=?,gstin=?,state=?,address=?,opening_balance=? WHERE id=? AND user_id=? AND business_id=? AND branch_id=?');$q->bind_param('ssssssdiiii',$name,$phone,$email,$gstin,$state,$address,$opening,$id,$uid,$businessId,$branchId);$q->execute();$q->close();$notice='Customer updated.';}else{$q=$db->prepare('INSERT INTO bk_customers(user_id,business_id,branch_id,customer_name,phone,email,gstin,state,address,opening_balance) VALUES(?,?,?,?,?,?,?,?,?,?)');$q->bind_param('iiissssssd',$uid,$businessId,$branchId,$name,$phone,$email,$gstin,$state,$address,$opening);$q->execute();$q->close();$notice='Customer saved.';}$editId=0;$editing=null;}}
 if(isset($_GET['delete'])){$id=(int)$_GET['delete'];$q=$db->prepare('DELETE FROM bk_customers WHERE id=? AND user_id=? AND business_id=? AND branch_id=?');$q->bind_param('iiii',$id,$uid,$businessId,$branchId);$q->execute();$q->close();$notice='Customer deleted.';}
+// Ensure the POS sales table exists before syncing customer details.
+$db->query("CREATE TABLE IF NOT EXISTS bk_sales (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ user_id BIGINT UNSIGNED NOT NULL,business_id BIGINT UNSIGNED NOT NULL,branch_id BIGINT UNSIGNED NOT NULL,
+ invoice_no VARCHAR(100) NOT NULL,invoice_date DATE NOT NULL,
+ customer_name VARCHAR(180) DEFAULT NULL,customer_phone VARCHAR(30) DEFAULT NULL,
+ subtotal DECIMAL(14,2) NOT NULL DEFAULT 0,tax_total DECIMAL(14,2) NOT NULL DEFAULT 0,
+ discount_total DECIMAL(14,2) NOT NULL DEFAULT 0,grand_total DECIMAL(14,2) NOT NULL DEFAULT 0,
+ notes TEXT DEFAULT NULL,created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ INDEX idx_sales_scope(user_id,business_id,branch_id,invoice_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 // Bring customers entered directly while creating POS bills into Customer Master.
 $sync=$db->prepare("INSERT INTO bk_customers(user_id,business_id,branch_id,customer_name,phone,email,gstin,state,address,opening_balance)
  SELECT s.user_id,s.business_id,s.branch_id,s.customer_name,s.phone,'','','','',0
