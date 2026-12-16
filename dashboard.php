@@ -5,62 +5,6 @@ require_once __DIR__ . '/includes/bootstrap.php';
 $user = bk_require_login();
 $uid = (int)$user['id'];
 
-// Ensure the requested NAV Enterprises structure on the business selected by this user.
-// Prefer an existing NAV Enterprises record; otherwise use this user's selected business,
-// falling back to their first business. Never read or modify another user's records.
-$db = bk_db();
-$check = $db->prepare('SELECT id, business_name FROM bk_businesses WHERE user_id=? ORDER BY id');
-$check->bind_param('i', $uid);
-$check->execute();
-$businessResult = $check->get_result();
-$ownedBusinessIds = [];
-$navBusinessId = 0;
-while ($owned = $businessResult->fetch_assoc()) {
-    $ownedId = (int)$owned['id'];
-    $ownedBusinessIds[] = $ownedId;
-    if (strcasecmp(trim((string)$owned['business_name']), 'NAV Enterprises') === 0) $navBusinessId = $ownedId;
-}
-$check->close();
-$selectedBusinessId = (int)($_SESSION['bk_business_id'] ?? 0);
-$targetBusinessId = $navBusinessId ?: (in_array($selectedBusinessId, $ownedBusinessIds, true) ? $selectedBusinessId : (int)($ownedBusinessIds[0] ?? 0));
-if ($targetBusinessId > 0) {
-    $db->begin_transaction();
-    try {
-        $rename = $db->prepare('UPDATE bk_businesses SET business_name=? WHERE id=? AND user_id=?');
-        $targetBusinessName = 'NAV Enterprises';
-        $rename->bind_param('sii', $targetBusinessName, $targetBusinessId, $uid);
-        $rename->execute();
-        $rename->close();
-
-        $branchQuery = $db->prepare('SELECT id FROM bk_branches WHERE user_id=? AND business_id=? ORDER BY id');
-        $branchQuery->bind_param('ii', $uid, $targetBusinessId);
-        $branchQuery->execute();
-        $branchResult = $branchQuery->get_result();
-        $branchIds = [];
-        while ($branchRow = $branchResult->fetch_assoc()) $branchIds[] = (int)$branchRow['id'];
-        $branchQuery->close();
-
-        $wantedBranches = ['Pepe', 'Madam', 'Libas Store'];
-        foreach ($wantedBranches as $index => $branchName) {
-            if (isset($branchIds[$index])) {
-                $updateBranch = $db->prepare('UPDATE bk_branches SET branch_name=? WHERE id=? AND user_id=? AND business_id=?');
-                $updateBranch->bind_param('siii', $branchName, $branchIds[$index], $uid, $targetBusinessId);
-                $updateBranch->execute();
-                $updateBranch->close();
-            } else {
-                $addBranch = $db->prepare('INSERT INTO bk_branches (user_id,business_id,branch_name) VALUES (?,?,?)');
-                $addBranch->bind_param('iis', $uid, $targetBusinessId, $branchName);
-                $addBranch->execute();
-                $addBranch->close();
-            }
-        }
-        $db->commit();
-    } catch (Throwable $e) {
-        $db->rollback();
-        error_log('BillKendra NAV Enterprises setup failed: ' . $e->getMessage());
-    }
-}
-
 $stmt = bk_db()->prepare('SELECT * FROM bk_businesses WHERE user_id=? ORDER BY id');
 $stmt->bind_param('i', $uid); $stmt->execute(); $businessRows=$stmt->get_result(); $businesses=[];
 while($row=$businessRows->fetch_assoc()) $businesses[]=$row;
@@ -118,7 +62,7 @@ a{color:inherit;text-decoration:none}.appbar{height:58px;background:var(--navy);
 <header class="appbar">
   <a class="logo" href="/dashboard.php"><b>B</b>illKendra</a>
   <div class="company"><i class="bi bi-building"></i>&nbsp; <?=bk_e($businessName)?></div>
-  <form class="switcher" method="get"><select name="business_id" aria-label="Select business" onchange="this.form.submit()"><?php foreach($businesses as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$businessId?'selected':'')?>><?=bk_e($b['business_name'])?></option><?php endforeach;?></select><select name="branch_id" aria-label="Select branch" onchange="this.form.submit()"><?php foreach($branches as $br):?><option value="<?=(int)$br['id']?>" <?=((int)$br['id']===$branchId?'selected':'')?>><?=bk_e($br['branch_name'])?></option><?php endforeach;?></select></form>
+  <form class="switcher" method="get"><label for="businessSelect" style="font-size:10px;color:#d5e1d9">Business</label><select id="businessSelect" name="business_id" aria-label="Select business" onchange="this.form.branch_id.value='';this.form.submit()"><?php foreach($businesses as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$businessId?'selected':'')?>><?=bk_e($b['business_name'])?></option><?php endforeach;?></select><label for="branchSelect" style="font-size:10px;color:#d5e1d9">Branch</label><select id="branchSelect" name="branch_id" aria-label="Select branch" onchange="this.form.submit()"><?php foreach($branches as $br):?><option value="<?=(int)$br['id']?>" <?=((int)$br['id']===$branchId?'selected':'')?>><?=bk_e($br['branch_name'])?></option><?php endforeach;?></select></form>
   <div class="bar-right">
     <span class="date"><i class="bi bi-calendar3"></i>&nbsp; <?=bk_e($today)?></span>
     <a class="user-menu" href="/logout.php" title="Logout"><span class="avatar"><?=bk_e($initials)?></span><span><?=bk_e($name ?: 'Account')?></span><i class="bi bi-box-arrow-right"></i></a>
