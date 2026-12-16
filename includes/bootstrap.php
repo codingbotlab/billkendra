@@ -78,5 +78,34 @@ function bk_auth_schema(mysqli $db): void {
       INDEX idx_company_user (user_id),
       CONSTRAINT fk_bk_company_user FOREIGN KEY (user_id) REFERENCES bk_users(id) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $db->query("CREATE TABLE IF NOT EXISTS bk_branches (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      user_id BIGINT UNSIGNED NOT NULL,
+      business_id BIGINT UNSIGNED NOT NULL,
+      branch_name VARCHAR(180) NOT NULL,
+      gstin VARCHAR(15) DEFAULT NULL,
+      phone VARCHAR(25) DEFAULT NULL,
+      email VARCHAR(190) DEFAULT NULL,
+      address VARCHAR(255) DEFAULT NULL,
+      state VARCHAR(100) DEFAULT NULL,
+      legacy_company_id BIGINT UNSIGNED DEFAULT NULL,
+      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT NULL,
+      UNIQUE KEY uq_branch_legacy (legacy_company_id),
+      INDEX idx_branch_user_business (user_id,business_id),
+      CONSTRAINT fk_bk_branch_user FOREIGN KEY (user_id) REFERENCES bk_users(id) ON DELETE CASCADE,
+      CONSTRAINT fk_bk_branch_business FOREIGN KEY (business_id) REFERENCES bk_businesses(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    // Every existing business gets a default branch; old Company Master rows are preserved as branches.
+    $db->query("INSERT INTO bk_branches (user_id,business_id,branch_name,gstin,phone,email,address)
+      SELECT b.user_id,b.id,CONCAT(b.business_name,' - Main Branch'),b.gstin,b.phone,b.email,b.address
+      FROM bk_businesses b
+      WHERE NOT EXISTS (SELECT 1 FROM bk_branches br WHERE br.business_id=b.id)");
+    $db->query("INSERT IGNORE INTO bk_branches (user_id,business_id,branch_name,gstin,phone,email,address,state,legacy_company_id)
+      SELECT c.user_id,b.id,c.company_name,c.gstin,c.phone,c.email,c.address,c.state,c.id
+      FROM bk_companies c JOIN bk_businesses b ON b.user_id=c.user_id
+      WHERE c.id=(SELECT MIN(c2.id) FROM bk_companies c2 WHERE c2.user_id=c.user_id)
+      AND NOT EXISTS (SELECT 1 FROM bk_branches br WHERE br.business_id=b.id)");
+
 }
 bk_auth_schema($db);
