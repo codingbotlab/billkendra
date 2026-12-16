@@ -1,0 +1,33 @@
+<?php
+require_once __DIR__ . '/includes/bootstrap.php';
+if (bk_user()) bk_redirect('/dashboard.php');
+$error = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!bk_verify_csrf()) $error = 'Session expired. Please refresh and try again.';
+    else {
+        $email = strtolower(trim((string)($_POST['email'] ?? '')));
+        $password = (string)($_POST['password'] ?? '');
+        $stmt = bk_db()->prepare('SELECT id,name,email,password_hash,role,status FROM bk_users WHERE email=? LIMIT 1');
+        if ($stmt) {
+            $stmt->bind_param('s', $email);
+            $stmt->execute();
+            $user = $stmt->get_result()->fetch_assoc();
+            $stmt->close();
+            if ($user && $user['status'] === 'active' && password_verify($password, $user['password_hash'])) {
+                if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) {
+                    $newHash = password_hash($password, PASSWORD_DEFAULT);
+                    $up = bk_db()->prepare('UPDATE bk_users SET password_hash=? WHERE id=?');
+                    $up->bind_param('si', $newHash, $user['id']); $up->execute(); $up->close();
+                }
+                $up = bk_db()->prepare('UPDATE bk_users SET last_login_at=NOW() WHERE id=?');
+                $up->bind_param('i', $user['id']); $up->execute(); $up->close();
+                session_regenerate_id(true);
+                $_SESSION['user'] = ['id'=>(int)$user['id'],'name'=>$user['name'],'email'=>$user['email'],'role'=>$user['role']];
+                unset($_SESSION['csrf_token']);
+                bk_redirect('/dashboard.php');
+            }
+            $error = 'Email or password is incorrect, or the account is inactive.';
+        } else $error = 'Login is temporarily unavailable. Please try again.';
+    }
+}
+?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Log in · BillKendra</title><link rel="stylesheet" href="/includes/auth.css"></head><body><div class="shell"><aside class="visual"><div class="brand"><b>B</b>BillKendra</div><div><h1>Welcome back to a clearer workday.</h1><p>Log in to continue managing your business records, purchases and sales.</p></div><small>Your business workspace, all in one place.</small></aside><main class="form-side"><div class="form-card"><div class="mobile-brand"><b>B</b>BillKendra</div><div class="eyebrow">YOUR WORKSPACE AWAITS</div><h2>Log in</h2><p class="sub">Enter your account details to continue.</p><?php if($error): ?><div class="alert"><?=bk_e($error)?></div><?php endif; ?><form method="post" autocomplete="on"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" maxlength="190" autocomplete="username" required value="<?=bk_e($_POST['email']??'')?>"></div><div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div><button class="btn" type="submit">Log in →</button></form><div class="switch">New to BillKendra? <a href="/register.php">Create a free account</a></div><p class="fine">Forgot your password? Password recovery will be added after email delivery is configured.</p></div></main></div><script src="/includes/analytics.js" defer></script></body></html>
