@@ -106,7 +106,7 @@ a{color:inherit;text-decoration:none}.appbar{height:58px;background:var(--navy);
 @media(max-width:1000px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.content-grid,.bottom-grid{grid-template-columns:1fr}.company{display:none}}
 @media(max-width:560px){.appbar{height:auto;min-height:58px;padding:9px 13px;gap:10px;flex-wrap:wrap}.switcher{order:3;width:100%;padding-bottom:2px}.switcher select{flex:1;min-width:0;max-width:none}.bar-right{margin-left:auto}.heading{flex-direction:column}.heading-meta{width:100%}.branch-chip{flex:1}.bar-right{gap:9px}.date{display:none}.page{padding:19px 13px}.heading{align-items:flex-start}.heading h1{font-size:19px}.period{font-size:10px;padding:8px}.stats{gap:8px}.stat{padding:12px;min-height:96px}.stat-top{font-size:10px}.stat-note{font-size:9px}.stat-value{font-size:19px}.bottom-grid{grid-template-columns:1fr}.menubar{padding:0 7px}.menu{padding:0 11px;min-height:40px}.panel{padding:13px}.recent-table{min-width:560px}}
 </style>
-    <link rel="stylesheet" href="/assets/css/responsive.css?v=2">\n</head>
+    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">\n</head>
 <body>
 <header class="appbar">
   <a class="logo" href="/dashboard.php"><b>B</b>illKendra</a>
@@ -181,5 +181,6 @@ a{color:inherit;text-decoration:none}.appbar{height:58px;background:var(--navy);
   <footer class="footer"><span>© <?=date('Y')?> BillKendra</span><span>Business management workspace · Free</span></footer>
 </main>
 <script src="/includes/analytics.js" defer></script>
-  <script src="/assets/js/mobile-nav.js?v=1" defer></script>\n</body>
+  <script src="/assets/js/mobile-nav.js?v=1" defer></script>\n  <script src="/assets/js/mobile-cards.js?v=1" defer></script>
+</body>
 </html>
