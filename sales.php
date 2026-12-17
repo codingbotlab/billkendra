@@ -158,6 +158,82 @@ body{display:flex;flex-direction:column}
  .bill-items{max-height:240px}
  .page>section.panel:last-child{display:none!important}
 }
+
+/* Dedicated mobile POS layout */
+@media(max-width:650px){
+ html,body{height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important}
+ body{display:block!important;min-height:100dvh}
+ .top{height:auto!important;min-height:54px;display:flex;flex-wrap:wrap;padding:10px 12px!important;gap:8px}
+ .top span{font-size:12px}
+ .bk-mobile-toggle{width:100%;min-height:44px;text-align:left;padding:10px 14px;background:#fff;color:#244333;border:0;border-bottom:1px solid #dfe7e0;font-weight:700}
+ .nav{display:none!important;position:relative!important;height:auto!important;min-height:0!important;max-height:65vh;overflow:auto!important;flex-direction:column!important;align-items:stretch!important;padding:7px 10px!important;background:#fff!important}
+ .nav.bk-open{display:flex!important}
+ .nav>a,.nav .navparent{display:flex!important;width:100%;min-height:44px;padding:11px 12px!important;align-items:center}
+ .navgroup{display:flex!important;flex-direction:column!important;align-items:stretch!important}
+ .navgroup .submenu{display:none;position:static;box-shadow:none;border:0;border-left:2px solid #dbe8dc;margin:0 0 5px 12px;padding:3px 8px;min-width:0}
+ .navgroup:focus-within .submenu,.navgroup:has(.navparent:focus) .submenu{display:block}
+ .page{display:block!important;width:100%!important;height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;padding:12px 10px 26px!important}
+ .page>.panel:first-child{padding:12px!important;margin:0 0 12px!important}
+ .page>.panel:first-child form.grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+ .page>.panel:first-child .field select{height:43px!important;font-size:14px}
+ .page>.panel:first-child form>div:last-child{padding:0!important;font-size:11px!important}
+ .head{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;margin:0 0 12px!important;min-height:0!important}
+ .head h1{font-size:19px!important}
+ .head>div>div{font-size:11px!important;line-height:1.4}
+ .head>.btn{white-space:nowrap;padding:10px 11px;font-size:11px;min-height:42px}
+ .msg{margin:0 0 10px}
+ .pos-shell{display:block!important;height:auto!important;min-height:0!important;overflow:visible!important;padding:8px!important;margin:0 0 14px!important}
+ .pos-shell>form{display:flex!important;flex-direction:column!important;height:auto!important;min-height:0!important;overflow:visible!important;gap:9px}
+ .pos-topline{height:auto!important;min-height:0!important;flex:0 0 auto!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:9px!important;padding:10px!important;margin:0!important}
+ .pos-topline>div:first-child{gap:4px}
+ .pos-topline span{font-size:13px;line-height:1.35}
+ .pos-topline .field{width:100%!important}
+ .pos-topline .field input{height:42px!important;font-size:14px}
+ .pos-grid{display:flex!important;flex-direction:column!important;height:auto!important;min-height:0!important;max-height:none!important;gap:10px!important}
+ .pos-categories,.pos-products,.pos-bill{display:block!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding:11px!important;border-radius:8px}
+ .pos-categories{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;gap:6px!important;scrollbar-width:thin}
+ .pos-categories .pos-title{flex:0 0 100%!important;width:100%!important}
+ .category{flex:0 0 auto!important;width:auto!important;min-height:40px!important;margin:0!important;padding:9px 12px!important;font-size:12px!important;white-space:nowrap}
+ .pos-products .field{margin:8px 0 0!important}
+ .pos-products .field label,.pos-bill .field label{font-size:11px!important;margin:0 0 5px!important}
+ .pos-products .field input,.pos-bill .field input{height:43px!important;min-height:43px!important;font-size:14px!important;padding:9px 10px!important}
+ .product-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;height:auto!important;max-height:360px!important;min-height:0!important;overflow-y:auto!important;margin-top:10px!important}
+ .product-card{min-width:0!important;min-height:100px!important;padding:10px!important;border-radius:7px;text-align:left}
+ .product-card strong{font-size:12px!important;line-height:1.35;margin-bottom:5px!important;overflow-wrap:anywhere}
+ .product-card span{font-size:10px!important;line-height:1.35;overflow-wrap:anywhere}
+ .product-card b{font-size:14px!important;margin-top:6px!important}
+ .pos-bill{display:flex!important;flex-direction:column!important;gap:8px!important}
+ .pos-bill>.field{width:100%;margin:0!important}
+ .pos-bill .pos-title{display:flex!important;align-items:center;justify-content:space-between;min-height:38px}
+ .pos-bill .pos-title .btn{min-height:36px;padding:7px 11px!important}
+ .bill-items{flex:0 0 auto!important;width:100%!important;min-height:0!important;max-height:340px!important;overflow:auto!important;margin:3px 0!important;border:0!important}
+ .bill-table{display:block!important;width:100%!important;min-width:0!important;table-layout:auto!important;border-collapse:separate!important;border-spacing:0 8px!important}
+ .bill-table thead{display:none!important}
+ .bill-table tbody{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+ .bill-table tbody tr{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(65px,.55fr)!important;gap:7px 9px!important;padding:10px!important;border:1px solid #e0e8e1!important;border-radius:7px!important;background:#fbfdfb!important}
+ .bill-table tbody td{display:flex!important;flex-direction:column!important;justify-content:center;min-width:0!important;padding:0!important;border:0!important;font-size:11px!important;overflow-wrap:anywhere}
+ .bill-table tbody td:before{content:attr(data-label);font-size:9px!important;font-weight:700;color:#78867c;margin-bottom:4px}
+ .bill-table tbody td:first-child{grid-column:1/-1!important;font-size:12px!important}
+ .bill-table tbody td:nth-child(5){font-weight:800;color:#176b4b}
+ .bill-table tbody td:last-child{align-items:flex-end;justify-content:center}
+ .bill-table td input,.bill-table td .rate-input{width:100%!important;min-width:0!important;height:40px!important;min-height:40px!important;padding:7px!important;font-size:14px!important;border-radius:5px}
+ .bill-table td .remove{min-width:40px;min-height:40px;font-size:17px!important}
+ #emptyBill{padding:18px 8px!important;border:1px dashed #dce5dd;border-radius:7px}
+ .bill-summary{width:100%;margin:4px 0!important;padding:10px!important;background:#f7faf7;border-radius:7px;line-height:1.8!important;font-size:12px!important}
+ .bill-summary>div{align-items:center;gap:8px}
+ .bill-summary .grand{font-size:18px!important;padding-top:9px!important;margin-top:6px!important}
+ .bill-summary #billDiscount{height:40px!important;min-height:40px!important;width:125px!important;font-size:14px!important}
+ .pos-bill .field[style*="margin-top:8px"]{margin:0!important}
+ .save-bill{position:sticky;bottom:8px;z-index:5;min-height:48px!important;margin:5px 0 0!important;padding:13px!important;font-size:14px!important;box-shadow:0 4px 14px #163b2926}
+ .page>section.panel:last-child{display:none!important}
+}
+@media(max-width:380px){
+ .head{align-items:flex-start!important;flex-direction:column!important}
+ .head>.btn{width:100%;text-align:center}
+ .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .product-card{padding:8px!important;min-height:94px!important}
+ .bill-table tbody tr{grid-template-columns:minmax(0,1fr) minmax(58px,.55fr)!important}
+}
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">\n</head><body>
 <header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span>Sales Invoice</span><span style="margin-left:auto"><?=bk_e($user['name']??'Account')?></span></header>
 <nav class="nav"><a href="/dashboard.php">Dashboard</a><div class="navgroup"><a href="#" class="navparent">Company ▾</a><div class="submenu"><a href="/businesses.php">Business</a><a href="/branches.php?business_id=<?=$businessId?>">Branch</a><a href="/suppliers.php">Suppliers</a></div></div><div class="navgroup"><a href="#" class="navparent">Purchase ▾</a><div class="submenu"><a href="/purchase.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Purchase Invoice</a><a href="/products.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Purchase Product</a><a href="/purchase_return.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Purchase Return Invoice</a><a href="/purchase_return_products.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Purchase Return Product</a></div></div><div class="navgroup"><a href="#" class="navparent" aria-haspopup="true"><i class="bi bi-receipt"></i> Sale <i class="bi bi-chevron-down"></i></a><div class="submenu"><a href="/sales.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-calculator"></i> Sale POS</a><a href="/sale_invoices.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-receipt"></i> Sale Invoice</a><a href="/sale_return.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-arrow-return-left"></i> Sale Return</a><a href="/customers.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-people"></i> Customer</a></div></div></nav>
@@ -187,7 +263,7 @@ function renderProducts(){const term=document.getElementById('productSearch').va
 document.getElementById('categoryList').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(!b)return;activeCategory=b.dataset.category;document.querySelectorAll('.category').forEach(x=>x.classList.toggle('active',x.dataset.category===activeCategory));renderProducts();});
 document.querySelector('.pos-categories').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(!b)return;activeCategory=b.dataset.category;document.querySelectorAll('.category').forEach(x=>x.classList.toggle('active',x.dataset.category===activeCategory));renderProducts();});
 document.getElementById('productSearch').addEventListener('input',renderProducts);document.getElementById('billDiscount').addEventListener('input',calc);
-function addProductToBill(p){let row=Array.from(document.querySelectorAll('#saleRows tr')).find(tr=>tr.dataset.pid===String(p.id));if(row){const q=row.querySelector('[name$="[qty]"]');q.value=(Number(q.value)||0)+1;}else{const n=rowNo++,tr=document.createElement('tr');tr.dataset.pid=p.id;tr.innerHTML='<td><input type="hidden" name="items['+n+'][purchase_item_id]" value="'+p.id+'"><strong>'+esc(p.product_name)+'</strong><small style="display:block;color:#7c897f">'+esc(p.color||'')+' '+esc(p.size||'')+'</small></td><td><input name="items['+n+'][qty]" type="number" min="1" max="'+Math.floor(Number(p.stock))+'" step="1" value="1" required></td><td><input class="rate-input" type="text" value="'+Number(p.sale_rate).toFixed(2)+'" readonly tabindex="-1" aria-label="Saved sale rate"></td><td><input name="items['+n+'][discount_percent]" type="number" min="0" max="100" step="0.01" value="0" title="Item discount percent"></td><td class="amount">0.00</td><td><button type="button" class="btn light remove" style="padding:4px 7px">×</button></td>';document.getElementById('saleRows').appendChild(tr);tr.querySelectorAll('input[type=number]').forEach(x=>x.addEventListener('input',calc));tr.querySelector('[name$="[qty]"]').addEventListener('change',e=>{e.target.value=Math.max(1,Math.round(Number(e.target.value)||1));calc();});tr.querySelector('.remove').addEventListener('click',()=>{tr.remove();calc();});}calc();}
+function addProductToBill(p){let row=Array.from(document.querySelectorAll('#saleRows tr')).find(tr=>tr.dataset.pid===String(p.id));if(row){const q=row.querySelector('[name$="[qty]"]');q.value=(Number(q.value)||0)+1;}else{const n=rowNo++,tr=document.createElement('tr');tr.dataset.pid=p.id;tr.innerHTML='<td data-label="Product"><input type="hidden" name="items['+n+'][purchase_item_id]" value="'+p.id+'"><strong>'+esc(p.product_name)+'</strong><small style="display:block;color:#7c897f">'+esc(p.color||'')+' '+esc(p.size||'')+'</small></td><td data-label="Qty"><input name="items['+n+'][qty]" type="number" min="1" max="'+Math.floor(Number(p.stock))+'" step="1" value="1" required></td><td data-label="Rate"><input class="rate-input" type="text" value="'+Number(p.sale_rate).toFixed(2)+'" readonly tabindex="-1" aria-label="Saved sale rate"></td><td data-label="Discount %"><input name="items['+n+'][discount_percent]" type="number" min="0" max="100" step="0.01" value="0" title="Item discount percent"></td><td data-label="Amount" class="amount">0.00</td><td data-label="Remove"><button type="button" class="btn light remove" style="padding:4px 7px">×</button></td>';document.getElementById('saleRows').appendChild(tr);tr.querySelectorAll('input[type=number]').forEach(x=>x.addEventListener('input',calc));tr.querySelector('[name$="[qty]"]').addEventListener('change',e=>{e.target.value=Math.max(1,Math.round(Number(e.target.value)||1));calc();});tr.querySelector('.remove').addEventListener('click',()=>{tr.remove();calc();});}calc();}
 document.getElementById('productGrid').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;const p=products.find(x=>String(x.id)===b.dataset.id);if(p)addProductToBill(p);});
 
 function saveCart(){if(restoringCart)return;const form=document.getElementById('invoiceForm');const rows=[...document.querySelectorAll('#saleRows tr')].map(tr=>({id:Number(tr.dataset.pid),qty:tr.querySelector('[name$="[qty]"]').value,discount:tr.querySelector('[name$="[discount_percent]"]').value}));const data={rows,customer:form.elements.customer_name.value,phone:form.elements.customer_phone.value,date:form.elements.invoice_date.value,notes:form.elements.notes.value,billDiscount:document.getElementById('billDiscount').value};try{localStorage.setItem(cartKey,JSON.stringify(data));}catch(e){}}
