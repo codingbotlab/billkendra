@@ -123,7 +123,7 @@ a{color:inherit;text-decoration:none}.appbar{height:58px;background:var(--navy);
     <a class="menu menu-parent" href="#" aria-haspopup="true"><i class="bi bi-building"></i> Company <i class="bi bi-chevron-down"></i></a>
     <div class="submenu" role="menu">
       <a href="/businesses.php" role="menuitem"><i class="bi bi-building"></i> Business</a>
-      <a href="/branches.php?business_id=<?=$businessId?>" role="menuitem"><i class="bi bi-diagram-3"></i> Branch</a><a href="/suppliers.php" role="menuitem"><i class="bi bi-truck"></i> Suppliers</a>
+      <a href="/branches.php?business_id=<?=$businessId?>" role="menuitem"><i class="bi bi-diagram-3"></i> Branch</a><a href="/suppliers.php" role="menuitem"><i class="bi bi-truck"></i> Suppliers</a><a href="/staff.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>" role="menuitem"><i class="bi bi-person-badge"></i> Staff</a>
     </div>
   </div> <div class="menu-group"><a href="#" class="menu-parent"><i class="bi bi-bag"></i> Purchase <i class="bi bi-chevron-down"></i></a><div class="submenu" role="menu"><a href="/purchase.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>" role="menuitem"><i class="bi bi-bag"></i> Purchase Invoice</a><a href="/products.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>" role="menuitem"><i class="bi bi-box-seam"></i> Purchase Product</a><a href="/purchase_return.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>" role="menuitem"><i class="bi bi-arrow-return-left"></i> Purchase Return Invoice</a><a href="/purchase_return_products.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>" role="menuitem"><i class="bi bi-box-arrow-up-right"></i> Purchase Return Product</a></div></div>
   
