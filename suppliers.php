@@ -2,38 +2,16 @@
 declare(strict_types=1);
 require_once __DIR__ . '/includes/bootstrap.php';
 $user=bk_require_login(); $uid=(int)$user['id']; $db=bk_db();
-// Remove old placeholder rows from the earlier test run.
-$demoDelete=$db->prepare("DELETE FROM bk_suppliers WHERE user_id=? AND supplier_name IN ('Demo Textile Wholesaler 1','Demo Garments Supplier 2')");
-$demoDelete->bind_param('i',$uid);$demoDelete->execute();$demoDelete->close();
-
-// Ensure each existing branch has at least two starter supplier records.
-// These are editable sample entries; the screen does not display a "demo" label.
-$branchQ=$db->prepare('SELECT id,business_id,branch_name FROM bk_branches WHERE user_id=? ORDER BY business_id,id');
-$branchQ->bind_param('i',$uid);$branchQ->execute();$branchRs=$branchQ->get_result();
-$existsQ=$db->prepare('SELECT id FROM bk_suppliers WHERE user_id=? AND business_id=? AND branch_id=? AND supplier_name=? LIMIT 1');
-$addQ=$db->prepare('INSERT INTO bk_suppliers (user_id,business_id,branch_id,supplier_name,contact_person,phone,email,gstin,address,state,opening_balance) VALUES (?,?,?,?,?,?,?,?,?,?,?)');
-while($brRow=$branchRs->fetch_assoc()){
- $bid=(int)$brRow['business_id'];$brid=(int)$brRow['id'];
- $starterNames=['Shree Balaji Textile Traders','National Garment Suppliers'];
- foreach($starterNames as $supplierName){
-  $existsQ->bind_param('iiis',$uid,$bid,$brid,$supplierName);$existsQ->execute();
-  if(!$existsQ->get_result()->fetch_assoc()){
-   $contact='Sales Desk';$phone='';$email='';$gstin='';$address='';$state='Uttar Pradesh';$balance=0.00;
-   $addQ->bind_param('iiisssssssd',$uid,$bid,$brid,$supplierName,$contact,$phone,$email,$gstin,$address,$state,$balance);
-   $addQ->execute();
-  }
- }
-}
-$existsQ->close();$addQ->close();$branchQ->close();
+// Supplier records are user-owned; never create shared-looking demo suppliers automatically.
 $businesses=[];$q=$db->prepare('SELECT id,business_name FROM bk_businesses WHERE user_id=? ORDER BY business_name,id');$q->bind_param('i',$uid);$q->execute();$rs=$q->get_result();while($r=$rs->fetch_assoc())$businesses[]=$r;$q->close();
 if(!$businesses) bk_redirect('/businesses.php?add=1');
 $businessId=(int)($_POST['business_id']??$_GET['business_id']??($targetBranch?(int)$targetBranch['business_id']:($_SESSION['bk_business_id']??$businesses[0]['id'])));$businessNames=[];foreach($businesses as $b)$businessNames[(int)$b['id']]=$b['business_name'];if(!isset($businessNames[$businessId]))$businessId=(int)$businesses[0]['id'];
 $branches=[];$q=$db->prepare('SELECT id,branch_name FROM bk_branches WHERE user_id=? AND business_id=? ORDER BY branch_name,id');$q->bind_param('ii',$uid,$businessId);$q->execute();$rs=$q->get_result();while($r=$rs->fetch_assoc())$branches[]=$r;$q->close();$branchNames=[];foreach($branches as $b)$branchNames[(int)$b['id']]=$b['branch_name'];
-$branchId=(int)($_POST['branch_id']??$_GET['branch_id']??($targetBranch && (int)$targetBranch['business_id']===$businessId?(int)$targetBranch['id']:($_SESSION['bk_branch_id']??($branches[0]['id']??0))));if(!isset($branchNames[$branchId]))$branchId=(int)($branches[0]['id']??0);$business=['business_name'=>$businessNames[$businessId]];$branch=['branch_name'=>$branchNames[$branchId]??'No branch available'];
+$branchId=(int)($_POST['branch_id']??$_GET['branch_id']??($_SESSION['bk_branch_id']??($branches[0]['id']??0)));if(!isset($branchNames[$branchId]))$branchId=(int)($branches[0]['id']??0);$business=['business_name'=>$businessNames[$businessId]];$branch=['branch_name'=>$branchNames[$branchId]??'No branch available'];
 $error='';$notice='';$editId=(int)($_GET['edit']??0);$editing=null;if($editId&&$branchId){$q=$db->prepare('SELECT * FROM bk_suppliers WHERE id=? AND user_id=? AND business_id=? AND branch_id=?');$q->bind_param('iiii',$editId,$uid,$businessId,$branchId);$q->execute();$editing=$q->get_result()->fetch_assoc();$q->close();if(!$editing)$editId=0;}
 if($_SERVER['REQUEST_METHOD']==='POST'){
  if(!bk_verify_csrf()){http_response_code(419);exit('Session expired. Refresh and try again.');}
- $businessId=(int)($_POST['business_id']??0);$branchId=(int)($_POST['branch_id']??0);if(!isset($businessNames[$businessId]))$error='Select a valid business.';elseif(!isset($branchNames[$branchId])||!$branchId)$error='Select a branch for the selected business.';
+ $businessId=(int)($_POST['business_id']??0);$branchId=(int)($_POST['branch_id']??0);if(!isset($businessNames[$businessId]))$error='Select a valid business.';elseif(!isset($branchNames[$branchId])||!$branchId)$error='Select a branch for the selected business.';else{$ownBranch=$db->prepare('SELECT id FROM bk_branches WHERE id=? AND user_id=? AND business_id=? LIMIT 1');$ownBranch->bind_param('iii',$branchId,$uid,$businessId);$ownBranch->execute();$validBranch=(bool)$ownBranch->get_result()->fetch_assoc();$ownBranch->close();if(!$validBranch)$error='Selected branch does not belong to this user and business.';}
  $id=(int)($_POST['id']??0);$name=trim((string)($_POST['supplier_name']??''));$person=trim((string)($_POST['contact_person']??''));
  $phone=trim((string)($_POST['phone']??''));$email=trim((string)($_POST['email']??''));$gstin=strtoupper(trim((string)($_POST['gstin']??'')));
  $address=trim((string)($_POST['address']??''));$state=trim((string)($_POST['state']??''));$balance=(float)($_POST['opening_balance']??0);
