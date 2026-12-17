@@ -67,7 +67,11 @@ if($_SERVER['REQUEST_METHOD']==='POST'&&isset($_POST['save_product_profile'])){
     $oldColor=strtolower(trim((string)$original['color']));$oldSize=strtolower(trim((string)$original['size']));
     $uq->bind_param('sssssssssddddiiisss',$core['product_name'],$core['sku'],$core['barcode'],$core['hsn'],$core['category'],$core['brand'],$core['color'],$core['size'],$core['unit'],$core['purchase_rate'],$core['sale_rate'],$core['mrp'],$core['gst_percent'],$uid,$businessId,$branchId,$oldColor,$oldSize,$identityValue);
     if(!$uq->execute())throw new RuntimeException('Product master fields could not be updated: '.$uq->error);
-    $uq->close();$db->commit();$notice='All product details saved.';
+    $uq->close();
+    $newIdentity=$core['sku']!==''?'sku:'.strtolower($core['sku']):($core['barcode']!==''?'barcode:'.strtolower($core['barcode']):'name:'.strtolower($core['product_name']));
+    $newKey=hash('sha256',$newIdentity.'|color:'.strtolower($core['color']).'|size:'.strtolower($core['size']));
+    if($newKey!==$key){$pk=$db->prepare('UPDATE bk_product_profiles SET product_key=? WHERE user_id=? AND business_id=? AND branch_id=? AND product_key=?');$pk->bind_param('siiis',$newKey,$uid,$businessId,$branchId,$key);if(!$pk->execute())throw new RuntimeException('Product profile key could not be updated: '.$pk->error);$pk->close();}
+    $db->commit();$notice='All product details saved.';
     $profiles[$key]=array_merge($profiles[$key]??[],['product_key'=>$key,'description'=>$description,'image_url'=>$image,'tags'=>$tags,'minimum_stock'=>$min,'reorder_level'=>$reorder,'opening_stock'=>$opening,'rack_location'=>$rack,'fabric'=>$fabric,'pattern'=>$pattern,'fit_type'=>$fit,'gender'=>$gender,'season'=>$season,'design_no'=>$design,'wholesale_rate'=>$wholesale,'discount_percent'=>$discount]);
    }catch(Throwable $e){$db->rollback();$error=$e->getMessage();}
   }
