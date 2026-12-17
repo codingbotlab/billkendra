@@ -75,7 +75,7 @@ $businessName='';foreach($businesses as $b)if((int)$b['id']===$businessId)$busin
 .nav .submenu a{display:flex;align-items:center;gap:9px;min-height:0;padding:10px 12px;color:#536158;font-size:12px;font-weight:600;border:0;border-radius:4px;white-space:nowrap;text-decoration:none}
 .nav .submenu a:hover{background:#eef5ef;color:#176b4b}
 .nav .submenu a.active{color:#176b4b;background:#f2f7f2;border:0}
-</style></head><body>
+</style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=1">\n</head><body>
 <header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><?=bk_e($businessName)?> · <?=bk_e($branchName)?></span></header>
 <nav class="nav" aria-label="Main menu">
 <a href="/dashboard.php"><i class="bi bi-grid-1x2"></i> Dashboard</a>
