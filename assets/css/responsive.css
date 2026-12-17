@@ -63,3 +63,22 @@ button,.btn,a{touch-action:manipulation}
  .head>div:last-child .btn{flex:1 1 130px;text-align:center}
  .period{max-width:100%;flex-wrap:wrap}
 }
+
+
+/* Mobile data tables become readable stacked record cards */
+@media(max-width:760px){
+ .tablewrap,.table-wrap,.table-responsive,.table-container,.data-table-wrap{overflow:visible!important;max-height:none!important;border:0!important}
+ table.bk-mobile-cards{display:block!important;width:100%!important;min-width:0!important;border:0!important;white-space:normal!important}
+ table.bk-mobile-cards thead{display:none!important}
+ table.bk-mobile-cards tbody{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+ table.bk-mobile-cards tr.bk-mobile-card{display:block!important;width:100%!important;min-width:0!important;background:#fff!important;border:1px solid #dfe8e0!important;border-radius:9px!important;padding:7px 11px!important;box-shadow:0 1px 3px #172b2510}
+ table.bk-mobile-cards tr.bk-mobile-card td{display:grid!important;grid-template-columns:minmax(92px,36%) minmax(0,1fr)!important;align-items:start!important;gap:8px!important;width:100%!important;min-width:0!important;padding:8px 0!important;border:0!important;border-bottom:1px solid #edf1ed!important;white-space:normal!important;overflow-wrap:anywhere!important;text-align:left!important;font-size:12px!important}
+ table.bk-mobile-cards tr.bk-mobile-card td:last-child{border-bottom:0!important}
+ table.bk-mobile-cards tr.bk-mobile-card td:before{content:attr(data-label);font-size:10px!important;font-weight:700!important;color:#718078!important;line-height:1.4}
+ table.bk-mobile-cards tr.bk-mobile-card td:empty:after{content:'—';color:#9aa59d}
+ table.bk-mobile-cards tr.bk-mobile-card td input,table.bk-mobile-cards tr.bk-mobile-card td select{width:100%!important;min-width:0!important;max-width:100%!important}
+ table.bk-mobile-cards tr.bk-card-message{display:block!important;background:#fff;border-radius:8px;padding:14px!important}
+ table.bk-mobile-cards tr.detail-row{display:none!important}
+ table.bk-mobile-cards tr.detail-row.open{display:block!important;position:fixed!important;inset:0!important;z-index:2000!important}
+ table.bk-mobile-cards tr.detail-row.open td{display:block!important}
+}
