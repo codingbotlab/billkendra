@@ -46,7 +46,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   else{
    $joiningValue=$joining!==''?$joining:null;
    if($id){$q=$db->prepare('UPDATE bk_staff SET staff_name=?,phone=?,email=?,designation=?,salary=?,joining_date=?,status=?,updated_at=NOW() WHERE id=? AND user_id=? AND business_id=? AND branch_id=?');$q->bind_param('ssssdssiiii',$name,$phone,$email,$designation,$salary,$joiningValue,$status,$id,$uid,$businessId,$branchId);}
-   else{$q=$db->prepare('INSERT INTO bk_staff (user_id,business_id,branch_id,staff_name,phone,email,designation,salary,joining_date,status) VALUES (?,?,?,?,?,?,?,?,?,?)');$q->bind_param('iiisssssds',$uid,$businessId,$branchId,$name,$phone,$email,$designation,$salary,$joiningValue,$status);}
+   else{$q=$db->prepare('INSERT INTO bk_staff (user_id,business_id,branch_id,staff_name,phone,email,designation,salary,joining_date,status) VALUES (?,?,?,?,?,?,?,?,?,?)');$q->bind_param('iiissssdss',$uid,$businessId,$branchId,$name,$phone,$email,$designation,$salary,$joiningValue,$status);}
    if($q->execute()){$notice=$id?'Staff details updated.':'Staff added successfully.';$editId=0;$editing=null;$_SESSION['bk_business_id']=$businessId;$_SESSION['bk_branch_id']=$branchId;}else{$error='Staff could not be saved. Please try again.';}$q->close();
   }
  }
