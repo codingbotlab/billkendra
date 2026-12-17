@@ -234,6 +234,64 @@ body{display:flex;flex-direction:column}
  .product-card{padding:8px!important;min-height:94px!important}
  .bill-table tbody tr{grid-template-columns:minmax(0,1fr) minmax(58px,.55fr)!important}
 }
+
+/* Mobile POS collision fix: force a single, normal document flow */
+@media screen and (max-width:650px){
+ html,body{height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important}
+ body{display:block!important}
+ .top,.nav,.page,.page>*{position:relative!important;float:none!important;transform:none!important}
+ .page{display:block!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding:12px 10px 28px!important}
+ .page>.panel:first-child,.page>.head,.page>.msg,.page>#saleForm{display:block!important;position:relative!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;margin:0 0 12px!important;clear:both!important}
+ .page>.panel:first-child{padding:12px!important}
+ .page>.panel:first-child form.grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;width:100%!important}
+ .page>.panel:first-child form.grid>*{width:100%!important;min-width:0!important}
+ .head{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;padding:0!important}
+ .head>div{flex:1 1 170px!important;min-width:0!important}.head>.btn{flex:0 0 auto!important;max-width:100%;white-space:normal!important}
+ #saleForm{padding:8px!important;background:#e9efeb!important}
+ #saleForm>form{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}
+ #saleForm>form>*{position:relative!important;inset:auto!important;float:none!important;transform:none!important;flex:0 0 auto!important;width:100%!important;min-width:0!important;max-width:100%!important}
+ .pos-topline{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;padding:12px!important;margin:0!important;height:auto!important;min-height:0!important}
+ .pos-topline>div:first-child{display:flex!important;flex-direction:column!important;gap:5px!important;min-width:0!important;overflow-wrap:anywhere}
+ .pos-topline .field{width:100%!important;margin:0!important}
+ .pos-topline .field input{width:100%!important;height:44px!important}
+ .pos-grid{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important}
+ .pos-grid>.pos-categories,.pos-grid>.pos-products,.pos-grid>.pos-bill{display:block!important;position:relative!important;inset:auto!important;float:none!important;flex:none!important;grid-column:auto!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:12px!important;box-sizing:border-box!important}
+ .pos-categories .pos-title{display:block!important;width:100%!important;margin:0 0 9px!important}
+ #categoryList{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:6px!important;width:100%!important;min-width:0!important}
+ .pos-categories>.category,.pos-categories #categoryList .category{display:inline-flex!important;flex:0 1 auto!important;width:auto!important;max-width:100%!important;min-height:40px!important;margin:0!important;white-space:normal!important}
+ .pos-products .pos-title,.pos-bill .pos-title{display:flex!important;position:relative!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;width:100%!important;min-height:0!important;margin:0 0 10px!important}
+ .pos-products .field,.pos-bill .field{display:block!important;position:relative!important;width:100%!important;min-width:0!important;margin:10px 0 0!important}
+ .pos-products .field label,.pos-bill .field label{display:block!important;position:static!important;margin:0 0 6px!important}
+ .pos-products .field input,.pos-bill .field input{display:block!important;width:100%!important;max-width:100%!important;height:44px!important;min-height:44px!important;box-sizing:border-box!important}
+ .product-grid{display:grid!important;position:relative!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch!important;gap:8px!important;width:100%!important;height:auto!important;min-height:0!important;max-height:420px!important;overflow-y:auto!important;overflow-x:hidden!important;margin:10px 0 0!important}
+ .product-card{display:flex!important;position:relative!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:100px!important;height:auto!important;white-space:normal!important;overflow-wrap:anywhere!important}
+ .pos-bill{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:9px!important}
+ .pos-bill>.pos-title,.pos-bill>.field,.pos-bill>.bill-items,.pos-bill>.bill-summary,.pos-bill>.save-bill{flex:0 0 auto!important;position:relative!important;inset:auto!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important}
+ .bill-items{display:block!important;height:auto!important;min-height:0!important;max-height:360px!important;overflow:auto!important;border:0!important}
+ .bill-table{display:table!important;position:relative!important;width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;border-spacing:0!important}
+ .bill-table thead{display:none!important}
+ .bill-table tbody{display:block!important;width:100%!important}
+ .bill-table tbody tr{display:grid!important;position:relative!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:10px!important;width:100%!important;margin:0 0 9px!important;padding:11px!important;box-sizing:border-box!important;border:1px solid #dfe8e0!important;border-radius:7px!important;background:#fff!important}
+ .bill-table tbody td{display:flex!important;position:relative!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important;width:auto!important;min-width:0!important;padding:0!important;border:0!important;overflow-wrap:anywhere!important}
+ .bill-table tbody td:before{display:block!important;position:static!important;content:attr(data-label);font-size:10px!important;font-weight:700!important;color:#77847a!important;margin:0 0 5px!important}
+ .bill-table tbody td:first-child{grid-column:1/-1!important}
+ .bill-table tbody td:last-child{align-items:flex-end!important}
+ .bill-table tbody td input{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;height:42px!important;min-height:42px!important;box-sizing:border-box!important}
+ .bill-table tbody td .remove{width:42px!important;min-width:42px!important;height:42px!important}
+ .bill-summary{display:block!important;position:relative!important;width:100%!important;min-width:0!important;padding:12px!important;margin:0!important;box-sizing:border-box!important;line-height:1.9!important}
+ .bill-summary>div{display:flex!important;position:relative!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;width:100%!important;min-width:0!important}
+ .bill-summary .grand{font-size:18px!important}
+ .bill-summary #billDiscount{width:125px!important;max-width:48%!important}
+ .pos-bill>.field input{width:100%!important}
+ .save-bill{display:block!important;position:relative!important;bottom:auto!important;left:auto!important;right:auto!important;z-index:1!important;width:100%!important;min-height:50px!important;margin:0!important}
+ .page>section.panel:last-child{display:none!important}
+}
+@media screen and (max-width:380px){
+ .head{align-items:stretch!important;flex-direction:column!important}
+ .head>.btn{width:100%!important}
+ .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .bill-table tbody tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+}
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">\n</head><body>
 <header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span>Sales Invoice</span><span style="margin-left:auto"><?=bk_e($user['name']??'Account')?></span></header>
 <nav class="nav"><a href="/dashboard.php">Dashboard</a><div class="navgroup"><a href="#" class="navparent">Company ▾</a><div class="submenu"><a href="/businesses.php">Business</a><a href="/branches.php?business_id=<?=$businessId?>">Branch</a><a href="/suppliers.php">Suppliers</a></div></div><div class="navgroup"><a href="#" class="navparent">Purchase ▾</a><div class="submenu"><a href="/purchase.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Purchase Invoice</a><a href="/products.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Purchase Product</a><a href="/purchase_return.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Purchase Return Invoice</a><a href="/purchase_return_products.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Purchase Return Product</a></div></div><div class="navgroup"><a href="#" class="navparent" aria-haspopup="true"><i class="bi bi-receipt"></i> Sale <i class="bi bi-chevron-down"></i></a><div class="submenu"><a href="/sales.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-calculator"></i> Sale POS</a><a href="/sale_invoices.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-receipt"></i> Sale Invoice</a><a href="/sale_return.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-arrow-return-left"></i> Sale Return</a><a href="/customers.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-people"></i> Customer</a></div></div></nav>
