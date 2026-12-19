@@ -8,7 +8,11 @@ $bkNavBusinessContext = $bkNavBusiness > 0 ? '?business_id='.$bkNavBusiness : ''
 $bkNavCanPage = static fn(string $page): bool => bk_staff_can(bk_module_for_page($page),'view') && bk_staff_can(bk_module_for_page($page),'menu');
 $bkNavActive = static function(string $page, ?string $queryKey=null, ?string $queryValue=null) use ($bkNavPage): string {
     if ($bkNavPage !== $page) return '';
-    if ($queryKey !== null && (string)($_GET[$queryKey] ?? '') !== (string)$queryValue) return '';
+    if ($queryKey !== null) {
+        $queryDefaults = ['type'=>'sales','tab'=>'attendance','view'=>'summary'];
+        $currentValue = (string)($_GET[$queryKey] ?? ($queryDefaults[$queryKey] ?? ''));
+        if ($currentValue !== (string)$queryValue) return '';
+    }
     return ' is-active';
 };
 $bkNavTypes = ['sales','purchase','returns','expenses','gst','parties','daybook'];
@@ -20,7 +24,7 @@ elseif ($bkNavPage === 'sales.php' || $bkNavPage === 'sale_invoices.php' || $bkN
 elseif ($bkNavPage === 'products.php' || $bkNavPage === 'inventory.php') $bkNavGroup='inventory';
 elseif ($bkNavPage === 'expenses.php' || $bkNavPage === 'expense-categories.php') $bkNavGroup='accounts';
 elseif ($bkNavPage === 'staff.php' || $bkNavPage === 'staff_management.php') $bkNavGroup='staff';
-elseif ($bkNavPage === 'reports.php' && in_array($bkNavReportType,['parties','daybook'],true)) $bkNavGroup='accounts';
+elseif ($bkNavPage === 'reports.php' && in_array($bkNavReportType,['parties','customer-ledger','supplier-ledger','daybook'],true)) $bkNavGroup='accounts';
 elseif ($bkNavPage === 'reports.php') $bkNavGroup='reports';
 elseif ($bkNavPage === 'themes.php' || $bkNavPage === 'print-settings.php') $bkNavGroup='settings';
 $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
