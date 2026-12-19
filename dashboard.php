@@ -9,6 +9,10 @@ $stmt = bk_db()->prepare('SELECT * FROM bk_businesses WHERE user_id=? ORDER BY i
 $stmt->bind_param('i', $uid); $stmt->execute(); $businessRows=$stmt->get_result(); $businesses=[];
 while($row=$businessRows->fetch_assoc()) $businesses[]=$row;
 $stmt->close();
+if (bk_is_staff_session() && !bk_staff_is_admin()) {
+    $allowedBusinessId=(int)($_SESSION['staff_session']['business_id']??0);
+    $businesses=array_values(array_filter($businesses,static fn(array $row): bool => (int)$row['id']===$allowedBusinessId));
+}
 if (!$businesses) bk_redirect('/onboarding.php');
 $businessId=(int)($_GET['business_id']??$_SESSION['bk_business_id']??$businesses[0]['id']);
 $business=null; foreach($businesses as $row){if((int)$row['id']===$businessId){$business=$row;break;}}
@@ -17,6 +21,10 @@ $_SESSION['bk_business_id']=$businessId;
 $branchStmt=bk_db()->prepare('SELECT id,branch_name FROM bk_branches WHERE user_id=? AND business_id=? ORDER BY id');
 $branchStmt->bind_param('ii',$uid,$businessId);$branchStmt->execute();$branchRows=$branchStmt->get_result();$branches=[];
 while($row=$branchRows->fetch_assoc())$branches[]=$row;$branchStmt->close();
+if (bk_is_staff_session() && !bk_staff_is_admin()) {
+    $allowedBranchId=(int)($_SESSION['staff_session']['branch_id']??0);
+    $branches=array_values(array_filter($branches,static fn(array $row): bool => (int)$row['id']===$allowedBranchId));
+}
 $branchId=(int)($_GET['branch_id']??$_SESSION['bk_branch_id']??($branches[0]['id']??0));
 $branchValid=false;foreach($branches as $row){if((int)$row['id']===$branchId){$branchValid=true;break;}}
 if(!$branchValid)$branchId=(int)($branches[0]['id']??0);
