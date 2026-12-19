@@ -78,7 +78,7 @@ $weekMax = max($weekSales) ?: 1;
 ?>
 <!doctype html>
 <html lang="en">
-<head>
+<head><?php require_once __DIR__.'/includes/theme-runtime.php'; ?>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard | BillKendra</title>
@@ -135,7 +135,7 @@ a{color:inherit;text-decoration:none}.appbar{height:58px;background:var(--navy);
   <span class="menu disabled" title="Module is not available yet"><i class="bi bi-people"></i> Parties</span>
   <span class="menu disabled" title="Module is not available yet"><i class="bi bi-cash-coin"></i> Expenses</span>
   <span class="menu disabled" title="Module is not available yet"><i class="bi bi-bar-chart"></i> Reports</span>
-  <span class="menu disabled" title="Module is not available yet"><i class="bi bi-gear"></i> Settings</span>
+  <div class="menu-group"><a href="/themes.php" class="menu-parent" aria-haspopup="true"><i class="bi bi-gear"></i> Settings <i class="bi bi-chevron-down"></i></a><div class="submenu" role="menu"><a href="/themes.php" role="menuitem"><i class="bi bi-palette"></i> Themes</a></div></div>
 </nav>
 <main class="page">
   <div class="heading">
