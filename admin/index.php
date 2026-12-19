@@ -48,11 +48,34 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    }
   }elseif($action==='grant_plan'){
    $id=(int)($_POST['id']??0);$planId=(int)($_POST['plan_id']??0);$months=max(1,min(36,(int)($_POST['months']??1)));
-   $st=$db->prepare("SELECT code,name FROM bk_plan_catalog WHERE id=? AND is_active=1");$st->bind_param('i',$planId);$st->execute();$pl=$st->get_result()->fetch_assoc();$st->close();
-   if($id<1||!$pl)$error='Choose a valid user and active plan.';
-   else{if($pl['code']==='free'){$months=1;$end=null;$stmt=$db->prepare("INSERT INTO bk_user_subscriptions (user_id,plan_id,plan_code,plan_name,billing_period,status,starts_at,ends_at,updated_at) VALUES (?,?,?,?,'monthly','active',NOW(),NULL,NOW()) ON DUPLICATE KEY UPDATE plan_id=VALUES(plan_id),plan_code='free',plan_name='Free',status='active',ends_at=NULL,updated_at=NOW()");$stmt->bind_param('iiss',$id,$planId,$pl['code'],$pl['name']);$stmt->execute();$stmt->close();}
-    else bk_subscription_activate($db,$id,$planId,(string)$pl['code'],(string)$pl['name'],'admin_grant',$months,null);
-    $notice='Plan access updated for user #'.$id.'.';$logAction('manual_plan_grant','Granted '.$pl['name'].' for '.$months.' month(s)',$id);}
+   $st=$db->prepare("SELECT code,name FROM bk_plan_catalog WHERE id=? AND is_active=1 LIMIT 1");
+   if(!$st)$error='Plan lookup failed. Please retry.';
+   else{
+    $st->bind_param('i',$planId);$st->execute();$pl=$st->get_result()->fetch_assoc();$st->close();
+    $check=$db->prepare("SELECT id FROM bk_users WHERE id=? LIMIT 1");
+    if(!$check)$error='User lookup failed. Please retry.';
+    else{
+     $check->bind_param('i',$id);$check->execute();$target=$check->get_result()->fetch_assoc();$check->close();
+     if($id<1||!$target||!$pl)$error='Choose a valid user and active plan.';
+     else{
+      $db->begin_transaction();
+      try{
+       if((string)$pl['code']==='free'){
+        $stmt=$db->prepare("INSERT INTO bk_user_subscriptions (user_id,plan_id,plan_code,plan_name,billing_period,status,starts_at,ends_at,last_order_id,updated_at) VALUES (?,?,?,?,'monthly','active',NOW(),NULL,NULL,NOW()) ON DUPLICATE KEY UPDATE plan_id=VALUES(plan_id),plan_code='free',plan_name='Free',billing_period='monthly',status='active',starts_at=NOW(),ends_at=NULL,last_order_id=NULL,updated_at=NOW()");
+        if(!$stmt)throw new RuntimeException('Free plan query could not be prepared.');
+        $stmt->bind_param('iiss',$id,$planId,$pl['code'],$pl['name']);
+        if(!$stmt->execute())throw new RuntimeException('Free plan could not be saved.');
+        $stmt->close();
+       }else{
+        if(!bk_subscription_activate($db,$id,$planId,(string)$pl['code'],(string)$pl['name'],'admin_grant',$months,null))throw new RuntimeException('Subscription record could not be saved.');
+       }
+       $db->commit();
+       $notice='Plan access updated for user #'.$id.' to '.$pl['name'].'.';
+       $logAction('manual_plan_grant','Granted '.$pl['name'].' for '.$months.' month(s)',$id);
+      }catch(Throwable $ex){$db->rollback();error_log('BillKendra manual plan grant failed: '.$ex->getMessage());$error='Plan change failed while saving. Please check the server error log and retry.';}
+     }
+    }
+   }
   }
  }
  if($error==='')bk_redirect('/admin/?tab='.rawurlencode($tab).'&saved=1');
