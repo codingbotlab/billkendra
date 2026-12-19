@@ -35,7 +35,8 @@ $show=isset($_GET['add'])||$editId>0||$error!=='';
 .nav .submenu a{display:flex;align-items:center;gap:9px;min-height:0;padding:10px 12px;color:#536158;font-size:12px;font-weight:600;border:0;border-radius:4px;white-space:nowrap;text-decoration:none}
 .nav .submenu a:hover{background:#eef5ef;color:#176b4b}
 .nav .submenu a.active{color:#176b4b;background:#f2f7f2;border:0}
-</style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">\n</head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
+</style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
+</head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Business Master</h1><div class="muted">One account can manage multiple businesses. Each new business gets a main branch.</div></div><div><span class="muted"><?=count($items)?> businesses</span> &nbsp; <a class="btn primary" href="/businesses.php?add=1"><i class="bi bi-plus-lg"></i> Add Business</a></div></div>
 <?php if($notice):?><div class="alert"><?=bk_e($notice)?></div><?php endif;?><?php if($error):?><div class="alert err"><?=bk_e($error)?></div><?php endif;?>
 <section class="panel"><?php if(!$items):?><div class="empty">No businesses found. Add your first business.</div><?php else:?><div class="tablewrap"><table><thead><tr><th>Business Name</th><th>Business Type</th><th>Phone</th><th>Email</th><th>GSTIN</th><th>Address</th><th>Branches</th><th>Edit</th></tr></thead><tbody><?php foreach($items as $it):?><tr><td><strong><?=bk_e($it['business_name'])?></strong></td><td><?=bk_e($it['business_type']?:'—')?></td><td><?=bk_e($it['phone']?:'—')?></td><td><?=bk_e($it['email']?:'—')?></td><td><?=bk_e($it['gstin']?:'—')?></td><td class="address"><?=bk_e($it['address']?:'—')?></td><td><?= (int)$it['branch_count']?></td><td><a href="/businesses.php?edit=<?=(int)$it['id']?>"><i class="bi bi-pencil"></i> Edit</a></td></tr><?php endforeach;?></tbody></table></div><?php endif;?></section></main>
@@ -50,5 +51,6 @@ $show=isset($_GET['add'])||$editId>0||$error!=='';
 <div class="field"><label>GSTIN</label><input name="gstin" maxlength="15" value="<?=bk_e($editing['gstin']??$_POST['gstin']??'')?>"></div>
 <div class="field span2"><label>Business Address</label><textarea name="address" maxlength="255"><?=bk_e($editing['address']??$_POST['address']??'')?></textarea></div>
 <div class="actions"><button class="btn primary" type="submit"><?= $editing?'Update Business':'Save Business'?></button><a class="btn secondary" href="/businesses.php">Cancel</a></div></div></form></section></div><?php endif;?>
-<script src="/includes/analytics.js" defer></script>  <script src="/assets/js/mobile-nav.js?v=1" defer></script>\n  <script src="/assets/js/mobile-cards.js?v=1" defer></script>
+<script src="/includes/analytics.js" defer></script>  <script src="/assets/js/mobile-nav.js?v=1" defer></script>
+  <script src="/assets/js/mobile-cards.js?v=1" defer></script>
 </body></html>
