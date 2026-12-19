@@ -84,14 +84,17 @@ function render(){
  head.innerHTML=cols.map(k=>'<th>'+labels[k]+'</th>').join('');
  row.innerHTML=cols.map(k=>'<td>'+examples[k][0]+'</td>').join('');
  row2.innerHTML=cols.map(k=>'<td>'+examples[k][1]+'</td>').join('');
- const paper=document.getElementById('paperPreview');paper.style.fontSize=s.font_size+'px';paper.style.maxWidth=s.paper_size==='80mm'?'80mm':(s.paper_size==='58mm'?'58mm':(s.paper_size==='A5'?'148mm':(s.paper_size==='A4'?'210mm':'100%')));
- paper.style.minHeight=s.paper_size.includes('mm')&&s.paper_size.length===4?'350px':'420px';
+ const paper=document.getElementById('paperPreview');paper.style.fontSize=s.font_size+'px';
+ const pageWidths={A4:{portrait:210,landscape:297},A5:{portrait:148,landscape:210},Letter:{portrait:216,landscape:279},Legal:{portrait:216,landscape:356},'80mm':{portrait:80,landscape:80},'58mm':{portrait:58,landscape:58},Custom:{portrait:Number(s.custom_width_mm)||210,landscape:Number(s.custom_width_mm)||210}};
+ const pageHeights={A4:{portrait:297,landscape:210},A5:{portrait:210,landscape:148},Letter:{portrait:279,landscape:216},Legal:{portrait:356,landscape:216},'80mm':{portrait:297,landscape:297},'58mm':{portrait:297,landscape:297},Custom:{portrait:Number(s.custom_height_mm)||297,landscape:Number(s.custom_height_mm)||297}};
+ const width=(pageWidths[s.paper_size]||pageWidths.A4)[s.orientation],height=(pageHeights[s.paper_size]||pageHeights.A4)[s.orientation];
+ paper.style.width=width+'mm';paper.style.maxWidth='100%';paper.style.minHeight=Math.max(300,Math.min(620,height*2.25))+'px';paper.style.aspectRatio=width+'/'+height;
  paper.style.padding=(Number(s.margin_mm)>8?'18px':'10px');
  document.getElementById('previewState').textContent=s.paper_size+' · '+s.orientation+' · '+cols.length+' columns';
  document.querySelectorAll('.preset').forEach(x=>x.classList.toggle('active',x.dataset.preset===s.preset));
 }
 document.getElementById('presetList').addEventListener('click',e=>{const b=e.target.closest('[data-preset]');if(!b)return;const p=presetData[b.dataset.preset];fill({...p,preset:b.dataset.preset});});
-ids.forEach(id=>document.getElementById(id).addEventListener('change',()=>{if(id!=='preset')setCustom();render()}));
+ids.forEach(id=>document.getElementById(id).addEventListener('change',()=>{if(id==='preset'){const selected=presetData[document.getElementById('preset').value];if(selected){fill({...selected,preset:document.getElementById('preset').value});return;}render();return;}setCustom();render()}));
 document.querySelectorAll('[name="columns[]"]').forEach(x=>x.addEventListener('change',()=>{if(x.value==='product'||x.value==='amount'){x.checked=true;}setCustom();render()}));
 document.getElementById('resetPreset').addEventListener('click',()=>fill({...presetData['a4-tax'],preset:'a4-tax'}));
 fill({...current,preset:current.preset||'a4-tax'});
