@@ -228,6 +228,4 @@ function bk_clean_visible_escaped_newlines(string $html): string {
 
     return $protected ? strtr($html, $protected) : $html;
 }
-if (!ob_get_level()) {
-    ob_start('bk_clean_visible_escaped_newlines');
-}
+ob_start('bk_clean_visible_escaped_newlines');
