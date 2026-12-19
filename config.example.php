@@ -11,7 +11,7 @@ define('BK_APP_URL', 'https://billkendra.com');
 // After this account exists, set bk_users.role='admin' for this email in phpMyAdmin, then log out and back in.
 define('BK_SUPER_ADMIN_EMAIL', 'admin@billkendra.com');
 
-// Email sender used for registration and password-reset OTP messages. Create this mailbox on Hostinger first.\ndefine('BK_MAIL_FROM_EMAIL', 'no-reply@billkendra.com');\n\n// Public business/support details used on the Contact and Grievance pages. Fill these in private config.php before launch.
+// Email sender used for registration and password-reset OTP messages. Create this mailbox on Hostinger first.\ndefine('BK_MAIL_FROM_EMAIL', 'admin@billkendra.com');\n\n// Public business/support details used on the Contact and Grievance pages. Fill these in private config.php before launch.
 define('BK_LEGAL_NAME', '');
 define('BK_SUPPORT_EMAIL', '');
 define('BK_SUPPORT_PHONE', '');
