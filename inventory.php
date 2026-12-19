@@ -60,7 +60,8 @@ if($branchId){
    WHERE p.user_id=? AND p.business_id=? AND p.branch_id=? ORDER BY i.product_name,i.color,i.size,p.invoice_date";
  $q=$db->prepare($sql);$q->bind_param('iii',$uid,$businessId,$branchId);$q->execute();$rs=$q->get_result();$grouped=[];
  while($x=$rs->fetch_assoc()){
-  $identity=$x['sku']!==''?'sku:'.strtolower((string)$x['sku']):((string)$x['barcode']!==''?'barcode:'.strtolower((string)$x['barcode']):'name:'.strtolower((string)$x['product_name']));
+  $sku=(string)($x['sku']??'');$barcode=(string)($x['barcode']??'');
+  $identity=$sku!==''?'sku:'.strtolower($sku):($barcode!==''?'barcode:'.strtolower($barcode):'name:'.strtolower((string)$x['product_name']));
   $key=hash('sha256',$identity.'|color:'.strtolower((string)$x['color']).'|size:'.strtolower((string)$x['size']));
   if(!isset($grouped[$key])){
    $profile=$profiles[$key]??[];
