@@ -11,6 +11,12 @@ define('BK_APP_URL', 'https://billkendra.com');
 // After this account exists, set bk_users.role='admin' for this email in phpMyAdmin, then log out and back in.
 define('BK_SUPER_ADMIN_EMAIL', 'admin@billkendra.com');
 
+// Public business/support details used on the Contact and Grievance pages. Fill these in private config.php before launch.
+define('BK_LEGAL_NAME', '');
+define('BK_SUPPORT_EMAIL', '');
+define('BK_SUPPORT_PHONE', '');
+define('BK_BUSINESS_ADDRESS', '');
+
 // Razorpay credentials must be configured privately on the hosting server.
 // Preferred server environment variable names:
 // RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET
