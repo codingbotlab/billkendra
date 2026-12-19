@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__.'/includes/bootstrap.php';require_once __DIR__.'/includes/auth-mail.php';if(bk_user())bk_redirect('/dashboard.php');
+require_once __DIR__.'/includes/bootstrap.php';require_once __DIR__.'/includes/auth-mail.php';if(bk_user())bk_redirect('/dashboard.php');if(isset($_GET['restart'])){unset($_SESSION['bk_reset_email'],$_SESSION['bk_reset_stage']);bk_redirect('/forgot-password.php');}
 $error='';$success='';$stage=(string)($_SESSION['bk_reset_stage']??'email');$email=strtolower(trim((string)($_POST['email']??$_SESSION['bk_reset_email']??'')));
 if($_SERVER['REQUEST_METHOD']==='POST'){if(!bk_verify_csrf())$error='Session expired. Please refresh and try again.';else{$action=(string)($_POST['action']??'send');
  if($action==='send'){if(!filter_var($email,FILTER_VALIDATE_EMAIL))$error='Please enter a valid email address.';else{$q=bk_db()->prepare("SELECT id FROM bk_users WHERE email=? AND status='active' LIMIT 1");$q->bind_param('s',$email);$q->execute();$found=$q->get_result()->fetch_assoc();$q->close();if($found){$sent=bk_send_email_otp(bk_db(),$email,'reset');if(!$sent['ok'])$error=$sent['message'];}if(!$error){$_SESSION['bk_reset_email']=$email;$_SESSION['bk_reset_stage']='verify';$stage='verify';$success='If an active account exists for this email, a 6-digit reset code has been sent. Check inbox and spam.';}}}
