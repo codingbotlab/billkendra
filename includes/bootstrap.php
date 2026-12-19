@@ -38,6 +38,7 @@ function bk_require_login(): array {
     $user = bk_user();
     if (!$user) bk_redirect('/login.php');
     if (function_exists('bk_is_staff_session') && bk_is_staff_session()) {
+        bk_staff_refresh_session();
         bk_staff_force_scope();
         $module = bk_module_for_page(basename((string)($_SERVER['PHP_SELF'] ?? '')));
         $action = bk_staff_request_action();
