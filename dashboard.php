@@ -14,6 +14,12 @@ if (bk_is_staff_session() && !bk_staff_is_admin()) {
     $businesses=array_values(array_filter($businesses,static fn(array $row): bool => (int)$row['id']===$allowedBusinessId));
 }
 if (!$businesses) bk_redirect('/onboarding.php');
+if (is_array($_SESSION['bk_pending_checkout'] ?? null)) {
+    $pending=$_SESSION['bk_pending_checkout'];unset($_SESSION['bk_pending_checkout']);
+    $pendingPlan=(string)($pending['plan']??'pro');$pendingPeriod=(string)($pending['period']??'monthly');
+    if(preg_match('/^[a-z0-9_-]{2,30}$/',$pendingPlan) && in_array($pendingPeriod,['monthly','half_yearly','yearly'],true))
+        bk_redirect('/checkout.php?plan='.rawurlencode($pendingPlan).'&period='.rawurlencode($pendingPeriod));
+}
 $businessId=(int)($_GET['business_id']??$_SESSION['bk_business_id']??$businesses[0]['id']);
 $business=null; foreach($businesses as $row){if((int)$row['id']===$businessId){$business=$row;break;}}
 if(!$business){$business=$businesses[0];$businessId=(int)$business['id'];}
