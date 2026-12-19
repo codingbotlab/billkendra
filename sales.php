@@ -299,7 +299,8 @@ body{display:flex;flex-direction:column}
  .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  .bill-table tbody tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
 }
-</style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">\n<style>
+</style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
+<style>
 .customer-entry{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:6px}.customer-autocomplete{position:relative;min-width:0}.customer-results{display:none;position:absolute;left:0;right:0;top:100%;z-index:10000;max-height:190px;overflow:auto;background:#fff;border:1px solid #cfd9d0;border-radius:4px;box-shadow:0 6px 18px #0002}.customer-option{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #edf1ed;background:#fff;padding:8px;cursor:pointer}.customer-option:hover,.customer-option:focus{background:#eef7f0}.customer-option strong,.customer-option small{display:block}.customer-option small{color:#68766d;margin-top:2px}@media(max-width:650px){.customer-entry{grid-template-columns:1fr}}
 </style>
 </head><body>
