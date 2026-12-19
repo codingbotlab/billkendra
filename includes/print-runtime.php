@@ -64,9 +64,12 @@ $bkPrintWidth = match($bkPrintSettings['paper_size']) {
 if ($bkPrintSettings['orientation']==='landscape' && in_array($bkPrintSettings['paper_size'],['A4','A5','Letter','Legal'],true)) {
     $bkPrintWidth = match($bkPrintSettings['paper_size']) {'A5'=>'210mm','Letter','Legal'=>'279mm',default=>'297mm'};
 }
+$bkPrintMaxWidth = $bkPrintSettings['paper_size']==='Custom'
+    ? max(40,(int)$bkPrintSettings['custom_width_mm']-(2*(int)$bkPrintSettings['margin_mm'])).'mm'
+    : $bkPrintWidth;
 $bkPrintCss = '@page{size:'.$bkPrintPageSize.';margin:'.$bkPrintSettings['margin_mm'].'mm}'
     .'@media print{html,body{margin:0!important;padding:0!important;background:#fff!important;font-size:'.$bkPrintSettings['font_size'].'px!important}'
-    .'.invoice{width:100%!important;max-width:'.($bkPrintSettings['paper_size']==='Custom' ? 'calc('.$bkPrintWidth.' - 2 * '.$bkPrintSettings['margin_mm'].'mm)' : $bkPrintWidth). '!important;margin:0 auto!important;padding:0!important}'
+    .'.invoice{width:100%!important;max-width:'.$bkPrintMaxWidth.'!important;margin:0 auto!important;padding:0!important}'
     .'.invoice .tablewrap{overflow:visible!important}.invoice table{width:100%!important;min-width:0!important;table-layout:fixed!important;border-collapse:collapse!important}'
     .'.invoice th,.invoice td{font-size:'.$bkPrintSettings['font_size'].'px!important;padding:3px 2px!important;overflow-wrap:anywhere!important}'
     .'.invoice .totals{width:100%!important;max-width:260px;margin-left:auto}.invoice .no-print{display:none!important}'
