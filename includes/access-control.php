@@ -117,11 +117,11 @@ function bk_staff_force_scope(): void {
 function bk_staff_request_action(): string {
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $action = strtolower((string)($_POST['action'] ?? ''));
-        if (str_contains($action, 'delete') || str_contains($action, 'remove')) return 'delete';
+        if (str_contains($action, 'delete') || str_contains($action, 'remove') || isset($_POST['delete_id']) || isset($_POST['remove_id'])) return 'delete';
         if (str_contains($action, 'update') || str_contains($action, 'edit') || (int)($_POST['id'] ?? 0) > 0) return 'edit';
         return 'add';
     }
-    if (isset($_GET['delete'])) return 'delete';
+    if (isset($_GET['delete']) || isset($_GET['delete_id'])) return 'delete';
     if (isset($_GET['edit'])) return 'edit';
     if (isset($_GET['add'])) return 'add';
     return 'view';
