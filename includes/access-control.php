@@ -1,0 +1,92 @@
+<?php
+declare(strict_types=1);
+
+/** Staff permission and login helpers. The business owner remains the account administrator. */
+function bk_access_schema(mysqli $db): void {
+    $db->query("CREATE TABLE IF NOT EXISTS bk_staff_access (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      user_id BIGINT UNSIGNED NOT NULL,
+      business_id BIGINT UNSIGNED NOT NULL,
+      branch_id BIGINT UNSIGNED NOT NULL,
+      staff_id BIGINT UNSIGNED NOT NULL,
+      login_email VARCHAR(190) DEFAULT NULL,
+      access_role VARCHAR(40) NOT NULL DEFAULT 'Cashier',
+      permissions LONGTEXT DEFAULT NULL,
+      login_enabled TINYINT(1) NOT NULL DEFAULT 0,
+      password_hash VARCHAR(255) DEFAULT NULL,
+      UNIQUE KEY uq_staff_access(staff_id),
+      INDEX idx_access_scope(user_id,business_id,branch_id),
+      INDEX idx_staff_login_email(login_email)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $cols = [];
+    $rs = $db->query("SHOW COLUMNS FROM bk_staff_access");
+    if ($rs) { while ($row = $rs->fetch_assoc()) $cols[$row['Field']] = true; $rs->close(); }
+    if (!isset($cols['password_hash'])) $db->query("ALTER TABLE bk_staff_access ADD COLUMN password_hash VARCHAR(255) DEFAULT NULL AFTER login_enabled");
+    if (!isset($cols['login_enabled'])) $db->query("ALTER TABLE bk_staff_access ADD COLUMN login_enabled TINYINT(1) NOT NULL DEFAULT 0");
+    if (!isset($cols['permissions'])) $db->query("ALTER TABLE bk_staff_access ADD COLUMN permissions LONGTEXT DEFAULT NULL");
+}
+
+function bk_is_staff_session(): bool {
+    return !empty($_SESSION['staff_session']) && is_array($_SESSION['staff_session']);
+}
+
+function bk_staff_is_admin(): bool {
+    if (!bk_is_staff_session()) return true;
+    return strcasecmp((string)($_SESSION['staff_session']['role'] ?? ''), 'Admin') === 0;
+}
+
+function bk_module_for_page(string $page): string {
+    $map = [
+      'dashboard.php'=>'dashboard',
+      'businesses.php'=>'company','branches.php'=>'company','suppliers.php'=>'company',
+      'staff.php'=>'staff','staff_management.php'=>'staff',
+      'purchase.php'=>'purchase','purchase_return.php'=>'purchase','purchase_return_products.php'=>'purchase',
+      'products.php'=>'products',
+      'sales.php'=>'sale','sale_invoices.php'=>'sale','sale_return.php'=>'sale',
+      'customers.php'=>'customers',
+      'expenses.php'=>'expenses','expense-categories.php'=>'expenses',
+      'themes.php'=>'settings','print-settings.php'=>'settings'
+    ];
+    return $map[$page] ?? 'other';
+}
+
+function bk_staff_can(string $module, string $action = 'view'): bool {
+    if (!bk_is_staff_session() || bk_staff_is_admin()) return true;
+    $allowed = ['view','add','edit','delete','menu'];
+    if (!in_array($action, $allowed, true)) return false;
+    $raw = (string)($_SESSION['staff_session']['permissions'] ?? '');
+    $permissions = json_decode($raw, true);
+    if (!is_array($permissions)) return false;
+    return !empty($permissions[$module][$action]);
+}
+
+function bk_staff_force_scope(): void {
+    if (!bk_is_staff_session()) return;
+    $businessId = (int)($_SESSION['staff_session']['business_id'] ?? 0);
+    $branchId = (int)($_SESSION['staff_session']['branch_id'] ?? 0);
+    if ($businessId > 0) {
+        $_GET['business_id'] = (string)$businessId;
+        $_POST['business_id'] = (string)$businessId;
+        $_REQUEST['business_id'] = (string)$businessId;
+        $_SESSION['bk_business_id'] = $businessId;
+    }
+    if ($branchId > 0) {
+        $_GET['branch_id'] = (string)$branchId;
+        $_POST['branch_id'] = (string)$branchId;
+        $_REQUEST['branch_id'] = (string)$branchId;
+        $_SESSION['bk_branch_id'] = $branchId;
+    }
+}
+
+function bk_staff_request_action(): string {
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+        $action = strtolower((string)($_POST['action'] ?? ''));
+        if (str_contains($action, 'delete')) return 'delete';
+        if (in_array($action, ['update','edit'], true) || (int)($_POST['id'] ?? 0) > 0) return 'edit';
+        return 'add';
+    }
+    if (isset($_GET['delete'])) return 'delete';
+    if (isset($_GET['edit'])) return 'edit';
+    if (isset($_GET['add'])) return 'add';
+    return 'view';
+}
