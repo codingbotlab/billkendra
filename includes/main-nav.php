@@ -9,7 +9,7 @@ $bkNavMenus = [
   'company' => ['businesses.php','branches.php','suppliers.php','staff.php','staff_management.php'],
   'purchase' => ['purchase.php','products.php','purchase_return.php','purchase_return_products.php'],
   'sale' => ['sales.php','sale_invoices.php','sale_return.php','customers.php'],
-  'settings' => ['themes.php']
+  'settings' => ['themes.php','print-settings.php']
 ];
 $bkNavGroup = '';
 foreach ($bkNavMenus as $group=>$pages) if (in_array($bkNavPage,$pages,true)) $bkNavGroup=$group;
@@ -73,6 +73,7 @@ $bkNavActive = static fn(string $page): string => $bkNavPage===$page ? ' is-acti
   <a class="bk-nav-parent<?=$bkNavGroup==='settings'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-gear"></i> Settings <i class="bi bi-chevron-down"></i></a>
   <div class="bk-submenu">
    <a class="<?=$bkNavActive('themes.php')?>" href="/themes.php"><i class="bi bi-palette"></i> Themes</a>
+   <a class="<?=$bkNavActive('print-settings.php')?>" href="/print-settings.php"><i class="bi bi-printer"></i> Print Settings</a>
   </div>
  </div>
 </nav>
