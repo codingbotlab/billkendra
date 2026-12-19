@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/includes/bootstrap.php';
 $user=bk_require_login();$uid=(int)$user['id'];$db=bk_db();
+require_once __DIR__ . '/includes/subscriptions.php'; bk_subscription_schema($db);
 $db->query("CREATE TABLE IF NOT EXISTS bk_sales (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,user_id BIGINT UNSIGNED NOT NULL,business_id BIGINT UNSIGNED NOT NULL,branch_id BIGINT UNSIGNED NOT NULL,
  invoice_no VARCHAR(100) NOT NULL,invoice_date DATE NOT NULL,customer_name VARCHAR(180) DEFAULT NULL,customer_phone VARCHAR(30) DEFAULT NULL,
@@ -32,8 +33,10 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  if(!bk_verify_csrf()){http_response_code(419);exit('Session expired. Refresh and try again.');}
  $date=date('Y-m-d');$paymentMode=(string)($_POST['payment_mode']??'Cash');if(!in_array($paymentMode,['Cash','Card','UPI'],true))$paymentMode='Cash';$customer=trim((string)($_POST['customer_name']??''));$phone=trim((string)($_POST['customer_phone']??''));$customerGstin=trim((string)($_POST['customer_gstin']??''));$customerState=trim((string)($_POST['customer_state']??''));$customerAddress=trim((string)($_POST['customer_address']??''));$notes=trim((string)($_POST['notes']??''));$billDiscount=max(0,(float)($_POST['bill_discount']??0));$items=$_POST['items']??[];$clean=[];$subtotal=0;$tax=0;$discountTotal=0;
  $requestedByPid=[];foreach($items as $requestItem){$requestPid=(int)($requestItem['purchase_item_id']??0);$requestQty=(int)round((float)($requestItem['qty']??0));if($requestPid>0&&$requestQty>0)$requestedByPid[$requestPid]=($requestedByPid[$requestPid]??0)+$requestQty;}
+ $invoiceLimit=bk_subscription_limit_status($db,$uid,'invoices');
+ if(!$invoiceLimit['allowed']) $error='Your '.$invoiceLimit['plan'].' plan monthly invoice limit ('.$invoiceLimit['limit'].') has been reached. Upgrade your plan to continue billing.';
  $db->begin_transaction();
- foreach($items as $it){$pid=(int)($it['purchase_item_id']??0);$qty=(float)round((float)($it['qty']??0));$rate=0.0;$discountPercent=max(0,min(100,(float)($it['discount_percent']??0)));if(!$pid||$qty<=0)continue;
+ foreach($items as $it){if($error)break;$pid=(int)($it['purchase_item_id']??0);$qty=(float)round((float)($it['qty']??0));$rate=0.0;$discountPercent=max(0,min(100,(float)($it['discount_percent']??0)));if(!$pid||$qty<=0)continue;
   $lock=$db->prepare("SELECT pi.id FROM bk_purchase_items pi JOIN bk_purchases p ON p.id=pi.purchase_id WHERE pi.id=? AND p.user_id=? AND p.business_id=? AND p.branch_id=? FOR UPDATE");
   $lock->bind_param('iiii',$pid,$uid,$businessId,$branchId);$lock->execute();$locked=$lock->get_result()->fetch_assoc();$lock->close();
   $st=$db->prepare("SELECT pi.id,pi.product_name,pi.sku,pi.barcode,pi.gst_percent,pi.sale_rate,pi.mrp,pi.qty-COALESCE(pr.qty,0)-COALESCE(si.qty,0)+COALESCE((SELECT SUM(sri.qty) FROM bk_sale_return_items sri JOIN bk_sale_items srit ON srit.id=sri.sale_item_id WHERE srit.purchase_item_id=pi.id),0) AS stock FROM bk_purchase_items pi JOIN bk_purchases p ON p.id=pi.purchase_id LEFT JOIN (SELECT purchase_item_id,SUM(qty) qty FROM bk_purchase_return_items GROUP BY purchase_item_id) pr ON pr.purchase_item_id=pi.id LEFT JOIN (SELECT purchase_item_id,SUM(qty) qty FROM bk_sale_items GROUP BY purchase_item_id) si ON si.purchase_item_id=pi.id WHERE pi.id=? AND p.user_id=? AND p.business_id=? AND p.branch_id=?");
