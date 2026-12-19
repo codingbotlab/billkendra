@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/includes/bootstrap.php';
 $user=bk_require_login();$uid=(int)$user['id'];$db=bk_db();
+require_once __DIR__ . '/includes/subscriptions.php'; bk_subscription_schema($db);
 $businesses=[];$q=$db->prepare('SELECT id,business_name,business_type FROM bk_businesses WHERE user_id=? ORDER BY business_name');$q->bind_param('i',$uid);$q->execute();$rr=$q->get_result();while($x=$rr->fetch_assoc())$businesses[]=$x;$q->close();
 if(!$businesses)bk_redirect('/businesses.php?add=1');
 $businessId=(int)($_POST['business_id']??$_GET['business_id']??$_SESSION['bk_business_id']??$businesses[0]['id']);$validBusiness=false;foreach($businesses as $x)if((int)$x['id']===$businessId)$validBusiness=true;if(!$validBusiness)$businessId=(int)$businesses[0]['id'];
@@ -48,6 +49,22 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    $clean[]=['extra_details'=>json_encode($extra,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES),'product_name'=>$name,'sku'=>trim((string)($it['sku']??'')),'barcode'=>trim((string)($it['barcode']??'')),'hsn'=>trim((string)($it['hsn']??'')),'category'=>trim((string)($it['category']??'')),'brand'=>trim((string)($it['brand']??'')),'color'=>trim((string)($it['color']??'')),'size'=>trim((string)($it['size']??'')),'unit'=>trim((string)($it['unit']??'Pcs')),'qty'=>$qty,'purchase_rate'=>$rate,'sale_rate'=>max(0,(float)($it['sale_rate']??0)),'mrp'=>max(0,(float)($it['mrp']??0)),'gst_percent'=>$gst,'line_total'=>$line,'description'=>trim((string)($it['description']??'')),'image_url'=>trim((string)($it['image_url']??'')),'tags'=>trim((string)($it['tags']??'')),'minimum_stock'=>max(0,(float)($it['minimum_stock']??0)),'reorder_level'=>max(0,(float)($it['reorder_level']??0)),'opening_stock'=>max(0,(float)($it['opening_stock']??0)),'rack_location'=>trim((string)($it['rack_location']??'')),'fabric'=>trim((string)($it['fabric']??'')),'pattern'=>trim((string)($it['pattern']??'')),'fit_type'=>trim((string)($it['fit_type']??'')),'gender'=>trim((string)($it['gender']??'')),'season'=>trim((string)($it['season']??'')),'design_no'=>trim((string)($it['design_no']??'')),'wholesale_rate'=>max(0,(float)($it['wholesale_rate']??0)),'discount_percent'=>max(0,min(100,(float)($it['discount_percent']??0)))];
   }
   if(!$error&&!$clean)$error='Add at least one product row.';
+  if(!$error&&$clean){
+   $productLimit=bk_subscription_limit_status($db,$uid,'products');
+   if($productLimit['limit']>0){
+    $newKeys=[];$findProfile=$db->prepare("SELECT id FROM bk_product_profiles WHERE user_id=? AND business_id=? AND branch_id=? AND product_key=? LIMIT 1");
+    if($findProfile){
+     foreach($clean as $productRow){
+      $identity=$productRow['sku']!==''?'sku:'.strtolower($productRow['sku']):($productRow['barcode']!==''?'barcode:'.strtolower($productRow['barcode']):'name:'.strtolower($productRow['product_name']));
+      $productKey=hash('sha256',$identity.'|color:'.strtolower($productRow['color']).'|size:'.strtolower($productRow['size']));
+      $findProfile->bind_param('iiis',$uid,$businessId,$branchId,$productKey);$findProfile->execute();$foundProfile=$findProfile->get_result()->fetch_assoc();
+      if(!$foundProfile)$newKeys[$productKey]=true;
+     }
+     $findProfile->close();
+     if($productLimit['used']+count($newKeys)>$productLimit['limit']) $error='Your '.$productLimit['plan'].' plan allows '.$productLimit['limit'].' product variants. This purchase would exceed the limit. Upgrade your plan to add more unique products.';
+    }else $error='Could not verify the product limit. Please retry.';
+   }
+  }
  }
  if(!$error){
   $db->begin_transaction();
