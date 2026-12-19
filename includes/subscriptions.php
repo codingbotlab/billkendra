@@ -206,22 +206,36 @@ function bk_subscription_mark_paid(mysqli $db, array $order, string $paymentId, 
         if(!$lock) throw new RuntimeException('Order lookup failed.');
         $lock->bind_param('i',$orderId); $lock->execute(); $fresh=$lock->get_result()->fetch_assoc(); $lock->close();
         if(!$fresh) throw new RuntimeException('Order not found.');
-        if($fresh['status']!=='paid') {
-            $up=$db->prepare("UPDATE bk_subscription_orders SET status='paid',gateway_payment_id=?,paid_at=NOW() WHERE id=? AND status<>'paid'");
-            if(!$up) throw new RuntimeException('Order update failed.');
-            $up->bind_param('si',$paymentId,$orderId); $up->execute(); $up->close();
-            $payJson=$paymentData ? json_encode($paymentData,JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE) : null;
-            $pay=$db->prepare("INSERT INTO bk_subscription_payments (order_id,user_id,gateway,gateway_payment_id,amount_paise,currency,status,raw_json)
-              VALUES (?,?,?, ?,?,?,'captured',?) ON DUPLICATE KEY UPDATE gateway_payment_id=VALUES(gateway_payment_id),status='captured',raw_json=VALUES(raw_json)");
-            if(!$pay) throw new RuntimeException('Payment record failed.');
-            $gateway=(string)$fresh['gateway']; $amount=(int)$fresh['amount_paise']; $currency=(string)$fresh['currency']; $uid=(int)$fresh['user_id'];
-            $pay->bind_param('iississ',$orderId,$uid,$gateway,$paymentId,$amount,$currency,$payJson); $pay->execute(); $pay->close();
-            $act=bk_subscription_activate($db,$uid,(int)$fresh['plan_id'],(string)$fresh['plan_code'],(string)$fresh['plan_name'],(string)$fresh['billing_period'],(int)$fresh['duration_months'],$orderId);
-            if(!$act) throw new RuntimeException('Subscription activation failed.');
-            if(!empty($fresh['coupon_code'])) {
-                $cp=$db->prepare("UPDATE bk_subscription_coupons SET used_count=used_count+1 WHERE code=?");
-                if($cp){$cp->bind_param('s',$fresh['coupon_code']);$cp->execute();$cp->close();}
-            }
+        if(!empty($fresh['gateway_payment_id']) && !hash_equals((string)$fresh['gateway_payment_id'],$paymentId)) {
+            throw new RuntimeException('A different payment is already attached to this order.');
+        }
+        $wasPaid=((string)$fresh['status']==='paid');
+        $up=$db->prepare("UPDATE bk_subscription_orders SET status='paid',gateway_payment_id=?,paid_at=COALESCE(paid_at,NOW()) WHERE id=?");
+        if(!$up) throw new RuntimeException('Order update failed.');
+        $up->bind_param('si',$paymentId,$orderId);
+        if(!$up->execute()) throw new RuntimeException('Order update failed.');
+        $up->close();
+
+        $payJson=$paymentData ? json_encode($paymentData,JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE) : null;
+        $pay=$db->prepare("INSERT INTO bk_subscription_payments (order_id,user_id,gateway,gateway_payment_id,amount_paise,currency,status,raw_json)
+          VALUES (?,?,?,?,?,?,'captured',?) ON DUPLICATE KEY UPDATE gateway_payment_id=VALUES(gateway_payment_id),status='captured',raw_json=VALUES(raw_json)");
+        if(!$pay) throw new RuntimeException('Payment record failed.');
+        $gateway=(string)$fresh['gateway']; $amount=(int)$fresh['amount_paise']; $currency=(string)$fresh['currency']; $uid=(int)$fresh['user_id'];
+        $pay->bind_param('iississ',$orderId,$uid,$gateway,$paymentId,$amount,$currency,$payJson);
+        if(!$pay->execute()) throw new RuntimeException('Payment record failed.');
+        $pay->close();
+
+        // Always reconcile the subscription from the verified, locked order.
+        // This repairs cases where a payment was recorded as paid but plan activation
+        // did not complete in an earlier deployment or webhook retry.
+        $act=bk_subscription_activate($db,(int)$fresh['user_id'],(int)$fresh['plan_id'],(string)$fresh['plan_code'],(string)$fresh['plan_name'],(string)$fresh['billing_period'],(int)$fresh['duration_months'],$orderId);
+        if(!$act) throw new RuntimeException('Subscription activation failed.');
+
+        if(!$wasPaid && !empty($fresh['coupon_code'])) {
+            $cp=$db->prepare("UPDATE bk_subscription_coupons SET used_count=used_count+1 WHERE code=?");
+            if($cp){$cp->bind_param('s',$fresh['coupon_code']);$cp->execute();$cp->close();}
+        }
+        if(!$wasPaid) {
             $audit=$db->prepare("INSERT INTO bk_subscription_audit (target_user_id,action,details) VALUES (?,'payment_captured',?)");
             if($audit){$details='Order #'.$orderId.'; payment '.$paymentId;$uid=(int)$fresh['user_id'];$audit->bind_param('is',$uid,$details);$audit->execute();$audit->close();}
         }
