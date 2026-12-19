@@ -26,6 +26,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 unset($_SESSION['csrf_token']);
                 bk_redirect('/dashboard.php');
             }
+            // Staff accounts authenticate separately but inherit the owner's data scope.
+            $staffStmt = bk_db()->prepare("SELECT sa.id AS access_id,sa.user_id,sa.business_id,sa.branch_id,sa.password_hash,sa.access_role,sa.permissions,sa.login_enabled,s.staff_name,s.status AS staff_status,u.status AS owner_status FROM bk_staff_access sa JOIN bk_staff s ON s.id=sa.staff_id AND s.user_id=sa.user_id AND s.business_id=sa.business_id AND s.branch_id=sa.branch_id JOIN bk_users u ON u.id=sa.user_id WHERE sa.login_email=? LIMIT 1");
+            if ($staffStmt) {
+                $staffStmt->bind_param('s', $email);
+                $staffStmt->execute();
+                $staffAccount = $staffStmt->get_result()->fetch_assoc();
+                $staffStmt->close();
+                if ($staffAccount && (int)$staffAccount['login_enabled'] === 1 && $staffAccount['staff_status'] === 'Active' && $staffAccount['owner_status'] === 'active' && !empty($staffAccount['password_hash']) && password_verify($password, $staffAccount['password_hash'])) {
+                    if (password_needs_rehash($staffAccount['password_hash'], PASSWORD_DEFAULT)) {
+                        $newHash = password_hash($password, PASSWORD_DEFAULT);
+                        $up = bk_db()->prepare('UPDATE bk_staff_access SET password_hash=? WHERE id=?');
+                        $up->bind_param('si', $newHash, $staffAccount['access_id']); $up->execute(); $up->close();
+                    }
+                    session_regenerate_id(true);
+                    $_SESSION['user'] = ['id'=>(int)$staffAccount['user_id'],'name'=>$staffAccount['staff_name'],'email'=>$email,'role'=>'staff'];
+                    $_SESSION['staff_session'] = [
+                        'access_id'=>(int)$staffAccount['access_id'],
+                        'user_id'=>(int)$staffAccount['user_id'],
+                        'business_id'=>(int)$staffAccount['business_id'],
+                        'branch_id'=>(int)$staffAccount['branch_id'],
+                        'staff_id'=>(int)$staffAccount['access_id'],
+                        'role'=>(string)$staffAccount['access_role'],
+                        'permissions'=>(string)$staffAccount['permissions']
+                    ];
+                    $_SESSION['bk_business_id']=(int)$staffAccount['business_id'];
+                    $_SESSION['bk_branch_id']=(int)$staffAccount['branch_id'];
+                    unset($_SESSION['csrf_token']);
+                    bk_redirect('/dashboard.php');
+                }
+            }
             $error = 'Email or password is incorrect, or the account is inactive.';
         } else $error = 'Login is temporarily unavailable. Please try again.';
     }
