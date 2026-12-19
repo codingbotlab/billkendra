@@ -25,6 +25,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 unset($_SESSION['staff_session']);
                 $_SESSION['user'] = ['id'=>(int)$user['id'],'name'=>$user['name'],'email'=>$user['email'],'role'=>$user['role']];
                 unset($_SESSION['csrf_token']);
+                $pending=$_SESSION['bk_pending_checkout']??null;
+                if(is_array($pending) && !empty($pending['plan']) && !empty($pending['period']) && in_array($pending['period'],['monthly','half_yearly','yearly'],true)){
+                    unset($_SESSION['bk_pending_checkout']);
+                    bk_redirect('/checkout.php?plan='.rawurlencode((string)$pending['plan']).'&period='.rawurlencode((string)$pending['period']));
+                }
                 bk_redirect('/dashboard.php');
             }
             // Staff accounts authenticate separately but inherit the owner's data scope.
