@@ -17,7 +17,8 @@ if($tab==='access' && !bk_staff_is_admin()){http_response_code(403);exit('Only t
 if($_SERVER['REQUEST_METHOD']==='POST'){
  if(!bk_verify_csrf()){http_response_code(419);exit('Session expired. Refresh and try again.');}
  $tab=(string)($_POST['tab']??'attendance');$staffId=(int)($_POST['staff_id']??0);
- if(!isset($staffIds[$staffId]))$error='Select a valid staff member.';
+ if($tab==='access' && !bk_staff_is_admin()){http_response_code(403);exit('Only the account Admin can manage staff logins and permissions.');}
+ elseif(!isset($staffIds[$staffId]))$error='Select a valid staff member.';
  elseif($tab==='attendance'){
   $dt=(string)($_POST['attendance_date']??date('Y-m-d'));$st=(string)($_POST['attendance_status']??'Present');$allowed=['Present','Absent','Half Day','Weekly Off','Holiday'];
   if(!in_array($st,$allowed,true))$error='Invalid attendance status.';else{$in=trim((string)($_POST['in_time']??''));$out=trim((string)($_POST['out_time']??''));$notes=trim((string)($_POST['notes']??''));$q=$db->prepare('INSERT INTO bk_staff_attendance(user_id,business_id,branch_id,staff_id,attendance_date,attendance_status,in_time,out_time,notes) VALUES(?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE attendance_status=VALUES(attendance_status),in_time=VALUES(in_time),out_time=VALUES(out_time),notes=VALUES(notes)');$q->bind_param('iiiisssss',$uid,$businessId,$branchId,$staffId,$dt,$st,$in,$out,$notes);$notice=$q->execute()?'Attendance saved.':'Could not save attendance.';$q->close();}
