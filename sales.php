@@ -24,6 +24,8 @@ $branches=[];$q=$db->prepare('SELECT id,branch_name FROM bk_branches WHERE user_
 $branchId=(int)($_POST['branch_id']??$_GET['branch_id']??$_SESSION['bk_branch_id']??($branches[0]['id']??0));$valid=false;foreach($branches as $b)if((int)$b['id']===$branchId)$valid=true;if(!$valid)$branchId=(int)($branches[0]['id']??0);
 $_SESSION['bk_business_id']=$businessId;$_SESSION['bk_branch_id']=$branchId;
 $customers=[];$cq=$db->prepare('SELECT id,customer_name,phone,gstin,state,address FROM bk_customers WHERE user_id=? AND business_id=? AND branch_id=? ORDER BY customer_name');$cq->bind_param('iii',$uid,$businessId,$branchId);$cq->execute();$cr=$cq->get_result();while($cx=$cr->fetch_assoc())$customers[]=$cx;$cq->close();
+$oldCustomers=$db->prepare("SELECT customer_name,customer_phone FROM bk_sales WHERE user_id=? AND business_id=? AND branch_id=? AND TRIM(COALESCE(customer_name,''))<>'' GROUP BY TRIM(customer_name),TRIM(COALESCE(customer_phone,''))");
+if($oldCustomers){$oldCustomers->bind_param('iii',$uid,$businessId,$branchId);$oldCustomers->execute();$or=$oldCustomers->get_result();while($ox=$or->fetch_assoc()){$exists=false;foreach($customers as $cx){if(strcasecmp(trim((string)$cx['customer_name']),trim((string)$ox['customer_name']))===0&&preg_replace('/\\D+/','',(string)$cx['phone'])===preg_replace('/\\D+/','',(string)$ox['customer_phone'])){$exists=true;break;}}if(!$exists)$customers[]=['id'=>0,'customer_name'=>trim((string)$ox['customer_name']),'phone'=>trim((string)$ox['customer_phone']),'gstin'=>'','state'=>'','address'=>''];}$oldCustomers->close();}
 $error='';$notice='';
 if($_SERVER['REQUEST_METHOD']==='POST'){
  if(!bk_verify_csrf()){http_response_code(419);exit('Session expired. Refresh and try again.');}
