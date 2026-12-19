@@ -1,0 +1,230 @@
+<?php
+declare(strict_types=1);
+
+/** Subscription, plan and payment helpers. Secrets must live in config.php, never in Git. */
+function bk_subscription_schema(mysqli $db): void {
+    $db->query("CREATE TABLE IF NOT EXISTS bk_plan_catalog (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      code VARCHAR(30) NOT NULL UNIQUE,
+      name VARCHAR(80) NOT NULL,
+      description VARCHAR(255) DEFAULT NULL,
+      monthly_price_paise BIGINT UNSIGNED NOT NULL DEFAULT 0,
+      max_products INT UNSIGNED NOT NULL DEFAULT 0,
+      max_staff INT UNSIGNED NOT NULL DEFAULT 0,
+      max_branches INT UNSIGNED NOT NULL DEFAULT 1,
+      monthly_invoices INT UNSIGNED NOT NULL DEFAULT 0,
+      features_json LONGTEXT DEFAULT NULL,
+      is_active TINYINT(1) NOT NULL DEFAULT 1,
+      sort_order INT NOT NULL DEFAULT 0,
+      updated_at DATETIME DEFAULT NULL,
+      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $db->query("CREATE TABLE IF NOT EXISTS bk_user_subscriptions (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      user_id BIGINT UNSIGNED NOT NULL,
+      plan_id BIGINT UNSIGNED DEFAULT NULL,
+      plan_code VARCHAR(30) NOT NULL DEFAULT 'free',
+      plan_name VARCHAR(80) NOT NULL DEFAULT 'Free',
+      billing_period VARCHAR(20) NOT NULL DEFAULT 'monthly',
+      status VARCHAR(20) NOT NULL DEFAULT 'active',
+      starts_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      ends_at DATETIME DEFAULT NULL,
+      last_order_id BIGINT UNSIGNED DEFAULT NULL,
+      updated_at DATETIME DEFAULT NULL,
+      UNIQUE KEY uq_subscription_user(user_id),
+      INDEX idx_subscription_status(status,ends_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $db->query("CREATE TABLE IF NOT EXISTS bk_subscription_coupons (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      code VARCHAR(40) NOT NULL UNIQUE,
+      discount_type VARCHAR(12) NOT NULL DEFAULT 'percent',
+      discount_value DECIMAL(10,2) NOT NULL DEFAULT 0,
+      max_uses INT UNSIGNED NOT NULL DEFAULT 0,
+      used_count INT UNSIGNED NOT NULL DEFAULT 0,
+      starts_at DATETIME DEFAULT NULL,
+      expires_at DATETIME DEFAULT NULL,
+      is_active TINYINT(1) NOT NULL DEFAULT 1,
+      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $db->query("CREATE TABLE IF NOT EXISTS bk_subscription_orders (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      user_id BIGINT UNSIGNED NOT NULL,
+      plan_id BIGINT UNSIGNED NOT NULL,
+      plan_code VARCHAR(30) NOT NULL,
+      plan_name VARCHAR(80) NOT NULL,
+      billing_period VARCHAR(20) NOT NULL,
+      duration_months TINYINT UNSIGNED NOT NULL,
+      original_amount_paise BIGINT UNSIGNED NOT NULL DEFAULT 0,
+      discount_amount_paise BIGINT UNSIGNED NOT NULL DEFAULT 0,
+      amount_paise BIGINT UNSIGNED NOT NULL DEFAULT 0,
+      coupon_code VARCHAR(40) DEFAULT NULL,
+      currency CHAR(3) NOT NULL DEFAULT 'INR',
+      status VARCHAR(20) NOT NULL DEFAULT 'created',
+      gateway VARCHAR(30) NOT NULL DEFAULT 'razorpay',
+      gateway_order_id VARCHAR(80) DEFAULT NULL,
+      gateway_payment_id VARCHAR(80) DEFAULT NULL,
+      receipt VARCHAR(50) NOT NULL,
+      notes VARCHAR(255) DEFAULT NULL,
+      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      paid_at DATETIME DEFAULT NULL,
+      UNIQUE KEY uq_subscription_receipt(receipt),
+      UNIQUE KEY uq_subscription_gateway_order(gateway_order_id),
+      UNIQUE KEY uq_subscription_gateway_payment(gateway_payment_id),
+      INDEX idx_orders_user(user_id,created_at),
+      INDEX idx_orders_status(status,created_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $db->query("CREATE TABLE IF NOT EXISTS bk_subscription_payments (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      order_id BIGINT UNSIGNED NOT NULL,
+      user_id BIGINT UNSIGNED NOT NULL,
+      gateway VARCHAR(30) NOT NULL,
+      gateway_payment_id VARCHAR(80) DEFAULT NULL,
+      amount_paise BIGINT UNSIGNED NOT NULL DEFAULT 0,
+      currency CHAR(3) NOT NULL DEFAULT 'INR',
+      status VARCHAR(20) NOT NULL DEFAULT 'pending',
+      raw_json LONGTEXT DEFAULT NULL,
+      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE KEY uq_payment_order(order_id),
+      UNIQUE KEY uq_payment_gateway_id(gateway_payment_id),
+      INDEX idx_payments_status(status,created_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $db->query("CREATE TABLE IF NOT EXISTS bk_subscription_webhook_events (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      gateway_event_id VARCHAR(120) NOT NULL,
+      event_type VARCHAR(100) NOT NULL,
+      processed TINYINT(1) NOT NULL DEFAULT 0,
+      received_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE KEY uq_gateway_event(gateway_event_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $db->query("CREATE TABLE IF NOT EXISTS bk_subscription_audit (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      admin_user_id BIGINT UNSIGNED DEFAULT NULL,
+      target_user_id BIGINT UNSIGNED DEFAULT NULL,
+      action VARCHAR(80) NOT NULL,
+      details VARCHAR(500) DEFAULT NULL,
+      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      INDEX idx_sub_audit(created_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+    $seeds = [
+      ['free','Free','For a small business getting started',0,100,1,1,100,['POS billing','Purchase and basic stock','Customer and supplier records','Basic reports','1 staff login','1 branch','Limited bulk import']],
+      ['pro','Pro','For growing shops and regular billing',49900,5000,5,2,0,['Everything in Free','Advanced sales and purchase reports','Stock movement and low-stock reports','Excel and CSV import/export','5 staff logins','2 branches','Priority email support']],
+      ['business','Business','For multi-location business operations',99900,25000,20,5,0,['Everything in Pro','Advanced business reports','Multi-branch operations','20 staff logins','5 branches','Bulk data tools','Priority support']]
+    ];
+    $stmt = $db->prepare("INSERT IGNORE INTO bk_plan_catalog (code,name,description,monthly_price_paise,max_products,max_staff,max_branches,monthly_invoices,features_json,sort_order) VALUES (?,?,?,?,?,?,?,?,?,?)");
+    if ($stmt) {
+        foreach ($seeds as $i => $p) {
+            $json = json_encode($p[9], JSON_UNESCAPED_UNICODE);
+            $sort = $i + 1;
+            $stmt->bind_param('sssiiiiisi', $p[0],$p[1],$p[2],$p[3],$p[4],$p[5],$p[6],$p[7],$json,$sort);
+            $stmt->execute();
+        }
+        $stmt->close();
+    }
+}
+
+function bk_is_super_admin(): bool {
+    if (function_exists('bk_is_staff_session') && bk_is_staff_session()) return false;
+    $configured = defined('BK_SUPER_ADMIN_EMAIL') ? strtolower(trim((string)BK_SUPER_ADMIN_EMAIL)) : '';
+    if ($configured === '' || !filter_var($configured, FILTER_VALIDATE_EMAIL)) return false;
+    $user = function_exists('bk_user') ? bk_user() : null;
+    $email = is_array($user) ? strtolower(trim((string)($user['email'] ?? ''))) : '';
+    return $email !== '' && hash_equals($configured, $email);
+}
+
+function bk_subscription_ensure_free(mysqli $db, int $userId): void {
+    if ($userId < 1) return;
+    $stmt = $db->prepare("INSERT INTO bk_user_subscriptions (user_id,plan_id,plan_code,plan_name,billing_period,status,starts_at)
+      SELECT ?,id,'free','Free','monthly','active',NOW() FROM bk_plan_catalog WHERE code='free'
+      ON DUPLICATE KEY UPDATE user_id=VALUES(user_id)");
+    if ($stmt) { $stmt->bind_param('i',$userId); $stmt->execute(); $stmt->close(); }
+}
+
+function bk_subscription_current(mysqli $db, int $userId): array {
+    bk_subscription_ensure_free($db,$userId);
+    $stmt = $db->prepare("SELECT s.*,p.monthly_price_paise,p.max_products,p.max_staff,p.max_branches,p.monthly_invoices,p.features_json
+      FROM bk_user_subscriptions s LEFT JOIN bk_plan_catalog p ON p.id=s.plan_id WHERE s.user_id=? LIMIT 1");
+    if (!$stmt) return [];
+    $stmt->bind_param('i',$userId); $stmt->execute(); $row=$stmt->get_result()->fetch_assoc(); $stmt->close();
+    if (!$row) return [];
+    if ($row['status']==='active' && !empty($row['ends_at']) && strtotime((string)$row['ends_at']) < time()) {
+        $up=$db->prepare("UPDATE bk_user_subscriptions SET status='expired' WHERE user_id=? AND status='active'");
+        if($up){$up->bind_param('i',$userId);$up->execute();$up->close();}
+        $row['status']='expired';
+    }
+    return $row;
+}
+
+function bk_subscription_activate(mysqli $db, int $userId, int $planId, string $planCode, string $planName, string $period, int $months, ?int $orderId): bool {
+    $ends = (new DateTimeImmutable('now', new DateTimeZone('Asia/Kolkata')))->modify('+' . max(1,$months) . ' months')->format('Y-m-d H:i:s');
+    $stmt = $db->prepare("INSERT INTO bk_user_subscriptions (user_id,plan_id,plan_code,plan_name,billing_period,status,starts_at,ends_at,last_order_id,updated_at)
+      VALUES (?,?,?,?,?,'active',NOW(),?,?,NOW())
+      ON DUPLICATE KEY UPDATE plan_id=VALUES(plan_id),plan_code=VALUES(plan_code),plan_name=VALUES(plan_name),billing_period=VALUES(billing_period),status='active',starts_at=NOW(),ends_at=VALUES(ends_at),last_order_id=VALUES(last_order_id),updated_at=NOW()");
+    if(!$stmt) return false;
+    $stmt->bind_param('iisss si', $userId,$planId,$planCode,$planName,$period,$ends,$orderId);
+    $ok=$stmt->execute(); $stmt->close(); return $ok;
+}
+
+function bk_subscription_mark_paid(mysqli $db, array $order, string $paymentId, ?array $paymentData=null): bool {
+    $orderId=(int)($order['id']??0);
+    if($orderId<1 || $paymentId==='') return false;
+    try {
+        $db->begin_transaction();
+        $lock=$db->prepare("SELECT * FROM bk_subscription_orders WHERE id=? FOR UPDATE");
+        if(!$lock) throw new RuntimeException('Order lookup failed.');
+        $lock->bind_param('i',$orderId); $lock->execute(); $fresh=$lock->get_result()->fetch_assoc(); $lock->close();
+        if(!$fresh) throw new RuntimeException('Order not found.');
+        if($fresh['status']!=='paid') {
+            $up=$db->prepare("UPDATE bk_subscription_orders SET status='paid',gateway_payment_id=?,paid_at=NOW() WHERE id=? AND status<>'paid'");
+            if(!$up) throw new RuntimeException('Order update failed.');
+            $up->bind_param('si',$paymentId,$orderId); $up->execute(); $up->close();
+            $payJson=$paymentData ? json_encode($paymentData,JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE) : null;
+            $pay=$db->prepare("INSERT INTO bk_subscription_payments (order_id,user_id,gateway,gateway_payment_id,amount_paise,currency,status,raw_json)
+              VALUES (?,?,?, ?,?,?,'captured',?) ON DUPLICATE KEY UPDATE gateway_payment_id=VALUES(gateway_payment_id),status='captured',raw_json=VALUES(raw_json)");
+            if(!$pay) throw new RuntimeException('Payment record failed.');
+            $gateway=(string)$fresh['gateway']; $amount=(int)$fresh['amount_paise']; $currency=(string)$fresh['currency']; $uid=(int)$fresh['user_id'];
+            $pay->bind_param('iisiiss',$orderId,$uid,$gateway,$paymentId,$amount,$currency,$payJson); $pay->execute(); $pay->close();
+            $act=bk_subscription_activate($db,$uid,(int)$fresh['plan_id'],(string)$fresh['plan_code'],(string)$fresh['plan_name'],(string)$fresh['billing_period'],(int)$fresh['duration_months'],$orderId);
+            if(!$act) throw new RuntimeException('Subscription activation failed.');
+            if(!empty($fresh['coupon_code'])) {
+                $cp=$db->prepare("UPDATE bk_subscription_coupons SET used_count=used_count+1 WHERE code=?");
+                if($cp){$cp->bind_param('s',$fresh['coupon_code']);$cp->execute();$cp->close();}
+            }
+            $audit=$db->prepare("INSERT INTO bk_subscription_audit (target_user_id,action,details) VALUES (?,'payment_captured',?)");
+            if($audit){$details='Order #'.$orderId.'; payment '.$paymentId;$uid=(int)$fresh['user_id'];$audit->bind_param('is',$uid,$details);$audit->execute();$audit->close();}
+        }
+        $db->commit();
+        return true;
+    } catch(Throwable $e) {
+        $db->rollback();
+        error_log('BillKendra subscription activation failed: '.$e->getMessage());
+        return false;
+    }
+}
+
+function bk_razorpay_request(string $method, string $path, ?array $payload=null): array {
+    if (!defined('BK_RAZORPAY_KEY_ID') || !defined('BK_RAZORPAY_KEY_SECRET') || !function_exists('curl_init')) {
+        return ['ok'=>false,'error'=>'Payment gateway is not configured on the server.'];
+    }
+    $key=(string)BK_RAZORPAY_KEY_ID; $secret=(string)BK_RAZORPAY_KEY_SECRET;
+    if($key==='' || $secret==='' || str_contains($key,'replace_') || str_contains($secret,'replace_')) return ['ok'=>false,'error'=>'Payment gateway is not configured on the server.'];
+    $ch=curl_init('https://api.razorpay.com/v1'. $path);
+    $headers=['Content-Type: application/json'];
+    curl_setopt_array($ch,[
+      CURLOPT_RETURNTRANSFER=>true,
+      CURLOPT_CUSTOMREQUEST=>strtoupper($method),
+      CURLOPT_USERPWD=>$key.':'.$secret,
+      CURLOPT_HTTPAUTH=>CURLAUTH_BASIC,
+      CURLOPT_HTTPHEADER=>$headers,
+      CURLOPT_CONNECTTIMEOUT=>10,
+      CURLOPT_TIMEOUT=>25
+    ]);
+    if($payload!==null) curl_setopt($ch,CURLOPT_POSTFIELDS,json_encode($payload));
+    $body=curl_exec($ch); $status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE); $error=curl_error($ch); curl_close($ch);
+    $data=is_string($body)?json_decode($body,true):null;
+    if($body===false || $status<200 || $status>=300 || !is_array($data)) {
+        error_log('BillKendra Razorpay API error: HTTP '.$status.' '.$error);
+        return ['ok'=>false,'error'=>'Payment gateway could not complete the request. Please retry or contact support.'];
+    }
+    return ['ok'=>true,'data'=>$data];
+}
