@@ -5,6 +5,8 @@ $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!bk_verify_csrf()) $error = 'Session expired. Please refresh and try again.';
     else {
+        $pendingPlan=(string)($_GET['plan']??'');$pendingPeriod=(string)($_GET['period']??'');
+        if(preg_match('/^[a-z0-9_-]{2,30}$/',$pendingPlan) && in_array($pendingPeriod,['monthly','half_yearly','yearly'],true)) $_SESSION['bk_pending_checkout']=['plan'=>$pendingPlan,'period'=>$pendingPeriod];
         $name = trim((string)($_POST['name'] ?? ''));
         $email = strtolower(trim((string)($_POST['email'] ?? '')));
         $phone = trim((string)($_POST['phone'] ?? ''));
