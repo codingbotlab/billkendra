@@ -17,6 +17,7 @@ $discounts=bk_subscription_discounts($db);
 $periods=['monthly'=>['months'=>1,'discount'=>0,'label'=>'Monthly'],'half_yearly'=>['months'=>6,'discount'=>$discounts['half_yearly'],'label'=>'6 Months'],'yearly'=>['months'=>12,'discount'=>$discounts['yearly'],'label'=>'Yearly']];
 $st=$db->prepare("SELECT * FROM bk_plan_catalog WHERE code=? AND is_active=1 LIMIT 1");
 $st->bind_param('s',$planCode);$st->execute();$plan=$st->get_result()->fetch_assoc();$st->close();
+if($plan && $plan['code']==='free') bk_redirect('/subscription.php');
 $couponInput=strtoupper(trim((string)($_POST['coupon']??'')));
 if($_SERVER['REQUEST_METHOD']==='POST') {
     if(!bk_verify_csrf()) $error='Session expired. Refresh the page and try again.';
