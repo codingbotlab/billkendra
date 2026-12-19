@@ -201,13 +201,15 @@ function bk_clean_visible_escaped_newlines(string $html): string {
         return $html;
     }
 
+    // Keep the HTML tags in place and replace only their inner payload with a token.
+    // This protects code blocks while still letting cleanup reach text after </style> or </script>.
     $protected = [];
     $html = preg_replace_callback(
-        '~<(script|style|pre|textarea|code)\b[^>]*>.*?</\1\s*>~is',
+        '~(<(script|style|pre|textarea|code)\b[^>]*>)(.*?)(</\2\s*>)~is',
         static function (array $match) use (&$protected): string {
             $token = "\x1A" . count($protected) . "\x1A";
-            $protected[$token] = $match[0];
-            return $token;
+            $protected[$token] = $match[3];
+            return $match[1] . $token . $match[4];
         },
         $html
     ) ?? $html;
