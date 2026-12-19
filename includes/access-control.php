@@ -89,7 +89,7 @@ function bk_staff_can(string $module, string $action = 'view'): bool {
 }
 
 function bk_staff_force_scope(): void {
-    if (!bk_is_staff_session()) return;
+    if (!bk_is_staff_session() || bk_staff_is_admin()) return;
     $businessId = (int)($_SESSION['staff_session']['business_id'] ?? 0);
     $branchId = (int)($_SESSION['staff_session']['branch_id'] ?? 0);
     if ($businessId > 0) {
@@ -109,8 +109,8 @@ function bk_staff_force_scope(): void {
 function bk_staff_request_action(): string {
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $action = strtolower((string)($_POST['action'] ?? ''));
-        if (str_contains($action, 'delete')) return 'delete';
-        if (in_array($action, ['update','edit'], true) || (int)($_POST['id'] ?? 0) > 0) return 'edit';
+        if (str_contains($action, 'delete') || str_contains($action, 'remove')) return 'delete';
+        if (str_contains($action, 'update') || str_contains($action, 'edit') || (int)($_POST['id'] ?? 0) > 0) return 'edit';
         return 'add';
     }
     if (isset($_GET['delete'])) return 'delete';
