@@ -30,8 +30,36 @@ function bk_is_staff_session(): bool {
     return !empty($_SESSION['staff_session']) && is_array($_SESSION['staff_session']);
 }
 
+/** Refresh the staff role on every HTTP request so revoked access is effective immediately. */
+function bk_staff_refresh_session(): bool {
+    static $checked = false;
+    if (!bk_is_staff_session()) return false;
+    if ($checked) return true;
+    $checked = true;
+    $accessId = (int)($_SESSION['staff_session']['access_id'] ?? 0);
+    $ownerId = (int)($_SESSION['staff_session']['user_id'] ?? 0);
+    $staffId = (int)($_SESSION['staff_session']['staff_id'] ?? 0);
+    $q = bk_db()->prepare("SELECT sa.access_role,sa.permissions,sa.login_enabled,sa.business_id,sa.branch_id,s.staff_name,s.status AS staff_status,u.status AS owner_status FROM bk_staff_access sa JOIN bk_staff s ON s.id=sa.staff_id AND s.user_id=sa.user_id JOIN bk_users u ON u.id=sa.user_id WHERE sa.id=? AND sa.user_id=? AND sa.staff_id=? LIMIT 1");
+    if (!$q) { http_response_code(503); exit('Staff access could not be verified.'); }
+    $q->bind_param('iii', $accessId, $ownerId, $staffId);
+    $q->execute();
+    $row = $q->get_result()->fetch_assoc();
+    $q->close();
+    if (!$row || (int)$row['login_enabled'] !== 1 || $row['staff_status'] !== 'Active' || $row['owner_status'] !== 'active') {
+        $_SESSION = [];
+        bk_redirect('/login.php');
+    }
+    $_SESSION['staff_session']['role'] = (string)$row['access_role'];
+    $_SESSION['staff_session']['permissions'] = (string)$row['permissions'];
+    $_SESSION['staff_session']['business_id'] = (int)$row['business_id'];
+    $_SESSION['staff_session']['branch_id'] = (int)$row['branch_id'];
+    if (isset($_SESSION['user']) && is_array($_SESSION['user'])) $_SESSION['user']['name'] = (string)$row['staff_name'];
+    return true;
+}
+
 function bk_staff_is_admin(): bool {
     if (!bk_is_staff_session()) return true;
+    bk_staff_refresh_session();
     return strcasecmp((string)($_SESSION['staff_session']['role'] ?? ''), 'Admin') === 0;
 }
 
