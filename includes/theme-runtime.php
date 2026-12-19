@@ -1,0 +1,41 @@
+<?php
+// Per-user theme tokens. Included inside <head> after bootstrap.php.
+if (function_exists('bk_user') && ($bkThemeUser = bk_user())) {
+    $bkThemeDb = bk_db();
+    $bkThemeDb->query("CREATE TABLE IF NOT EXISTS bk_user_themes (
+      user_id BIGINT UNSIGNED NOT NULL PRIMARY KEY,
+      settings_json TEXT NOT NULL,
+      updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      CONSTRAINT fk_bk_theme_user FOREIGN KEY (user_id) REFERENCES bk_users(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $bkThemeSettings = [];
+    $bkThemeStmt = $bkThemeDb->prepare('SELECT settings_json FROM bk_user_themes WHERE user_id=? LIMIT 1');
+    if ($bkThemeStmt) {
+        $bkThemeUid = (int)$bkThemeUser['id'];
+        $bkThemeStmt->bind_param('i', $bkThemeUid);
+        if ($bkThemeStmt->execute()) {
+            $bkThemeRow = $bkThemeStmt->get_result()->fetch_assoc();
+            if ($bkThemeRow) {
+                $decoded = json_decode((string)$bkThemeRow['settings_json'], true);
+                if (is_array($decoded)) $bkThemeSettings = $decoded;
+            }
+        }
+        $bkThemeStmt->close();
+    }
+    $bkThemeDefaults = ['primary'=>'#176b4b','accent'=>'#2f9b72','page'=>'#f3f6f3','surface'=>'#ffffff','text'=>'#243129','sidebar'=>'#172b25','font'=>'system','fontSize'=>'13','density'=>'comfortable','radius'=>'8'];
+    $bkThemeSettings = array_merge($bkThemeDefaults, $bkThemeSettings);
+    $hex = static function($v,$fallback){ return is_string($v) && preg_match('/^#[0-9a-fA-F]{6}$/',$v) ? $v : $fallback; };
+    $primary=$hex($bkThemeSettings['primary'],$bkThemeDefaults['primary']);
+    $accent=$hex($bkThemeSettings['accent'],$bkThemeDefaults['accent']);
+    $page=$hex($bkThemeSettings['page'],$bkThemeDefaults['page']);
+    $surface=$hex($bkThemeSettings['surface'],$bkThemeDefaults['surface']);
+    $text=$hex($bkThemeSettings['text'],$bkThemeDefaults['text']);
+    $sidebar=$hex($bkThemeSettings['sidebar'],$bkThemeDefaults['sidebar']);
+    $fonts=['system'=>'system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif','inter'=>'Inter, system-ui, sans-serif','arial'=>'Arial, Helvetica, sans-serif','roboto'=>'Roboto, Arial, sans-serif','georgia'=>'Georgia, serif'];
+    $font=$fonts[$bkThemeSettings['font']]??$fonts['system'];
+    $fontSize=in_array((string)$bkThemeSettings['fontSize'],['12','13','14','15','16'],true)?(string)$bkThemeSettings['fontSize']:'13';
+    $density=in_array($bkThemeSettings['density'],['compact','comfortable','spacious'],true)?$bkThemeSettings['density']:'comfortable';
+    $radius=in_array((string)$bkThemeSettings['radius'],['0','4','8','12','16'],true)?(string)$bkThemeSettings['radius']:'8';
+    echo '<style id="bk-user-theme">:root{--bk-primary:'.$primary.';--bk-accent:'.$accent.';--bk-page:'.$page.';--bk-surface:'.$surface.';--bk-text:'.$text.';--bk-sidebar:'.$sidebar.';--bk-font:'.$font.';--bk-font-size:'.$fontSize.'px;--bk-radius:'.$radius.'px}body{font-family:var(--bk-font)!important;font-size:var(--bk-font-size)!important;background:var(--bk-page)!important;color:var(--bk-text)!important}main,.wrap,.page,.container,.container-fluid{color:var(--bk-text)}.panel,.stat,.stat-card,.card,.customer-card,.invoice-card,.settings-drawer,.tablewrap{background:var(--bk-surface)!important;border-radius:var(--bk-radius)!important}button,.btn,.action{border-radius:var(--bk-radius)!important}.btn:not(.secondary),.btn.primary,.save-bill{background:var(--bk-primary)!important;border-color:var(--bk-primary)!important}.menu.active,.nav a.active{color:var(--bk-primary)!important}.top,.appbar{background:var(--bk-sidebar)!important}.menubar,.nav{font-family:var(--bk-font)!important}.panel,.stat,.stat-card{padding:'.($density==='compact'?'10px':($density==='spacious'?'22px':'16px')).'!important}input,select,textarea{font-size:var(--bk-font-size)!important;border-radius:calc(var(--bk-radius) / 2)!important}</style>';
+}
+?>
