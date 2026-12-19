@@ -189,6 +189,19 @@ footer{padding:27px 0;border-top:1px solid var(--line);background:#fff}.foot{dis
 #plans .plan-note a{color:#176b4b;font-weight:800}
 @media(max-width:800px){#plans .plans{grid-template-columns:minmax(0,1fr)}#plans .plan{padding:22px}#plans .plan.featured{padding:21px}#plans .plan-description{min-height:0}}
 
+
+/* Session-aware account link in the public header */
+.site-header .desktop-auth-link{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 13px;border:1px solid #dfe8df;border-radius:9px;background:#fff;color:#24543a;font-size:13px;font-weight:800;white-space:nowrap;transition:background .18s,border-color .18s,color .18s}
+.site-header .desktop-auth-link:hover{background:#f0f7ef;border-color:#bcd4bf;color:#176b4b}
+.site-header .mobile-login{display:none!important}
+@media(max-width:800px){
+ .site-header .desktop-auth-link{min-height:40px;padding:8px 11px;font-size:12px}
+ .site-header .navlinks .mobile-login{display:none!important}
+}
+@media(max-width:390px){
+ .site-header .desktop-auth-link{min-height:37px;padding:7px 8px;font-size:11px}
+}
+
 </style>
 </head>
 <body>
@@ -207,6 +220,7 @@ footer{padding:27px 0;border-top:1px solid var(--line);background:#fff}.foot{dis
       <a class="mobile-login" href="/login.php">Log in</a>
     </nav>
     <div class="header-actions">
+      <a class="desktop-auth-link" id="headerAuthLink" href="/login.php">Log in</a>
       <div class="navcta" aria-label="App installation"></div>
       <button class="mobile-menu" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="Open navigation menu"><span class="menu-lines" aria-hidden="true">☰</span><span class="menu-label">Menu</span></button>
     </div>
@@ -291,5 +305,6 @@ footer{padding:27px 0;border-top:1px solid var(--line);background:#fff}.foot{dis
 (()=>{const $=s=>document.querySelector(s);const screens=['overview','sales','purchases','products','customers','reports'];let cart=[];const items=[{name:'Cotton Dupatta',sku:'CD-101',price:450},{name:'Printed Kurti',sku:'PK-204',price:899},{name:'Silk Saree',sku:'SS-310',price:1850},{name:'Women Leggings',sku:'WL-115',price:299}];function show(name){screens.forEach(x=>$('#screen-'+x)?.classList.toggle('active',x===name));document.querySelectorAll('.demo-nav').forEach(b=>b.classList.toggle('active',b.dataset.screen===name));const titles={overview:'Dashboard',sales:'Sale / POS',purchases:'Purchase Register',products:'Products',customers:'Customers',reports:'Reports'};$('#demoScreenTitle').textContent=titles[name]||'Dashboard';$('#demoScreenSub').textContent='Business overview · Libas Store';$('#demoAction').textContent=name==='sales'?'＋ New Sale':name==='purchases'?'＋ New Purchase':'＋ New Sale';}document.querySelectorAll('.demo-nav,.demo-quick').forEach(b=>b.addEventListener('click',()=>show(b.dataset.screen)));$('#demoAction').addEventListener('click',()=>show('sales'));function drawProducts(filter=''){const host=$('#demoProductList');if(!host)return;host.innerHTML='';items.filter(x=>(x.name+' '+x.sku).toLowerCase().includes(filter.toLowerCase())).forEach(x=>{const b=document.createElement('button');b.className='demo-product';b.innerHTML='<b>'+x.name+'</b>'+x.sku+' · ₹'+x.price;b.addEventListener('click',()=>{const old=cart.find(y=>y.sku===x.sku);if(old)old.qty++;else cart.push({...x,qty:1});drawCart()});host.appendChild(b)});if(!host.children.length)host.textContent='No matching demo product.'}function drawCart(){const host=$('#demoCart');host.innerHTML='';if(!cart.length)host.innerHTML='<p class="demo-muted">Your cart is empty. Add a product above.</p>';cart.forEach(x=>{const row=document.createElement('div');row.className='demo-cart-row';row.innerHTML='<span>'+x.name+'<br><small>₹'+x.price+' each</small></span><span class="demo-qty"><button data-step="-1">−</button>'+x.qty+'<button data-step="1">＋</button></span><b>₹'+(x.price*x.qty).toLocaleString('en-IN')+'</b>';row.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{x.qty+=Number(btn.dataset.step);if(x.qty<1)cart=cart.filter(y=>y.sku!==x.sku);drawCart()}));host.appendChild(row)});$('#demoTotal').textContent='₹'+cart.reduce((s,x)=>s+x.price*x.qty,0).toLocaleString('en-IN',{minimumFractionDigits:2})}$('#demoProductSearch').addEventListener('input',e=>drawProducts(e.target.value));$('#demoSaveSale').addEventListener('click',()=>{$('#demoSaleMessage').textContent=cart.length?'Demo bill previewed successfully. This sample is not saved as a real invoice.':'Add at least one product to preview a bill.';});$('#demoStockSearch').addEventListener('input',e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('#demoStockTable .demo-tr:not(.th)').forEach(row=>row.style.display=row.textContent.toLowerCase().includes(q)?'grid':'none')});document.querySelectorAll('.demo-later').forEach(b=>b.addEventListener('click',()=>alert('Purchase screen demo: supplier and invoice entry can be explored in the live BillKendra account.')));drawProducts();drawCart();})();
 </script>
 <script src="/assets/js/landing-plans.js" defer></script>
+<script src="/assets/js/header-auth.js" defer></script>
 <script src="/assets/js/pwa.js" defer></script>
 </body></html>
