@@ -19,7 +19,17 @@ $presets=[
  'legal'=>['name'=>'Legal Detailed','paper_size'=>'Legal','orientation'=>'portrait','custom_width_mm'=>'216','custom_height_mm'=>'356','margin_mm'=>'12','font_size'=>'10','columns'=>['product','sku','barcode','hsn','qty','rate','discount','gst','amount']],
  'thermal-80'=>['name'=>'Thermal 80mm Full','paper_size'=>'80mm','orientation'=>'portrait','custom_width_mm'=>'80','custom_height_mm'=>'297','margin_mm'=>'2','font_size'=>'9','columns'=>['product','sku','qty','rate','amount']],
  'thermal-80-basic'=>['name'=>'Thermal 80mm Basic','paper_size'=>'80mm','orientation'=>'portrait','custom_width_mm'=>'80','custom_height_mm'=>'297','margin_mm'=>'2','font_size'=>'10','columns'=>['product','qty','amount']],
- 'thermal-58'=>['name'=>'Thermal 58mm Mini','paper_size'=>'58mm','orientation'=>'portrait','custom_width_mm'=>'58','custom_height_mm'=>'297','margin_mm'=>'1','font_size'=>'8','columns'=>['product','qty','amount']]
+ 'thermal-58'=>['name'=>'Thermal 58mm Mini','paper_size'=>'58mm','orientation'=>'portrait','custom_width_mm'=>'58','custom_height_mm'=>'297','margin_mm'=>'1','font_size'=>'8','columns'=>['product','qty','amount']],
+ 'a4-retail'=>['name'=>'A4 Retail Compact','paper_size'=>'A4','orientation'=>'portrait','custom_width_mm'=>'210','custom_height_mm'=>'297','margin_mm'=>'10','font_size'=>'10','columns'=>['product','qty','rate','discount','amount']],
+ 'a4-wholesale'=>['name'=>'A4 Wholesale GST','paper_size'=>'A4','orientation'=>'portrait','custom_width_mm'=>'210','custom_height_mm'=>'297','margin_mm'=>'10','font_size'=>'10','columns'=>['product','sku','hsn','qty','rate','gst','amount']],
+ 'a4-no-gst'=>['name'=>'A4 Non-GST Bill','paper_size'=>'A4','orientation'=>'portrait','custom_width_mm'=>'210','custom_height_mm'=>'297','margin_mm'=>'12','font_size'=>'11','columns'=>['product','sku','qty','rate','amount']],
+ 'a4-gst-landscape'=>['name'=>'A4 GST Landscape','paper_size'=>'A4','orientation'=>'landscape','custom_width_mm'=>'297','custom_height_mm'=>'210','margin_mm'=>'8','font_size'=>'9','columns'=>['product','sku','barcode','hsn','qty','rate','discount','gst','amount']],
+ 'a5-retail'=>['name'=>'A5 Retail Invoice','paper_size'=>'A5','orientation'=>'portrait','custom_width_mm'=>'148','custom_height_mm'=>'210','margin_mm'=>'6','font_size'=>'10','columns'=>['product','qty','rate','discount','amount']],
+ 'a5-landscape'=>['name'=>'A5 Landscape Bill','paper_size'=>'A5','orientation'=>'landscape','custom_width_mm'=>'210','custom_height_mm'=>'148','margin_mm'=>'6','font_size'=>'9','columns'=>['product','sku','qty','rate','gst','amount']],
+ 'thermal-80-gst'=>['name'=>'Thermal 80mm GST','paper_size'=>'80mm','orientation'=>'portrait','custom_width_mm'=>'80','custom_height_mm'=>'297','margin_mm'=>'2','font_size'=>'8','columns'=>['product','qty','rate','gst','amount']],
+ 'thermal-80-discount'=>['name'=>'Thermal 80mm Discount','paper_size'=>'80mm','orientation'=>'portrait','custom_width_mm'=>'80','custom_height_mm'=>'297','margin_mm'=>'2','font_size'=>'8','columns'=>['product','qty','rate','discount','amount']],
+ 'thermal-58-basic'=>['name'=>'Thermal 58mm Basic','paper_size'=>'58mm','orientation'=>'portrait','custom_width_mm'=>'58','custom_height_mm'=>'297','margin_mm'=>'1','font_size'=>'8','columns'=>['product','qty','rate','amount']],
+ 'custom-100x150'=>['name'=>'Custom 100 × 150mm','paper_size'=>'Custom','orientation'=>'portrait','custom_width_mm'=>'100','custom_height_mm'=>'150','margin_mm'=>'3','font_size'=>'9','columns'=>['product','qty','rate','amount']]
 ];
 $defaults=['preset'=>'a4-tax','paper_size'=>'A4','orientation'=>'portrait','custom_width_mm'=>'210','custom_height_mm'=>'297','margin_mm'=>'10','font_size'=>'10','columns'=>['product','sku','qty','rate','discount','gst','amount']];
 $settings=$defaults;
@@ -54,7 +64,7 @@ $labels=['product'=>'Product Name','sku'=>'SKU','barcode'=>'Barcode','hsn'=>'HSN
 <div class="heading"><div><h1 style="font-size:21px;margin:0">Print Settings</h1><p class="muted">Choose a ready-made invoice layout or customize paper size and visible columns.</p></div><span class="msg-state" id="previewState">Live preview</span></div>
 <?php if($notice):?><div class="msg"><?=bk_e($notice)?></div><?php endif;?><?php if($error):?><div class="msg err"><?=bk_e($error)?></div><?php endif;?>
 <form method="post" id="printSettingsForm"><input type="hidden" name="csrf_token" value="<?=bk_e($csrf)?>">
-<div class="grid"><section class="panel"><h2>10 Ready-made Presets</h2><div class="presets" id="presetList"><?php foreach($presets as $id=>$preset):?><button class="preset" type="button" data-preset="<?=$id?>"><?=bk_e($preset['name'])?></button><?php endforeach;?></div>
+<div class="grid"><section class="panel"><h2>20 Ready-made Presets</h2><div class="presets" id="presetList"><?php foreach($presets as $id=>$preset):?><button class="preset" type="button" data-preset="<?=$id?>"><?=bk_e($preset['name'])?></button><?php endforeach;?></div>
 <h2 style="margin-top:18px">Page & Layout</h2><div class="fields">
 <div class="field"><label>Selected Preset</label><select name="preset" id="preset"><option value="custom">Custom layout</option><?php foreach($presets as $id=>$preset):?><option value="<?=$id?>"><?=bk_e($preset['name'])?></option><?php endforeach;?></select></div>
 <div class="field"><label>Paper Size</label><select name="paper_size" id="paper_size"><?php foreach(['A4','A5','Letter','Legal','80mm','58mm','Custom'] as $v):?><option value="<?=$v?>"><?=$v?></option><?php endforeach;?></select></div>
