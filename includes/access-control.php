@@ -84,8 +84,16 @@ function bk_staff_can(string $module, string $action = 'view'): bool {
     if (!in_array($action, $allowed, true)) return false;
     $raw = (string)($_SESSION['staff_session']['permissions'] ?? '');
     $permissions = json_decode($raw, true);
-    if (!is_array($permissions)) return false;
-    return !empty($permissions[$module][$action]);
+    if (!is_array($permissions)) $permissions = [];
+    if (array_key_exists($module, $permissions)) return !empty($permissions[$module][$action]);
+    // Backfill permissions for new modules on role profiles created before the module existed.
+    $role = strtolower((string)($_SESSION['staff_session']['role'] ?? ''));
+    $legacyDefaults = [
+      'manager' => ['inventory'=>['view','add','edit','menu'],'reports'=>['view','menu']],
+      'accountant' => ['inventory'=>['view','menu'],'reports'=>['view','menu']],
+      'storekeeper' => ['inventory'=>['view','add','edit','menu']]
+    ];
+    return in_array($action, $legacyDefaults[$role][$module] ?? [], true);
 }
 
 function bk_staff_force_scope(): void {
