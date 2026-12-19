@@ -1,0 +1,66 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__.'/includes/bootstrap.php';
+$user=bk_require_login();
+if(bk_is_staff_session()){http_response_code(403);exit('Only the account owner can purchase or change a plan.');}
+require_once __DIR__.'/includes/subscriptions.php';
+$db=bk_db();bk_subscription_schema($db);
+$uid=(int)$user['id'];$error='';$checkoutData=null;
+$planCode=(string)($_POST['plan']??$_GET['plan']??'pro');
+$period=(string)($_POST['period']??$_GET['period']??'monthly');
+$periods=['monthly'=>['months'=>1,'discount'=>0,'label'=>'Monthly'],'half_yearly'=>['months'=>6,'discount'=>10,'label'=>'6 Months'],'yearly'=>['months'=>12,'discount'=>20,'label'=>'Yearly']];
+$st=$db->prepare("SELECT * FROM bk_plan_catalog WHERE code=? AND is_active=1 LIMIT 1");
+$st->bind_param('s',$planCode);$st->execute();$plan=$st->get_result()->fetch_assoc();$st->close();
+$couponInput=strtoupper(trim((string)($_POST['coupon']??'')));
+if($_SERVER['REQUEST_METHOD']==='POST') {
+    if(!bk_verify_csrf()) $error='Session expired. Refresh the page and try again.';
+    elseif(!$plan || !isset($periods[$period])) $error='Please select a valid plan and billing period.';
+    elseif($plan['code']==='free') bk_redirect('/subscription.php');
+    else {
+        $months=$periods[$period]['months'];$base=(int)$plan['monthly_price_paise']*$months;
+        $discount=(int)round($base*$periods[$period]['discount']/100);$couponCode=null;
+        if($couponInput!=='') {
+            $cp=$db->prepare("SELECT * FROM bk_subscription_coupons WHERE code=? AND is_active=1 AND (starts_at IS NULL OR starts_at<=NOW()) AND (expires_at IS NULL OR expires_at>=NOW()) AND (max_uses=0 OR used_count<max_uses) LIMIT 1");
+            $cp->bind_param('s',$couponInput);$cp->execute();$coupon=$cp->get_result()->fetch_assoc();$cp->close();
+            if(!$coupon) $error='This coupon code is invalid, expired or fully redeemed.';
+            else {$cut=$coupon['discount_type']==='percent'?(int)round($base*min(100,(float)$coupon['discount_value'])/100):(int)round((float)$coupon['discount_value']*100);$discount=min($base,$discount+$cut);$couponCode=(string)$coupon['code'];}
+        }
+        $amount=max(0,$base-$discount);
+        if($error==='' && $amount===0) {
+            $receipt='BK'.date('ymd').strtoupper(bin2hex(random_bytes(4)));
+            $ins=$db->prepare("INSERT INTO bk_subscription_orders (user_id,plan_id,plan_code,plan_name,billing_period,duration_months,original_amount_paise,discount_amount_paise,amount_paise,coupon_code,status,gateway,receipt,paid_at) VALUES (?,?,?,?,?,?,?,?,?,?,'paid','coupon',?,NOW())");
+            $pid=(int)$plan['id'];$pcode=(string)$plan['code'];$pname=(string)$plan['name'];
+            $ins->bind_param('iisssiiiiss',$uid,$pid,$pcode,$pname,$period,$months,$base,$discount,$amount,$couponCode,$receipt);
+            if(!$ins->execute()) $error='Could not create the order.';
+            else {$orderId=(int)$ins->insert_id;$ins->close();bk_subscription_activate($db,$uid,$pid,$pcode,$pname,$period,$months,$orderId);if($couponCode){$up=$db->prepare("UPDATE bk_subscription_coupons SET used_count=used_count+1 WHERE code=?");$up->bind_param('s',$couponCode);$up->execute();$up->close();}bk_redirect('/subscription.php?updated=1');}
+        } elseif($error==='' && (!defined('BK_RAZORPAY_KEY_ID') || !defined('BK_RAZORPAY_KEY_SECRET') || (string)BK_RAZORPAY_KEY_ID==='' || (string)BK_RAZORPAY_KEY_SECRET==='')) {
+            $error='Online payment is not enabled yet. The site owner must securely configure Razorpay in config.php.';
+        } elseif($error==='') {
+            $receipt='BK'.date('ymd').strtoupper(bin2hex(random_bytes(4)));
+            $ins=$db->prepare("INSERT INTO bk_subscription_orders (user_id,plan_id,plan_code,plan_name,billing_period,duration_months,original_amount_paise,discount_amount_paise,amount_paise,coupon_code,status,gateway,receipt) VALUES (?,?,?,?,?,?,?,?,?,?,'creating','razorpay',?)");
+            $pid=(int)$plan['id'];$pcode=(string)$plan['code'];$pname=(string)$plan['name'];
+            $ins->bind_param('iisssiiiiss',$uid,$pid,$pcode,$pname,$period,$months,$base,$discount,$amount,$couponCode,$receipt);
+            if(!$ins->execute()) $error='Could not create your payment order. Please retry.';
+            else {
+                $localId=(int)$ins->insert_id;$ins->close();
+                $api=bk_razorpay_request('POST','/orders',['amount'=>$amount,'currency'=>'INR','receipt'=>$receipt,'notes'=>['billkendra_order_id'=>(string)$localId,'account_id'=>(string)$uid,'plan'=>$pcode]]);
+                if(!$api['ok'] || empty($api['data']['id'])) {
+                    $up=$db->prepare("UPDATE bk_subscription_orders SET status='failed',notes='Gateway order creation failed' WHERE id=?");$up->bind_param('i',$localId);$up->execute();$up->close();$error=(string)($api['error']??'Payment gateway error.');
+                } else {
+                    $gatewayOrder=(string)$api['data']['id'];
+                    $up=$db->prepare("UPDATE bk_subscription_orders SET status='created',gateway_order_id=? WHERE id=?");$up->bind_param('si',$gatewayOrder,$localId);$up->execute();$up->close();
+                    $checkoutData=['local_id'=>$localId,'gateway_order'=>$gatewayOrder,'amount'=>$amount,'key'=>(string)BK_RAZORPAY_KEY_ID,'plan'=>$pname,'period'=>$periods[$period]['label']];
+                }
+            }
+        }
+    }
+}
+?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Checkout | BillKendra</title><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"><style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f3;color:#26372d;font:14px system-ui,Arial}.wrap{max-width:690px;margin:35px auto;padding:0 15px}.box{background:white;border:1px solid #dfe7df;border-radius:12px;padding:24px;box-shadow:0 8px 28px #1933260c}.brand{font-weight:850;color:#183e2c;font-size:20px;text-decoration:none}.brand b{color:#4b9d69}.box h1{font-size:24px;margin:18px 0 5px}.muted{color:#77847b;font-size:12px}.summary{display:flex;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid #edf1ed}.summary strong{font-size:13px}.price{font-size:22px;font-weight:850}.field{margin-top:17px}.field label{display:block;font-size:12px;font-weight:750;margin-bottom:7px}.field input{width:100%;padding:11px;border:1px solid #dce5dd;border-radius:6px;font:inherit}.btn{width:100%;border:0;border-radius:7px;background:#176b4b;color:#fff;padding:13px;font-weight:800;font-size:14px;margin-top:18px;cursor:pointer}.error{background:#fff1f0;color:#9d3732;border:1px solid #f1d2d0;padding:11px;border-radius:6px;margin-top:14px;font-size:12px}.secure{font-size:11px;color:#7c8980;text-align:center;margin-top:14px}
+</style></head><body><main class="wrap"><section class="box"><a class="brand" href="/"><b>B</b>illKendra</a><h1>Complete your plan</h1><p class="muted">Review the selected plan and billing period before continuing.</p><?php if($error):?><div class="error"><?=bk_e($error)?></div><?php endif;?>
+<?php if($plan):?><div class="summary"><div><strong><?=bk_e($plan['name'])?> · <?=bk_e($periods[$period]['label']??'Monthly')?></strong><div class="muted"><?=bk_e($plan['description'])?></div></div><strong class="price">₹<?=number_format((int)$plan['monthly_price_paise']/100,0)?><small style="font-size:11px;color:#758178"> / month</small></strong></div>
+<?php if(!$checkoutData):?><form method="post"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="plan" value="<?=bk_e($planCode)?>"><input type="hidden" name="period" value="<?=bk_e($period)?>"><div class="field"><label for="coupon">Coupon code (optional)</label><input id="coupon" name="coupon" maxlength="40" placeholder="Enter coupon code" value="<?=bk_e($couponInput)?>"></div><button class="btn" type="submit">Continue to payment</button></form><?php endif;?>
+<?php else:?><div class="error">Selected plan is unavailable. Please choose another plan.</div><?php endif;?>
+<?php if($checkoutData):?><p class="muted" style="margin-top:16px">Payable amount: <strong>₹<?=number_format($checkoutData['amount']/100,2)?></strong></p><button class="btn" id="pay-now" type="button">Pay securely with Razorpay</button><form id="verify-form" method="post" action="/payment-verify.php" hidden><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="local_order_id" value="<?=(int)$checkoutData['local_id']?>"><input type="hidden" name="razorpay_order_id" value="<?=bk_e($checkoutData['gateway_order'])?>"><input type="hidden" name="razorpay_payment_id"><input type="hidden" name="razorpay_signature"></form><script src="https://checkout.razorpay.com/v1/checkout.js"></script><script>
+document.getElementById('pay-now').addEventListener('click',function(){var options={key:<?=json_encode($checkoutData['key'])?>,amount:<?=json_encode((int)$checkoutData['amount'])?>,currency:'INR',name:'BillKendra',description:<?=json_encode($checkoutData['plan'].' plan · '.$checkoutData['period'])?>,order_id:<?=json_encode($checkoutData['gateway_order'])?>,prefill:{name:<?=json_encode((string)$user['name'])?>,email:<?=json_encode((string)$user['email'])?>},theme:{color:'#176b4b'},handler:function(response){var f=document.getElementById('verify-form');f.querySelector('[name=razorpay_payment_id]').value=response.razorpay_payment_id;f.querySelector('[name=razorpay_signature]').value=response.razorpay_signature;f.submit();}};var rzp=new Razorpay(options);rzp.on('payment.failed',function(){alert('Payment was not completed. You can try again from My Plan.');});rzp.open();});
+</script><?php endif;?><div class="secure"><i class="bi bi-shield-lock"></i> Payment details are processed by Razorpay. BillKendra does not store card or UPI credentials.</div><a href="/pricing.php" style="display:inline-block;margin-top:15px;color:#28734b;text-decoration:none;font-size:12px;font-weight:700">← Back to plans</a></section></main></body></html>
