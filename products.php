@@ -96,7 +96,8 @@ $businessName='';foreach($businesses as $b)if((int)$b['id']===$businessId)$busin
 .nav .submenu a{display:flex;align-items:center;gap:9px;min-height:0;padding:10px 12px;color:#536158;font-size:12px;font-weight:600;border:0;border-radius:4px;white-space:nowrap;text-decoration:none}
 .nav .submenu a:hover{background:#eef5ef;color:#176b4b}
 .nav .submenu a.active{color:#176b4b;background:#f2f7f2;border:0}
-</style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">\n</head><body>
+</style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
+</head><body>
 <header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><?=bk_e($businessName)?> · <?=bk_e($branchName)?></span></header>
 <?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Purchase Product</h1><div class="muted">Product variants, stock controls, clothing attributes and pricing details</div></div><div style="display:flex;gap:8px"><button type="button" class="btn secondary" id="openProductSettings"><i class="bi bi-gear"></i> Settings</button><a class="btn primary" href="/purchase.php?add=1&business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-cart-plus"></i> Add Purchase</a></div></div>
@@ -131,5 +132,6 @@ $businessName='';foreach($businesses as $b)if((int)$b['id']===$businessId)$busin
 <script>
 (function(){const table=document.getElementById('productTable');if(!table)return;const rows=Array.from(table.tBodies[0].rows).filter(r=>!r.classList.contains('detail-row'));const filters=Array.from(table.tHead.querySelectorAll('input'));const search=document.getElementById('globalSearch');function apply(){const terms=filters.map(x=>x.value.trim().toLowerCase());const all=(search.value||'').trim().toLowerCase();rows.forEach(row=>{const cells=Array.from(row.cells);let ok=(!all||cells.some(c=>c.textContent.toLowerCase().includes(all)))&&terms.every((term,i)=>!term||cells[i].textContent.toLowerCase().includes(term));row.style.display=ok?'':'none';const detail=table.querySelector('#'+row.nextElementSibling.id);if(detail)detail.style.display='none';});}filters.forEach(x=>x.addEventListener('input',apply));search.addEventListener('input',apply);})();
 document.querySelectorAll('.detail-toggle').forEach(btn=>btn.addEventListener('click',()=>{const row=document.getElementById(btn.dataset.target);row.classList.toggle('open');}));
-</script><script src="/includes/analytics.js" defer></script>  <script src="/assets/js/mobile-nav.js?v=1" defer></script>\n  <script src="/assets/js/mobile-cards.js?v=1" defer></script>
+</script><script src="/includes/analytics.js" defer></script>  <script src="/assets/js/mobile-nav.js?v=1" defer></script>
+  <script src="/assets/js/mobile-cards.js?v=1" defer></script>
 </body></html>
