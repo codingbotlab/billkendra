@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/includes/bootstrap.php';
+if(!bk_user() && isset($_GET['plan'],$_GET['period'])) {
+    $requestedPlan=(string)$_GET['plan'];$requestedPeriod=(string)$_GET['period'];
+    if(preg_match('/^[a-z0-9_-]{2,30}$/',$requestedPlan) && in_array($requestedPeriod,['monthly','half_yearly','yearly'],true))
+        $_SESSION['bk_pending_checkout']=['plan'=>$requestedPlan,'period'=>$requestedPeriod];
+}
 $user=bk_require_login();
 if(bk_is_staff_session()){http_response_code(403);exit('Only the account owner can purchase or change a plan.');}
 require_once __DIR__.'/includes/subscriptions.php';
