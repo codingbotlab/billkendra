@@ -47,8 +47,8 @@ $bkPrintPageSize = match($bkPrintSettings['paper_size']) {
     'A5' => 'A5 '.$bkPrintSettings['orientation'],
     'Letter' => 'Letter '.$bkPrintSettings['orientation'],
     'Legal' => 'Legal '.$bkPrintSettings['orientation'],
-    '80mm' => '80mm auto',
-    '58mm' => '58mm auto',
+    '80mm' => '80mm 297mm',
+    '58mm' => '58mm 297mm',
     'Custom' => $bkPrintSettings['custom_width_mm'].'mm '.$bkPrintSettings['custom_height_mm'].'mm',
     default => 'A4 '.$bkPrintSettings['orientation']
 };
