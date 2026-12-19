@@ -22,6 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $up = bk_db()->prepare('UPDATE bk_users SET last_login_at=NOW() WHERE id=?');
                 $up->bind_param('i', $user['id']); $up->execute(); $up->close();
                 session_regenerate_id(true);
+                unset($_SESSION['staff_session']);
                 $_SESSION['user'] = ['id'=>(int)$user['id'],'name'=>$user['name'],'email'=>$user['email'],'role'=>$user['role']];
                 unset($_SESSION['csrf_token']);
                 bk_redirect('/dashboard.php');
