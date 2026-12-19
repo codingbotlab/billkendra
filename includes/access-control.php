@@ -21,8 +21,8 @@ function bk_access_schema(mysqli $db): void {
     $cols = [];
     $rs = $db->query("SHOW COLUMNS FROM bk_staff_access");
     if ($rs) { while ($row = $rs->fetch_assoc()) $cols[$row['Field']] = true; $rs->close(); }
-    if (!isset($cols['password_hash'])) $db->query("ALTER TABLE bk_staff_access ADD COLUMN password_hash VARCHAR(255) DEFAULT NULL AFTER login_enabled");
     if (!isset($cols['login_enabled'])) $db->query("ALTER TABLE bk_staff_access ADD COLUMN login_enabled TINYINT(1) NOT NULL DEFAULT 0");
+    if (!isset($cols['password_hash'])) $db->query("ALTER TABLE bk_staff_access ADD COLUMN password_hash VARCHAR(255) DEFAULT NULL AFTER login_enabled");
     if (!isset($cols['permissions'])) $db->query("ALTER TABLE bk_staff_access ADD COLUMN permissions LONGTEXT DEFAULT NULL");
 }
 
