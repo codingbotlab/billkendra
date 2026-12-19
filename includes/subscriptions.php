@@ -161,7 +161,7 @@ function bk_subscription_activate(mysqli $db, int $userId, int $planId, string $
       VALUES (?,?,?,?,?,'active',NOW(),?,?,NOW())
       ON DUPLICATE KEY UPDATE plan_id=VALUES(plan_id),plan_code=VALUES(plan_code),plan_name=VALUES(plan_name),billing_period=VALUES(billing_period),status='active',starts_at=NOW(),ends_at=VALUES(ends_at),last_order_id=VALUES(last_order_id),updated_at=NOW()");
     if(!$stmt) return false;
-    $stmt->bind_param('iisss si', $userId,$planId,$planCode,$planName,$period,$ends,$orderId);
+    $stmt->bind_param('iissssi', $userId,$planId,$planCode,$planName,$period,$ends,$orderId);
     $ok=$stmt->execute(); $stmt->close(); return $ok;
 }
 
@@ -183,7 +183,7 @@ function bk_subscription_mark_paid(mysqli $db, array $order, string $paymentId, 
               VALUES (?,?,?, ?,?,?,'captured',?) ON DUPLICATE KEY UPDATE gateway_payment_id=VALUES(gateway_payment_id),status='captured',raw_json=VALUES(raw_json)");
             if(!$pay) throw new RuntimeException('Payment record failed.');
             $gateway=(string)$fresh['gateway']; $amount=(int)$fresh['amount_paise']; $currency=(string)$fresh['currency']; $uid=(int)$fresh['user_id'];
-            $pay->bind_param('iisiiss',$orderId,$uid,$gateway,$paymentId,$amount,$currency,$payJson); $pay->execute(); $pay->close();
+            $pay->bind_param('iississ',$orderId,$uid,$gateway,$paymentId,$amount,$currency,$payJson); $pay->execute(); $pay->close();
             $act=bk_subscription_activate($db,$uid,(int)$fresh['plan_id'],(string)$fresh['plan_code'],(string)$fresh['plan_name'],(string)$fresh['billing_period'],(int)$fresh['duration_months'],$orderId);
             if(!$act) throw new RuntimeException('Subscription activation failed.');
             if(!empty($fresh['coupon_code'])) {
