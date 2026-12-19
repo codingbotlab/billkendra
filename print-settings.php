@@ -1,0 +1,98 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__.'/includes/bootstrap.php';
+$user=bk_require_login();
+$db=bk_db();
+$db->query("CREATE TABLE IF NOT EXISTS bk_user_print_settings (
+ user_id BIGINT UNSIGNED NOT NULL PRIMARY KEY,
+ settings_json TEXT NOT NULL,
+ updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ CONSTRAINT fk_bk_print_user FOREIGN KEY (user_id) REFERENCES bk_users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+$presets=[
+ 'a4-tax'=>['name'=>'A4 GST Detailed','paper_size'=>'A4','orientation'=>'portrait','custom_width_mm'=>'210','custom_height_mm'=>'297','margin_mm'=>'10','font_size'=>'10','columns'=>['product','sku','barcode','hsn','qty','rate','discount','gst','amount']],
+ 'a4-simple'=>['name'=>'A4 Simple Invoice','paper_size'=>'A4','orientation'=>'portrait','custom_width_mm'=>'210','custom_height_mm'=>'297','margin_mm'=>'12','font_size'=>'11','columns'=>['product','qty','rate','amount']],
+ 'a4-landscape'=>['name'=>'A4 Landscape Wide','paper_size'=>'A4','orientation'=>'landscape','custom_width_mm'=>'297','custom_height_mm'=>'210','margin_mm'=>'10','font_size'=>'10','columns'=>['product','sku','barcode','hsn','qty','rate','discount','gst','amount']],
+ 'a5-gst'=>['name'=>'A5 GST Invoice','paper_size'=>'A5','orientation'=>'portrait','custom_width_mm'=>'148','custom_height_mm'=>'210','margin_mm'=>'7','font_size'=>'9','columns'=>['product','sku','hsn','qty','rate','discount','gst','amount']],
+ 'a5-compact'=>['name'=>'A5 Compact Bill','paper_size'=>'A5','orientation'=>'portrait','custom_width_mm'=>'148','custom_height_mm'=>'210','margin_mm'=>'6','font_size'=>'10','columns'=>['product','qty','rate','amount']],
+ 'letter'=>['name'=>'Letter Standard','paper_size'=>'Letter','orientation'=>'portrait','custom_width_mm'=>'216','custom_height_mm'=>'279','margin_mm'=>'10','font_size'=>'10','columns'=>['product','sku','qty','rate','discount','gst','amount']],
+ 'legal'=>['name'=>'Legal Detailed','paper_size'=>'Legal','orientation'=>'portrait','custom_width_mm'=>'216','custom_height_mm'=>'356','margin_mm'=>'12','font_size'=>'10','columns'=>['product','sku','barcode','hsn','qty','rate','discount','gst','amount']],
+ 'thermal-80'=>['name'=>'Thermal 80mm Full','paper_size'=>'80mm','orientation'=>'portrait','custom_width_mm'=>'80','custom_height_mm'=>'297','margin_mm'=>'2','font_size'=>'9','columns'=>['product','sku','qty','rate','amount']],
+ 'thermal-80-basic'=>['name'=>'Thermal 80mm Basic','paper_size'=>'80mm','orientation'=>'portrait','custom_width_mm'=>'80','custom_height_mm'=>'297','margin_mm'=>'2','font_size'=>'10','columns'=>['product','qty','amount']],
+ 'thermal-58'=>['name'=>'Thermal 58mm Mini','paper_size'=>'58mm','orientation'=>'portrait','custom_width_mm'=>'58','custom_height_mm'=>'297','margin_mm'=>'1','font_size'=>'8','columns'=>['product','qty','amount']]
+];
+$defaults=['preset'=>'a4-tax','paper_size'=>'A4','orientation'=>'portrait','custom_width_mm'=>'210','custom_height_mm'=>'297','margin_mm'=>'10','font_size'=>'10','columns'=>['product','sku','qty','rate','discount','gst','amount']];
+$settings=$defaults;
+$q=$db->prepare('SELECT settings_json FROM bk_user_print_settings WHERE user_id=? LIMIT 1');
+$uid=(int)$user['id'];$q->bind_param('i',$uid);$q->execute();$savedRow=$q->get_result()->fetch_assoc();$q->close();
+if($savedRow){$decoded=json_decode((string)$savedRow['settings_json'],true);if(is_array($decoded))$settings=array_merge($defaults,$decoded);}
+$error='';$notice='';
+$allowedColumns=['product','sku','barcode','hsn','qty','rate','discount','gst','amount'];
+if($_SERVER['REQUEST_METHOD']==='POST'){
+ if(!bk_verify_csrf()){http_response_code(419);exit('Session expired. Refresh and try again.');}
+ $settings['preset']=(string)($_POST['preset']??'custom');
+ if(!isset($presets[$settings['preset']])&&$settings['preset']!=='custom')$settings['preset']='custom';
+ $settings['paper_size']=in_array($_POST['paper_size']??'A4',['A4','A5','Letter','Legal','80mm','58mm','Custom'],true)?$_POST['paper_size']:'A4';
+ $settings['orientation']=in_array($_POST['orientation']??'portrait',['portrait','landscape'],true)?$_POST['orientation']:'portrait';
+ $settings['custom_width_mm']=(string)max(50,min(500,(int)($_POST['custom_width_mm']??210)));
+ $settings['custom_height_mm']=(string)max(80,min(600,(int)($_POST['custom_height_mm']??297)));
+ $settings['margin_mm']=(string)max(0,min(25,(int)($_POST['margin_mm']??10)));
+ $settings['font_size']=(string)max(7,min(16,(int)($_POST['font_size']??10)));
+ $cols=$_POST['columns']??[];
+ $settings['columns']=array_values(array_intersect($allowedColumns,is_array($cols)?$cols:[]));
+ if(!in_array('product',$settings['columns'],true))array_unshift($settings['columns'],'product');
+ if(!in_array('amount',$settings['columns'],true))$settings['columns'][]='amount';
+ $json=json_encode($settings,JSON_UNESCAPED_SLASHES);
+ $save=$db->prepare('INSERT INTO bk_user_print_settings(user_id,settings_json) VALUES(?,?) ON DUPLICATE KEY UPDATE settings_json=VALUES(settings_json),updated_at=CURRENT_TIMESTAMP');
+ if($save){$save->bind_param('is',$uid,$json);if($save->execute()){$notice='Print settings saved for your account.';}else{$error='Print settings could not be saved.';}$save->close();}else{$error='Print settings could not be prepared.';}
+}
+$csrf=bk_csrf_token();
+$labels=['product'=>'Product Name','sku'=>'SKU','barcode'=>'Barcode','hsn'=>'HSN','qty'=>'Qty','rate'=>'Rate','discount'=>'Discount','gst'=>'GST','amount'=>'Amount'];
+?><!doctype html><html lang="en"><head><?php require_once __DIR__.'/includes/theme-runtime.php'; ?><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Print Settings | BillKendra</title><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"><link rel="stylesheet" href="/assets/css/responsive.css?v=3"><style>
+*{box-sizing:border-box}body{margin:0;background:var(--bk-page,#f3f6f3);color:var(--bk-text,#243129);font:13px system-ui,Arial}.top{height:56px;background:var(--bk-sidebar,#172b25);color:white;display:flex;align-items:center;padding:0 20px;gap:12px}.top a{color:white;text-decoration:none;font-weight:800}.top span{margin-left:auto}.wrap{max-width:1450px;margin:auto;padding:18px}.heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:minmax(300px,440px) minmax(0,1fr);gap:16px;margin-top:14px;align-items:start}.panel{background:var(--bk-surface,#fff);border:1px solid #dfe7e1;border-radius:9px;padding:16px}.panel h2{font-size:15px;margin:0 0 13px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}.field label{font-size:12px;font-weight:700}.field input,.field select{width:100%;min-height:38px;padding:7px 9px;border:1px solid #ccd8cf;border-radius:5px;background:#fff;color:#243129}.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.check{display:flex;align-items:center;gap:7px;padding:8px;border:1px solid #e1e8e2;border-radius:6px;background:#fbfdfb}.check input{width:16px;height:16px}.presets{display:grid;grid-template-columns:1fr 1fr;gap:7px}.preset{border:1px solid #d7e1d9;border-radius:6px;background:#fff;padding:9px;text-align:left;cursor:pointer;font-size:11px}.preset.active{border-color:var(--bk-primary,#176b4b);background:color-mix(in srgb,var(--bk-primary,#176b4b) 8%,white);font-weight:700}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.btn{border:0;border-radius:6px;background:var(--bk-primary,#176b4b);color:#fff;padding:10px 15px;cursor:pointer;font-weight:700}.btn.alt{background:#e9efeb;color:#26372c}.msg{padding:10px;margin:10px 0;border-radius:6px;background:#eef7ed;color:#21643f}.msg.err{background:#fff0ee;color:#a33}.muted{font-size:11px;color:#748178}.preview-shell{background:#e9efeb;padding:18px;border-radius:8px;overflow:auto}.paper{margin:0 auto;background:#fff;color:#1f2b23;box-shadow:0 4px 20px #0002;padding:18px;max-width:100%;min-height:420px}.paper-head{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #cfd8d0;padding-bottom:10px}.paper-head strong{font-size:16px}.paper-title{text-align:center;font-weight:800;margin:12px 0}.paper-meta{display:flex;justify-content:space-between;font-size:10px;margin:10px 0}.demo-table{width:100%;border-collapse:collapse;table-layout:fixed}.demo-table th,.demo-table td{border-bottom:1px solid #e1e7e2;padding:6px 3px;text-align:left;font-size:10px;overflow-wrap:anywhere}.demo-table th{background:#f3f6f3}.demo-total{text-align:right;margin-top:12px;font-size:11px;line-height:1.9}.paper-foot{border-top:1px dashed #bbc8bd;margin-top:14px;padding-top:9px;font-size:9px;text-align:center}.msg-state{font-size:11px;color:#708078}@media(max-width:900px){.grid{grid-template-columns:1fr}}@media(max-width:560px){.wrap{padding:12px}.fields,.checks,.presets{grid-template-columns:1fr}.preview-shell{padding:8px}.paper{padding:10px}}
+</style></head><body><header class="top"><a href="/dashboard.php">BillKendra</a><span>Settings / Print Settings</span><span><?=bk_e($user['name']??'Account')?></span></header><?php require __DIR__.'/includes/main-nav.php'; ?><main class="wrap">
+<div class="heading"><div><h1 style="font-size:21px;margin:0">Print Settings</h1><p class="muted">Choose a ready-made invoice layout or customize paper size and visible columns.</p></div><span class="msg-state" id="previewState">Live preview</span></div>
+<?php if($notice):?><div class="msg"><?=bk_e($notice)?></div><?php endif;?><?php if($error):?><div class="msg err"><?=bk_e($error)?></div><?php endif;?>
+<form method="post" id="printSettingsForm"><input type="hidden" name="csrf_token" value="<?=bk_e($csrf)?>">
+<div class="grid"><section class="panel"><h2>10 Ready-made Presets</h2><div class="presets" id="presetList"><?php foreach($presets as $id=>$preset):?><button class="preset" type="button" data-preset="<?=$id?>"><?=bk_e($preset['name'])?></button><?php endforeach;?></div>
+<h2 style="margin-top:18px">Page & Layout</h2><div class="fields">
+<div class="field"><label>Selected Preset</label><select name="preset" id="preset"><option value="custom">Custom layout</option><?php foreach($presets as $id=>$preset):?><option value="<?=$id?>"><?=bk_e($preset['name'])?></option><?php endforeach;?></select></div>
+<div class="field"><label>Paper Size</label><select name="paper_size" id="paper_size"><?php foreach(['A4','A5','Letter','Legal','80mm','58mm','Custom'] as $v):?><option value="<?=$v?>"><?=$v?></option><?php endforeach;?></select></div>
+<div class="field"><label>Orientation</label><select name="orientation" id="orientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></div>
+<div class="field"><label>Font Size</label><select name="font_size" id="font_size"><?php foreach(range(7,16) as $v):?><option value="<?=$v?>"><?=$v?> px</option><?php endforeach;?></select></div>
+<div class="field"><label>Print Margin</label><select name="margin_mm" id="margin_mm"><?php foreach([0,1,2,3,5,7,10,12,15,20,25] as $v):?><option value="<?=$v?>"><?=$v?> mm</option><?php endforeach;?></select></div>
+<div class="field"><label>Custom Width (mm)</label><input type="number" min="50" max="500" name="custom_width_mm" id="custom_width_mm"></div>
+<div class="field"><label>Custom Height (mm)</label><input type="number" min="80" max="600" name="custom_height_mm" id="custom_height_mm"></div>
+</div>
+<h2 style="margin-top:18px">Invoice Columns</h2><div class="checks"><?php foreach($labels as $key=>$label):?><label class="check"><input type="checkbox" name="columns[]" value="<?=$key?>" data-column="<?=$key?>"> <span><?=bk_e($label)?></span></label><?php endforeach;?></div>
+<div class="muted" style="margin-top:7px">Product Name and Amount are always kept visible so the printed bill remains understandable.</div>
+<div class="actions"><button class="btn" type="submit"><i class="bi bi-save"></i> Save Print Settings</button><button class="btn alt" type="button" id="resetPreset">Reset Default</button></div></section>
+<section class="panel"><h2>Live Print Preview</h2><div class="preview-shell"><div class="paper" id="paperPreview"><div class="paper-head"><strong>NAV Enterprises</strong><span>GST TAX INVOICE</span></div><div class="paper-title">SALE INVOICE</div><div class="paper-meta"><span>Invoice: BK-SAL-1001<br>Date: 19-12-2026</span><span>Customer: Sample Customer<br>Payment: UPI</span></div><table class="demo-table"><thead><tr id="previewHead"></tr></thead><tbody><tr id="previewRow"></tr><tr id="previewRow2"></tr></tbody></table><div class="demo-total"><div>Subtotal: ₹1,500.00</div><div>Discount: ₹100.00</div><div>GST: ₹66.67</div><strong>Grand Total: ₹1,400.00</strong></div><div class="paper-foot">Thank you for your business</div></div></div><p class="muted">Sample invoice only. Your live sales bills and inventory are not changed by this preview.</p></section></div></form></main>
+<script>
+const presetData=<?=json_encode($presets,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)?>;
+const current=<?=json_encode($settings,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)?>;
+const labels=<?=json_encode($labels,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)?>;
+const form=document.getElementById('printSettingsForm');
+const ids=['preset','paper_size','orientation','font_size','margin_mm','custom_width_mm','custom_height_mm'];
+function readState(){const s={};ids.forEach(id=>s[id]=document.getElementById(id).value);s.columns=[...document.querySelectorAll('[name="columns[]"]:checked')].map(x=>x.value);return s}
+function fill(s){ids.forEach(id=>{if(s[id]!==undefined)document.getElementById(id).value=s[id]});document.querySelectorAll('[name="columns[]"]').forEach(x=>x.checked=(s.columns||[]).includes(x.value));render()}
+function setCustom(){document.getElementById('preset').value='custom';document.querySelectorAll('.preset').forEach(x=>x.classList.remove('active'))}
+function render(){
+ const s=readState();const cols=s.columns.length?s.columns:['product','amount'];
+ const head=document.getElementById('previewHead'),row=document.getElementById('previewRow'),row2=document.getElementById('previewRow2');
+ const examples={product:['Cotton Kurti','Ladies Dupatta','Kids T-Shirt'],sku:['CK-101','DP-210','KT-011'],barcode:['89010000101','89010000210','89010000011'],hsn:['6204','6214','6109'],qty:['2','1','1'],rate:['₹499','₹250','₹399'],discount:['10%','0%','5%'],gst:['5%','5%','5%'],amount:['₹898.20','₹250','₹378.10']};
+ head.innerHTML=cols.map(k=>'<th>'+labels[k]+'</th>').join('');
+ row.innerHTML=cols.map(k=>'<td>'+examples[k][0]+'</td>').join('');
+ row2.innerHTML=cols.map(k=>'<td>'+examples[k][1]+'</td>').join('');
+ const paper=document.getElementById('paperPreview');paper.style.fontSize=s.font_size+'px';paper.style.maxWidth=s.paper_size==='80mm'?'80mm':(s.paper_size==='58mm'?'58mm':(s.paper_size==='A5'?'148mm':(s.paper_size==='A4'?'210mm':'100%')));
+ paper.style.minHeight=s.paper_size.includes('mm')&&s.paper_size.length===4?'350px':'420px';
+ paper.style.padding=(Number(s.margin_mm)>8?'18px':'10px');
+ document.getElementById('previewState').textContent=s.paper_size+' · '+s.orientation+' · '+cols.length+' columns';
+ document.querySelectorAll('.preset').forEach(x=>x.classList.toggle('active',x.dataset.preset===s.preset));
+}
+document.getElementById('presetList').addEventListener('click',e=>{const b=e.target.closest('[data-preset]');if(!b)return;const p=presetData[b.dataset.preset];fill({...p,preset:b.dataset.preset});});
+ids.forEach(id=>document.getElementById(id).addEventListener('change',()=>{if(id!=='preset')setCustom();render()}));
+document.querySelectorAll('[name="columns[]"]').forEach(x=>x.addEventListener('change',()=>{if(x.value==='product'||x.value==='amount'){x.checked=true;}setCustom();render()}));
+document.getElementById('resetPreset').addEventListener('click',()=>fill({...presetData['a4-tax'],preset:'a4-tax'}));
+fill({...current,preset:current.preset||'a4-tax'});
+</script></body></html>
