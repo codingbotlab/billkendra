@@ -27,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 bk_redirect('/dashboard.php');
             }
             // Staff accounts authenticate separately but inherit the owner's data scope.
-            $staffStmt = bk_db()->prepare("SELECT sa.id AS access_id,sa.user_id,sa.business_id,sa.branch_id,sa.password_hash,sa.access_role,sa.permissions,sa.login_enabled,s.staff_name,s.status AS staff_status,u.status AS owner_status FROM bk_staff_access sa JOIN bk_staff s ON s.id=sa.staff_id AND s.user_id=sa.user_id AND s.business_id=sa.business_id AND s.branch_id=sa.branch_id JOIN bk_users u ON u.id=sa.user_id WHERE sa.login_email=? LIMIT 1");
+            $staffStmt = bk_db()->prepare("SELECT sa.id AS access_id,s.id AS staff_id,sa.user_id,sa.business_id,sa.branch_id,sa.password_hash,sa.access_role,sa.permissions,sa.login_enabled,s.staff_name,s.status AS staff_status,u.status AS owner_status FROM bk_staff_access sa JOIN bk_staff s ON s.id=sa.staff_id AND s.user_id=sa.user_id AND s.business_id=sa.business_id AND s.branch_id=sa.branch_id JOIN bk_users u ON u.id=sa.user_id WHERE sa.login_email=? LIMIT 1");
             if ($staffStmt) {
                 $staffStmt->bind_param('s', $email);
                 $staffStmt->execute();
@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         'user_id'=>(int)$staffAccount['user_id'],
                         'business_id'=>(int)$staffAccount['business_id'],
                         'branch_id'=>(int)$staffAccount['branch_id'],
-                        'staff_id'=>(int)$staffAccount['access_id'],
+                        'staff_id'=>(int)$staffAccount['staff_id'],
                         'role'=>(string)$staffAccount['access_role'],
                         'permissions'=>(string)$staffAccount['permissions']
                     ];
