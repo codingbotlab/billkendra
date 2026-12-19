@@ -234,14 +234,45 @@ function bk_subscription_mark_paid(mysqli $db, array $order, string $paymentId, 
     }
 }
 
+/**
+ * Read Razorpay secrets from the hosting environment first, then from the
+ * private config.php constants used by existing Hostinger deployments.
+ * A plain .env file is not read by PHP automatically and must never be committed.
+ */
+function bk_razorpay_credential(string $environmentKey, string $constantName): string {
+    $value = getenv($environmentKey);
+    if ($value === false || trim((string)$value) === '') {
+        $value = $_SERVER[$environmentKey] ?? $_ENV[$environmentKey] ?? '';
+    }
+    if ((!is_string($value) || trim($value) === '') && defined($constantName)) {
+        $value = constant($constantName);
+    }
+    $value = is_string($value) ? trim($value) : '';
+    if ($value === '' || preg_match('/^(YOUR_|REPLACE_|CHANGE_ME)/i', $value)) return '';
+    return $value;
+}
+
+function bk_razorpay_key_id(): string {
+    return bk_razorpay_credential('RAZORPAY_KEY_ID', 'BK_RAZORPAY_KEY_ID');
+}
+
+function bk_razorpay_key_secret(): string {
+    return bk_razorpay_credential('RAZORPAY_KEY_SECRET', 'BK_RAZORPAY_KEY_SECRET');
+}
+
+function bk_razorpay_webhook_secret(): string {
+    return bk_razorpay_credential('RAZORPAY_WEBHOOK_SECRET', 'BK_RAZORPAY_WEBHOOK_SECRET');
+}
+
 function bk_razorpay_request(string $method, string $path, ?array $payload=null): array {
-    if (!defined('BK_RAZORPAY_KEY_ID') || !defined('BK_RAZORPAY_KEY_SECRET') || !function_exists('curl_init')) {
+    $key = bk_razorpay_key_id();
+    $secret = bk_razorpay_key_secret();
+    if ($key === '' || $secret === '' || !function_exists('curl_init')) {
         return ['ok'=>false,'error'=>'Payment gateway is not configured on the server.'];
     }
-    $key=(string)BK_RAZORPAY_KEY_ID; $secret=(string)BK_RAZORPAY_KEY_SECRET;
-    if($key==='' || $secret==='' || str_contains($key,'replace_') || str_contains($secret,'replace_')) return ['ok'=>false,'error'=>'Payment gateway is not configured on the server.'];
-    $ch=curl_init('https://api.razorpay.com/v1'. $path);
-    $headers=['Content-Type: application/json'];
+    $ch = curl_init('https://api.razorpay.com/v1'. $path);
+    if ($ch === false) return ['ok'=>false,'error'=>'Payment gateway connection could not be started.'];
+    $headers = ['Content-Type: application/json'];
     curl_setopt_array($ch,[
       CURLOPT_RETURNTRANSFER=>true,
       CURLOPT_CUSTOMREQUEST=>strtoupper($method),
@@ -251,10 +282,17 @@ function bk_razorpay_request(string $method, string $path, ?array $payload=null)
       CURLOPT_CONNECTTIMEOUT=>10,
       CURLOPT_TIMEOUT=>25
     ]);
-    if($payload!==null) curl_setopt($ch,CURLOPT_POSTFIELDS,json_encode($payload));
-    $body=curl_exec($ch); $status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE); $error=curl_error($ch); curl_close($ch);
-    $data=is_string($body)?json_decode($body,true):null;
-    if($body===false || $status<200 || $status>=300 || !is_array($data)) {
+    if ($payload !== null) {
+        $json = json_encode($payload, JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE);
+        if ($json === false) { curl_close($ch); return ['ok'=>false,'error'=>'Payment order data could not be prepared.']; }
+        curl_setopt($ch,CURLOPT_POSTFIELDS,$json);
+    }
+    $body = curl_exec($ch);
+    $status = (int)curl_getinfo($ch,CURLINFO_HTTP_CODE);
+    $error = curl_error($ch);
+    curl_close($ch);
+    $data = is_string($body) ? json_decode($body,true) : null;
+    if ($body === false || $status < 200 || $status >= 300 || !is_array($data)) {
         error_log('BillKendra Razorpay API error: HTTP '.$status.' '.$error);
         return ['ok'=>false,'error'=>'Payment gateway could not complete the request. Please retry or contact support.'];
     }
