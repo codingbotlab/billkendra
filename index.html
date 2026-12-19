@@ -205,6 +205,17 @@ footer{padding:27px 0;border-top:1px solid var(--line);background:#fff}.foot{dis
  .site-header .desktop-auth-link{min-height:37px;padding:7px 8px;font-size:11px}
 }
 
+
+/* Account action placement: phones use the menu; tablets and desktops use header actions */
+@media(max-width:600px){
+ .site-header .header-actions>.desktop-auth-link{display:none!important}
+ .site-header .navlinks .mobile-login{display:flex!important;align-items:center;min-height:46px;margin-top:5px;padding:12px!important;border:1px solid #dce9dc;border-radius:8px;background:#f3f8f1;color:#176b4b!important;font-weight:850}
+ .site-header .navlinks .mobile-login:before{content:"↪";font-size:15px;margin-right:9px}
+}
+@media(min-width:601px){
+ .site-header .header-actions>.desktop-auth-link{display:inline-flex!important}
+ .site-header .navlinks .mobile-login{display:none!important}
+}
 </style>
 </head>
 <body>
