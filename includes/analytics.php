@@ -71,5 +71,6 @@ function bk_analytics_admin_allowed(): bool {
     $user = $_SESSION['user'] ?? [];
     return !empty($_SESSION['is_admin'])
         || (($_SESSION['role'] ?? '') === 'admin')
-        || (is_array($user) && (($user['role'] ?? '') === 'admin' || !empty($user['is_admin'])));
+        || (is_array($user) && (($user['role'] ?? '') === 'admin' || !empty($user['is_admin'])))
+        || (function_exists('bk_is_super_admin') && bk_is_super_admin());
 }
