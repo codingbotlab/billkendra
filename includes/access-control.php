@@ -38,7 +38,7 @@ function bk_staff_is_admin(): bool {
 function bk_module_for_page(string $page): string {
     $map = [
       'dashboard.php'=>'dashboard',
-      'businesses.php'=>'company','branches.php'=>'company','suppliers.php'=>'company',
+      'businesses.php'=>'owner_only','branches.php'=>'owner_only','suppliers.php'=>'company',
       'staff.php'=>'staff','staff_management.php'=>'staff',
       'purchase.php'=>'purchase','purchase_return.php'=>'purchase','purchase_return_products.php'=>'purchase',
       'products.php'=>'products',
