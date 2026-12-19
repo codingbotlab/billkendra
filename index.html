@@ -141,6 +141,9 @@ footer{padding:27px 0;border-top:1px solid var(--line);background:#fff}.foot{dis
  .site-header .brand-copy small{display:none}
 }
 @media(max-width:800px){
+ .site-header .header-actions>.desktop-auth-link{display:none!important}
+ .site-header .navlinks .mobile-login{display:flex!important;align-items:center;min-height:46px;margin-top:5px;padding:12px!important;border:1px solid #dce9dc;border-radius:8px;background:#f3f8f1;color:#176b4b!important;font-weight:850}
+ .site-header .navlinks .mobile-login:before{content:"↪";font-size:15px;margin-right:9px}
  .site-header{position:sticky;top:0;z-index:50;min-height:68px;padding:8px 0}
  .site-header>.site-nav{width:calc(100% - 28px)!important;min-height:50px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand actions" "links links";gap:8px 12px;align-items:center}
  .site-header .brand{gap:9px}
