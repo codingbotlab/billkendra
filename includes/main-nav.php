@@ -26,6 +26,7 @@ elseif ($bkNavPage === 'expenses.php' || $bkNavPage === 'expense-categories.php'
 elseif ($bkNavPage === 'staff.php' || $bkNavPage === 'staff_management.php') $bkNavGroup='staff';
 elseif ($bkNavPage === 'reports.php' && in_array($bkNavReportType,['parties','customer-ledger','supplier-ledger','daybook'],true)) $bkNavGroup='accounts';
 elseif ($bkNavPage === 'reports.php') $bkNavGroup='reports';
+elseif ($bkNavPage === 'user-manual.php' || $bkNavPage === 'about.php') $bkNavGroup='help';
 elseif ($bkNavPage === 'themes.php' || $bkNavPage === 'print-settings.php') $bkNavGroup='settings';
 $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
     foreach ($pages as $page) if ($bkNavCanPage($page)) return true;
@@ -119,6 +120,12 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
   <a class="<?=$bkNavActive('reports.php','type','returns')?>" href="/reports.php?type=returns&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-arrow-repeat"></i> Return Report</a>
   <a class="<?=$bkNavActive('reports.php','type','expenses')?>" href="/reports.php?type=expenses&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-currency-rupee"></i> Expense Report</a>
   <a class="<?=$bkNavActive('reports.php','type','gst')?>" href="/reports.php?type=gst&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-file-earmark-spreadsheet"></i> GST Summary</a>
+ </div></div><?php endif;?>
+
+ <?php $helpPages=['user-manual.php','about.php'];if($bkNavGroupHas($helpPages)):?>
+ <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='help'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-question-circle"></i> Help <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
+  <?php if($bkNavCanPage('user-manual.php')):?><a class="<?=$bkNavActive('user-manual.php')?>" href="/user-manual.php"><i class="bi bi-book"></i> User Manual</a><?php endif;?>
+  <?php if($bkNavCanPage('about.php')):?><a class="<?=$bkNavActive('about.php')?>" href="/about.php"><i class="bi bi-info-circle"></i> About BillKendra</a><?php endif;?>
  </div></div><?php endif;?>
 
  <?php $settingsPages=['themes.php','print-settings.php'];if($bkNavGroupHas($settingsPages)):?>
