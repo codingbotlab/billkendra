@@ -33,6 +33,7 @@ if($_SERVER['REQUEST_METHOD']==='POST') {
             else {$cut=$coupon['discount_type']==='percent'?(int)round($base*min(100,(float)$coupon['discount_value'])/100):(int)round((float)$coupon['discount_value']*100);$discount=min($base,$discount+$cut);$couponCode=(string)$coupon['code'];}
         }
         $amount=max(0,$base-$discount);
+        if($error==='' && $amount>0 && $amount<100) $error='The payable amount must be at least ₹1.00. Please review the plan price or coupon.';
         if($error==='' && $amount===0) {
             $receipt='BK'.date('ymd').strtoupper(bin2hex(random_bytes(4)));
             $ins=$db->prepare("INSERT INTO bk_subscription_orders (user_id,plan_id,plan_code,plan_name,billing_period,duration_months,original_amount_paise,discount_amount_paise,amount_paise,coupon_code,status,gateway,receipt,paid_at) VALUES (?,?,?,?,?,?,?,?,?,?,'paid','coupon',?,NOW())");
@@ -40,7 +41,7 @@ if($_SERVER['REQUEST_METHOD']==='POST') {
             $ins->bind_param('iisssiiiiss',$uid,$pid,$pcode,$pname,$period,$months,$base,$discount,$amount,$couponCode,$receipt);
             if(!$ins->execute()) $error='Could not create the order.';
             else {$orderId=(int)$ins->insert_id;$ins->close();bk_subscription_activate($db,$uid,$pid,$pcode,$pname,$period,$months,$orderId);if($couponCode){$up=$db->prepare("UPDATE bk_subscription_coupons SET used_count=used_count+1 WHERE code=?");$up->bind_param('s',$couponCode);$up->execute();$up->close();}bk_redirect('/subscription.php?updated=1');}
-        } elseif($error==='' && (!defined('BK_RAZORPAY_KEY_ID') || !defined('BK_RAZORPAY_KEY_SECRET') || (string)BK_RAZORPAY_KEY_ID==='' || (string)BK_RAZORPAY_KEY_SECRET==='')) {
+        } elseif($error==='' && (bk_razorpay_key_id()==='' || bk_razorpay_key_secret()==='')) {
             $error='Online payment is not enabled yet. The site owner must securely configure Razorpay in config.php.';
         } elseif($error==='') {
             $receipt='BK'.date('ymd').strtoupper(bin2hex(random_bytes(4)));
@@ -56,18 +57,70 @@ if($_SERVER['REQUEST_METHOD']==='POST') {
                 } else {
                     $gatewayOrder=(string)$api['data']['id'];
                     $up=$db->prepare("UPDATE bk_subscription_orders SET status='created',gateway_order_id=? WHERE id=?");$up->bind_param('si',$gatewayOrder,$localId);$up->execute();$up->close();
-                    $checkoutData=['local_id'=>$localId,'gateway_order'=>$gatewayOrder,'amount'=>$amount,'key'=>(string)BK_RAZORPAY_KEY_ID,'plan'=>$pname,'period'=>$periods[$period]['label']];
+                    $checkoutData=['local_id'=>$localId,'gateway_order'=>$gatewayOrder,'amount'=>$amount,'key'=>bk_razorpay_key_id(),'plan'=>$pname,'period'=>$periods[$period]['label']];
                 }
             }
         }
     }
 }
 ?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Checkout | BillKendra</title><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"><style>
-*{box-sizing:border-box}body{margin:0;background:#f3f6f3;color:#26372d;font:14px system-ui,Arial}.wrap{max-width:690px;margin:35px auto;padding:0 15px}.box{background:white;border:1px solid #dfe7df;border-radius:12px;padding:24px;box-shadow:0 8px 28px #1933260c}.brand{font-weight:850;color:#183e2c;font-size:20px;text-decoration:none}.brand b{color:#4b9d69}.box h1{font-size:24px;margin:18px 0 5px}.muted{color:#77847b;font-size:12px}.summary{display:flex;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid #edf1ed}.summary strong{font-size:13px}.price{font-size:22px;font-weight:850}.field{margin-top:17px}.field label{display:block;font-size:12px;font-weight:750;margin-bottom:7px}.field input{width:100%;padding:11px;border:1px solid #dce5dd;border-radius:6px;font:inherit}.btn{width:100%;border:0;border-radius:7px;background:#176b4b;color:#fff;padding:13px;font-weight:800;font-size:14px;margin-top:18px;cursor:pointer}.error{background:#fff1f0;color:#9d3732;border:1px solid #f1d2d0;padding:11px;border-radius:6px;margin-top:14px;font-size:12px}.secure{font-size:11px;color:#7c8980;text-align:center;margin-top:14px}
+*{box-sizing:border-box}body{margin:0;background:#f3f6f3;color:#26372d;font:14px system-ui,Arial}.wrap{max-width:690px;margin:35px auto;padding:0 15px}.box{background:white;border:1px solid #dfe7df;border-radius:12px;padding:24px;box-shadow:0 8px 28px #1933260c}.brand{font-weight:850;color:#183e2c;font-size:20px;text-decoration:none}.brand b{color:#4b9d69}.box h1{font-size:24px;margin:18px 0 5px}.muted{color:#77847b;font-size:12px}.summary{display:flex;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid #edf1ed}.summary strong{font-size:13px}.price{font-size:22px;font-weight:850}.field{margin-top:17px}.field label{display:block;font-size:12px;font-weight:750;margin-bottom:7px}.field input{width:100%;padding:11px;border:1px solid #dce5dd;border-radius:6px;font:inherit}.btn{width:100%;border:0;border-radius:7px;background:#176b4b;color:#fff;padding:13px;font-weight:800;font-size:14px;margin-top:18px;cursor:pointer}.error{background:#fff1f0;color:#9d3732;border:1px solid #f1d2d0;padding:11px;border-radius:6px;margin-top:14px;font-size:12px}.secure{font-size:11px;color:#7c8980;text-align:center;margin-top:14px}[hidden]{display:none!important}.btn:disabled{opacity:.65;cursor:wait}
 </style></head><body><main class="wrap"><section class="box"><a class="brand" href="/"><b>B</b>illKendra</a><h1>Complete your plan</h1><p class="muted">Review the selected plan and billing period before continuing.</p><?php if($error):?><div class="error"><?=bk_e($error)?></div><?php endif;?>
 <?php if($plan):?><div class="summary"><div><strong><?=bk_e($plan['name'])?> · <?=bk_e($periods[$period]['label']??'Monthly')?></strong><div class="muted"><?=bk_e($plan['description'])?></div></div><strong class="price">₹<?=number_format((int)$plan['monthly_price_paise']/100,0)?><small style="font-size:11px;color:#758178"> / month</small></strong></div>
 <?php if(!$checkoutData):?><form method="post"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="plan" value="<?=bk_e($planCode)?>"><input type="hidden" name="period" value="<?=bk_e($period)?>"><div class="field"><label for="coupon">Coupon code (optional)</label><input id="coupon" name="coupon" maxlength="40" placeholder="Enter coupon code" value="<?=bk_e($couponInput)?>"></div><button class="btn" type="submit">Continue to payment</button></form><?php endif;?>
 <?php else:?><div class="error">Selected plan is unavailable. Please choose another plan.</div><?php endif;?>
-<?php if($checkoutData):?><p class="muted" style="margin-top:16px">Payable amount: <strong>₹<?=number_format($checkoutData['amount']/100,2)?></strong></p><button class="btn" id="pay-now" type="button">Pay securely with Razorpay</button><form id="verify-form" method="post" action="/payment-verify.php" hidden><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="local_order_id" value="<?=(int)$checkoutData['local_id']?>"><input type="hidden" name="razorpay_order_id" value="<?=bk_e($checkoutData['gateway_order'])?>"><input type="hidden" name="razorpay_payment_id"><input type="hidden" name="razorpay_signature"></form><script src="https://checkout.razorpay.com/v1/checkout.js"></script><script>
-document.getElementById('pay-now').addEventListener('click',function(){var options={key:<?=json_encode($checkoutData['key'])?>,amount:<?=json_encode((int)$checkoutData['amount'])?>,currency:'INR',name:'BillKendra',description:<?=json_encode($checkoutData['plan'].' plan · '.$checkoutData['period'])?>,order_id:<?=json_encode($checkoutData['gateway_order'])?>,prefill:{name:<?=json_encode((string)$user['name'])?>,email:<?=json_encode((string)$user['email'])?>},theme:{color:'#176b4b'},handler:function(response){var f=document.getElementById('verify-form');f.querySelector('[name=razorpay_payment_id]').value=response.razorpay_payment_id;f.querySelector('[name=razorpay_signature]').value=response.razorpay_signature;f.submit();}};var rzp=new Razorpay(options);rzp.on('payment.failed',function(){alert('Payment was not completed. You can try again from My Plan.');});rzp.open();});
+<?php if($checkoutData):?><p class="muted" style="margin-top:16px">Payable amount: <strong>₹<?=number_format($checkoutData['amount']/100,2)?></strong></p><div id="payment-status" class="error" role="status" aria-live="polite" hidden></div><button class="btn" id="pay-now" type="button">Pay securely with Razorpay</button><form id="verify-form" method="post" action="/payment-verify.php" hidden><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="local_order_id" value="<?=(int)$checkoutData['local_id']?>"><input type="hidden" name="razorpay_order_id" value="<?=bk_e($checkoutData['gateway_order'])?>"><input type="hidden" name="razorpay_payment_id"><input type="hidden" name="razorpay_signature"></form><script src="https://checkout.razorpay.com/v1/checkout.js"></script><script>
+(function(){
+ const payButton=document.getElementById('pay-now');
+ const statusBox=document.getElementById('payment-status');
+ const verifyForm=document.getElementById('verify-form');
+ const originalLabel=payButton.textContent;
+ function showStatus(message){statusBox.textContent=message;statusBox.hidden=false;}
+ payButton.addEventListener('click',function(){
+   statusBox.hidden=true;
+   payButton.disabled=true;
+   payButton.textContent='Opening secure checkout…';
+   const options={
+     key:<?=json_encode($checkoutData['key'])?>,
+     amount:<?=json_encode((int)$checkoutData['amount'])?>,
+     currency:'INR',
+     name:'BillKendra',
+     description:<?=json_encode($checkoutData['plan'].' plan · '.$checkoutData['period'])?>,
+     order_id:<?=json_encode($checkoutData['gateway_order'])?>,
+     prefill:{name:<?=json_encode((string)$user['name'])?>,email:<?=json_encode((string)$user['email'])?>},
+     theme:{color:'#176b4b'},
+     modal:{ondismiss:function(){
+       payButton.disabled=false;
+       payButton.textContent=originalLabel;
+       showStatus('Checkout was closed. No payment confirmation was received. You can try again.');
+     }},
+     handler:function(response){
+       payButton.textContent='Verifying payment…';
+       if(!response || !response.razorpay_payment_id || !response.razorpay_signature){
+         payButton.disabled=false;
+         payButton.textContent=originalLabel;
+         showStatus('Payment details were incomplete. Please try again or contact support.');
+         return;
+       }
+       verifyForm.querySelector('[name=razorpay_payment_id]').value=response.razorpay_payment_id;
+       verifyForm.querySelector('[name=razorpay_signature]').value=response.razorpay_signature;
+       verifyForm.submit();
+     }
+   };
+   try{
+     if(typeof window.Razorpay!=='function') throw new Error('Secure checkout could not be loaded. Refresh the page and try again.');
+     const razorpay=new Razorpay(options);
+     razorpay.on('payment.failed',function(){
+       payButton.disabled=false;
+       payButton.textContent=originalLabel;
+       showStatus('Payment failed or was declined. No plan change has been made. You can try again.');
+     });
+     razorpay.open();
+   }catch(error){
+     payButton.disabled=false;
+     payButton.textContent=originalLabel;
+     showStatus(error && error.message ? error.message : 'Unable to open secure checkout. Please refresh and try again.');
+   }
+ });
+})();
 </script><?php endif;?><div class="secure"><i class="bi bi-shield-lock"></i> Payment details are processed by Razorpay. BillKendra does not store card or UPI credentials. Displayed amounts are base plan prices; tax is not currently calculated in checkout.</div><a href="/pricing.php" style="display:inline-block;margin-top:15px;color:#28734b;text-decoration:none;font-size:12px;font-weight:700">← Back to plans</a></section></main></body></html>
