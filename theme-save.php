@@ -4,9 +4,10 @@ require_once __DIR__.'/includes/bootstrap.php';
 $user=bk_require_login();
 header('Content-Type: application/json; charset=utf-8');
 if($_SERVER['REQUEST_METHOD']!=='POST'){http_response_code(405);echo json_encode(['ok'=>false,'message'=>'Method not allowed']);exit;}
-if(!bk_verify_csrf()){http_response_code(419);echo json_encode(['ok'=>false,'message'=>'Session expired. Refresh and try again.']);exit;}
-$raw=file_get_contents('php://input');$data=json_decode($raw,true);
+ $raw=file_get_contents('php://input');$data=json_decode($raw,true);
 if(!is_array($data)){$data=$_POST;}
+$postedToken=(string)($data['csrf_token']??'');
+if($postedToken===''||empty($_SESSION['csrf_token'])||!hash_equals((string)$_SESSION['csrf_token'],$postedToken)){http_response_code(419);echo json_encode(['ok'=>false,'message'=>'Session expired. Refresh and try again.']);exit;}
 $allowed=['primary','accent','page','surface','text','sidebar'];
 $settings=[];
 $defaults=['primary'=>'#176b4b','accent'=>'#2f9b72','page'=>'#f3f6f3','surface'=>'#ffffff','text'=>'#243129','sidebar'=>'#172b25'];
