@@ -4,6 +4,7 @@ require_once dirname(__DIR__) . '/includes/analytics.php';
 
 // Reuse the application's authenticated session and MySQL connection.
 require_once dirname(__DIR__) . '/includes/bootstrap.php';
+require_once dirname(__DIR__) . '/includes/subscriptions.php';
 
 if (!bk_analytics_admin_allowed()) {
     http_response_code(403);
