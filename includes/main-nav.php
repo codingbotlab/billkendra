@@ -41,55 +41,52 @@ $bkNavActive = static fn(string $page): string => $bkNavPage===$page ? ' is-acti
 }
 </style>
 <button type="button" class="bk-nav-toggle" aria-expanded="false" aria-controls="bk-main-nav"><i class="bi bi-list"></i> Menu</button>
+<?php
+$bkNavCanPage = static fn(string $page): bool => bk_staff_can(bk_module_for_page($page),'view') && bk_staff_can(bk_module_for_page($page),'menu');
+$bkNavCompany = ['businesses.php','branches.php','suppliers.php'];
+$bkNavStaff = ['staff.php','staff_management.php'];
+$bkNavExpense = ['expenses.php','expense-categories.php'];
+$bkNavPurchase = ['purchase.php','products.php','purchase_return.php','purchase_return_products.php'];
+$bkNavSale = ['sales.php','sale_invoices.php','sale_return.php','customers.php'];
+$bkNavSettings = ['themes.php','print-settings.php'];
+?>
 <nav class="bk-main-nav" id="bk-main-nav" aria-label="Main menu">
- <a class="bk-nav-link<?=$bkNavActive('dashboard.php')?>" href="/dashboard.php"><i class="bi bi-grid-1x2"></i> Dashboard</a>
- <div class="bk-nav-group">
-  <a class="bk-nav-parent<?=$bkNavGroup==='company'?' is-active':''?>" href="#" aria-haspopup="true"> <i class="bi bi-building"></i> Company <i class="bi bi-chevron-down"></i></a>
-  <div class="bk-submenu">
-   <a class="<?=$bkNavActive('businesses.php')?>" href="/businesses.php"><i class="bi bi-building"></i> Business</a>
-   <a class="<?=$bkNavActive('branches.php')?>" href="/branches.php<?=$bkNavBusinessContext?>"><i class="bi bi-diagram-3"></i> Branch</a>
-   <a class="<?=$bkNavActive('suppliers.php')?>" href="/suppliers.php<?=$bkNavContext?>"><i class="bi bi-truck"></i> Suppliers</a>
-  </div>
- </div>
- <div class="bk-nav-group">
-  <a class="bk-nav-parent<?=$bkNavGroup==='staff'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-person-badge"></i> Staff <i class="bi bi-chevron-down"></i></a>
-  <div class="bk-submenu">
-   <a class="<?=$bkNavActive('staff.php')?>" href="/staff.php<?=$bkNavContext?>"><i class="bi bi-people"></i> Staff Master</a>
-   <a class="<?=$bkNavActive('staff_management.php')?>" href="/staff_management.php<?=$bkNavContext?>"><i class="bi bi-calendar-check"></i> Attendance &amp; Payroll</a>
-  </div>
- </div>
- <div class="bk-nav-group">
-  <a class="bk-nav-parent<?=$bkNavGroup==='expense'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-wallet2"></i> Expenses <i class="bi bi-chevron-down"></i></a>
-  <div class="bk-submenu">
-   <a class="<?=$bkNavActive('expenses.php')?>" href="/expenses.php<?=$bkNavContext?>"><i class="bi bi-receipt"></i> Expense Register</a>
-   <a class="<?=$bkNavActive('expense-categories.php')?>" href="/expense-categories.php<?=$bkNavContext?>"><i class="bi bi-tags"></i> Expense Categories</a>
-  </div>
- </div>
- <div class="bk-nav-group">
-  <a class="bk-nav-parent<?=$bkNavGroup==='purchase'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-bag"></i> Purchase <i class="bi bi-chevron-down"></i></a>
-  <div class="bk-submenu">
-   <a class="<?=$bkNavActive('purchase.php')?>" href="/purchase.php<?=$bkNavContext?>"><i class="bi bi-bag"></i> Purchase Invoice</a>
-   <a class="<?=$bkNavActive('products.php')?>" href="/products.php<?=$bkNavContext?>"><i class="bi bi-box-seam"></i> Purchase Product</a>
-   <a class="<?=$bkNavActive('purchase_return.php')?>" href="/purchase_return.php<?=$bkNavContext?>"><i class="bi bi-arrow-return-left"></i> Purchase Return Invoice</a>
-   <a class="<?=$bkNavActive('purchase_return_products.php')?>" href="/purchase_return_products.php<?=$bkNavContext?>"><i class="bi bi-box-arrow-up-right"></i> Purchase Return Product</a>
-  </div>
- </div>
- <div class="bk-nav-group">
-  <a class="bk-nav-parent<?=$bkNavGroup==='sale'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-receipt"></i> Sale <i class="bi bi-chevron-down"></i></a>
-  <div class="bk-submenu">
-   <a class="<?=$bkNavActive('sales.php')?>" href="/sales.php<?=$bkNavContext?>"><i class="bi bi-calculator"></i> Sale POS</a>
-   <a class="<?=$bkNavActive('sale_invoices.php')?>" href="/sale_invoices.php<?=$bkNavContext?>"><i class="bi bi-receipt"></i> Sale Invoice</a>
-   <a class="<?=$bkNavActive('sale_return.php')?>" href="/sale_return.php<?=$bkNavContext?>"><i class="bi bi-arrow-return-left"></i> Sale Return</a>
-   <a class="<?=$bkNavActive('customers.php')?>" href="/customers.php<?=$bkNavContext?>"><i class="bi bi-people"></i> Customer</a>
-  </div>
- </div>
- <div class="bk-nav-group">
-  <a class="bk-nav-parent<?=$bkNavGroup==='settings'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-gear"></i> Settings <i class="bi bi-chevron-down"></i></a>
-  <div class="bk-submenu">
-   <a class="<?=$bkNavActive('themes.php')?>" href="/themes.php"><i class="bi bi-palette"></i> Themes</a>
-   <a class="<?=$bkNavActive('print-settings.php')?>" href="/print-settings.php"><i class="bi bi-printer"></i> Print Settings</a>
-  </div>
- </div>
+ <?php if($bkNavCanPage('dashboard.php')): ?><a class="bk-nav-link<?=$bkNavActive('dashboard.php')?>" href="/dashboard.php"><i class="bi bi-grid-1x2"></i> Dashboard</a><?php endif;?>
+ <?php if(count(array_filter($bkNavCompany,$bkNavCanPage))): ?><div class="bk-nav-group">
+  <a class="bk-nav-parent<?=$bkNavGroup==='company'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-building"></i> Company <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
+   <?php if($bkNavCanPage('businesses.php')):?><a class="<?=$bkNavActive('businesses.php')?>" href="/businesses.php"><i class="bi bi-building"></i> Business</a><?php endif;?>
+   <?php if($bkNavCanPage('branches.php')):?><a class="<?=$bkNavActive('branches.php')?>" href="/branches.php<?=$bkNavBusinessContext?>"><i class="bi bi-diagram-3"></i> Branch</a><?php endif;?>
+   <?php if($bkNavCanPage('suppliers.php')):?><a class="<?=$bkNavActive('suppliers.php')?>" href="/suppliers.php<?=$bkNavContext?>"><i class="bi bi-truck"></i> Suppliers</a><?php endif;?>
+  </div></div><?php endif;?>
+ <?php if(count(array_filter($bkNavStaff,$bkNavCanPage))): ?><div class="bk-nav-group">
+  <a class="bk-nav-parent<?=$bkNavGroup==='staff'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-person-badge"></i> Staff <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
+   <?php if($bkNavCanPage('staff.php')):?><a class="<?=$bkNavActive('staff.php')?>" href="/staff.php<?=$bkNavContext?>"><i class="bi bi-people"></i> Staff Master</a><?php endif;?>
+   <?php if($bkNavCanPage('staff_management.php')):?><a class="<?=$bkNavActive('staff_management.php')?>" href="/staff_management.php<?=$bkNavContext?>"><i class="bi bi-calendar-check"></i> Attendance &amp; Payroll</a><?php endif;?>
+  </div></div><?php endif;?>
+ <?php if(count(array_filter($bkNavExpense,$bkNavCanPage))): ?><div class="bk-nav-group">
+  <a class="bk-nav-parent<?=$bkNavGroup==='expense'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-wallet2"></i> Expenses <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
+   <?php if($bkNavCanPage('expenses.php')):?><a class="<?=$bkNavActive('expenses.php')?>" href="/expenses.php<?=$bkNavContext?>"><i class="bi bi-receipt"></i> Expense Register</a><?php endif;?>
+   <?php if($bkNavCanPage('expense-categories.php')):?><a class="<?=$bkNavActive('expense-categories.php')?>" href="/expense-categories.php<?=$bkNavContext?>"><i class="bi bi-tags"></i> Expense Categories</a><?php endif;?>
+  </div></div><?php endif;?>
+ <?php if(count(array_filter($bkNavPurchase,$bkNavCanPage))): ?><div class="bk-nav-group">
+  <a class="bk-nav-parent<?=$bkNavGroup==='purchase'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-bag"></i> Purchase <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
+   <?php if($bkNavCanPage('purchase.php')):?><a class="<?=$bkNavActive('purchase.php')?>" href="/purchase.php<?=$bkNavContext?>"><i class="bi bi-bag"></i> Purchase Invoice</a><?php endif;?>
+   <?php if($bkNavCanPage('products.php')):?><a class="<?=$bkNavActive('products.php')?>" href="/products.php<?=$bkNavContext?>"><i class="bi bi-box-seam"></i> Purchase Product</a><?php endif;?>
+   <?php if($bkNavCanPage('purchase_return.php')):?><a class="<?=$bkNavActive('purchase_return.php')?>" href="/purchase_return.php<?=$bkNavContext?>"><i class="bi bi-arrow-return-left"></i> Purchase Return Invoice</a><?php endif;?>
+   <?php if($bkNavCanPage('purchase_return_products.php')):?><a class="<?=$bkNavActive('purchase_return_products.php')?>" href="/purchase_return_products.php<?=$bkNavContext?>"><i class="bi bi-box-arrow-up-right"></i> Purchase Return Product</a><?php endif;?>
+  </div></div><?php endif;?>
+ <?php if(count(array_filter($bkNavSale,$bkNavCanPage))): ?><div class="bk-nav-group">
+  <a class="bk-nav-parent<?=$bkNavGroup==='sale'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-receipt"></i> Sale <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
+   <?php if($bkNavCanPage('sales.php')):?><a class="<?=$bkNavActive('sales.php')?>" href="/sales.php<?=$bkNavContext?>"><i class="bi bi-calculator"></i> Sale POS</a><?php endif;?>
+   <?php if($bkNavCanPage('sale_invoices.php')):?><a class="<?=$bkNavActive('sale_invoices.php')?>" href="/sale_invoices.php<?=$bkNavContext?>"><i class="bi bi-receipt"></i> Sale Invoice</a><?php endif;?>
+   <?php if($bkNavCanPage('sale_return.php')):?><a class="<?=$bkNavActive('sale_return.php')?>" href="/sale_return.php<?=$bkNavContext?>"><i class="bi bi-arrow-return-left"></i> Sale Return</a><?php endif;?>
+   <?php if($bkNavCanPage('customers.php')):?><a class="<?=$bkNavActive('customers.php')?>" href="/customers.php<?=$bkNavContext?>"><i class="bi bi-people"></i> Customer</a><?php endif;?>
+  </div></div><?php endif;?>
+ <?php if(count(array_filter($bkNavSettings,$bkNavCanPage))): ?><div class="bk-nav-group">
+  <a class="bk-nav-parent<?=$bkNavGroup==='settings'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-gear"></i> Settings <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
+   <?php if($bkNavCanPage('themes.php')):?><a class="<?=$bkNavActive('themes.php')?>" href="/themes.php"><i class="bi bi-palette"></i> Themes</a><?php endif;?>
+   <?php if($bkNavCanPage('print-settings.php')):?><a class="<?=$bkNavActive('print-settings.php')?>" href="/print-settings.php"><i class="bi bi-printer"></i> Print Settings</a><?php endif;?>
+  </div></div><?php endif;?>
 </nav>
 <script>
 (function(){
