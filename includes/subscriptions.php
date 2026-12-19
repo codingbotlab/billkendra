@@ -168,6 +168,25 @@ function bk_subscription_current(mysqli $db, int $userId): array {
     return $row;
 }
 
+function bk_subscription_limit_status(mysqli $db, int $userId, string $metric): array {
+    $sub=bk_subscription_current($db,$userId);
+    $map=['branches'=>'max_branches','staff'=>'max_staff','products'=>'max_products','invoices'=>'monthly_invoices'];
+    if(!isset($map[$metric])) return ['allowed'=>true,'used'=>0,'limit'=>0,'plan'=>(string)($sub['plan_name']??'Free')];
+    $limit=max(0,(int)($sub[$map[$metric]]??0));
+    $used=0;
+    if($metric==='branches'){
+        $st=$db->prepare("SELECT COUNT(*) FROM bk_branches WHERE user_id=?");
+    }elseif($metric==='staff'){
+        $st=$db->prepare("SELECT COUNT(*) FROM bk_staff WHERE user_id=? AND status='Active'");
+    }elseif($metric==='products'){
+        $st=$db->prepare("SELECT COUNT(DISTINCT CONCAT(LOWER(TRIM(i.product_name)),'|',COALESCE(i.sku,''),'|',COALESCE(i.barcode,''),'|',COALESCE(i.color,''),'|',COALESCE(i.size,''))) FROM bk_purchase_items i JOIN bk_purchases p ON p.id=i.purchase_id WHERE p.user_id=?");
+    }else{
+        $st=$db->prepare("SELECT COUNT(*) FROM bk_sales WHERE user_id=? AND invoice_date>=DATE_FORMAT(CURDATE(),'%Y-%m-01')");
+    }
+    if($st){$st->bind_param('i',$userId);$st->execute();$st->bind_result($used);$st->fetch();$st->close();}
+    return ['allowed'=>$limit===0 || (int)$used<$limit,'used'=>(int)$used,'limit'=>$limit,'plan'=>(string)($sub['plan_name']??'Free')];
+}
+
 function bk_subscription_activate(mysqli $db, int $userId, int $planId, string $planCode, string $planName, string $period, int $months, ?int $orderId): bool {
     $ends = (new DateTimeImmutable('now', new DateTimeZone('Asia/Kolkata')))->modify('+' . max(1,$months) . ' months')->format('Y-m-d H:i:s');
     $stmt = $db->prepare("INSERT INTO bk_user_subscriptions (user_id,plan_id,plan_code,plan_name,billing_period,status,starts_at,ends_at,last_order_id,updated_at)
