@@ -16,7 +16,7 @@ foreach ($bkNavMenus as $group=>$pages) if (in_array($bkNavPage,$pages,true)) $b
 $bkNavActive = static fn(string $page): string => $bkNavPage===$page ? ' is-active' : '';
 ?>
 <style id="bk-shared-nav-css">
-.bk-nav-toggle{display:none;align-items:center;gap:8px;border:1px solid #d5dfd7;background:#fff;color:#26372c;border-radius:5px;padding:9px 12px;margin:7px 12px;font:600 13px inherit;cursor:pointer}
+.bk-nav-toggle{display:none;align-items:center;gap:8px;border:1px solid #d5dfd7;background:#fff;color:#26372c;border-radius:5px;padding:9px 12px;margin:7px 12px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .bk-main-nav{position:relative;z-index:90;display:flex;align-items:stretch;gap:3px;flex-wrap:wrap;padding:0 18px;min-height:44px;background:var(--bk-surface,#fff);border-bottom:1px solid #dfe7e1;color:var(--bk-text,#26372c);font:600 13px var(--bk-font,system-ui,Arial)}
 .bk-main-nav a{display:flex;align-items:center;gap:7px;min-height:43px;padding:0 13px;color:inherit;text-decoration:none;white-space:nowrap;border-radius:4px}
 .bk-main-nav>.bk-nav-link:hover,.bk-main-nav .bk-nav-parent:hover,.bk-main-nav .bk-submenu a:hover{background:color-mix(in srgb,var(--bk-accent,#2f9b72) 10%,var(--bk-surface,#fff));color:var(--bk-primary,#176b4b)}
