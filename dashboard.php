@@ -117,27 +117,7 @@ a{color:inherit;text-decoration:none}.appbar{height:58px;background:var(--navy);
     <a class="user-menu" href="/logout.php" title="Logout"><span class="avatar"><?=bk_e($initials)?></span><span><?=bk_e($name ?: 'Account')?></span><i class="bi bi-box-arrow-right"></i></a>
   </div>
 </header>
-<nav class="menubar" aria-label="Main menu">
-  <a class="menu active" href="/dashboard.php"><i class="bi bi-grid-1x2"></i> Dashboard</a>
-  <div class="menu-group">
-    <a class="menu menu-parent" href="#" aria-haspopup="true"><i class="bi bi-building"></i> Company <i class="bi bi-chevron-down"></i></a>
-    <div class="submenu" role="menu">
-      <a href="/businesses.php" role="menuitem"><i class="bi bi-building"></i> Business</a>
-      <a href="/branches.php?business_id=<?=$businessId?>" role="menuitem"><i class="bi bi-diagram-3"></i> Branch</a><a href="/suppliers.php" role="menuitem"><i class="bi bi-truck"></i> Suppliers</a><a href="/staff.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>" role="menuitem"><i class="bi bi-person-badge"></i> Staff</a>
-    </div>
-  </div> <div class="menu-group"><a href="#" class="menu-parent"><i class="bi bi-bag"></i> Purchase <i class="bi bi-chevron-down"></i></a><div class="submenu" role="menu"><a href="/purchase.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>" role="menuitem"><i class="bi bi-bag"></i> Purchase Invoice</a><a href="/products.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>" role="menuitem"><i class="bi bi-box-seam"></i> Purchase Product</a><a href="/purchase_return.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>" role="menuitem"><i class="bi bi-arrow-return-left"></i> Purchase Return Invoice</a><a href="/purchase_return_products.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>" role="menuitem"><i class="bi bi-box-arrow-up-right"></i> Purchase Return Product</a></div></div>
-  
-  
-  
-  
-  
-  <div class="menu-group"><a class="menu menu-parent" href="#" aria-haspopup="true"><i class="bi bi-receipt"></i> Sale <i class="bi bi-chevron-down"></i></a><div class="submenu" role="menu"><a href="/sales.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>" role="menuitem"><i class="bi bi-calculator"></i> Sale POS</a><a href="/sale_invoices.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>" role="menuitem"><i class="bi bi-receipt"></i> Sale Invoice</a><a href="/sale_return.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>" role="menuitem"><i class="bi bi-arrow-return-left"></i> Sale Return</a><a href="/customers.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>" role="menuitem"><i class="bi bi-people"></i> Customer</a></div></div>
-  <div class="menu-group"><a href="/themes.php" class="menu-parent" aria-haspopup="true"><i class="bi bi-gear"></i> Settings <i class="bi bi-chevron-down"></i></a><div class="submenu" role="menu"><a href="/themes.php" role="menuitem"><i class="bi bi-palette"></i> Themes</a></div></div>
-  <span class="menu disabled" title="Module is not available yet"><i class="bi bi-people"></i> Parties</span>
-  <span class="menu disabled" title="Module is not available yet"><i class="bi bi-cash-coin"></i> Expenses</span>
-  <span class="menu disabled" title="Module is not available yet"><i class="bi bi-bar-chart"></i> Reports</span>
-  
-</nav>
+<?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="page">
   <div class="heading">
     <div><div class="eyebrow"><i class="bi bi-speedometer2"></i> BUSINESS DASHBOARD</div><h1>Good <?=((int)date('G')<12?'morning':((int)date('G')<17?'afternoon':'evening'))?>, <?=bk_e($name ?: 'there')?>!</h1><div class="sub">Here is what is happening in your business today.</div></div>
