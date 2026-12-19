@@ -7,7 +7,7 @@ require_once __DIR__.'/includes/subscriptions.php';
 $db=bk_db();bk_subscription_schema($db);
 $uid=(int)$user['id'];$sub=bk_subscription_current($db,$uid);
 $orders=[];$st=$db->prepare("SELECT id,plan_name,billing_period,amount_paise,currency,status,created_at,paid_at,receipt FROM bk_subscription_orders WHERE user_id=? ORDER BY id DESC LIMIT 20");$st->bind_param('i',$uid);$st->execute();$rr=$st->get_result();while($x=$rr->fetch_assoc())$orders[]=$x;$st->close();
-$businesses=0;$st=$db->prepare("SELECT COUNT(*) FROM bk_businesses WHERE user_id=?");$st->bind_param('i',$uid);$st->execute();$st->bind_result($businesses);$st->fetch();$st->close();
+$businesses=0;$st=$db->prepare("SELECT COUNT(*) FROM bk_branches WHERE user_id=?");$st->bind_param('i',$uid);$st->execute();$st->bind_result($businesses);$st->fetch();$st->close();
 $staff=0;$st=$db->prepare("SELECT COUNT(*) FROM bk_staff WHERE user_id=?");if($st){$st->bind_param('i',$uid);$st->execute();$st->bind_result($staff);$st->fetch();$st->close();}
 $products=0;$st=$db->prepare("SELECT COUNT(DISTINCT CONCAT(LOWER(TRIM(i.product_name)),'|',COALESCE(i.sku,''),'|',COALESCE(i.color,''),'|',COALESCE(i.size,''))) FROM bk_purchase_items i JOIN bk_purchases p ON p.id=i.purchase_id WHERE p.user_id=?");if($st){$st->bind_param('i',$uid);$st->execute();$st->bind_result($products);$st->fetch();$st->close();}
 $esc=static fn($v)=>bk_e($v);$fmt=static fn($v)=>'₹'.number_format(((int)$v)/100,2);
