@@ -66,7 +66,7 @@ function bk_staff_is_admin(): bool {
 function bk_module_for_page(string $page): string {
     $map = [
       'dashboard.php'=>'dashboard',
-      'businesses.php'=>'owner_only','branches.php'=>'owner_only','suppliers.php'=>'company',
+      'businesses.php'=>'owner_only','branches.php'=>'owner_only','suppliers.php'=>'suppliers',
       'staff.php'=>'staff','staff_management.php'=>'staff',
       'purchase.php'=>'purchase','purchase_return.php'=>'purchase','purchase_return_products.php'=>'purchase',
       'products.php'=>'products','inventory.php'=>'inventory','reports.php'=>'reports',
@@ -85,6 +85,7 @@ function bk_staff_can(string $module, string $action = 'view'): bool {
     $raw = (string)($_SESSION['staff_session']['permissions'] ?? '');
     $permissions = json_decode($raw, true);
     if (!is_array($permissions)) $permissions = [];
+    if ($module === 'suppliers' && !array_key_exists('suppliers', $permissions) && array_key_exists('company', $permissions)) return !empty($permissions['company'][$action]);
     if (array_key_exists($module, $permissions)) return !empty($permissions[$module][$action]);
     // Backfill permissions for new modules on role profiles created before the module existed.
     $role = strtolower((string)($_SESSION['staff_session']['role'] ?? ''));
