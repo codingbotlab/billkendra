@@ -3,9 +3,10 @@ declare(strict_types=1);
 require_once __DIR__.'/includes/bootstrap.php';
 require_once __DIR__.'/includes/subscriptions.php';
 bk_subscription_schema(bk_db());
-if(!defined('BK_RAZORPAY_WEBHOOK_SECRET') || (string)BK_RAZORPAY_WEBHOOK_SECRET===''){http_response_code(503);exit('Webhook is not configured.');}
+$webhookSecret=bk_razorpay_webhook_secret();
+if($webhookSecret===''){http_response_code(503);exit('Webhook is not configured.');}
 $raw=file_get_contents('php://input');$signature=(string)($_SERVER['HTTP_X_RAZORPAY_SIGNATURE']??'');
-$expected=hash_hmac('sha256',(string)$raw,(string)BK_RAZORPAY_WEBHOOK_SECRET);
+$expected=hash_hmac('sha256',(string)$raw,$webhookSecret);
 if($raw===false || $signature==='' || !hash_equals($expected,$signature)){http_response_code(400);exit('Invalid webhook signature.');}
 $payload=json_decode($raw,true);
 if(!is_array($payload)){http_response_code(400);exit('Invalid webhook payload.');}
