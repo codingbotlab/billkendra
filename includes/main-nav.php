@@ -6,7 +6,9 @@ $bkNavBranch = isset($branchId) ? (int)$branchId : (int)($_SESSION['bk_branch_id
 $bkNavContext = $bkNavBusiness > 0 ? '?business_id='.$bkNavBusiness.($bkNavBranch > 0 ? '&branch_id='.$bkNavBranch : '') : '';
 $bkNavBusinessContext = $bkNavBusiness > 0 ? '?business_id='.$bkNavBusiness : '';
 $bkNavMenus = [
-  'company' => ['businesses.php','branches.php','suppliers.php','staff.php','staff_management.php'],
+  'company' => ['businesses.php','branches.php','suppliers.php'],
+  'staff' => ['staff.php','staff_management.php'],
+  'expense' => ['expenses.php','expense-categories.php'],
   'purchase' => ['purchase.php','products.php','purchase_return.php','purchase_return_products.php'],
   'sale' => ['sales.php','sale_invoices.php','sale_return.php','customers.php'],
   'settings' => ['themes.php','print-settings.php']
@@ -47,8 +49,20 @@ $bkNavActive = static fn(string $page): string => $bkNavPage===$page ? ' is-acti
    <a class="<?=$bkNavActive('businesses.php')?>" href="/businesses.php"><i class="bi bi-building"></i> Business</a>
    <a class="<?=$bkNavActive('branches.php')?>" href="/branches.php<?=$bkNavBusinessContext?>"><i class="bi bi-diagram-3"></i> Branch</a>
    <a class="<?=$bkNavActive('suppliers.php')?>" href="/suppliers.php<?=$bkNavContext?>"><i class="bi bi-truck"></i> Suppliers</a>
-   <a class="<?=$bkNavActive('staff.php')?>" href="/staff.php<?=$bkNavContext?>"><i class="bi bi-person-badge"></i> Staff</a>
-   <a class="<?=$bkNavActive('staff_management.php')?>" href="/staff_management.php<?=$bkNavContext?>"><i class="bi bi-calendar-check"></i> Staff Management</a>
+  </div>
+ </div>
+ <div class="bk-nav-group">
+  <a class="bk-nav-parent<?=$bkNavGroup==='staff'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-person-badge"></i> Staff <i class="bi bi-chevron-down"></i></a>
+  <div class="bk-submenu">
+   <a class="<?=$bkNavActive('staff.php')?>" href="/staff.php<?=$bkNavContext?>"><i class="bi bi-people"></i> Staff Master</a>
+   <a class="<?=$bkNavActive('staff_management.php')?>" href="/staff_management.php<?=$bkNavContext?>"><i class="bi bi-calendar-check"></i> Attendance &amp; Payroll</a>
+  </div>
+ </div>
+ <div class="bk-nav-group">
+  <a class="bk-nav-parent<?=$bkNavGroup==='expense'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-wallet2"></i> Expenses <i class="bi bi-chevron-down"></i></a>
+  <div class="bk-submenu">
+   <a class="<?=$bkNavActive('expenses.php')?>" href="/expenses.php<?=$bkNavContext?>"><i class="bi bi-receipt"></i> Expense Register</a>
+   <a class="<?=$bkNavActive('expense-categories.php')?>" href="/expense-categories.php<?=$bkNavContext?>"><i class="bi bi-tags"></i> Expense Categories</a>
   </div>
  </div>
  <div class="bk-nav-group">
