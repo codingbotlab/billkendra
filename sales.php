@@ -354,7 +354,8 @@ function restoreCart(){<?php if($notice):?>try{localStorage.removeItem(cartKey);
 formSaveListeners();
 function formSaveListeners(){document.getElementById("invoiceForm").addEventListener("change",saveCart);}
 restoreCart();
-</script><script src="/includes/analytics.js" defer></script>  <script src="/assets/js/mobile-nav.js?v=1" defer></script>\n  <script src="/assets/js/mobile-cards.js?v=1" defer></script>
+</script><script src="/includes/analytics.js" defer></script>  <script src="/assets/js/mobile-nav.js?v=1" defer></script>
+  <script src="/assets/js/mobile-cards.js?v=1" defer></script>
 </body></html>
 <style>
 /* Single-panel POS layout after removing category and product selection panels. */
