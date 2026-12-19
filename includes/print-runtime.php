@@ -62,7 +62,16 @@ $bkPrintWidth = match($bkPrintSettings['paper_size']) {
     default => '210mm'
 };
 if ($bkPrintSettings['orientation']==='landscape' && in_array($bkPrintSettings['paper_size'],['A4','A5','Letter','Legal'],true)) {
-    $bkPrintWidth = match($bkPrintSettings['paper_size']) {'A5'=>'210mm','Letter','Legal'=>'279mm',default=>'297mm'};
+    $bkPrintWidth = match($bkPrintSettings['paper_size']) {'A5'=>'210mm','Letter'=>'279mm','Legal'=>'356mm',default=>'297mm'};
+}
+if ($bkPrintSettings['paper_size']==='Custom') {
+    $customW=(int)$bkPrintSettings['custom_width_mm'];
+    $customH=(int)$bkPrintSettings['custom_height_mm'];
+    if (($bkPrintSettings['orientation']==='landscape' && $customH>$customW) || ($bkPrintSettings['orientation']==='portrait' && $customW>$customH)) {
+        [$customW,$customH]=[$customH,$customW];
+    }
+    $bkPrintPageSize=$customW.'mm '.$customH.'mm';
+    $bkPrintWidth=$customW.'mm';
 }
 $bkPrintMaxWidth = $bkPrintSettings['paper_size']==='Custom'
     ? max(40,(int)$bkPrintSettings['custom_width_mm']-(2*(int)$bkPrintSettings['margin_mm'])).'mm'
