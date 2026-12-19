@@ -105,6 +105,12 @@ function bk_subscription_schema(mysqli $db): void {
       created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
       INDEX idx_sub_audit(created_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $db->query("CREATE TABLE IF NOT EXISTS bk_subscription_settings (
+      setting_key VARCHAR(80) NOT NULL PRIMARY KEY,
+      setting_value VARCHAR(255) NOT NULL,
+      updated_at DATETIME DEFAULT NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $db->query("INSERT IGNORE INTO bk_subscription_settings (setting_key,setting_value) VALUES ('half_year_discount','10'),('yearly_discount','20')");
 
     $seeds = [
       ['free','Free','For a small business getting started',0,100,1,1,100,['POS billing','Purchase and basic stock','Customer and supplier records','Basic reports','1 staff login','1 branch','Limited bulk import']],
@@ -121,6 +127,13 @@ function bk_subscription_schema(mysqli $db): void {
         }
         $stmt->close();
     }
+}
+
+function bk_subscription_discounts(mysqli $db): array {
+    $values = ['half_year_discount'=>10.0,'yearly_discount'=>20.0];
+    $r = $db->query("SELECT setting_key,setting_value FROM bk_subscription_settings WHERE setting_key IN ('half_year_discount','yearly_discount')");
+    if ($r) while ($row = $r->fetch_assoc()) $values[$row['setting_key']] = max(0,min(90,(float)$row['setting_value']));
+    return ['half_yearly'=>$values['half_year_discount'],'yearly'=>$values['yearly_discount']];
 }
 
 function bk_is_super_admin(): bool {
@@ -148,9 +161,9 @@ function bk_subscription_current(mysqli $db, int $userId): array {
     $stmt->bind_param('i',$userId); $stmt->execute(); $row=$stmt->get_result()->fetch_assoc(); $stmt->close();
     if (!$row) return [];
     if ($row['status']==='active' && !empty($row['ends_at']) && strtotime((string)$row['ends_at']) < time()) {
-        $up=$db->prepare("UPDATE bk_user_subscriptions SET status='expired' WHERE user_id=? AND status='active'");
+        $up=$db->prepare("UPDATE bk_user_subscriptions s JOIN bk_plan_catalog p ON p.code='free' SET s.plan_id=p.id,s.plan_code='free',s.plan_name='Free',s.billing_period='monthly',s.status='active',s.starts_at=NOW(),s.ends_at=NULL,s.last_order_id=NULL,s.updated_at=NOW() WHERE s.user_id=? AND s.status='active'");
         if($up){$up->bind_param('i',$userId);$up->execute();$up->close();}
-        $row['status']='expired';
+        $row['plan_code']='free';$row['plan_name']='Free';$row['billing_period']='monthly';$row['status']='active';$row['ends_at']=null;$row['max_products']=100;$row['max_staff']=1;$row['max_branches']=1;$row['monthly_invoices']=100;
     }
     return $row;
 }
