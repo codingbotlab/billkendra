@@ -110,14 +110,86 @@ footer{padding:27px 0;border-top:1px solid var(--line);background:#fff}.foot{dis
   .demo-kpis>div{padding:7px}
   .demo-kpis b{font-size:13px}
 }
+
+/* Refined public-site header */
+.site-header{height:auto;min-height:76px;padding:0;background:rgba(255,255,255,.94);border-bottom:1px solid #e7ede6;box-shadow:0 5px 20px rgba(16,43,37,.035);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.site-header>.site-nav{min-height:76px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"brand links actions";align-items:center;gap:25px}
+.site-header .brand{grid-area:brand;gap:11px;min-width:0}
+.site-header .mark{width:40px;height:40px;flex:0 0 40px;border-radius:12px;background:linear-gradient(145deg,#21845a,#10563c);box-shadow:0 5px 12px rgba(23,107,75,.2);font-size:21px;letter-spacing:-1px}
+.site-header .brand-copy{display:flex;flex-direction:column;line-height:1.05;gap:4px;white-space:nowrap}
+.site-header .brand-copy strong{font-size:21px;font-weight:900;letter-spacing:-.8px;color:#17372a}
+.site-header .brand-copy small{font-size:9px;letter-spacing:.35px;font-weight:700;color:#819087}
+.site-header .navlinks{grid-area:links;display:flex;justify-content:center;align-items:center;gap:clamp(12px,1.75vw,25px);min-width:0}
+.site-header .navlinks a{position:relative;padding:10px 0;color:#58675e;font-size:13px;font-weight:700;white-space:nowrap;transition:color .18s ease}
+.site-header .navlinks a:not(.mobile-login):after{content:"";position:absolute;left:0;right:100%;bottom:3px;height:2px;border-radius:2px;background:#278052;transition:right .18s ease}
+.site-header .navlinks a:hover{color:#176b4b}
+.site-header .navlinks a:hover:after{right:0}
+.site-header .navlinks .mobile-login{display:none}
+.site-header .header-actions{grid-area:actions;display:flex;align-items:center;justify-content:flex-end;gap:9px}
+.site-header .navcta{display:flex;align-items:center;gap:8px}
+.site-header .header-cta{min-height:43px;padding:11px 17px;border-radius:9px;box-shadow:0 5px 12px rgba(23,107,75,.14);white-space:nowrap}
+.site-header .mobile-menu{display:none}
+.site-header #bk-install-app{font-size:12px!important;padding:9px 11px!important;border-radius:8px!important;white-space:nowrap}
+@media(max-width:980px) and (min-width:801px){
+ .site-header>.site-nav{gap:15px}
+ .site-header .navlinks{gap:13px}
+ .site-header .navlinks a{font-size:12px}
+ .site-header .brand-copy small{display:none}
+}
+@media(max-width:800px){
+ .site-header{position:sticky;top:0;z-index:50;min-height:68px;padding:8px 0}
+ .site-header>.site-nav{width:calc(100% - 28px)!important;min-height:50px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand actions" "links links";gap:8px 12px;align-items:center}
+ .site-header .brand{gap:9px}
+ .site-header .mark{width:37px;height:37px;flex-basis:37px;border-radius:11px;font-size:20px}
+ .site-header .brand-copy strong{font-size:20px}
+ .site-header .brand-copy small{font-size:8px}
+ .site-header .header-actions{gap:7px}
+ .site-header .navcta{gap:0}
+ .site-header .header-cta{min-height:40px;padding:9px 13px;font-size:12px}
+ .site-header .mobile-menu{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 10px;border:1px solid #dce6dd;border-radius:9px;background:#fff;color:#203d2d;font-size:12px;font-weight:800;box-shadow:0 2px 5px rgba(16,43,37,.04)}
+ .site-header .mobile-menu[aria-expanded="true"]{background:#edf5ed;border-color:#bcd5c1}
+ .site-header .menu-lines{font-size:17px;line-height:1}
+ .site-header .navlinks{grid-area:links;display:none;position:static;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;width:100%;max-height:calc(100vh - 90px);overflow:auto;padding:7px;background:#fff;border:1px solid #e2eae2;border-radius:12px;box-shadow:0 12px 28px rgba(16,43,37,.10)}
+ .site-header .navlinks.open{display:flex}
+ .site-header .navlinks a{display:flex;align-items:center;min-height:44px;padding:11px 12px;border-bottom:1px solid #f0f3ef;font-size:13px;white-space:normal}
+ .site-header .navlinks a:last-child{border-bottom:0}
+ .site-header .navlinks a:after{display:none}
+ .site-header .navlinks .mobile-login{display:flex;color:#176b4b;font-weight:800}
+}
+@media(max-width:390px){
+ .site-header>.site-nav{width:calc(100% - 22px)!important;gap:7px}
+ .site-header .brand-copy small{display:none}
+ .site-header .brand-copy strong{font-size:19px}
+ .site-header .mark{width:35px;height:35px;flex-basis:35px}
+ .site-header .header-actions{gap:5px}
+ .site-header .header-cta{padding:8px 10px;font-size:11px}
+ .site-header .mobile-menu{padding:7px 8px}
+ .site-header .menu-label{font-size:11px}
+}
+
 </style>
 </head>
 <body>
-<header><div class="site-wrap site-nav">
-<a class="brand" href="#"><span class="mark">B</span>BillKendra</a>
-<nav class="navlinks" id="mainNav"><a href="#features">Features</a><a href="#how">How it works</a><a href="#plans">Plans</a><a href="/pricing.php">Pricing</a><a href="#faq">FAQs</a><a href="login.php">Log in</a></nav><button class="mobile-menu" type="button" aria-expanded="false" aria-controls="mainNav">☰ Menu</button>
-<div class="navcta"><a href="login.php">Log in</a><a class="btn" href="register.php">Get started <span>→</span></a></div>
-</div></header>
+<header class="site-header">
+  <div class="site-wrap site-nav">
+    <a class="brand" href="/" aria-label="BillKendra home">
+      <span class="mark" aria-hidden="true">B</span>
+      <span class="brand-copy"><strong>BillKendra</strong><small>Billing &amp; Business Management</small></span>
+    </a>
+    <nav class="navlinks" id="mainNav" aria-label="Main navigation">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#plans">Plans</a>
+      <a href="/pricing.php">Pricing</a>
+      <a href="#faq">FAQs</a>
+      <a class="mobile-login" href="/login.php">Log in</a>
+    </nav>
+    <div class="header-actions">
+      <div class="navcta"><a class="btn header-cta" href="/register.php">Start free <span aria-hidden="true">→</span></a></div>
+      <button class="mobile-menu" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="Open navigation menu"><span class="menu-lines" aria-hidden="true">☰</span><span class="menu-label">Menu</span></button>
+    </div>
+  </div>
+</header>
 <main>
 <section class="hero"><div class="site-wrap hero-grid">
 <div><div class="eyebrow"><span class="dot"></span> BUSINESS MANAGEMENT, MADE SIMPLE</div>
