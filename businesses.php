@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/includes/bootstrap.php';
 $user=bk_require_login(); $uid=(int)$user['id']; $db=bk_db();
+require_once __DIR__ . '/includes/subscriptions.php'; bk_subscription_schema($db);
 $error=''; $notice=''; $editId=(int)($_GET['edit']??0); $editing=null;
 if($_SERVER['REQUEST_METHOD']==='POST'){
  if(!bk_verify_csrf()){http_response_code(419);exit('Session expired. Refresh and try again.');}
@@ -9,6 +10,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  if($name==='') $error='Business name is required.';
  elseif($email!==''&&!filter_var($email,FILTER_VALIDATE_EMAIL)) $error='Enter a valid email address.';
  elseif($gstin!==''&&!preg_match('/^[0-9A-Z]{15}$/',$gstin)) $error='GSTIN must contain 15 letters/numbers.';
+ elseif($id===0 && !bk_subscription_limit_status($db,$uid,'branches')['allowed']) $error='Your current plan has reached its branch limit. Upgrade your plan before creating another business or branch.';
  else{
   if($id>0){$s=$db->prepare('UPDATE bk_businesses SET business_name=?,business_type=?,phone=?,email=?,gstin=?,address=? WHERE id=? AND user_id=?');$s->bind_param('ssssssii',$name,$type,$phone,$email,$gstin,$address,$id,$uid);$s->execute();$s->close();$notice='Business updated.';}
   else{$s=$db->prepare('INSERT INTO bk_businesses (user_id,business_name,business_type,phone,email,gstin,address) VALUES (?,?,?,?,?,?,?)');$s->bind_param('issssss',$uid,$name,$type,$phone,$email,$gstin,$address);if($s->execute()){$newId=(int)$db->insert_id;$s->close();$bn=$name.' - Main Branch';$br=$db->prepare('INSERT INTO bk_branches (user_id,business_id,branch_name,phone,email,gstin,address) VALUES (?,?,?,?,?,?,?)');$br->bind_param('issssss',$uid,$newId,$bn,$phone,$email,$gstin,$address);$br->execute();$br->close();$notice='Business and its main branch created.';}else{$s->close();$error='Could not create business.';}}
