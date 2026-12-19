@@ -73,7 +73,8 @@ function bk_module_for_page(string $page): string {
       'sales.php'=>'sale','sale_invoices.php'=>'sale','sale_return.php'=>'sale',
       'customers.php'=>'customers',
       'expenses.php'=>'expenses','expense-categories.php'=>'expenses',
-      'themes.php'=>'settings','print-settings.php'=>'settings'
+      'themes.php'=>'settings','print-settings.php'=>'settings',
+      'user-manual.php'=>'help','about.php'=>'help'
     ];
     return $map[$page] ?? 'other';
 }
@@ -90,9 +91,11 @@ function bk_staff_can(string $module, string $action = 'view'): bool {
     // Backfill permissions for new modules on role profiles created before the module existed.
     $role = strtolower((string)($_SESSION['staff_session']['role'] ?? ''));
     $legacyDefaults = [
-      'manager' => ['inventory'=>['view','add','edit','menu'],'reports'=>['view','menu']],
-      'accountant' => ['inventory'=>['view','menu'],'reports'=>['view','menu']],
-      'storekeeper' => ['inventory'=>['view','add','edit','menu']]
+      'manager' => ['inventory'=>['view','add','edit','menu'],'reports'=>['view','menu'],'help'=>['view','menu']],
+      'accountant' => ['inventory'=>['view','menu'],'reports'=>['view','menu'],'help'=>['view','menu']],
+      'storekeeper' => ['inventory'=>['view','add','edit','menu'],'help'=>['view','menu']],
+      'cashier' => ['help'=>['view','menu']],
+      'custom' => ['help'=>['view','menu']]
     ];
     return in_array($action, $legacyDefaults[$role][$module] ?? [], true);
 }
