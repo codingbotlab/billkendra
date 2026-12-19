@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/includes/bootstrap.php';
 $user=bk_require_login(); $uid=(int)$user['id']; $db=bk_db();
+require_once __DIR__ . '/includes/subscriptions.php'; bk_subscription_schema($db);
 $db->query("CREATE TABLE IF NOT EXISTS bk_staff (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
  user_id BIGINT UNSIGNED NOT NULL,
