@@ -13,11 +13,14 @@ if(!is_array($payload)){http_response_code(400);exit('Invalid webhook payload.')
 $event=(string)($payload['event']??'unknown');
 $eventId=(string)($_SERVER['HTTP_X_RAZORPAY_EVENT_ID']??hash('sha256',$raw));
 $db=bk_db();$ins=$db->prepare("INSERT IGNORE INTO bk_subscription_webhook_events (gateway_event_id,event_type) VALUES (?,?)");$ins->bind_param('ss',$eventId,$event);$ins->execute();$newEvent=$ins->affected_rows===1;$ins->close();
-if(!$newEvent){
+if(!$newEvent && $event!=='payment.captured'){
     $check=$db->prepare("SELECT processed FROM bk_subscription_webhook_events WHERE gateway_event_id=? LIMIT 1");
     $check->bind_param('s',$eventId);$check->execute();$existing=$check->get_result()->fetch_assoc();$check->close();
     if($existing && (int)$existing['processed']===1){http_response_code(200);exit('Duplicate event acknowledged.');}
 }
+// Captured-payment events are deliberately re-applied idempotently: this lets a
+// webhook retry repair a paid order whose subscription activation needs reconciliation.
+
 $payment=$payload['payload']['payment']['entity']??null;
 if($event==='payment.captured' && is_array($payment)){
     $gatewayOrder=(string)($payment['order_id']??'');$paymentId=(string)($payment['id']??'');
