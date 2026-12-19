@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__.'/includes/bootstrap.php';require_once __DIR__.'/includes/auth-mail.php';
 if(bk_user())bk_redirect('/dashboard.php');
-if(isset($_GET['restart'])){unset($_SESSION['bk_register'],$_SESSION['bk_register_stage']);bk_redirect('/register.php');}
+if(isset($_GET['restart'])){unset($_SESSION['bk_register'],$_SESSION['bk_register_stage']);bk_redirect('/register.php');}\n$pendingPlan=(string)($_GET['plan']??'');$pendingPeriod=(string)($_GET['period']??'');if(preg_match('/^[a-z0-9_-]{2,30}$/',$pendingPlan)&&in_array($pendingPeriod,['monthly','half_yearly','yearly'],true))$_SESSION['bk_pending_checkout']=['plan'=>$pendingPlan,'period'=>$pendingPeriod];
 $error='';$success='';$stage=(string)($_SESSION['bk_register_stage']??'details');
 $name=trim((string)($_POST['name']??$_SESSION['bk_register']['name']??''));$email=strtolower(trim((string)($_POST['email']??$_SESSION['bk_register']['email']??'')));$phone=trim((string)($_POST['phone']??$_SESSION['bk_register']['phone']??''));
 if($_SERVER['REQUEST_METHOD']==='POST'){
