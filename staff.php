@@ -40,13 +40,18 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   if($q->execute()&&$q->affected_rows)$notice='Staff record deleted.';else $error='Staff record could not be deleted.';$q->close();
  }else{
   $name=trim((string)($_POST['staff_name']??''));$phone=trim((string)($_POST['phone']??''));$email=trim((string)($_POST['email']??''));$designation=trim((string)($_POST['designation']??''));$salary=(float)($_POST['salary']??0);$joining=trim((string)($_POST['joining_date']??''));$status=(($_POST['status']??'Active')==='Inactive')?'Inactive':'Active';
+  $needsStaffSlot=$id===0;
+  if($id>0 && $status==='Active'){
+   $oldStaff=$db->prepare("SELECT status FROM bk_staff WHERE id=? AND user_id=? AND business_id=? AND branch_id=? LIMIT 1");
+   if($oldStaff){$oldStaff->bind_param('iiii',$id,$uid,$businessId,$branchId);$oldStaff->execute();$oldRow=$oldStaff->get_result()->fetch_assoc();$oldStaff->close();$needsStaffSlot=$oldRow && $oldRow['status']!=='Active';}
+  }
   if($name==='')$error='Staff name is required.';
   elseif($email!==''&&!filter_var($email,FILTER_VALIDATE_EMAIL))$error='Enter a valid email address.';
   elseif($salary<0)$error='Salary cannot be negative.';
   elseif($joining!==''&&!preg_match('/^\\d{4}-\\d{2}-\\d{2}$/',$joining))$error='Enter a valid joining date.';
   else{
    $joiningValue=$joining!==''?$joining:null;
-   if($id===0 && $status==='Active' && !bk_subscription_limit_status($db,$uid,'staff')['allowed']) $error='Your current plan has reached its active staff limit. Upgrade your plan to add another staff member.';
+   if($needsStaffSlot && $status==='Active' && !bk_subscription_limit_status($db,$uid,'staff')['allowed']) $error='Your current plan has reached its active staff limit. Upgrade your plan to add another staff member.';
    if($error===''){
    if($id){$q=$db->prepare('UPDATE bk_staff SET staff_name=?,phone=?,email=?,designation=?,salary=?,joining_date=?,status=?,updated_at=NOW() WHERE id=? AND user_id=? AND business_id=? AND branch_id=?');$q->bind_param('ssssdssiiii',$name,$phone,$email,$designation,$salary,$joiningValue,$status,$id,$uid,$businessId,$branchId);}
    else{$q=$db->prepare('INSERT INTO bk_staff (user_id,business_id,branch_id,staff_name,phone,email,designation,salary,joining_date,status) VALUES (?,?,?,?,?,?,?,?,?,?)');$q->bind_param('iiissssdss',$uid,$businessId,$branchId,$name,$phone,$email,$designation,$salary,$joiningValue,$status);}
