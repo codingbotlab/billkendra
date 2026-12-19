@@ -69,7 +69,7 @@ function bk_module_for_page(string $page): string {
       'businesses.php'=>'owner_only','branches.php'=>'owner_only','suppliers.php'=>'company',
       'staff.php'=>'staff','staff_management.php'=>'staff',
       'purchase.php'=>'purchase','purchase_return.php'=>'purchase','purchase_return_products.php'=>'purchase',
-      'products.php'=>'products',
+      'products.php'=>'products','inventory.php'=>'inventory','reports.php'=>'reports',
       'sales.php'=>'sale','sale_invoices.php'=>'sale','sale_return.php'=>'sale',
       'customers.php'=>'customers',
       'expenses.php'=>'expenses','expense-categories.php'=>'expenses',
