@@ -87,7 +87,8 @@ function render(){
  const paper=document.getElementById('paperPreview');paper.style.fontSize=s.font_size+'px';
  const pageWidths={A4:{portrait:210,landscape:297},A5:{portrait:148,landscape:210},Letter:{portrait:216,landscape:279},Legal:{portrait:216,landscape:356},'80mm':{portrait:80,landscape:80},'58mm':{portrait:58,landscape:58},Custom:{portrait:Number(s.custom_width_mm)||210,landscape:Number(s.custom_width_mm)||210}};
  const pageHeights={A4:{portrait:297,landscape:210},A5:{portrait:210,landscape:148},Letter:{portrait:279,landscape:216},Legal:{portrait:356,landscape:216},'80mm':{portrait:297,landscape:297},'58mm':{portrait:297,landscape:297},Custom:{portrait:Number(s.custom_height_mm)||297,landscape:Number(s.custom_height_mm)||297}};
- const width=(pageWidths[s.paper_size]||pageWidths.A4)[s.orientation],height=(pageHeights[s.paper_size]||pageHeights.A4)[s.orientation];
+ let width=(pageWidths[s.paper_size]||pageWidths.A4)[s.orientation],height=(pageHeights[s.paper_size]||pageHeights.A4)[s.orientation];
+ if(s.paper_size==='Custom'&&((s.orientation==='landscape'&&height>width)||(s.orientation==='portrait'&&width>height)))[width,height]=[height,width];
  paper.style.width=width+'mm';paper.style.maxWidth='100%';paper.style.minHeight=Math.max(300,Math.min(620,height*2.25))+'px';paper.style.aspectRatio=width+'/'+height;
  paper.style.padding=(Number(s.margin_mm)>8?'18px':'10px');
  document.getElementById('previewState').textContent=s.paper_size+' · '+s.orientation+' · '+cols.length+' columns';
