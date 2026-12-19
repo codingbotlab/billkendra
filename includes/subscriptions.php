@@ -142,7 +142,7 @@ function bk_is_super_admin(): bool {
     if ($configured === '' || !filter_var($configured, FILTER_VALIDATE_EMAIL)) return false;
     $user = function_exists('bk_user') ? bk_user() : null;
     $email = is_array($user) ? strtolower(trim((string)($user['email'] ?? ''))) : '';
-    return $email !== '' && hash_equals($configured, $email);
+    return $email !== '' && hash_equals($configured, $email) && (($user['role'] ?? '') === 'admin');
 }
 
 function bk_subscription_ensure_free(mysqli $db, int $userId): void {
