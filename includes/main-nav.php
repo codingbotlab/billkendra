@@ -89,7 +89,11 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='accounts'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-wallet2"></i> Accounts <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <?php if($bkNavCanPage('expenses.php')):?><a class="<?=$bkNavActive('expenses.php')?>" href="/expenses.php<?=$bkNavContext?>"><i class="bi bi-receipt"></i> Expense Register</a><?php endif;?>
   <?php if($bkNavCanPage('expense-categories.php')):?><a class="<?=$bkNavActive('expense-categories.php')?>" href="/expense-categories.php<?=$bkNavContext?>"><i class="bi bi-tags"></i> Expense Categories</a><?php endif;?>
-  <?php if($bkNavCanPage('reports.php')):?><div class="bk-menu-divider"></div><a class="<?=$bkNavActive('reports.php','type','parties')?>" href="/reports.php?type=parties&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-person-lines-fill"></i> Party Ledger Summary</a><a class="<?=$bkNavActive('reports.php','type','daybook')?>" href="/reports.php?type=daybook&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-book"></i> Transaction Day Book</a><?php endif;?>
+  <?php if($bkNavCanPage('reports.php')):?><div class="bk-menu-divider"></div>
+   <a class="<?=$bkNavActive('reports.php','type','customer-ledger')?>" href="/reports.php?type=customer-ledger&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-person-lines-fill"></i> Customer Ledger Summary</a>
+   <a class="<?=$bkNavActive('reports.php','type','supplier-ledger')?>" href="/reports.php?type=supplier-ledger&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-truck"></i> Supplier Ledger Summary</a>
+   <a class="<?=$bkNavActive('reports.php','type','parties')?>" href="/reports.php?type=parties&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-journal-text"></i> Party Ledger Summary</a>
+   <a class="<?=$bkNavActive('reports.php','type','daybook')?>" href="/reports.php?type=daybook&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-book"></i> Transaction Day Book</a><?php endif;?>
  </div></div><?php endif;?>
 
  <?php $staffPages=['staff.php','staff_management.php'];if($bkNavGroupHas($staffPages)):?>
