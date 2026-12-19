@@ -3,11 +3,32 @@ declare(strict_types=1);
 require_once __DIR__ . '/includes/bootstrap.php';
 $user=bk_require_login();$uid=(int)$user['id'];$db=bk_db();
 
-/* Ensure stock and return tables exist even on a first visit to Inventory. */
-$db->query("CREATE TABLE IF NOT EXISTS bk_sales(id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,user_id BIGINT UNSIGNED NOT NULL,business_id BIGINT UNSIGNED NOT NULL,branch_id BIGINT UNSIGNED NOT NULL,invoice_no VARCHAR(100) NOT NULL,invoice_date DATE NOT NULL,customer_name VARCHAR(180) DEFAULT NULL,grand_total DECIMAL(14,2) NOT NULL DEFAULT 0,INDEX idx_sales_scope(user_id,business_id,branch_id,invoice_date)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-$db->query("CREATE TABLE IF NOT EXISTS bk_sale_items(id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,sale_id BIGINT UNSIGNED NOT NULL,purchase_item_id BIGINT UNSIGNED NOT NULL,product_name VARCHAR(180) NOT NULL,sku VARCHAR(100) DEFAULT NULL,barcode VARCHAR(100) DEFAULT NULL,qty DECIMAL(14,3) NOT NULL DEFAULT 0,sale_rate DECIMAL(14,2) NOT NULL DEFAULT 0,INDEX idx_sale_item_sale(sale_id),INDEX idx_sale_item_source(purchase_item_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-$db->query("CREATE TABLE IF NOT EXISTS bk_sale_returns(id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,user_id BIGINT UNSIGNED NOT NULL,business_id BIGINT UNSIGNED NOT NULL,branch_id BIGINT UNSIGNED NOT NULL,sale_id BIGINT UNSIGNED NOT NULL,return_no VARCHAR(100) NOT NULL,return_date DATE NOT NULL,grand_total DECIMAL(14,2) NOT NULL DEFAULT 0,INDEX idx_sale_return_scope(user_id,business_id,branch_id,return_date)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-$db->query("CREATE TABLE IF NOT EXISTS bk_sale_return_items(id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,return_id BIGINT UNSIGNED NOT NULL,sale_item_id BIGINT UNSIGNED NOT NULL,purchase_item_id BIGINT UNSIGNED NOT NULL,product_name VARCHAR(180) NOT NULL,qty DECIMAL(14,3) NOT NULL DEFAULT 0,sale_rate DECIMAL(14,2) NOT NULL DEFAULT 0,INDEX idx_sale_return_item(return_id),INDEX idx_sale_return_source(purchase_item_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+/* Ensure full compatible sales schema exists even on a first visit to Inventory. */
+$db->query("CREATE TABLE IF NOT EXISTS bk_sales (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,user_id BIGINT UNSIGNED NOT NULL,business_id BIGINT UNSIGNED NOT NULL,branch_id BIGINT UNSIGNED NOT NULL,
+ invoice_no VARCHAR(100) NOT NULL,invoice_date DATE NOT NULL,customer_name VARCHAR(180) DEFAULT NULL,customer_phone VARCHAR(30) DEFAULT NULL,
+ customer_gstin VARCHAR(15) DEFAULT NULL,customer_state VARCHAR(100) DEFAULT NULL,customer_address VARCHAR(255) DEFAULT NULL,payment_mode VARCHAR(20) NOT NULL DEFAULT 'Cash',
+ subtotal DECIMAL(14,2) NOT NULL DEFAULT 0,tax_total DECIMAL(14,2) NOT NULL DEFAULT 0,discount_total DECIMAL(14,2) NOT NULL DEFAULT 0,grand_total DECIMAL(14,2) NOT NULL DEFAULT 0,notes TEXT DEFAULT NULL,created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ INDEX idx_sales_scope(user_id,business_id,branch_id,invoice_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+$db->query("CREATE TABLE IF NOT EXISTS bk_sale_items (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,sale_id BIGINT UNSIGNED NOT NULL,purchase_item_id BIGINT UNSIGNED NOT NULL,
+ product_name VARCHAR(180) NOT NULL,sku VARCHAR(100) DEFAULT NULL,barcode VARCHAR(100) DEFAULT NULL,qty DECIMAL(14,3) NOT NULL DEFAULT 0,
+ sale_rate DECIMAL(14,2) NOT NULL DEFAULT 0,gst_percent DECIMAL(5,2) NOT NULL DEFAULT 0,discount_percent DECIMAL(5,2) NOT NULL DEFAULT 0,
+ line_total DECIMAL(14,2) NOT NULL DEFAULT 0,INDEX idx_sale_item_sale(sale_id),INDEX idx_sale_item_source(purchase_item_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+$db->query("CREATE TABLE IF NOT EXISTS bk_sale_returns (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,user_id BIGINT UNSIGNED NOT NULL,business_id BIGINT UNSIGNED NOT NULL,branch_id BIGINT UNSIGNED NOT NULL,
+ sale_id BIGINT UNSIGNED NOT NULL,return_no VARCHAR(100) NOT NULL,return_date DATE NOT NULL,subtotal DECIMAL(14,2) NOT NULL DEFAULT 0,
+ tax_total DECIMAL(14,2) NOT NULL DEFAULT 0,grand_total DECIMAL(14,2) NOT NULL DEFAULT 0,reason VARCHAR(255) DEFAULT NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,INDEX idx_sale_return_scope(user_id,business_id,branch_id,return_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+$db->query("CREATE TABLE IF NOT EXISTS bk_sale_return_items (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,return_id BIGINT UNSIGNED NOT NULL,sale_item_id BIGINT UNSIGNED NOT NULL,
+ purchase_item_id BIGINT UNSIGNED NOT NULL,product_name VARCHAR(180) NOT NULL,qty DECIMAL(14,3) NOT NULL DEFAULT 0,
+ sale_rate DECIMAL(14,2) NOT NULL DEFAULT 0,gst_percent DECIMAL(5,2) NOT NULL DEFAULT 0,line_total DECIMAL(14,2) NOT NULL DEFAULT 0,
+ INDEX idx_sale_return_item(return_id),INDEX idx_sale_return_source(sale_item_id),INDEX idx_sale_return_purchase_item(purchase_item_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 $db->query("CREATE TABLE IF NOT EXISTS bk_product_profiles (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,user_id BIGINT UNSIGNED NOT NULL,business_id BIGINT UNSIGNED NOT NULL,branch_id BIGINT UNSIGNED NOT NULL,
  product_key CHAR(64) NOT NULL,description TEXT DEFAULT NULL,image_url VARCHAR(1000) DEFAULT NULL,tags VARCHAR(500) DEFAULT NULL,
