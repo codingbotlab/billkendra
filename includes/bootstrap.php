@@ -192,24 +192,40 @@ function bk_auth_schema(mysqli $db): void {
 bk_auth_schema($db);
 
 /**
- * Repair accidental literal escaped line-breaks in rendered HTML text nodes.
- * Script/style/pre/textarea/code blocks are protected so JavaScript regexes,
- * source examples and user-entered code are never altered.
+ * Replace visible escaped line-break sequences in HTML text nodes only.
+ * Keep script/style/code payloads intact.
  */
 function bk_clean_visible_escaped_newlines(string $html): string {
-    $headers = strtolower(implode("\\n", headers_list()));
-    if (str_contains($headers, 'application/json') || str_contains($headers, 'text/csv')) return $html;
+    $headers = strtolower(implode(';', headers_list()));
+    if (str_contains($headers, 'application/json') || str_contains($headers, 'text/csv')) {
+        return $html;
+    }
+
     $protected = [];
-    $html = preg_replace_callback('~<(script|style|pre|textarea|code)\\b[^>]*>.*?</\\1\\s*>~is',
-        static function(array $match) use (&$protected): string {
+    $html = preg_replace_callback(
+        '~<(script|style|pre|textarea|code)\b[^>]*>.*?</\1\s*>~is',
+        static function (array $match) use (&$protected): string {
             $token = "\x1A" . count($protected) . "\x1A";
             $protected[$token] = $match[0];
             return $token;
-        }, $html) ?? $html;
-    $html = preg_replace_callback('/(?<=>)[^<>]*(?=<)/s',
-        static function(array $match): string {
-            return str_replace(['\\\\r\\\\n','\\\\n','\\\\r'], ["\n","\n","\n"], $match[0]);
-        }, $html) ?? $html;
+        },
+        $html
+    ) ?? $html;
+
+    $html = preg_replace_callback(
+        '/(?<=>)[^<>]*(?=<)/s',
+        static function (array $match): string {
+            return str_replace(
+                ["\\r\\n", "\\n", "\\r"],
+                ["\n", "\n", "\n"],
+                $match[0]
+            );
+        },
+        $html
+    ) ?? $html;
+
     return $protected ? strtr($html, $protected) : $html;
 }
-if (!ob_get_level()) ob_start('bk_clean_visible_escaped_newlines');
+if (!ob_get_level()) {
+    ob_start('bk_clean_visible_escaped_newlines');
+}
