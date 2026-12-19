@@ -11,8 +11,12 @@ define('BK_APP_URL', 'https://billkendra.com');
 // After this account exists, set bk_users.role='admin' for this email in phpMyAdmin, then log out and back in.
 define('BK_SUPER_ADMIN_EMAIL', 'admin@billkendra.com');
 
-// Add Razorpay credentials only after the eligible merchant account is approved.
-// Never commit real payment credentials to GitHub.
+// Razorpay credentials must be configured privately on the hosting server.
+// Preferred server environment variable names:
+// RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET
+// If PHP on your hosting cannot read environment variables, use these constants
+// in the private config.php file (never commit real values to GitHub):
 // define('BK_RAZORPAY_KEY_ID', 'YOUR_RAZORPAY_KEY_ID');
 // define('BK_RAZORPAY_KEY_SECRET', 'YOUR_RAZORPAY_KEY_SECRET');
 // define('BK_RAZORPAY_WEBHOOK_SECRET', 'YOUR_RAZORPAY_WEBHOOK_SECRET');
+// PHP does not load a plain .env file automatically. Keep /.env in .gitignore.
