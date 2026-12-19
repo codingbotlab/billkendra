@@ -4,6 +4,10 @@ require_once __DIR__ . '/includes/bootstrap.php';
 
 $user = bk_require_login();
 $uid = (int)$user['id'];
+require_once __DIR__ . '/includes/subscriptions.php';
+bk_subscription_schema(bk_db());
+$currentSubscription=bk_subscription_current(bk_db(),$uid);
+$currentPlanName=(string)($currentSubscription['plan_name']??'Free');
 
 $stmt = bk_db()->prepare('SELECT * FROM bk_businesses WHERE user_id=? ORDER BY id');
 $stmt->bind_param('i', $uid); $stmt->execute(); $businessRows=$stmt->get_result(); $businesses=[];
@@ -166,7 +170,7 @@ a{color:inherit;text-decoration:none}.appbar{height:58px;background:var(--navy);
 
   <div class="bottom-grid">
     <section class="panel"><div class="panel-head"><div><h2>Recent Transactions</h2><div class="panel-sub">Latest sales and purchase entries</div></div></div><?php if(!$recent):?><div class="empty-row">No transactions found for this branch.</div><?php else:?><div class="tablewrap"><table class="recent-table"><thead><tr><th>Type</th><th>Invoice</th><th>Date</th><th>Party</th><th style="text-align:right">Amount</th></tr></thead><tbody><?php foreach($recent as $tx):?><tr><td><span class="tx-type <?=($tx['entry_type']==='Sale'?'sale':'purchase')?>"><?=bk_e($tx['entry_type'])?></span></td><td><?=bk_e($tx['ref_no'])?></td><td><?=bk_e(date('d M Y',strtotime($tx['entry_date'])))?></td><td><?=bk_e($tx['party'])?></td><td style="text-align:right;font-weight:700">₹<?=number_format((float)$tx['amount'],2)?></td></tr><?php endforeach;?></tbody></table></div><?php endif;?></section>
-    <section class="panel"><div class="panel-head"><div><h2>Business Profile</h2><div class="panel-sub">Your registered business details</div></div><span class="soft-link">Free plan</span></div>
+    <section class="panel"><div class="panel-head"><div><h2>Business Profile</h2><div class="panel-sub">Your registered business details</div></div><a class="soft-link" href="/subscription.php"><?=bk_e($currentPlanName)?> plan · Manage</a></div>
       <div style="font-size:12px;font-weight:700"><?=bk_e($businessName)?></div>
       <div class="panel-sub"><?=bk_e($business['business_type'] ?: 'Business type not added')?> · <?=bk_e($business['phone'] ?: 'Phone not added')?></div>
       <div class="panel-sub" style="margin-top:7px"><i class="bi bi-envelope"></i> <?=bk_e($business['email'] ?: 'Email not added')?></div>
@@ -174,7 +178,7 @@ a{color:inherit;text-decoration:none}.appbar{height:58px;background:var(--navy);
     </section>
   </div>
   <div class="setup"><i class="bi bi-check-circle"></i><div><strong>Dashboard is connected to your records</strong><span>Summary and recent entries update for the selected business and branch.</span></div></div>
-  <footer class="footer"><span>© <?=date('Y')?> BillKendra</span><span>Business management workspace · Free</span></footer>
+  <footer class="footer"><span>© <?=date('Y')?> BillKendra</span><span>Business management workspace · <?=bk_e($currentPlanName)?> plan</span></footer>
 </main>
 <script src="/includes/analytics.js" defer></script>
   <script src="/assets/js/mobile-nav.js?v=1" defer></script>
