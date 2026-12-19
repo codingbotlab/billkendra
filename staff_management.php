@@ -29,7 +29,39 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   $period=(string)($_POST['pay_period']??date('Y-m'));$dt=(string)($_POST['payment_date']??date('Y-m-d'));$basic=(float)($_POST['basic_salary']??0);$allow=(float)($_POST['allowances']??0);$ded=(float)($_POST['deductions']??0);$adj=(float)($_POST['advance_adjustment']??0);$net=$basic+$allow-$ded-$adj;$mode=(string)($_POST['payment_mode']??'Cash');$notes=trim((string)($_POST['notes']??''));
   if(!preg_match('/^\d{4}-\d{2}$/',$period)||min($basic,$allow,$ded,$adj)<0||$net<0)$error='Check salary period and amounts.';else{$q=$db->prepare('INSERT INTO bk_staff_payments(user_id,business_id,branch_id,staff_id,pay_period,payment_date,basic_salary,allowances,deductions,advance_adjustment,net_paid,payment_mode,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE payment_date=VALUES(payment_date),basic_salary=VALUES(basic_salary),allowances=VALUES(allowances),deductions=VALUES(deductions),advance_adjustment=VALUES(advance_adjustment),net_paid=VALUES(net_paid),payment_mode=VALUES(payment_mode),notes=VALUES(notes)');$q->bind_param('iiiissdddddss',$uid,$businessId,$branchId,$staffId,$period,$dt,$basic,$allow,$ded,$adj,$net,$mode,$notes);$notice=$q->execute()?'Salary payment saved.':'Could not save salary payment for this period.';$q->close();}
  }elseif($tab==='access'){
-  $email=strtolower(trim((string)($_POST['login_email']??'')));$role=(string)($_POST['access_role']??'Cashier');$perms=array_values(array_intersect((array)($_POST['permissions']??[]),['pos','customers','products','purchases','reports','expenses']));if($email!==''&&!filter_var($email,FILTER_VALIDATE_EMAIL))$error='Enter a valid login email.';else{$p=implode(',',$perms);$q=$db->prepare('INSERT INTO bk_staff_access(user_id,business_id,branch_id,staff_id,login_email,access_role,permissions) VALUES(?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE login_email=VALUES(login_email),access_role=VALUES(access_role),permissions=VALUES(permissions)');$q->bind_param('iiiisss',$uid,$businessId,$branchId,$staffId,$email,$role,$p);$notice=$q->execute()?'Access profile saved. Staff sign-in is not activated yet.':'Could not save access profile.';$q->close();}
+  $email=strtolower(trim((string)($_POST['login_email']??'')));
+  $role=(string)($_POST['access_role']??'Cashier');
+  $roleOptions=['Admin','Manager','Accountant','Cashier','Storekeeper','Custom'];
+  if(!in_array($role,$roleOptions,true))$role='Custom';
+  $loginEnabled=isset($_POST['login_enabled'])?1:0;
+  $plainPassword=(string)($_POST['login_password']??'');
+  $moduleKeys=['dashboard','company','staff','purchase','products','sale','customers','expenses','reports','settings'];
+  $actionKeys=['view','add','edit','delete','menu'];
+  $permissionData=[];
+  foreach($moduleKeys as $module){
+   $selected=array_values(array_intersect((array)($_POST['permissions'][$module]??[]),$actionKeys));
+   $permissionData[$module]=[];
+   foreach($actionKeys as $permission)$permissionData[$module][$permission]=in_array($permission,$selected,true);
+  }
+  if($role==='Admin'){foreach($moduleKeys as $module)foreach($actionKeys as $permission)$permissionData[$module][$permission]=true;}
+  $permissionJson=json_encode($permissionData,JSON_UNESCAPED_SLASHES);
+  $existingHash=null;$q=$db->prepare('SELECT password_hash FROM bk_staff_access WHERE staff_id=? AND user_id=? AND business_id=? AND branch_id=?');$q->bind_param('iiii',$staffId,$uid,$businessId,$branchId);$q->execute();$oldAccess=$q->get_result()->fetch_assoc();$q->close();if($oldAccess)$existingHash=$oldAccess['password_hash'];
+  if($email!==''&&!filter_var($email,FILTER_VALIDATE_EMAIL))$error='Enter a valid staff login email.';
+  elseif($loginEnabled&&$email==='')$error='Login email is required when Staff Login is enabled.';
+  elseif($loginEnabled&&$plainPassword===''&&!$existingHash)$error='Set an initial password for this Staff login.';
+  elseif($plainPassword!==''&&strlen($plainPassword)<8)$error='Staff password must be at least 8 characters.';
+  else{
+   if($email!==''){$check=$db->prepare('SELECT id FROM bk_users WHERE email=? LIMIT 1');$check->bind_param('s',$email);$check->execute();$ownerDuplicate=(bool)$check->get_result()->fetch_assoc();$check->close();$check=$db->prepare('SELECT staff_id FROM bk_staff_access WHERE login_email=? AND staff_id<>? LIMIT 1');$check->bind_param('si',$email,$staffId);$check->execute();$staffDuplicate=(bool)$check->get_result()->fetch_assoc();$check->close();if($ownerDuplicate||$staffDuplicate)$error='This email is already used by another account.';}
+   if(!$error){
+    $passwordHash=$plainPassword!==''?password_hash($plainPassword,PASSWORD_DEFAULT):$existingHash;
+    $emailValue=$email!==''?$email:null;
+    $q=$db->prepare('INSERT INTO bk_staff_access(user_id,business_id,branch_id,staff_id,login_email,access_role,permissions,login_enabled,password_hash) VALUES(?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE login_email=VALUES(login_email),access_role=VALUES(access_role),permissions=VALUES(permissions),login_enabled=VALUES(login_enabled),password_hash=IF(VALUES(password_hash) IS NULL,password_hash,VALUES(password_hash))');
+    $q->bind_param('iiiisssis',$uid,$businessId,$branchId,$staffId,$emailValue,$role,$permissionJson,$loginEnabled,$passwordHash);
+    $notice=$q->execute()?'Staff role, permissions and login settings saved.':'Could not save staff access settings. Please check the login email.';
+    if(!$q->execute())$error='Could not save staff access settings. Please check the login email.';
+    $q->close();
+   }
+  }
  }
 }
 $records=[];$sql='';$types='iii';$params=[$uid,$businessId,$branchId];
@@ -37,9 +69,22 @@ if($tab==='attendance')$sql='SELECT a.*,s.staff_name FROM bk_staff_attendance a 
 elseif($tab==='leave')$sql='SELECT l.*,s.staff_name FROM bk_staff_leaves l JOIN bk_staff s ON s.id=l.staff_id WHERE l.user_id=? AND l.business_id=? AND l.branch_id=? ORDER BY l.from_date DESC,id DESC LIMIT 100';
 elseif($tab==='advance')$sql='SELECT a.*,s.staff_name FROM bk_staff_advances a JOIN bk_staff s ON s.id=a.staff_id WHERE a.user_id=? AND a.business_id=? AND a.branch_id=? ORDER BY entry_date DESC,id DESC LIMIT 100';
 elseif($tab==='salary')$sql='SELECT p.*,s.staff_name FROM bk_staff_payments p JOIN bk_staff s ON s.id=p.staff_id WHERE p.user_id=? AND p.business_id=? AND p.branch_id=? ORDER BY pay_period DESC,id DESC LIMIT 100';
-else $sql='SELECT a.*,s.staff_name FROM bk_staff_access a JOIN bk_staff s ON s.id=a.staff_id WHERE a.user_id=? AND a.business_id=? AND a.branch_id=? ORDER BY s.staff_name';
+else $sql='SELECT a.id,a.staff_id,a.login_email,a.access_role,a.permissions,a.login_enabled,s.staff_name FROM bk_staff_access a JOIN bk_staff s ON s.id=a.staff_id WHERE a.user_id=? AND a.business_id=? AND a.branch_id=? ORDER BY s.staff_name';
 if($sql){$q=$db->prepare($sql);$q->bind_param($types,...$params);$q->execute();$rs=$q->get_result();while($x=$rs->fetch_assoc())$records[]=$x;$q->close();}
-$access=[];if($staffId){$q=$db->prepare('SELECT * FROM bk_staff_access WHERE staff_id=? AND user_id=? AND business_id=? AND branch_id=?');$q->bind_param('iiii',$staffId,$uid,$businessId,$branchId);$q->execute();$access=$q->get_result()->fetch_assoc()?:[];$q->close();}
+$access=[];if($staffId){$q=$db->prepare('SELECT id,staff_id,login_email,access_role,permissions,login_enabled,password_hash FROM bk_staff_access WHERE staff_id=? AND user_id=? AND business_id=? AND branch_id=?');$q->bind_param('iiii',$staffId,$uid,$businessId,$branchId);$q->execute();$access=$q->get_result()->fetch_assoc()?:[];$q->close();}
+$moduleLabels=['dashboard'=>'Dashboard','company'=>'Company & Suppliers','staff'=>'Staff & Payroll','purchase'=>'Purchase','products'=>'Products','sale'=>'Sale POS & Invoices','customers'=>'Customers','expenses'=>'Expenses','reports'=>'Reports','settings'=>'Settings'];
+$actionLabels=['view'=>'View','add'=>'Add','edit'=>'Edit','delete'=>'Delete','menu'=>'Menu Show/Hide'];
+$defaultPermissions=[
+ 'Admin'=>array_fill_keys(array_keys($moduleLabels),array_fill_keys(array_keys($actionLabels),true)),
+ 'Manager'=>['dashboard'=>['view'=>true,'menu'=>true],'company'=>['view'=>true,'add'=>true,'edit'=>true,'menu'=>true],'staff'=>['view'=>true,'add'=>true,'edit'=>true,'menu'=>true],'purchase'=>['view'=>true,'add'=>true,'edit'=>true,'menu'=>true],'products'=>['view'=>true,'add'=>true,'edit'=>true,'menu'=>true],'sale'=>['view'=>true,'add'=>true,'edit'=>true,'menu'=>true],'customers'=>['view'=>true,'add'=>true,'edit'=>true,'menu'=>true],'expenses'=>['view'=>true,'add'=>true,'edit'=>true,'menu'=>true],'reports'=>['view'=>true,'menu'=>true]],
+ 'Accountant'=>['dashboard'=>['view'=>true,'menu'=>true],'purchase'=>['view'=>true,'menu'=>true],'products'=>['view'=>true,'menu'=>true],'sale'=>['view'=>true,'menu'=>true],'customers'=>['view'=>true,'menu'=>true],'expenses'=>['view'=>true,'add'=>true,'edit'=>true,'menu'=>true],'reports'=>['view'=>true,'menu'=>true]],
+ 'Cashier'=>['dashboard'=>['view'=>true,'menu'=>true],'sale'=>['view'=>true,'add'=>true,'menu'=>true],'customers'=>['view'=>true,'add'=>true,'menu'=>true]],
+ 'Storekeeper'=>['dashboard'=>['view'=>true,'menu'=>true],'purchase'=>['view'=>true,'add'=>true,'menu'=>true],'products'=>['view'=>true,'add'=>true,'edit'=>true,'menu'=>true]]
+];
+$permissionState=json_decode((string)($access['permissions']??''),true);if(!is_array($permissionState)){
+ $permissionState=[];$legacy=explode(',',(string)($access['permissions']??''));$legacyMap=['pos'=>'sale','purchases'=>'purchase','products'=>'products','customers'=>'customers','expenses'=>'expenses','reports'=>'reports'];foreach($legacy as $key)if(isset($legacyMap[$key]))$permissionState[$legacyMap[$key]]=['view'=>true,'add'=>true,'menu'=>true];
+}
+$selectedRole=(string)($access['access_role']??'Cashier');if(!$permissionState&&isset($defaultPermissions[$selectedRole]))$permissionState=$defaultPermissions[$selectedRole];
 ?><!doctype html><html lang="en"><head><?php require_once __DIR__.'/includes/theme-runtime.php'; ?><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Staff Management | BillKendra</title><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"><style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f3;color:#243129;font:13px system-ui,Arial}.top{background:#172b25;color:#fff;padding:16px 22px;display:flex;justify-content:space-between}.top a{color:white;text-decoration:none}.wrap{padding:22px}.panel{background:white;border:1px solid #e1e8e2;border-radius:8px;padding:17px;margin-bottom:14px}.filters,.formgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.field label{display:block;font-size:11px;font-weight:700;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;padding:10px;border:1px solid #dce4dd;border-radius:5px;background:white}.btn{border:0;border-radius:5px;padding:10px 14px;background:#176b4b;color:white;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}.tabs{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0}.tabs a{padding:10px 14px;background:#eaf0eb;color:#526057;text-decoration:none;border-radius:5px}.tabs a.active{background:#176b4b;color:#fff}.notice{padding:10px;background:#edf7ed;color:#286443;margin-bottom:12px}.error{padding:10px;background:#fff1ef;color:#a33e35;margin-bottom:12px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:760px}th,td{padding:10px;border-bottom:1px solid #edf1ed;text-align:left;font-size:11px}th{background:#f8faf8;color:#78847d}.hint{font-size:11px;color:#77847b;margin-top:8px}@media(max-width:750px){.wrap{padding:12px}.filters,.formgrid{grid-template-columns:1fr 1fr}}@media(max-width:480px){.filters,.formgrid{grid-template-columns:1fr}}
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
