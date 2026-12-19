@@ -8,6 +8,7 @@ define('BK_DB_PASS', 'YOUR_DATABASE_PASSWORD');
 define('BK_APP_URL', 'https://billkendra.com');
 
 // BillKendra Super Admin account allowlist. Keep config.php private in Hostinger.
+// After this account exists, set bk_users.role='admin' for this email in phpMyAdmin, then log out and back in.
 define('BK_SUPER_ADMIN_EMAIL', 'admin@billkendra.com');
 
 // Add Razorpay credentials only after the eligible merchant account is approved.
