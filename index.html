@@ -112,6 +112,10 @@ footer{padding:27px 0;border-top:1px solid var(--line);background:#fff}.foot{dis
 }
 
 /* Refined public-site header */
+/* Header CTA removed by request; keep only app-install control in actions area */
+.site-header .header-cta{display:none!important}
+.site-header .navcta:empty{display:none}
+
 .site-header{height:auto;min-height:76px;padding:0;background:rgba(255,255,255,.94);border-bottom:1px solid #e7ede6;box-shadow:0 5px 20px rgba(16,43,37,.035);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 .site-header>.site-nav{min-height:76px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"brand links actions";align-items:center;gap:25px}
 .site-header .brand{grid-area:brand;gap:11px;min-width:0}
@@ -185,7 +189,7 @@ footer{padding:27px 0;border-top:1px solid var(--line);background:#fff}.foot{dis
       <a class="mobile-login" href="/login.php">Log in</a>
     </nav>
     <div class="header-actions">
-      <div class="navcta"><a class="btn header-cta" href="/register.php">Start free <span aria-hidden="true">→</span></a></div>
+      <div class="navcta" aria-label="App installation"></div>
       <button class="mobile-menu" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="Open navigation menu"><span class="menu-lines" aria-hidden="true">☰</span><span class="menu-label">Menu</span></button>
     </div>
   </div>
