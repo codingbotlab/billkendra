@@ -179,7 +179,7 @@ function bk_subscription_limit_status(mysqli $db, int $userId, string $metric): 
     }elseif($metric==='staff'){
         $st=$db->prepare("SELECT COUNT(*) FROM bk_staff WHERE user_id=? AND status='Active'");
     }elseif($metric==='products'){
-        $st=$db->prepare("SELECT COUNT(DISTINCT CONCAT(LOWER(TRIM(i.product_name)),'|',COALESCE(i.sku,''),'|',COALESCE(i.barcode,''),'|',COALESCE(i.color,''),'|',COALESCE(i.size,''))) FROM bk_purchase_items i JOIN bk_purchases p ON p.id=i.purchase_id WHERE p.user_id=?");
+        $st=$db->prepare("SELECT COUNT(*) FROM bk_product_profiles WHERE user_id=?");
     }else{
         $st=$db->prepare("SELECT COUNT(*) FROM bk_sales WHERE user_id=? AND invoice_date>=DATE_FORMAT(CURDATE(),'%Y-%m-01')");
     }
