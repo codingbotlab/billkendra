@@ -23,7 +23,7 @@ $branches=[];$q=$db->prepare('SELECT id,branch_name FROM bk_branches WHERE user_
 $branchId=(int)($_REQUEST['branch_id']??$_SESSION['bk_branch_id']??($branches[0]['id']??0));$branchMap=[];foreach($branches as $b)$branchMap[(int)$b['id']]=$b['branch_name'];if(!isset($branchMap[$branchId]))$branchId=(int)($branches[0]['id']??0);
 $_SESSION['bk_business_id']=$businessId;$_SESSION['bk_branch_id']=$branchId;
 
-$types=['sales'=>'Sales Register','purchase'=>'Purchase Register','returns'=>'Sales & Purchase Returns','expenses'=>'Expense Register','gst'=>'GST Summary','parties'=>'Party Ledger Summary','daybook'=>'Transaction Day Book'];
+$types=['sales'=>'Sales Register','purchase'=>'Purchase Register','returns'=>'Sales & Purchase Returns','expenses'=>'Expense Register','gst'=>'GST Summary','parties'=>'Party Ledger Summary','customer-ledger'=>'Customer Ledger Summary','supplier-ledger'=>'Supplier Ledger Summary','daybook'=>'Transaction Day Book'];
 $type=(string)($_GET['type']??'sales');if(!isset($types[$type]))$type='sales';
 $from=(string)($_GET['from']??date('Y-m-01'));$to=(string)($_GET['to']??date('Y-m-d'));
 if(!preg_match('/^\\d{4}-\\d{2}-\\d{2}$/',$from))$from=date('Y-m-01');
@@ -59,17 +59,19 @@ if($branchId){
   SELECT 'Purchase',COUNT(*),COALESCE(SUM(subtotal),0),COALESCE(SUM(tax_total),0),COALESCE(SUM(grand_total),0) FROM bk_purchases WHERE user_id=? AND business_id=? AND branch_id=? AND invoice_date BETWEEN ? AND ?";
   $q=$db->prepare($sql);$q->bind_param('iiissiiiss',$uid,$businessId,$branchId,$from,$to,$uid,$businessId,$branchId,$from,$to);$q->execute();$rs=$q->get_result();while($x=$rs->fetch_assoc())$rows[]=$x;$q->close();
   $columns=['source'=>'Type','documents'=>'Documents','taxable'=>'Taxable Value','gst'=>'GST Amount','total'=>'Invoice Total'];foreach($rows as $x){$total+=(float)$x['gst'];$secondaryTotal+=(float)$x['taxable'];}
- }elseif($type==='parties'){
+ }elseif(in_array($type,['parties','customer-ledger','supplier-ledger'],true)){
   $sql="SELECT 'Customer' party_type,x.party_name,COUNT(*) documents,SUM(x.billed) billed,SUM(x.returned) returned,SUM(x.billed)-SUM(x.returned) net FROM (
-    SELECT s.id,COALESCE(NULLIF(s.customer_name,''),'Cash Customer') party_name,s.grand_total billed,COALESCE((SELECT SUM(sr.grand_total) FROM bk_sale_returns sr WHERE sr.sale_id=s.id),0) returned
+    SELECT s.id,COALESCE(NULLIF(s.customer_name,''),'Cash Customer') party_name,s.grand_total billed,COALESCE((SELECT SUM(sr.grand_total) FROM bk_sale_returns sr WHERE sr.sale_id=s.id AND sr.return_date BETWEEN ? AND ?),0) returned
     FROM bk_sales s WHERE s.user_id=? AND s.business_id=? AND s.branch_id=? AND s.invoice_date BETWEEN ? AND ?
   ) x GROUP BY x.party_name
   UNION ALL
   SELECT 'Supplier',y.party_name,COUNT(*),SUM(y.billed),SUM(y.returned),SUM(y.billed)-SUM(y.returned) FROM (
-    SELECT p.id,sp.supplier_name party_name,p.grand_total billed,COALESCE((SELECT SUM(pr.grand_total) FROM bk_purchase_returns pr WHERE pr.purchase_id=p.id),0) returned
+    SELECT p.id,sp.supplier_name party_name,p.grand_total billed,COALESCE((SELECT SUM(pr.grand_total) FROM bk_purchase_returns pr WHERE pr.purchase_id=p.id AND pr.return_date BETWEEN ? AND ?),0) returned
     FROM bk_purchases p JOIN bk_suppliers sp ON sp.id=p.supplier_id WHERE p.user_id=? AND p.business_id=? AND p.branch_id=? AND p.invoice_date BETWEEN ? AND ?
   ) y GROUP BY y.party_name ORDER BY party_type,party_name";
-  $q=$db->prepare($sql);$q->bind_param('iiissiiiss',$uid,$businessId,$branchId,$from,$to,$uid,$businessId,$branchId,$from,$to);$q->execute();$rs=$q->get_result();while($x=$rs->fetch_assoc())$rows[]=$x;$q->close();
+  $q=$db->prepare($sql);$q->bind_param('ssiiissssiiiss',$from,$to,$uid,$businessId,$branchId,$from,$to,$from,$to,$uid,$businessId,$branchId,$from,$to);$q->execute();$rs=$q->get_result();while($x=$rs->fetch_assoc())$rows[]=$x;$q->close();
+  if($type==='customer-ledger')$rows=array_values(array_filter($rows,static fn($x)=>$x['party_type']==='Customer'));
+  elseif($type==='supplier-ledger')$rows=array_values(array_filter($rows,static fn($x)=>$x['party_type']==='Supplier'));
   $columns=['party_type'=>'Party Type','party_name'=>'Party Name','documents'=>'Bills','billed'=>'Billed','returned'=>'Returns','net'=>'Net'];foreach($rows as $x)$total+=(float)$x['net'];
  }elseif($type==='daybook'){
   $sql="SELECT * FROM (
