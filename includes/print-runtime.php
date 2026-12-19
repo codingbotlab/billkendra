@@ -74,7 +74,7 @@ if ($bkPrintSettings['paper_size']==='Custom') {
     $bkPrintWidth=$customW.'mm';
 }
 $bkPrintMaxWidth = $bkPrintSettings['paper_size']==='Custom'
-    ? max(40,(int)$bkPrintSettings['custom_width_mm']-(2*(int)$bkPrintSettings['margin_mm'])).'mm'
+    ? max(40,(int)str_replace('mm','',$bkPrintWidth)-(2*(int)$bkPrintSettings['margin_mm'])).'mm'
     : $bkPrintWidth;
 $bkPrintCss = '@page{size:'.$bkPrintPageSize.';margin:'.$bkPrintSettings['margin_mm'].'mm}'
     .'@media print{html,body{margin:0!important;padding:0!important;background:#fff!important;font-size:'.$bkPrintSettings['font_size'].'px!important}'
