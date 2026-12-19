@@ -85,6 +85,42 @@ $sections = [
   'Adjust primary/accent colours, page and panel backgrounds, text/sidebar colours, font and density options.',
   'Review the preview and save to apply the theme across supported account pages.'
  ]],
+ ['id'=>'customer-supplier-workflow','title'=>'Customer and Supplier Workflows','intro'=>'Keep party details consistent so bills and purchases are easy to trace.','steps'=>[
+  'Create supplier records in Masters → Supplier Master before entering regular purchases. Keep the supplier name and contact number consistent to avoid duplicate records.',
+  'When recording a purchase, select the correct supplier. Use the supplier invoice date and invoice number printed on the supplier document.',
+  'Create customer records in Masters → Customer Master, or enter a customer name and mobile number in POS. The saved bill is reflected in customer history.',
+  'Before creating a return, locate the original invoice. Returns should be linked to the original transaction so the returned quantity can be checked.',
+  'Use Customer Ledger Summary and Supplier Ledger Summary to review the selected period. Open the source invoice when you need to verify an individual transaction.'
+ ]],
+ ['id'=>'barcode-search','title'=>'Barcode Scanner and Product Search','intro'=>'Find the correct product variant quickly at the POS counter.','steps'=>[
+  'Open Sales → Sale POS and use the single Product Search field. You do not need to switch between separate category and product panels.',
+  'Search using product name, SKU, barcode, HSN, brand, colour or size. Enter a partial value to narrow the matching products.',
+  'For a USB or Bluetooth scanner that types scanned codes like a keyboard, click the Product Search field first and scan the barcode. Confirm the matching product and variant before adding it to the bill.',
+  'If a scan does not find a product, check that the barcode was saved correctly in the purchase/product record and that the scanner is typing into the search field.',
+  'For clothing, confirm both colour and size on the selected result. Similar product names can have multiple variants.'
+ ]],
+ ['id'=>'bulk-import','title'=>'Bulk Product Entry through Purchase Import','intro'=>'Use the purchase import workflow when many product rows need to be entered together.','steps'=>[
+  'Open Purchase → Purchase Invoice and start a new purchase. Enter the supplier, invoice date and invoice number before importing product rows.',
+  'Prepare the spreadsheet with one product variant per row. Keep product name, quantity and purchase rate accurate; include SKU and barcode when available.',
+  'Use the supported columns for SKU, barcode, HSN, category, brand, colour, size, unit, quantity, purchase rate, sale rate, MRP and GST. Clothing-specific details such as fabric, pattern or design can be included where the form provides those fields.',
+  'Check the imported rows before saving. Correct blank names, duplicate barcodes, wrong sizes/colours and quantities before posting the invoice.',
+  'Review the saved purchase and Product Master afterwards. Confirm that the expected variants and quantities appear under the same Business and Branch.'
+ ]],
+ ['id'=>'multi-branch','title'=>'Business and Branch-wise Working','intro'=>'Choose the correct business location before saving records.','steps'=>[
+  'Use Business Master for separate legal/business records and Branch Master for locations belonging to a business.',
+  'A branch is part of its selected business. Add branches under the correct business instead of creating duplicate businesses for every store.',
+  'Before entering a purchase, sale, expense or return, verify the Business and Branch shown on the page.',
+  'Review stock and reports branch by branch when checking a particular store. A transaction saved under another branch may not appear in the current branch filter.',
+  'Staff accounts can be restricted to assigned business and branch access. Ask the account Admin to correct the assignment if a staff member sees the wrong workspace.'
+ ]],
+ ['id'=>'daily-workflow','title'=>'Suggested Daily Shop Workflow','intro'=>'A simple routine helps keep stock and transaction records accurate.','steps'=>[
+  'At opening, confirm the active Business and Branch and check Low Stock for items that may need replenishment.',
+  'When goods arrive, record the supplier purchase invoice first. Verify product variants and quantities before saving.',
+  'During the day, create each customer bill from POS and choose the payment mode actually received: Cash, Card or UPI.',
+  'Record returns against their original invoices. Enter operating expenses in Expense Register with the correct category and payment mode.',
+  'At closing, review Sale Invoice Register, Purchase Register, Expense Register and Transaction Day Book for missing or incorrect entries.',
+  'Use Stock Summary and the relevant ledger/report filters to investigate differences. Correct the original transaction where possible rather than entering an unrelated adjustment.'
+ ]],
  ['id'=>'troubleshooting','title'=>'Common Questions and Troubleshooting','intro'=>'Quick checks for common issues.','steps'=>[
   'A menu item is missing: ask the account Admin to check your role permissions, especially View and Menu Show/Hide.',
   'A page says Access denied: the signed-in Staff role does not have the required View/Add/Edit/Delete permission. Contact the account Admin.',
