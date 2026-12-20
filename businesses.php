@@ -3,9 +3,28 @@ declare(strict_types=1);
 require_once __DIR__ . '/includes/bootstrap.php';
 $user=bk_require_login(); $uid=(int)$user['id']; $db=bk_db();
 require_once __DIR__ . '/includes/subscriptions.php'; bk_subscription_schema($db);
-$error=''; $notice=''; $editId=(int)($_GET['edit']??0); $editing=null;
+$error=''; $notice=isset($_GET['saved'])?'Business details saved successfully.':(isset($_GET['deleted'])?'Business deleted successfully.':''); $editId=(int)($_GET['edit']??0); $editing=null;
 if($_SERVER['REQUEST_METHOD']==='POST'){
  if(!bk_verify_csrf()){http_response_code(419);exit('Session expired. Refresh and try again.');}
+ $action=(string)($_POST['action']??'save');
+ if($action==='delete'){
+  $deleteId=(int)($_POST['id']??0);
+  if($deleteId<1){$error='Invalid business selected.';}
+  else{
+   $s=$db->prepare('SELECT id FROM bk_businesses WHERE id=? AND user_id=? LIMIT 1');$s->bind_param('ii',$deleteId,$uid);$s->execute();$exists=$s->get_result()->fetch_assoc();$s->close();
+   if(!$exists){$error='Business not found.';}
+   else{
+    $blocked=false;
+    $q=$db->prepare("SELECT TABLE_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND COLUMN_NAME='business_id' AND TABLE_NAME NOT IN ('bk_businesses','bk_branches')");
+    $q->execute();$tables=$q->get_result();while($t=$tables->fetch_assoc()){$table=(string)$t['TABLE_NAME'];$check=$db->prepare("SELECT 1 FROM `".$db->real_escape_string($table)."` WHERE business_id=? AND user_id=? LIMIT 1");if($check){$check->bind_param('ii',$deleteId,$uid);$check->execute();if($check->get_result()->fetch_row())$blocked=true;$check->close();}if($blocked)break;}$q->close();
+    if($blocked){$error='This business has linked records. Delete or move its invoices, products, parties and other records first; business was not deleted.';}
+    else{
+     $db->begin_transaction();
+     try{$s=$db->prepare('DELETE FROM bk_branches WHERE business_id=? AND user_id=?');$s->bind_param('ii',$deleteId,$uid);$s->execute();$s->close();$s=$db->prepare('DELETE FROM bk_businesses WHERE id=? AND user_id=?');$s->bind_param('ii',$deleteId,$uid);$s->execute();$s->close();$db->commit();header('Location: /businesses.php?deleted=1',true,303);exit;}catch(Throwable $e){$db->rollback();$error='Business could not be deleted. Please try again.';}
+    }
+   }
+  }
+ } else {
  $id=(int)($_POST['id']??0); $name=trim((string)($_POST['business_name']??'')); $type=trim((string)($_POST['business_type']??'')); $phone=trim((string)($_POST['phone']??'')); $email=trim((string)($_POST['email']??'')); $gstin=strtoupper(trim((string)($_POST['gstin']??''))); $address=trim((string)($_POST['address']??''));
  if($name==='') $error='Business name is required.';
  elseif($email!==''&&!filter_var($email,FILTER_VALIDATE_EMAIL)) $error='Enter a valid email address.';
@@ -14,7 +33,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  else{
   if($id>0){$s=$db->prepare('UPDATE bk_businesses SET business_name=?,business_type=?,phone=?,email=?,gstin=?,address=? WHERE id=? AND user_id=?');$s->bind_param('ssssssii',$name,$type,$phone,$email,$gstin,$address,$id,$uid);$s->execute();$s->close();$notice='Business updated.';}
   else{$s=$db->prepare('INSERT INTO bk_businesses (user_id,business_name,business_type,phone,email,gstin,address) VALUES (?,?,?,?,?,?,?)');$s->bind_param('issssss',$uid,$name,$type,$phone,$email,$gstin,$address);if($s->execute()){$newId=(int)$db->insert_id;$s->close();$bn=$name.' - Main Branch';$br=$db->prepare('INSERT INTO bk_branches (user_id,business_id,branch_name,phone,email,gstin,address) VALUES (?,?,?,?,?,?,?)');$br->bind_param('issssss',$uid,$newId,$bn,$phone,$email,$gstin,$address);$br->execute();$br->close();$notice='Business and its main branch created.';}else{$s->close();$error='Could not create business.';}}
-  $editId=0;
+  if($error===''){header('Location: /businesses.php?saved=1',true,303);exit;}
  }
 }
 if($editId){$s=$db->prepare('SELECT * FROM bk_businesses WHERE id=? AND user_id=?');$s->bind_param('ii',$editId,$uid);$s->execute();$editing=$s->get_result()->fetch_assoc();$s->close();if(!$editing)$editId=0;}
@@ -41,8 +60,8 @@ $show=isset($_GET['add'])||$editId>0||$error!=='';
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Business Master</h1><div class="muted">One account can manage multiple businesses. Each new business gets a main branch.</div></div><div><span class="muted"><?=count($items)?> businesses</span> &nbsp; <a class="btn primary" href="/businesses.php?add=1"><i class="bi bi-plus-lg"></i> Add Business</a></div></div>
 <?php if($notice):?><div class="alert"><?=bk_e($notice)?></div><?php endif;?><?php if($error):?><div class="alert err"><?=bk_e($error)?></div><?php endif;?>
-<section class="panel"><?php if(!$items):?><div class="empty">No businesses found. Add your first business.</div><?php else:?><div class="tablewrap"><table><thead><tr><th>Business Name</th><th>Business Type</th><th>Phone</th><th>Email</th><th>GSTIN</th><th>Address</th><th>Branches</th><th>Edit</th></tr></thead><tbody><?php foreach($items as $it):?><tr><td><strong><?=bk_e($it['business_name'])?></strong></td><td><?=bk_e($it['business_type']?:'—')?></td><td><?=bk_e($it['phone']?:'—')?></td><td><?=bk_e($it['email']?:'—')?></td><td><?=bk_e($it['gstin']?:'—')?></td><td class="address"><?=bk_e($it['address']?:'—')?></td><td><?= (int)$it['branch_count']?></td><td><a href="/businesses.php?edit=<?=(int)$it['id']?>"><i class="bi bi-pencil"></i> Edit</a></td></tr><?php endforeach;?></tbody></table></div><?php endif;?></section></main>
-<?php if($show):?><div class="form-screen"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px"><div><h2 style="margin:0 0 5px"><?= $editing?'Edit Business':'Add Business'?></h2><div class="muted">Business details</div></div><a class="btn secondary" href="/businesses.php">Close</a></div><section class="panel"><form method="post"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="id" value="<?=(int)($editing['id']??0)?>"><div class="form-grid">
+<section class="panel"><?php if(!$items):?><div class="empty">No businesses found. Add your first business.</div><?php else:?><div class="tablewrap"><table><thead><tr><th>Business Name</th><th>Business Type</th><th>Phone</th><th>Email</th><th>GSTIN</th><th>Address</th><th>Branches</th><th>Actions</th></tr></thead><tbody><?php foreach($items as $it):?><tr><td><strong><?=bk_e($it['business_name'])?></strong></td><td><?=bk_e($it['business_type']?:'—')?></td><td><?=bk_e($it['phone']?:'—')?></td><td><?=bk_e($it['email']?:'—')?></td><td><?=bk_e($it['gstin']?:'—')?></td><td class="address"><?=bk_e($it['address']?:'—')?></td><td><?= (int)$it['branch_count']?></td><td><a href="/businesses.php?edit=<?=(int)$it['id']?>"><i class="bi bi-pencil"></i> Edit</a> <form method="post" style="display:inline" onsubmit="return confirm('Delete this business and its branches? Linked records will prevent deletion.');"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?=(int)$it['id']?>"><button class="btn" style="background:#fff0ef;color:#a33e35;padding:6px 9px" type="submit"><i class="bi bi-trash"></i> Delete</button></form></td></tr><?php endforeach;?></tbody></table></div><?php endif;?></section></main>
+<?php if($show):?><div class="form-screen"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px"><div><h2 style="margin:0 0 5px"><?= $editing?'Edit Business':'Add Business'?></h2><div class="muted">Business details</div></div><a class="btn secondary" href="/businesses.php">Close</a></div><section class="panel"><form method="post"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="id" value="<?=(int)($editing['id']??0)?>"><input type="hidden" name="action" value="save"><div class="form-grid">
 <div class="field span2"><label>Business Name *</label><input name="business_name" required maxlength="180" value="<?=bk_e($editing['business_name']??$_POST['business_name']??'')?>"></div>
 <div class="field"><label>Business Type *</label><select name="business_type" required>
 <?php $businessTypes=['Retail / General Store','Clothing / Garments','Grocery / Food Store','Restaurant / Cafe','Electronics / Electrical','Hardware / Sanitary','Mobile / Computer','Medical / Pharmacy','Wholesale / Distribution','Manufacturing','Service / Repair','Other']; $currentType=$editing['business_type']??$_POST['business_type']??''; ?>
