@@ -26,7 +26,7 @@ $welcomeEligible=false;
 $welcomeCheck=$db->prepare("SELECT id FROM bk_subscription_orders WHERE user_id=? AND ((coupon_code='WELCOME50' AND status IN ('creating','created','paid')) OR (status='paid' AND ((gateway='razorpay' AND gateway_mode='live') OR gateway='coupon'))) LIMIT 1");
 if($welcomeCheck){$welcomeCheck->bind_param('i',$uid);$welcomeCheck->execute();$welcomeEligible=!$welcomeCheck->get_result()->fetch_assoc();$welcomeCheck->close();}
 $welcomeAutoApplied=false;
-if($welcomeEligible && $couponInput===''){$couponInput='WELCOME50';$welcomeAutoApplied=true;}
+if($welcomeEligible){$couponInput='WELCOME50';$welcomeAutoApplied=true;}
 if($couponInput==='WELCOME50' && !$welcomeEligible)$error='The ₹50 welcome offer is only available on your first successful purchase.';
 if($_SERVER['REQUEST_METHOD']==='POST' && $error==='') {
     if(!bk_verify_csrf()) $error='Session expired. Refresh the page and try again.';
