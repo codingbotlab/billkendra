@@ -190,7 +190,7 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
   const saved=window.bkPurchaseSavedColumns;const labels=window.bkPurchaseColumnLabels||[];const visible=(Array.isArray(saved)?saved:labels.map((_,i)=>i)).filter(i=>i<fields.length).sort((a,b)=>a-b);
   const norm=s=>String(s??'').toLowerCase().replace(/[.*()₹%]/g,' ').replace(/[^a-z0-9]+/g,' ').trim().replace(/\\s+/g,' ');
   const aliases={
-   product_name:['product name','product','item name','item','description of goods','particulars','name'],
+   product_name:['product name','product name type','product type','product','item name','item','description of goods','particulars','name'],
    sku:['sku','product sku','item code','product code','code'],barcode:['barcode','bar code','ean','upc'],
    hsn:['hsn','hsn code','hsn sac','hsn sac code'],category:['category','product category'],brand:['brand','manufacturer'],
    color:['color','colour'],size:['size','product size'],unit:['unit','uom','unit of measure'],
@@ -198,7 +198,7 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
    sale_rate:['sale rate','selling rate','selling price'],gst_percent:['gst','gst percent','gst percentage','gst rate','tax percent','tax rate'],
    mrp:['mrp','maximum retail price'],batch_no:['batch no','batch number','lot no','lot number'],
    mfg_date:['mfg date','manufacturing date'],expiry_date:['expiry date','exp date'],model_no:['model no','model number','model part no'],
-   serial_no:['serial no','serial number'],warranty_months:['warranty months','warranty'],description:['product description','details'],
+   serial_no:['serial no','serial number'],warranty_months:['warranty months','warranty'],description:['description','product description','item description','details'],
    image_url:['image url','photo url'],tags:['tags','keywords'],minimum_stock:['minimum stock','min stock'],
    reorder_level:['reorder level','reorder qty'],opening_stock:['opening stock'],rack_location:['rack shelf','rack location','shelf'],
    fabric:['fabric','material'],pattern:['pattern','print'],fit_type:['fit','fit type'],gender:['gender'],season:['season'],
@@ -207,7 +207,7 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
   };
   const headerAliases={};Object.keys(aliases).forEach(key=>aliases[key].forEach(a=>headerAliases[norm(a)]=key));
   let headerIndex=-1,headerMap={};
-  for(let ri=0;ri<Math.min(rows.length,40);ri++){
+  for(let ri=0;ri<Math.min(rows.length,100);ri++){
    const candidate={};rows[ri].forEach((cell,ci)=>{const key=headerAliases[norm(cell)];if(key)candidate[key]=ci;});
    if(candidate.product_name!==undefined||candidate.sku!==undefined){
     if(candidate.barcode!==undefined||candidate.hsn!==undefined||candidate.category!==undefined){headerIndex=ri;headerMap=candidate;break;}
