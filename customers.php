@@ -41,7 +41,7 @@ $rows=[];
 $q=$db->prepare('SELECT * FROM bk_customers WHERE user_id=? AND business_id=? AND branch_id=? ORDER BY customer_name');
 if(!$q)throw new RuntimeException('Customer query failed: '.$db->error);
 $q->bind_param('iii',$uid,$businessId,$branchId);$q->execute();$r=$q->get_result();while($x=$r->fetch_assoc()){$x['source']='Master';$rows[]=$x;}$q->close();
-$q=$db->prepare("SELECT customer_name,customer_phone FROM bk_sales WHERE user_id=? AND business_id=? AND branch_id=? AND TRIM(COALESCE(customer_name,''))<>'' GROUP BY TRIM(customer_name),TRIM(COALESCE(customer_phone,'')) ORDER BY customer_name");
+$q=$db->prepare("SELECT customer_name,customer_phone FROM bk_sales WHERE user_id=? AND business_id=? AND branch_id=? AND TRIM(COALESCE(customer_name,''))<>'' GROUP BY customer_name,customer_phone ORDER BY customer_name");
 if(!$q)throw new RuntimeException('POS customer query failed: '.$db->error);
 $q->bind_param('iii',$uid,$businessId,$branchId);$q->execute();$r=$q->get_result();
 while($x=$r->fetch_assoc()){
