@@ -90,7 +90,7 @@ async function runScan(){
    const row=document.querySelector('.return-item-row[data-item-id="'+CSS.escape(String(it.item_id))+'"]');
    const field=row?.querySelector('.return-qty');
    if(!row||!field){results.textContent='Product not found in this purchase invoice.';return;}
-   row.style.display='';
+   row.style.display='';row.classList.remove('bk-card-hidden');
    const next=(Number(field.value)||0)+1;
    if(next<=Number(field.max)){field.value=String(next);field.dispatchEvent(new Event('input',{bubbles:true}));}
    else{results.textContent='Is product ki remaining return quantity khatam ho chuki hai.';return;}
