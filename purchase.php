@@ -177,7 +177,7 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
  function calc(){let sub=0,tax=0,qtyTotal=0;body.querySelectorAll('tr').forEach(tr=>{const q=Number(tr.querySelector('[name$="[qty]"]').value)||0,r=Number(tr.querySelector('[name$="[purchase_rate]"]').value)||0,g=Number(tr.querySelector('[name$="[gst_percent]"]').value)||0,sale=Number(tr.querySelector('[name$="[sale_rate]"]').value)||0;qtyTotal+=q;const b=q*r,t=b*g/100;sub+=b;tax+=t;tr.querySelector('.gstAmount').textContent=t.toFixed(2);tr.querySelector('.amount').textContent=(b+t).toFixed(2);tr.querySelector('.profit').textContent=((sale-r)*q).toFixed(2);});document.getElementById('qtyTotal').textContent=qtyTotal.toLocaleString('en-IN',{maximumFractionDigits:2});document.getElementById('subTotal').textContent=sub.toFixed(2);document.getElementById('taxTotal').textContent=tax.toFixed(2);document.getElementById('grandTotal').textContent=(sub+tax).toFixed(2);}
  document.getElementById('addRow').addEventListener('click',()=>addRow());
  const bulkBox=document.getElementById('bulkBox'),bulkData=document.getElementById('bulkData');
- document.getElementById('bulkToggle').addEventListener('click',()=>{bulkBox.style.display=bulkBox.style.display==='none'?'block':'none';});
+ document.getElementById('bulkToggle').addEventListener('click',()=>{bulkBox.style.display='block';const picker=document.getElementById('csvFile');if(picker)picker.click();});
  document.getElementById('cancelBulk').addEventListener('click',()=>{bulkBox.style.display='none';bulkData.value='';});
  function parseDelimited(source){
   const first=(source.split(/\r?\n/,1)[0]||'');const delimiter=first.includes('\t')?'\t':(first.includes(';')&&!first.includes(',')?';':',');
