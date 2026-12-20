@@ -36,16 +36,18 @@ if($_SERVER['REQUEST_METHOD']==='POST') {
         if($error==='' && $amount>0 && $amount<100) $error='The payable amount must be at least ₹1.00. Please review the plan price or coupon.';
         if($error==='' && $amount===0) {
             $receipt='BK'.date('ymd').strtoupper(bin2hex(random_bytes(4)));
-            $ins=$db->prepare("INSERT INTO bk_subscription_orders (user_id,plan_id,plan_code,plan_name,billing_period,duration_months,original_amount_paise,discount_amount_paise,amount_paise,coupon_code,status,gateway,receipt,paid_at) VALUES (?,?,?,?,?,?,?,?,?,?,'paid','coupon',?,NOW())");
+            $ins=$db->prepare("INSERT INTO bk_subscription_orders (user_id,plan_id,plan_code,plan_name,billing_period,duration_months,original_amount_paise,discount_amount_paise,amount_paise,coupon_code,status,gateway,gateway_mode,receipt,paid_at) VALUES (?,?,?,?,?,?,?,?,?,?,'paid','coupon','coupon',?,NOW())");
             $pid=(int)$plan['id'];$pcode=(string)$plan['code'];$pname=(string)$plan['name'];
-            $ins->bind_param('iisssiiiiss',$uid,$pid,$pcode,$pname,$period,$months,$base,$discount,$amount,$couponCode,$receipt);
+            $gatewayKey=bk_razorpay_key_id();
+            $gatewayMode=str_starts_with($gatewayKey,'rzp_live_')?'live':(str_starts_with($gatewayKey,'rzp_test_')?'test':'unknown');
+            $ins->bind_param('iisssiiiissss',$uid,$pid,$pcode,$pname,$period,$months,$base,$discount,$amount,$couponCode,$gatewayMode,$receipt);
             if(!$ins->execute()) $error='Could not create the order.';
             else {$orderId=(int)$ins->insert_id;$ins->close();bk_subscription_activate($db,$uid,$pid,$pcode,$pname,$period,$months,$orderId);if($couponCode){$up=$db->prepare("UPDATE bk_subscription_coupons SET used_count=used_count+1 WHERE code=?");$up->bind_param('s',$couponCode);$up->execute();$up->close();}bk_redirect('/subscription.php?updated=1');}
         } elseif($error==='' && (bk_razorpay_key_id()==='' || bk_razorpay_key_secret()==='')) {
             $error='Online payment is not enabled yet. The site owner must securely configure Razorpay in config.php.';
         } elseif($error==='') {
             $receipt='BK'.date('ymd').strtoupper(bin2hex(random_bytes(4)));
-            $ins=$db->prepare("INSERT INTO bk_subscription_orders (user_id,plan_id,plan_code,plan_name,billing_period,duration_months,original_amount_paise,discount_amount_paise,amount_paise,coupon_code,status,gateway,receipt) VALUES (?,?,?,?,?,?,?,?,?,?,'creating','razorpay',?)");
+            $ins=$db->prepare("INSERT INTO bk_subscription_orders (user_id,plan_id,plan_code,plan_name,billing_period,duration_months,original_amount_paise,discount_amount_paise,amount_paise,coupon_code,status,gateway,gateway_mode,receipt) VALUES (?,?,?,?,?,?,?,?,?,?,'creating','razorpay',?,?)");
             $pid=(int)$plan['id'];$pcode=(string)$plan['code'];$pname=(string)$plan['name'];
             $ins->bind_param('iisssiiiiss',$uid,$pid,$pcode,$pname,$period,$months,$base,$discount,$amount,$couponCode,$receipt);
             if(!$ins->execute()) $error='Could not create your payment order. Please retry.';
@@ -57,7 +59,7 @@ if($_SERVER['REQUEST_METHOD']==='POST') {
                 } else {
                     $gatewayOrder=(string)$api['data']['id'];
                     $up=$db->prepare("UPDATE bk_subscription_orders SET status='created',gateway_order_id=? WHERE id=?");$up->bind_param('si',$gatewayOrder,$localId);$up->execute();$up->close();
-                    $checkoutData=['local_id'=>$localId,'gateway_order'=>$gatewayOrder,'amount'=>$amount,'key'=>bk_razorpay_key_id(),'plan'=>$pname,'period'=>$periods[$period]['label']];
+                    $checkoutData=['local_id'=>$localId,'gateway_order'=>$gatewayOrder,'amount'=>$amount,'key'=>$gatewayKey,'plan'=>$pname,'period'=>$periods[$period]['label']];
                 }
             }
         }
