@@ -215,7 +215,7 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
   }
   if(headerIndex<0&&!visible.includes(0)){alert('Settings me Product Name column visible karke Save Settings karein.');return;}
   // Remove the untouched starter row before adding imported products; it is only a blank form placeholder.
-  body.querySelectorAll('tr').forEach(tr=>{const name=tr.querySelector('[name$="[product_name]"]');if(name&&!name.value.trim()){const hasEnteredData=Array.from(tr.querySelectorAll('input,select')).some(el=>el!==name&&String(el.value||'').trim()!==''&&String(el.value)!==String(el.defaultValue||''));if(!hasEnteredData)tr.remove();}});
+  body.querySelectorAll('tr').forEach(tr=>{const name=tr.querySelector('[name$="[product_name]"]');if(name&&!name.value.trim()){const hasEnteredData=Array.from(tr.querySelectorAll('input')).some(el=>el!==name&&String(el.value)!==String(el.defaultValue||''));if(!hasEnteredData)tr.remove();}});
   let added=0,skipped=0;
   rows.forEach((cols,rowIndex)=>{
    if(rowIndex<=headerIndex)return;
