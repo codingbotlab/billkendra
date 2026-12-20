@@ -125,3 +125,20 @@ button,.btn,a{touch-action:manipulation}
  .filters,.scope,.filter-row,.filterbar,.search-filters{gap:8px!important}
  .bk-mobile-filter-field{grid-template-columns:76px minmax(0,1fr)!important}
 }
+
+/* Purchase entry: render every imported product as a readable mobile card */
+@media(max-width:760px){
+ .tablewrap table.items.bk-mobile-cards{display:block!important;width:100%!important;min-width:0!important;table-layout:auto!important;white-space:normal!important;border:0!important}
+ .tablewrap table.items.bk-mobile-cards thead{display:none!important}
+ .tablewrap table.items.bk-mobile-cards tbody{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;width:100%!important}
+ .tablewrap table.items.bk-mobile-cards tbody tr.bk-mobile-card{display:block!important;width:100%!important;min-width:0!important;padding:10px 12px!important;margin:0!important;border:1px solid #dce6dd!important;border-radius:9px!important;background:#fff!important;box-shadow:0 2px 7px #152b1b12!important}
+ .tablewrap table.items.bk-mobile-cards tbody tr.bk-mobile-card td{display:grid!important;grid-template-columns:minmax(105px,34%) minmax(0,1fr)!important;align-items:center!important;gap:9px!important;width:100%!important;min-width:0!important;padding:7px 0!important;border:0!important;border-bottom:1px solid #edf1ed!important;white-space:normal!important;text-align:left!important;font-size:12px!important;overflow:visible!important}
+ .tablewrap table.items.bk-mobile-cards tbody tr.bk-mobile-card td:last-child{border-bottom:0!important}
+ .tablewrap table.items.bk-mobile-cards tbody tr.bk-mobile-card td:before{content:attr(data-label)!important;display:block!important;color:#596b5e!important;font-size:11px!important;font-weight:700!important;line-height:1.25!important;white-space:normal!important}
+ .tablewrap table.items.bk-mobile-cards tbody tr.bk-mobile-card td input,.tablewrap table.items.bk-mobile-cards tbody tr.bk-mobile-card td select,.tablewrap table.items.bk-mobile-cards tbody tr.bk-mobile-card td textarea{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;height:40px!important;padding:8px!important;font-size:14px!important;border:1px solid #d5e0d7!important;border-radius:5px!important;background:#fff!important}
+ .tablewrap table.items.bk-mobile-cards tbody tr.bk-mobile-card td textarea{height:68px!important}
+ .tablewrap table.items.bk-mobile-cards tbody tr.bk-mobile-card td:has(input[type=checkbox]){display:flex!important;justify-content:flex-start!important}
+ .tablewrap table.items.bk-mobile-cards tbody tr.bk-mobile-card td:has(input[type=checkbox]):before{content:attr(data-label)!important;min-width:105px}
+ .tablewrap table.items.bk-mobile-cards tbody tr.bk-mobile-card td:empty{display:none!important}
+ .purchase-full .tablewrap{overflow:visible!important}
+}
