@@ -137,6 +137,7 @@ a{color:inherit;text-decoration:none}.appbar{height:58px;background:var(--navy);
   </div>
 </header>
 <?php require __DIR__.'/includes/main-nav.php'; ?>
+<?php if ((string)($currentSubscription['plan_code'] ?? 'free') === 'free'): ?><script src="/assets/js/seasonal-offers.js?v=4" defer></script><?php endif; ?>
 <main class="page">
   <div class="heading">
     <div><div class="eyebrow"><i class="bi bi-speedometer2"></i> BUSINESS DASHBOARD</div><h1>Good <?=((int)date('G')<12?'morning':((int)date('G')<17?'afternoon':'evening'))?>, <?=bk_e($name ?: 'there')?>!</h1><div class="sub">Here is what is happening in your business today.</div></div>
