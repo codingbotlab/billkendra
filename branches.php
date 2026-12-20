@@ -20,6 +20,17 @@ if($editId){
 }
 if($_SERVER['REQUEST_METHOD']==='POST'){
  if(!bk_verify_csrf()){http_response_code(419);exit('Session expired. Refresh and try again.');}
+ $action=(string)($_POST['action']??'save');
+ if($action==='delete'){
+  $deleteId=(int)($_POST['id']??0);$targetBusinessId=(int)($_POST['business_id']??0);
+  if(!isset($owned[$targetBusinessId])){$error='Invalid business.';}
+  else{
+   $linked=0;
+   foreach(['bk_suppliers','bk_purchases','bk_sales','bk_expenses','bk_staff'] as $table){$check=$db->prepare("SELECT COUNT(*) n FROM {$table} WHERE branch_id=? AND user_id=? AND business_id=?");if($check){$check->bind_param('iii',$deleteId,$uid,$targetBusinessId);$check->execute();$linked+=(int)($check->get_result()->fetch_assoc()['n']??0);$check->close();}}
+   if($linked){$error='Branch has linked suppliers, transactions, expenses or staff. Move/delete linked records first.';}
+   else{$del=$db->prepare('DELETE FROM bk_branches WHERE id=? AND user_id=? AND business_id=?');$del->bind_param('iii',$deleteId,$uid,$targetBusinessId);if($del->execute()&&$del->affected_rows)$notice='Branch deleted.';else$error='Branch could not be deleted.';$del->close();}
+  }
+ } else {
  $id=(int)($_POST['id']??0); $targetBusinessId=(int)($_POST['business_id']??0);
  $name=trim((string)($_POST['branch_name']??'')); $phone=trim((string)($_POST['phone']??''));
  $email=trim((string)($_POST['email']??'')); $gstin=strtoupper(trim((string)($_POST['gstin']??'')));
@@ -40,6 +51,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    $q->execute(); $q->close(); $notice='Branch added under '.$owned[$targetBusinessId].'.';
   }
   $businessId=$targetBusinessId; $editId=0; $editing=null;
+ }
  }
 }
 $show=isset($_GET['add'])||$editId>0||$error!=='';
@@ -71,7 +83,7 @@ $businessName=$owned[$businessId];
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Branch Master</h1><div class="muted">Only branches belonging to the selected business are shown.</div></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><form method="get" class="picker"><label for="branchBusiness">Business</label><select id="branchBusiness" class="select" name="business_id" onchange="this.form.submit()"><?php foreach($businesses as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$businessId?'selected':'')?>><?=bk_e($b['business_name'])?></option><?php endforeach;?></select></form><span class="muted"><?=count($branches)?> branches</span><a class="btn primary" href="/branches.php?add=1<?=($businessId?'&business_id='.$businessId:'')?>"><i class="bi bi-plus-lg"></i> Add Branch</a></div></div>
 <?php if($notice):?><div class="alert"><?=bk_e($notice)?></div><?php endif;?><?php if($error):?><div class="alert err"><?=bk_e($error)?></div><?php endif;?>
-<section class="panel"><?php if(!$branches):?><div class="empty">No branches found. Add a branch and choose its business.</div><?php else:?><div class="tablewrap"><table><thead><tr><th>Business</th><th>Branch Name</th><th>GSTIN</th><th>Phone</th><th>Email</th><th>Full Address</th><th>State</th><th>Edit</th></tr></thead><tbody><?php foreach($branches as $br):?><tr><td><strong><?=bk_e($br['business_name'])?></strong></td><td><strong><?=bk_e($br['branch_name'])?></strong></td><td><?=bk_e($br['gstin']?:'—')?></td><td><?=bk_e($br['phone']?:'—')?></td><td><?=bk_e($br['email']?:'—')?></td><td class="address"><?=bk_e($br['address']?:'—')?></td><td><?=bk_e($br['state']?:'—')?></td><td><a href="/branches.php?business_id=<?=(int)$br['business_id']?>&edit=<?=(int)$br['id']?>"><i class="bi bi-pencil"></i> Edit</a></td></tr><?php endforeach;?></tbody></table></div><?php endif;?></section></main>
+<section class="panel"><?php if(!$branches):?><div class="empty">No branches found. Add a branch and choose its business.</div><?php else:?><div class="tablewrap"><table><thead><tr><th>Business</th><th>Branch Name</th><th>GSTIN</th><th>Phone</th><th>Email</th><th>Full Address</th><th>State</th><th>Actions</th></tr></thead><tbody><?php foreach($branches as $br):?><tr><td><strong><?=bk_e($br['business_name'])?></strong></td><td><strong><?=bk_e($br['branch_name'])?></strong></td><td><?=bk_e($br['gstin']?:'—')?></td><td><?=bk_e($br['phone']?:'—')?></td><td><?=bk_e($br['email']?:'—')?></td><td class="address"><?=bk_e($br['address']?:'—')?></td><td><?=bk_e($br['state']?:'—')?></td><td style="white-space:nowrap"><a href="/branches.php?business_id=<?=(int)$br['business_id']?>&edit=<?=(int)$br['id']?>"><i class="bi bi-pencil"></i> Edit</a> <form method="post" style="display:inline" onsubmit="return confirm('Delete this branch? Only branches without linked records can be deleted.')"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?=(int)$br['id']?>"><input type="hidden" name="business_id" value="<?=(int)$br['business_id']?>"><button class="btn secondary" type="submit" style="padding:6px 9px;color:#a33e35"><i class="bi bi-trash"></i> Delete</button></form></td></tr><?php endforeach;?></tbody></table></div><?php endif;?></section></main>
 <?php if($show):?><div class="form-screen"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px"><div><h2 style="margin:0 0 5px"><?= $editing?'Edit Branch':'Add Branch'?></h2><div class="muted">Choose which business owns this branch.</div></div><a class="btn secondary" href="/branches.php<?=($businessId?'?business_id='.$businessId:'')?>">Close</a></div><section class="panel"><form method="post"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="id" value="<?=(int)($editing['id']??0)?>"><div class="form-grid">
 <div class="field span2"><label>Business *</label><select name="business_id" required><?php foreach($businesses as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===(int)($editing['business_id']??($_POST['business_id']??$businessId))?'selected':'')?>><?=bk_e($b['business_name'])?></option><?php endforeach;?></select></div>
 <div class="field"><label>Branch Name *</label><input name="branch_name" required maxlength="180" value="<?=bk_e($editing['branch_name']??$_POST['branch_name']??'')?>"></div>
