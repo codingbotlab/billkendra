@@ -72,10 +72,19 @@ $show=isset($_GET['add'])||$editId>0||($error!=='' && (string)($_POST['action']?
 <div class="actions"><button class="btn primary" type="submit"><?= $editing?'Update Business':'Save Business'?></button><a class="btn secondary" href="/businesses.php">Cancel</a></div></div></form></section></div><?php endif;?>
 <script src="/includes/analytics.js" defer></script><script src="/assets/js/mobile-nav.js?v=1" defer></script><script src="/assets/js/mobile-cards.js?v=1" defer></script>
 <?php if($show): ?><script>
-// Keep the form visible, but remove its temporary query from browser history.
-// After saving/closing, Back will return to the previous page instead of reopening the form.
+// Remove the temporary add/edit query while keeping the form open.
 if (window.location.search.includes('add=') || window.location.search.includes('edit=')) {
-  window.history.replaceState(null, document.title, '/businesses.php');
+  window.history.replaceState({bkForm:true}, document.title, '/businesses.php');
 }
+</script><?php else: ?><script>
+// Make the first Back action from the Business Master list return to Dashboard,
+// instead of exposing older module pages from the navigation trail.
+(function(){
+  if (history.state && history.state.bkBusinessListGuard) return;
+  history.pushState({bkBusinessListGuard:true}, document.title, location.href);
+  window.addEventListener('popstate', function(){
+    window.location.replace('/dashboard.php');
+  }, {once:true});
+})();
 </script><?php endif; ?>
 </body></html>
