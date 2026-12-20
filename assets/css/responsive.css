@@ -142,3 +142,6 @@ button,.btn,a{touch-action:manipulation}
  .tablewrap table.items.bk-mobile-cards tbody tr.bk-mobile-card td:empty{display:none!important}
  .purchase-full .tablewrap{overflow:visible!important}
 }
+
+/* Purchase Return: keep unscanned invoice lines hidden on mobile cards too */
+@media(max-width:760px){table.bk-mobile-cards tr.return-item-row[style*="display:none"]{display:none!important}}
