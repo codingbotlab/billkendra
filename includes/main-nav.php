@@ -151,4 +151,16 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
  });
 })();
 </script>
+<script>
+// Consistent module navigation: one Back action returns to the dashboard.
+(function(){
+  var currentPage = location.pathname.split('/').pop();
+  if (!currentPage || currentPage === 'dashboard.php' || currentPage === 'index.php') return;
+  if (history.state && history.state.bkModuleBackGuard) return;
+  history.pushState({bkModuleBackGuard:true}, document.title, location.href);
+  window.addEventListener('popstate', function(){
+    window.location.replace('/dashboard.php');
+  }, {once:true});
+})();
+</script>
 <script src="/assets/js/pwa.js?v=2" defer></script>
