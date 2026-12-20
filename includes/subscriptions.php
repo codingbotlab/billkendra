@@ -46,6 +46,9 @@ function bk_subscription_schema(mysqli $db): void {
       is_active TINYINT(1) NOT NULL DEFAULT 1,
       created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    // Automatic first-purchase welcome offer: ₹50 off once per account.
+    $db->query("INSERT IGNORE INTO bk_subscription_coupons (code,discount_type,discount_value,max_uses,is_active) VALUES ('WELCOME50','fixed',50,0,1)");
+
     $db->query("CREATE TABLE IF NOT EXISTS bk_subscription_orders (
       id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
       user_id BIGINT UNSIGNED NOT NULL,
