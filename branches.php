@@ -28,7 +28,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    $linked=0;
    foreach(['bk_suppliers','bk_purchases','bk_sales','bk_expenses','bk_staff'] as $table){$check=$db->prepare("SELECT COUNT(*) n FROM {$table} WHERE branch_id=? AND user_id=? AND business_id=?");if($check){$check->bind_param('iii',$deleteId,$uid,$targetBusinessId);$check->execute();$linked+=(int)($check->get_result()->fetch_assoc()['n']??0);$check->close();}}
    if($linked){$error='Branch has linked suppliers, transactions, expenses or staff. Move/delete linked records first.';}
-   else{$del=$db->prepare('DELETE FROM bk_branches WHERE id=? AND user_id=? AND business_id=?');$del->bind_param('iii',$deleteId,$uid,$targetBusinessId);if($del->execute()&&$del->affected_rows)$notice='Branch deleted.';else$error='Branch could not be deleted.';$del->close();}
+   else{$del=$db->prepare('DELETE FROM bk_branches WHERE id=? AND user_id=? AND business_id=?');$del->bind_param('iii',$deleteId,$uid,$targetBusinessId);if($del->execute()&&$del->affected_rows){$del->close();bk_redirect('/branches.php?business_id='.$targetBusinessId.'&deleted=1');}else{$error='Branch could not be deleted.';$del->close();}}
   }
  } else {
  $id=(int)($_POST['id']??0); $targetBusinessId=(int)($_POST['business_id']??0);
@@ -50,7 +50,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    $q->bind_param('iissssss',$uid,$targetBusinessId,$name,$phone,$email,$gstin,$address,$state);
    $q->execute(); $q->close(); $notice='Branch added under '.$owned[$targetBusinessId].'.';
   }
-  $businessId=$targetBusinessId; $editId=0; $editing=null;
+  $businessId=$targetBusinessId; $editId=0; $editing=null; bk_redirect('/branches.php?business_id='.$targetBusinessId.'&saved=1');
  }
  }
 }
