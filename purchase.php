@@ -147,23 +147,26 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
  if(!input||!table)return;
  const rows=Array.from(table.querySelectorAll('tbody tr[data-invoice-search]'));
  const noMatch=document.getElementById('purchaseInvoiceNoMatch');
+ const normalize=value=>String(value||'').toLocaleLowerCase().trim().replace(/\\s+/g,' ');
  function filterInvoices(){
-  const term=input.value.trim().toLocaleLowerCase();
-  const supplierName=supplier?supplier.value:'';
+  const term=normalize(input.value);
+  const supplierName=normalize(supplier&&supplier.value);
   let visible=0;
   rows.forEach(row=>{
-   const invoiceMatch=!term||row.dataset.invoiceSearch.includes(term);
-   const supplierMatch=!supplierName||row.querySelector('td:nth-child(5)').textContent.trim().toLocaleLowerCase()===supplierName;
-   const match=invoiceMatch&&supplierMatch;
-   row.hidden=!match;
+   const cells=row.cells;
+   const invoiceText=normalize([cells[1]&&cells[1].textContent,cells[3]&&cells[3].textContent].join(' '));
+   const supplierText=normalize(cells[4]&&cells[4].textContent);
+   const match=(!term||invoiceText.includes(term))&&(!supplierName||supplierText===supplierName);
+   if(match){row.hidden=false;row.style.removeProperty('display');}
+   else{row.hidden=true;row.style.setProperty('display','none','important');}
    if(match)visible++;
   });
   if(noMatch)noMatch.style.display=visible?'none':'block';
  }
- input.addEventListener('input',filterInvoices);
- input.addEventListener('change',filterInvoices);
+ ['input','change','keyup','search'].forEach(eventName=>input.addEventListener(eventName,filterInvoices));
  if(supplier)supplier.addEventListener('change',filterInvoices);
- clear.addEventListener('click',()=>{input.value='';if(supplier)supplier.value='';filterInvoices();input.focus();});
+ if(clear)clear.addEventListener('click',()=>{input.value='';if(supplier)supplier.value='';filterInvoices();input.focus();});
+ filterInvoices();
 })();
 </script><?php endif;?>
 <?php if($show):?><section class="panel purchase-form-panel"><div class="formhead"><div><h2 style="margin:0">Add Purchase Invoice</h2><div class="muted"><?=bk_e($businessName)?> / <?=bk_e($branchName)?></div></div><a class="btn secondary" href="/purchase.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Close</a></div>
