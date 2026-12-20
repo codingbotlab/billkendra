@@ -35,7 +35,9 @@ if($_SERVER['REQUEST_METHOD']==='POST' && $error==='') {
     else {
         $months=$periods[$period]['months'];$base=(int)$plan['monthly_price_paise']*$months;
         $discount=(int)round($base*$periods[$period]['discount']/100);$couponCode=null;
-        if($couponInput!=='') {
+        // Apply the active annual seasonal campaign automatically when the first-purchase welcome offer is not in use.
+        if(!$welcomeAutoApplied){$seasonKey='';$today=(new DateTimeImmutable('now',new DateTimeZone('Asia/Kolkata')))->format('m-d');$seasonRows=$db->query("SELECT setting_key,setting_value FROM bk_subscription_settings WHERE setting_key IN ('christmas_start','christmas_end','christmas_discount','newyear_start','newyear_end','newyear_discount')");$season=[];if($seasonRows)while($sr=$seasonRows->fetch_assoc())$season[$sr['setting_key']]=$sr['setting_value'];foreach(['christmas','newyear'] as $candidate){$ss=$season[$candidate.'_start']??($candidate==='christmas'?'12-20':'12-27');$ee=$season[$candidate.'_end']??($candidate==='christmas'?'12-26':'01-05');$active=$ss<=$ee?($today>=$ss&&$today<=$ee):($today>=$ss||$today<=$ee);if($active){$seasonKey=$candidate;break;}}if($seasonKey!==''){$seasonDiscount=max(0,min(90,(float)($season[$seasonKey.'_discount']??20)));$discount=min($base,$discount+(int)round($base*$seasonDiscount/100));$couponCode=$seasonKey==='christmas'?'CHRISTMAS':'NEWYEAR';}}
+        if($couponInput!=='' && !$welcomeAutoApplied && $couponCode===null) {
             $cp=$db->prepare("SELECT * FROM bk_subscription_coupons WHERE code=? AND is_active=1 AND (starts_at IS NULL OR starts_at<=NOW()) AND (expires_at IS NULL OR expires_at>=NOW()) AND (max_uses=0 OR used_count<max_uses) LIMIT 1");
             $cp->bind_param('s',$couponInput);$cp->execute();$coupon=$cp->get_result()->fetch_assoc();$cp->close();
             if(!$coupon) $error='This coupon code is invalid, expired or fully redeemed.';
@@ -49,7 +51,7 @@ if($_SERVER['REQUEST_METHOD']==='POST' && $error==='') {
             $pid=(int)$plan['id'];$pcode=(string)$plan['code'];$pname=(string)$plan['name'];
             $ins->bind_param('iisssiiiiss',$uid,$pid,$pcode,$pname,$period,$months,$base,$discount,$amount,$couponCode,$receipt);
             if(!$ins->execute()) $error='Could not create the order.';
-            else {$orderId=(int)$ins->insert_id;$ins->close();bk_subscription_activate($db,$uid,$pid,$pcode,$pname,$period,$months,$orderId);if($couponCode){$up=$db->prepare("UPDATE bk_subscription_coupons SET used_count=used_count+1 WHERE code=?");$up->bind_param('s',$couponCode);$up->execute();$up->close();}bk_redirect('/subscription.php?updated=1');}
+            else {$orderId=(int)$ins->insert_id;$ins->close();bk_subscription_activate($db,$uid,$pid,$pcode,$pname,$period,$months,$orderId);if($couponCode && !in_array($couponCode,['CHRISTMAS','NEWYEAR'],true)){$up=$db->prepare("UPDATE bk_subscription_coupons SET used_count=used_count+1 WHERE code=?");$up->bind_param('s',$couponCode);$up->execute();$up->close();}bk_redirect('/subscription.php?updated=1');}
         } elseif($error==='' && (bk_razorpay_key_id()==='' || bk_razorpay_key_secret()==='')) {
             $error='Online payment is not enabled yet. The site owner must securely configure Razorpay in config.php.';
         } elseif($error==='') {
