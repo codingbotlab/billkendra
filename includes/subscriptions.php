@@ -232,7 +232,7 @@ function bk_subscription_mark_paid(mysqli $db, array $order, string $paymentId, 
           VALUES (?,?,?,?,?,?,?,'captured',?) ON DUPLICATE KEY UPDATE gateway_mode=VALUES(gateway_mode),gateway_payment_id=VALUES(gateway_payment_id),status='captured',raw_json=VALUES(raw_json)");
         if(!$pay) throw new RuntimeException('Payment record failed.');
         $gateway=(string)$fresh['gateway']; $gatewayMode=(string)($fresh['gateway_mode']??'unknown'); $amount=(int)$fresh['amount_paise']; $currency=(string)$fresh['currency']; $uid=(int)$fresh['user_id'];
-        $pay->bind_param('isssisss',$orderId,$uid,$gateway,$gatewayMode,$paymentId,$amount,$currency,$payJson);
+        $pay->bind_param('iisssiss',$orderId,$uid,$gateway,$gatewayMode,$paymentId,$amount,$currency,$payJson);
         if(!$pay->execute()) throw new RuntimeException('Payment record failed.');
         $pay->close();
 
