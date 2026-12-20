@@ -121,10 +121,14 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
 <?php if(!$show):?><section class="panel"><form method="get" class="filters"><div class="field"><label>Business</label><select name="business_id" onchange="this.form.submit()"><?php foreach($businesses as $x):?><option value="<?=(int)$x['id']?>" <?=((int)$x['id']===$businessId?'selected':'')?>><?=bk_e($x['business_name'])?></option><?php endforeach;?></select></div><div class="field"><label>Branch</label><select name="branch_id" onchange="this.form.submit()"><?php foreach($branches as $x):?><option value="<?=(int)$x['id']?>" <?=((int)$x['id']===$branchId?'selected':'')?>><?=bk_e($x['branch_name'])?></option><?php endforeach;?></select></div></form></section>
 <section class="panel">
 <div class="invoice-search-wrap">
- <div class="field" style="width:min(100%,460px)">
+ <div class="field" style="width:min(100%,360px)">
   <label for="purchaseInvoiceSearch">Search Invoice</label>
-  <input type="search" id="purchaseInvoiceSearch" list="purchaseInvoiceOptions" placeholder="Type invoice number or supplier name..." autocomplete="off">
-  <datalist id="purchaseInvoiceOptions"><?php foreach($rows as $r):?><option value="<?=bk_e((string)($r['our_invoice_no']??''))?>"><?php endforeach;?><?php foreach($rows as $r):?><option value="<?=bk_e((string)$r['invoice_no'])?>"><?php endforeach;?><?php foreach($rows as $r):?><option value="<?=bk_e((string)$r['supplier_name'])?>"><?php endforeach;?></datalist>
+  <input type="search" id="purchaseInvoiceSearch" list="purchaseInvoiceOptions" placeholder="Type invoice number..." autocomplete="off">
+  <datalist id="purchaseInvoiceOptions"><?php foreach($rows as $r):?><option value="<?=bk_e((string)($r['our_invoice_no']??''))?>"><?php endforeach;?><?php foreach($rows as $r):?><option value="<?=bk_e((string)$r['invoice_no'])?>"><?php endforeach;?></datalist>
+ </div>
+ <div class="field" style="width:min(100%,300px)">
+  <label for="purchaseSupplierFilter">Supplier Name</label>
+  <select id="purchaseSupplierFilter"><option value="">All Suppliers</option><?php $supplierNames=array_values(array_unique(array_map(fn($r)=>(string)$r['supplier_name'],$rows)));sort($supplierNames,SORT_NATURAL|SORT_FLAG_CASE);foreach($supplierNames as $sn):?><option value="<?=bk_e(mb_strtolower($sn,'UTF-8'))?>"><?=bk_e($sn)?></option><?php endforeach;?></select>
  </div>
  <button type="button" class="btn secondary" id="clearPurchaseInvoiceSearch">Clear Search</button>
 </div>
@@ -133,6 +137,7 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
 <script>
 (function(){
  const input=document.getElementById('purchaseInvoiceSearch');
+ const supplier=document.getElementById('purchaseSupplierFilter');
  const clear=document.getElementById('clearPurchaseInvoiceSearch');
  const table=document.getElementById('purchaseInvoiceTable');
  if(!input||!table)return;
@@ -140,13 +145,21 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
  const noMatch=document.getElementById('purchaseInvoiceNoMatch');
  function filterInvoices(){
   const term=input.value.trim().toLocaleLowerCase();
+  const supplierName=supplier?supplier.value:'';
   let visible=0;
-  rows.forEach(row=>{const match=!term||row.dataset.invoiceSearch.includes(term);row.hidden=!match;if(match)visible++;});
+  rows.forEach(row=>{
+   const invoiceMatch=!term||row.dataset.invoiceSearch.includes(term);
+   const supplierMatch=!supplierName||row.querySelector('td:nth-child(5)').textContent.trim().toLocaleLowerCase()===supplierName;
+   const match=invoiceMatch&&supplierMatch;
+   row.hidden=!match;
+   if(match)visible++;
+  });
   if(noMatch)noMatch.style.display=visible?'none':'block';
  }
  input.addEventListener('input',filterInvoices);
  input.addEventListener('change',filterInvoices);
- clear.addEventListener('click',()=>{input.value='';filterInvoices();input.focus();});
+ if(supplier)supplier.addEventListener('change',filterInvoices);
+ clear.addEventListener('click',()=>{input.value='';if(supplier)supplier.value='';filterInvoices();input.focus();});
 })();
 </script><?php endif;?>
 <?php if($show):?><section class="panel purchase-form-panel"><div class="formhead"><div><h2 style="margin:0">Add Purchase Invoice</h2><div class="muted"><?=bk_e($businessName)?> / <?=bk_e($branchName)?></div></div><a class="btn secondary" href="/purchase.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Close</a></div>
