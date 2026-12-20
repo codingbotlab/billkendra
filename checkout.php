@@ -23,7 +23,7 @@ $couponInput=strtoupper(trim((string)($_POST['coupon']??'')));
 // and has no other successful paid subscription purchase. Pending welcome orders
 // also reserve the one-time offer to prevent multiple simultaneous checkouts.
 $welcomeEligible=false;
-$welcomeCheck=$db->prepare("SELECT id FROM bk_subscription_orders WHERE user_id=? AND ((coupon_code='WELCOME50' AND status IN ('creating','created','paid')) OR (status='paid' AND ((gateway='razorpay' AND gateway_mode='live') OR gateway='coupon'))) LIMIT 1");
+$welcomeCheck=$db->prepare("SELECT id FROM bk_subscription_orders WHERE user_id=? AND ((coupon_code='WELCOME50' AND status IN ('creating','created','paid') AND created_at>=DATE_SUB(NOW(),INTERVAL 30 MINUTE)) OR (status='paid' AND ((gateway='razorpay' AND gateway_mode='live') OR gateway='coupon'))) LIMIT 1");
 if($welcomeCheck){$welcomeCheck->bind_param('i',$uid);$welcomeCheck->execute();$welcomeEligible=!$welcomeCheck->get_result()->fetch_assoc();$welcomeCheck->close();}
 $welcomeAutoApplied=false;
 if($welcomeEligible){$couponInput='WELCOME50';$welcomeAutoApplied=true;}
