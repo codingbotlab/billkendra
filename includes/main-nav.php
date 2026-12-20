@@ -151,4 +151,4 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
  });
 })();
 </script>
-<script src="/assets/js/pwa.js" defer></script>
+<script src="/assets/js/pwa.js?v=2" defer></script>
