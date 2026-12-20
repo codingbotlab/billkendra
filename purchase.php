@@ -221,6 +221,10 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
    if(headerIndex>=0){fields.forEach((f,fi)=>{const ci=headerMap[f[0]];if(ci!==undefined&&cols[ci]!==undefined)vals[fi]=String(cols[ci]).trim();});}
    else{visible.forEach((fieldIndex,position)=>{if(cols[position]!==undefined)vals[fieldIndex]=String(cols[position]).trim();});}
    if(!String(vals[0]||'').trim()){skipped++;return;}
+   // Excel currency and percentage cells may contain symbols, grouping commas and % signs.
+   // HTML number inputs reject those strings, so normalize numeric fields before creating rows.
+   const numericFields=new Set(['qty','purchase_rate','sale_rate','gst_percent','mrp','minimum_stock','reorder_level','opening_stock','wholesale_rate','discount_percent']);
+   fields.forEach((f,fi)=>{if(!numericFields.has(f[0]))return;const raw=String(vals[fi]??'').trim();if(raw==='')return;const cleaned=raw.replace(/[₹$€£,\\s]/g,'').replace(/%/g,'');const number=Number(cleaned);if(Number.isFinite(number))vals[fi]=String(number);});
    addRow(vals);added++;
   });
   if(added){bulkData.value='';const file=document.getElementById('csvFile');if(file)file.value='';bulkBox.style.display='none';alert(added+' product rows imported'+(skipped?' ('+skipped+' blank rows skipped)':'')+'.');}
