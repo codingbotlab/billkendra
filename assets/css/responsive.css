@@ -148,3 +148,5 @@ button,.btn,a{touch-action:manipulation}
 
 /* Highest-priority rule: unscanned Purchase Return invoice lines stay hidden after mobile-card enhancement */
 @media(max-width:760px){html body table.bk-mobile-cards tbody tr.return-item-row[style*="display:none"].bk-mobile-card{display:none!important;visibility:hidden!important}}
+
+@media(max-width:760px){html body table.bk-mobile-cards tbody tr.bk-card-hidden{display:none!important;visibility:hidden!important}}
