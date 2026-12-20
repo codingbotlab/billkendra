@@ -114,12 +114,41 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
 .nav .submenu a{display:flex;align-items:center;gap:9px;min-height:0;padding:10px 12px;color:#536158;font-size:12px;font-weight:600;border:0;border-radius:4px;white-space:nowrap;text-decoration:none}
 .nav .submenu a:hover{background:#eef5ef;color:#176b4b}
 .nav .submenu a.active{color:#176b4b;background:#f2f7f2;border:0}
-</style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
+ .invoice-search-wrap{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin-bottom:14px}.invoice-search-wrap .field input{height:38px} .invoice-search-wrap .btn{min-height:38px}@media(max-width:600px){.invoice-search-wrap{align-items:stretch}.invoice-search-wrap .field{width:100%!important}.invoice-search-wrap .btn{width:100%}}\n</style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap <?=$show?'purchase-full':''?>"><div class="head"><div><h1><?=$show?'Add Purchase Invoice':'Purchase'?></h1><div class="muted"><?=bk_e($businessName)?> / <?=bk_e($branchName)?> · <?=bk_e($businessType?:'General Business')?><?= $show?'':' · '.count($rows).' purchase invoices' ?></div></div><div class="actions"><?php if($show):?><button type="button" class="btn secondary" id="openPurchaseSettings"><i class="bi bi-gear"></i> Settings</button><a class="btn secondary" href="/purchase.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Close</a><?php else:?><button type="button" class="btn secondary" id="openPurchaseSettings"><i class="bi bi-gear"></i> Settings</button><a class="btn primary" href="/purchase.php?add=1&business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-plus-lg"></i> Add Purchase</a><?php endif;?></div></div>
 <?php if($notice):?><div class="alert"><?=bk_e($notice)?></div><?php endif;?><?php if($error):?><div class="alert err"><?=bk_e($error)?></div><?php endif;?>
 <?php if(!$show):?><section class="panel"><form method="get" class="filters"><div class="field"><label>Business</label><select name="business_id" onchange="this.form.submit()"><?php foreach($businesses as $x):?><option value="<?=(int)$x['id']?>" <?=((int)$x['id']===$businessId?'selected':'')?>><?=bk_e($x['business_name'])?></option><?php endforeach;?></select></div><div class="field"><label>Branch</label><select name="branch_id" onchange="this.form.submit()"><?php foreach($branches as $x):?><option value="<?=(int)$x['id']?>" <?=((int)$x['id']===$branchId?'selected':'')?>><?=bk_e($x['branch_name'])?></option><?php endforeach;?></select></div></form></section>
-<section class="panel"><?php if(!$rows):?><div class="empty">No purchase entries found for this Branch.</div><?php else:?><div class="tablewrap"><table><thead><tr><th>Our Invoice Date</th><th>Our Invoice No.</th><th>Supplier Invoice Date</th><th>Supplier Invoice No.</th><th>Supplier</th><th>Purchase Amount</th></tr></thead><tbody><?php foreach($rows as $r):?><tr><td><?=bk_e(date('d-m-Y',strtotime($r['our_invoice_date']?:$r['invoice_date'])))?></td><td><strong><?=bk_e($r['our_invoice_no']??'')?></strong></td><td><?=bk_e(date('d-m-Y',strtotime($r['invoice_date'])))?></td><td><?=bk_e($r['invoice_no'])?></td><td><?=bk_e($r['supplier_name'])?></td><td>₹<?=number_format((float)$r['grand_total'],2)?></td></tr><?php endforeach;?></tbody></table></div><?php endif;?></section><?php endif;?>
+<section class="panel">
+<div class="invoice-search-wrap">
+ <div class="field" style="width:min(100%,460px)">
+  <label for="purchaseInvoiceSearch">Search Invoice</label>
+  <input type="search" id="purchaseInvoiceSearch" list="purchaseInvoiceOptions" placeholder="Type invoice number or supplier name..." autocomplete="off">
+  <datalist id="purchaseInvoiceOptions"><?php foreach($rows as $r):?><option value="<?=bk_e((string)($r['our_invoice_no']??''))?>"><?php endforeach;?><?php foreach($rows as $r):?><option value="<?=bk_e((string)$r['invoice_no'])?>"><?php endforeach;?><?php foreach($rows as $r):?><option value="<?=bk_e((string)$r['supplier_name'])?>"><?php endforeach;?></datalist>
+ </div>
+ <button type="button" class="btn secondary" id="clearPurchaseInvoiceSearch">Clear Search</button>
+</div>
+<?php if(!$rows):?><div class="empty">No purchase entries found for this Branch.</div><?php else:?><div class="tablewrap"><table id="purchaseInvoiceTable"><thead><tr><th>Our Invoice Date</th><th>Our Invoice No.</th><th>Supplier Invoice Date</th><th>Supplier Invoice No.</th><th>Supplier</th><th>Purchase Amount</th></tr></thead><tbody><?php foreach($rows as $r):?><tr data-invoice-search="<?=bk_e(strtolower(implode(' ',[(string)($r['our_invoice_no']??''),(string)$r['invoice_no'],(string)$r['supplier_name']])))?>"><td><?=bk_e(date('d-m-Y',strtotime($r['our_invoice_date']?:$r['invoice_date'])))?></td><td><strong><?=bk_e($r['our_invoice_no']??'')?></strong></td><td><?=bk_e(date('d-m-Y',strtotime($r['invoice_date'])))?></td><td><?=bk_e($r['invoice_no'])?></td><td><?=bk_e($r['supplier_name'])?></td><td>₹<?=number_format((float)$r['grand_total'],2)?></td></tr><?php endforeach;?></tbody></table><div class="empty" id="purchaseInvoiceNoMatch" style="display:none">No matching invoice found.</div></div><?php endif;?>
+</section>
+<script>
+(function(){
+ const input=document.getElementById('purchaseInvoiceSearch');
+ const clear=document.getElementById('clearPurchaseInvoiceSearch');
+ const table=document.getElementById('purchaseInvoiceTable');
+ if(!input||!table)return;
+ const rows=Array.from(table.querySelectorAll('tbody tr[data-invoice-search]'));
+ const noMatch=document.getElementById('purchaseInvoiceNoMatch');
+ function filterInvoices(){
+  const term=input.value.trim().toLocaleLowerCase();
+  let visible=0;
+  rows.forEach(row=>{const match=!term||row.dataset.invoiceSearch.includes(term);row.hidden=!match;if(match)visible++;});
+  if(noMatch)noMatch.style.display=visible?'none':'block';
+ }
+ input.addEventListener('input',filterInvoices);
+ input.addEventListener('change',filterInvoices);
+ clear.addEventListener('click',()=>{input.value='';filterInvoices();input.focus();});
+})();
+</script><?php endif;?>
 <?php if($show):?><section class="panel purchase-form-panel"><div class="formhead"><div><h2 style="margin:0">Add Purchase Invoice</h2><div class="muted"><?=bk_e($businessName)?> / <?=bk_e($branchName)?></div></div><a class="btn secondary" href="/purchase.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Close</a></div>
 <form method="post" id="purchaseForm"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="business_id" value="<?=$businessId?>"><input type="hidden" name="branch_id" value="<?=$branchId?>">
 <div class="grid"><div class="field"><label>Supplier *</label><select name="supplier_id" required><option value="">Select Supplier</option><?php foreach($suppliers as $s):?><option value="<?=(int)$s['id']?>" <?=((int)($_POST['supplier_id']??0)===(int)$s['id']?'selected':'')?>><?=bk_e($s['supplier_name'])?></option><?php endforeach;?></select></div><div class="field"><label>Supplier Invoice Date *</label><input type="date" name="supplier_invoice_date" required value="<?=bk_e($_POST['supplier_invoice_date']??date('Y-m-d'))?>"></div><div class="field"><label>Supplier Invoice Number *</label><input name="supplier_invoice_no" required maxlength="100" value="<?=bk_e($_POST['supplier_invoice_no']??'')?>"></div><div class="field"><label>Our Invoice Date</label><input type="date" value="<?=bk_e(date('Y-m-d'))?>" readonly></div><div class="field"><label>Our Invoice Number</label><input value="Auto-generated after saving" readonly></div><div class="field"><label>Notes</label><input name="notes" value="<?=bk_e($_POST['notes']??'')?>"></div></div>
