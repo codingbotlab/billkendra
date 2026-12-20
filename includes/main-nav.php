@@ -85,10 +85,9 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
   <?php if($bkNavCanPage('sale_return.php')):?><a class="<?=$bkNavActive('sale_return.php')?>" href="/sale_return.php<?=$bkNavContext?>"><i class="bi bi-arrow-return-left"></i> Sale Return</a><?php endif;?>
  </div></div><?php endif;?>
 
- <?php $inventoryPages=['products.php','inventory.php','purchase.php'];if($bkNavGroupHas($inventoryPages)):?>
+ <?php $inventoryPages=['products.php','inventory.php'];if($bkNavGroupHas($inventoryPages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='inventory'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-boxes"></i> Inventory <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <?php if($bkNavCanPage('products.php')):?><a class="<?=$bkNavActive('products.php')?>" href="/products.php<?=$bkNavContext?>"><i class="bi bi-box-seam"></i> Product Master</a><?php endif;?>
-  <?php if($bkNavCanPage('purchase.php')):?><a class="<?=$bkNavActive('purchase.php')?>" href="/purchase.php<?=$bkNavContext?>"><i class="bi bi-journal-check"></i> Purchase Master <span style="font-size:10px;opacity:.7;margin-left:auto">View only</span></a><?php endif;?>
   <?php if($bkNavCanPage('inventory.php')):?><a class="<?=$bkNavActive('inventory.php','view','summary')?>" href="/inventory.php?view=summary&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-grid"></i> Stock Summary</a><a class="<?=$bkNavActive('inventory.php','view','low')?>" href="/inventory.php?view=low&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-exclamation-triangle"></i> Low Stock</a><a class="<?=$bkNavActive('inventory.php','view','ledger')?>" href="/inventory.php?view=ledger&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-arrow-left-right"></i> Stock Movement Ledger</a><?php endif;?>
  </div></div><?php endif;?>
 
