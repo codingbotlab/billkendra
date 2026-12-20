@@ -12,6 +12,8 @@
       Array.from(table.tBodies).forEach(function(body){
         Array.from(body.rows).forEach(function(row){
           if(row.classList.contains('detail-row'))return;
+          if(row.classList.contains('return-item-row') && row.style.display==='none'){row.classList.add('bk-card-hidden');return;}
+          row.classList.remove('bk-card-hidden');
           const cells=Array.from(row.cells);
           if(cells.length===1&&cells[0].colSpan>1){row.classList.add('bk-card-message');return;}
           cells.forEach(function(cell,index){
