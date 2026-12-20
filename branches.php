@@ -11,7 +11,7 @@ $owned=[]; foreach($businesses as $b) $owned[(int)$b['id']]=$b['business_name'];
 $businessId=(int)($_GET['business_id']??0);
 if($businessId && !isset($owned[$businessId])) $businessId=0;
 if(!$businessId) $businessId=(int)$businesses[0]['id'];
-$error=''; $notice=''; $editId=(int)($_GET['edit']??0); $editing=null;
+$error=''; $notice=isset($_GET['saved'])?'Branch saved successfully.':(isset($_GET['deleted'])?'Branch deleted successfully.':''); $editId=(int)($_GET['edit']??0); $editing=null;
 if($editId){
  $q=$db->prepare('SELECT * FROM bk_branches WHERE id=? AND user_id=?');
  $q->bind_param('ii',$editId,$uid); $q->execute(); $editing=$q->get_result()->fetch_assoc(); $q->close();
