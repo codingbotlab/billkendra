@@ -61,6 +61,7 @@ function bk_subscription_schema(mysqli $db): void {
       currency CHAR(3) NOT NULL DEFAULT 'INR',
       status VARCHAR(20) NOT NULL DEFAULT 'created',
       gateway VARCHAR(30) NOT NULL DEFAULT 'razorpay',
+      gateway_mode VARCHAR(12) NOT NULL DEFAULT 'unknown',
       gateway_order_id VARCHAR(80) DEFAULT NULL,
       gateway_payment_id VARCHAR(80) DEFAULT NULL,
       receipt VARCHAR(50) NOT NULL,
@@ -78,6 +79,7 @@ function bk_subscription_schema(mysqli $db): void {
       order_id BIGINT UNSIGNED NOT NULL,
       user_id BIGINT UNSIGNED NOT NULL,
       gateway VARCHAR(30) NOT NULL,
+      gateway_mode VARCHAR(12) NOT NULL DEFAULT 'unknown',
       gateway_payment_id VARCHAR(80) DEFAULT NULL,
       amount_paise BIGINT UNSIGNED NOT NULL DEFAULT 0,
       currency CHAR(3) NOT NULL DEFAULT 'INR',
@@ -88,6 +90,15 @@ function bk_subscription_schema(mysqli $db): void {
       UNIQUE KEY uq_payment_gateway_id(gateway_payment_id),
       INDEX idx_payments_status(status,created_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    // Track Test/Live mode separately so test transactions are never counted as real collections.
+    $modeColumns = [
+      'bk_subscription_orders' => "ALTER TABLE bk_subscription_orders ADD COLUMN gateway_mode VARCHAR(12) NOT NULL DEFAULT 'unknown' AFTER gateway",
+      'bk_subscription_payments' => "ALTER TABLE bk_subscription_payments ADD COLUMN gateway_mode VARCHAR(12) NOT NULL DEFAULT 'unknown' AFTER gateway"
+    ];
+    foreach ($modeColumns as $table => $sql) {
+      $column = $db->query("SHOW COLUMNS FROM `".$table."` LIKE 'gateway_mode'");
+      if ($column && $column->num_rows === 0) $db->query($sql);
+    }
     $db->query("CREATE TABLE IF NOT EXISTS bk_subscription_webhook_events (
       id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
       gateway_event_id VARCHAR(120) NOT NULL,
@@ -217,11 +228,11 @@ function bk_subscription_mark_paid(mysqli $db, array $order, string $paymentId, 
         $up->close();
 
         $payJson=$paymentData ? json_encode($paymentData,JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE) : null;
-        $pay=$db->prepare("INSERT INTO bk_subscription_payments (order_id,user_id,gateway,gateway_payment_id,amount_paise,currency,status,raw_json)
-          VALUES (?,?,?,?,?,?,'captured',?) ON DUPLICATE KEY UPDATE gateway_payment_id=VALUES(gateway_payment_id),status='captured',raw_json=VALUES(raw_json)");
+        $pay=$db->prepare("INSERT INTO bk_subscription_payments (order_id,user_id,gateway,gateway_mode,gateway_payment_id,amount_paise,currency,status,raw_json)
+          VALUES (?,?,?,?,?,?,?,'captured',?) ON DUPLICATE KEY UPDATE gateway_mode=VALUES(gateway_mode),gateway_payment_id=VALUES(gateway_payment_id),status='captured',raw_json=VALUES(raw_json)");
         if(!$pay) throw new RuntimeException('Payment record failed.');
-        $gateway=(string)$fresh['gateway']; $amount=(int)$fresh['amount_paise']; $currency=(string)$fresh['currency']; $uid=(int)$fresh['user_id'];
-        $pay->bind_param('iississ',$orderId,$uid,$gateway,$paymentId,$amount,$currency,$payJson);
+        $gateway=(string)$fresh['gateway']; $gatewayMode=(string)($fresh['gateway_mode']??'unknown'); $amount=(int)$fresh['amount_paise']; $currency=(string)$fresh['currency']; $uid=(int)$fresh['user_id'];
+        $pay->bind_param('isssisss',$orderId,$uid,$gateway,$gatewayMode,$paymentId,$amount,$currency,$payJson);
         if(!$pay->execute()) throw new RuntimeException('Payment record failed.');
         $pay->close();
 
