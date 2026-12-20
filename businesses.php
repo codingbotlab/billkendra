@@ -16,7 +16,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    else{
     $blocked=false;
     $q=$db->prepare("SELECT TABLE_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND COLUMN_NAME='business_id' AND TABLE_NAME NOT IN ('bk_businesses','bk_branches')");
-    $q->execute();$tables=$q->get_result();while($t=$tables->fetch_assoc()){$table=(string)$t['TABLE_NAME'];$check=$db->prepare("SELECT 1 FROM `".$db->real_escape_string($table)."` WHERE business_id=? AND user_id=? LIMIT 1");if($check){$check->bind_param('ii',$deleteId,$uid);$check->execute();if($check->get_result()->fetch_row())$blocked=true;$check->close();}if($blocked)break;}$q->close();
+    $q->execute();$tables=$q->get_result();while($t=$tables->fetch_assoc()){$table=(string)$t['TABLE_NAME'];$check=$db->prepare("SELECT 1 FROM `".$db->real_escape_string($table)."` WHERE business_id=? LIMIT 1");if($check){$check->bind_param('i',$deleteId);$check->execute();if($check->get_result()->fetch_row())$blocked=true;$check->close();}if($blocked)break;}$q->close();
     if($blocked){$error='This business has linked records. Delete or move its invoices, products, parties and other records first; business was not deleted.';}
     else{
      $db->begin_transaction();
