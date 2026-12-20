@@ -35,6 +35,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   else{$s=$db->prepare('INSERT INTO bk_businesses (user_id,business_name,business_type,phone,email,gstin,address) VALUES (?,?,?,?,?,?,?)');$s->bind_param('issssss',$uid,$name,$type,$phone,$email,$gstin,$address);if($s->execute()){$newId=(int)$db->insert_id;$s->close();$bn=$name.' - Main Branch';$br=$db->prepare('INSERT INTO bk_branches (user_id,business_id,branch_name,phone,email,gstin,address) VALUES (?,?,?,?,?,?,?)');$br->bind_param('issssss',$uid,$newId,$bn,$phone,$email,$gstin,$address);$br->execute();$br->close();$notice='Business and its main branch created.';}else{$s->close();$error='Could not create business.';}}
   if($error===''){header('Location: /businesses.php?saved=1',true,303);exit;}
  }
+ }
 }
 if($editId){$s=$db->prepare('SELECT * FROM bk_businesses WHERE id=? AND user_id=?');$s->bind_param('ii',$editId,$uid);$s->execute();$editing=$s->get_result()->fetch_assoc();$s->close();if(!$editing)$editId=0;}
 $s=$db->prepare('SELECT b.*,COUNT(br.id) branch_count FROM bk_businesses b LEFT JOIN bk_branches br ON br.business_id=b.id AND br.user_id=b.user_id WHERE b.user_id=? GROUP BY b.id ORDER BY b.id');$s->bind_param('i',$uid);$s->execute();$res=$s->get_result();$items=[];while($r=$res->fetch_assoc())$items[]=$r;$s->close();
