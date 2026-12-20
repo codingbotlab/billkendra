@@ -54,7 +54,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  }
  }
 }
-$show=isset($_GET['add'])||$editId>0||$error!=='';
+$show=isset($_GET['add'])||$editId>0||($error!==''&&(string)($_POST['action']??'save')!=='delete');
 if($show && !$editing && !$businessId) $businessId=(int)$businesses[0]['id'];
 if($show && !$editing && $_SERVER['REQUEST_METHOD']==='POST' && isset($owned[(int)($_POST['business_id']??0)])) $businessId=(int)$_POST['business_id'];
 if($show && $editId===0 && !$editing && isset($_POST['branch_name'])) $editing=null;
