@@ -40,7 +40,7 @@ if($_SERVER['REQUEST_METHOD']==='POST') {
             $pid=(int)$plan['id'];$pcode=(string)$plan['code'];$pname=(string)$plan['name'];
             $gatewayKey=bk_razorpay_key_id();
             $gatewayMode=str_starts_with($gatewayKey,'rzp_live_')?'live':(str_starts_with($gatewayKey,'rzp_test_')?'test':'unknown');
-            $ins->bind_param('iisssiiiissss',$uid,$pid,$pcode,$pname,$period,$months,$base,$discount,$amount,$couponCode,$gatewayMode,$receipt);
+            $ins->bind_param('iisssiiiisss',$uid,$pid,$pcode,$pname,$period,$months,$base,$discount,$amount,$couponCode,$gatewayMode,$receipt);
             if(!$ins->execute()) $error='Could not create the order.';
             else {$orderId=(int)$ins->insert_id;$ins->close();bk_subscription_activate($db,$uid,$pid,$pcode,$pname,$period,$months,$orderId);if($couponCode){$up=$db->prepare("UPDATE bk_subscription_coupons SET used_count=used_count+1 WHERE code=?");$up->bind_param('s',$couponCode);$up->execute();$up->close();}bk_redirect('/subscription.php?updated=1');}
         } elseif($error==='' && (bk_razorpay_key_id()==='' || bk_razorpay_key_secret()==='')) {
