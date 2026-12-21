@@ -11,7 +11,7 @@ header('X-Content-Type-Options: nosniff');
 try {
     $db = bk_db();
     bk_subscription_schema($db);
-    $plans = [];
+    $plans = [];\n    $discounts = bk_subscription_discounts($db);
     $result = $db->query("SELECT code,name,description,monthly_price_paise,max_products,max_staff,max_branches,max_devices,monthly_invoices,features_json
         FROM bk_plan_catalog WHERE is_active=1 ORDER BY sort_order,id");
     if (!$result) {
@@ -36,7 +36,7 @@ try {
             ), static fn(string $item): bool => $item !== ''))
         ];
     }
-    echo json_encode(['ok'=>true,'plans'=>$plans], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+    echo json_encode(['ok'=>true,'plans'=>$plans,'discounts'=>['half_yearly'=>(int)($discounts['half_yearly']??0),'yearly'=>(int)($discounts['yearly']??0)]], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
 } catch (Throwable $e) {
     error_log('BillKendra public plan catalogue: ' . $e->getMessage());
     http_response_code(503);
