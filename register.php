@@ -25,7 +25,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    elseif(strlen($otp)!==6||!bk_verify_email_otp(bk_db(),(string)$pending['email'],'register',$otp))$error='The code is invalid or expired. Request a new code.';
    else{$s=bk_db()->prepare('INSERT INTO bk_users(name,email,phone,password_hash) VALUES(?,?,?,?)');
     if(!$s)$error='Could not create your account. Please try again.';
-    else{$s->bind_param('ssss',$pending['name'],$pending['email'],$pending['phone'],$pending['password_hash']);if($s->execute()){$id=(int)$s->insert_id;$s->close();session_regenerate_id(true);$_SESSION['user']=['id'=>$id,'name'=>$pending['name'],'email'=>$pending['email'],'role'=>'user'];unset($_SESSION['bk_register'],$_SESSION['bk_register_stage'],$_SESSION['csrf_token']);bk_redirect('/onboarding.php');}else{$error=$s->errno===1062?'An account with this email already exists.':'Could not create your account.';$s->close();}}
+    else{$s->bind_param('ssss',$pending['name'],$pending['email'],$pending['phone'],$pending['password_hash']);if($s->execute()){$id=(int)$s->insert_id;$s->close();session_regenerate_id(true);$_SESSION['user']=['id'=>$id,'name'=>$pending['name'],'email'=>$pending['email'],'role'=>'user'];bk_device_issue($id,false);bk_remember_login($id);unset($_SESSION['bk_register'],$_SESSION['bk_register_stage'],$_SESSION['csrf_token']);bk_redirect('/onboarding.php');}else{$error=$s->errno===1062?'An account with this email already exists.':'Could not create your account.';$s->close();}}
    }
   }
  }
