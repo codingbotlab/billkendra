@@ -37,6 +37,7 @@ function bk_user(): ?array { return isset($_SESSION['user']) && is_array($_SESSI
 function bk_require_login(): array {
     $user = bk_user();
     if (!$user) bk_redirect('/login.php');
+    if (function_exists('bk_device_require_current')) bk_device_require_current();
     if (function_exists('bk_is_staff_session') && bk_is_staff_session()) {
         bk_staff_refresh_session();
         bk_staff_force_scope();
@@ -202,6 +203,8 @@ function bk_auth_schema(mysqli $db): void {
 bk_auth_schema($db);
 require_once __DIR__ . '/access-control.php';
 bk_access_schema($db);
+require_once __DIR__ . '/device-sessions.php';
+bk_device_schema($db);
 
 // Persistent owner login: a random, revocable, hashed device token; password is never stored in a cookie.
 $db->query("CREATE TABLE IF NOT EXISTS bk_remember_tokens (
@@ -239,6 +242,7 @@ function bk_restore_remembered_login(): void {
     }
     session_regenerate_id(true);
     $_SESSION['user']=['id'=>(int)$row['user_id'],'name'=>$row['name'],'email'=>$row['email'],'role'=>$row['role']];
+    if (!function_exists('bk_device_current_valid') || !bk_device_current_valid((int)$row['user_id'])) { unset($_SESSION['user']); setcookie('bk_remember','',['expires'=>time()-3600,'path'=>'/','secure'=>!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off','httponly'=>true,'samesite'=>'Lax']); return; }
     // Rotate the validator after every successful restoration.
     $next=bin2hex(random_bytes(32));$nextHash=hash('sha256',$next);
     $up=$db->prepare('UPDATE bk_remember_tokens SET token_hash=? WHERE selector=?');
