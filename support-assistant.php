@@ -78,7 +78,6 @@ if(!$context){
 }
 
 $apiKey='';
-if(function_exists('bk_razorpay_credential')){} // Keep provider credentials independent from payment credentials.
 if(getenv('OPENAI_API_KEY'))$apiKey=trim((string)getenv('OPENAI_API_KEY'));
 if($apiKey===''&&isset($_SERVER['OPENAI_API_KEY']))$apiKey=trim((string)$_SERVER['OPENAI_API_KEY']);
 if($apiKey===''&&isset($_ENV['OPENAI_API_KEY']))$apiKey=trim((string)$_ENV['OPENAI_API_KEY']);
