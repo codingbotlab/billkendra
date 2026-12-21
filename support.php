@@ -163,7 +163,7 @@ $statusLabel=static fn($status)=>match((string)$status){'in_progress'=>'In progr
 <div class="field"><label>Subject</label><input name="subject" maxlength="180" required placeholder="Give your feedback a title"></div>
 <div class="field"><label>Your feedback</label><textarea name="message" maxlength="5000" required placeholder="Tell us what you think…"></textarea></div>
 <button class="btn light" type="submit">Send feedback</button></form></section></div>
-</div>
+</div></main>
 <script>
 (function(){
  const chat=document.getElementById('assistantChat'),form=document.getElementById('assistantForm'),input=document.getElementById('assistantQuestion');
