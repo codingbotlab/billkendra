@@ -289,6 +289,40 @@ footer{padding:27px 0;border-top:1px solid var(--line);background:#fff}.foot{dis
  #plans .plan-limit strong{font-size:15px}
 }
 
+
+/* Full-width landing layout across every section */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+.site-wrap{width:100%!important;max-width:none!important;margin-left:auto!important;margin-right:auto!important;padding-left:clamp(18px,3.2vw,52px)!important;padding-right:clamp(18px,3.2vw,52px)!important}
+header .site-wrap{padding-left:clamp(18px,3.2vw,52px)!important;padding-right:clamp(18px,3.2vw,52px)!important}
+section{width:100%}
+.hero-grid,.workflow-grid{width:100%;max-width:none}
+.hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,64px)}
+.hero-grid>div,.workflow-grid>div{min-width:0}
+.bk-demo,.mock-wrap{width:100%;max-width:none;margin-left:0;margin-right:0}
+.features{width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.5vw,24px)}
+.feature{min-width:0}
+.plans{width:100%;max-width:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.6vw,24px)}
+#plans .plans{width:100%;max-width:none}
+#plans .plan{min-width:0}
+.section-head{width:100%;max-width:none}
+.faq-grid{width:100%;max-width:none;grid-template-columns:repeat(2,minmax(0,1fr))}
+.cta-box{width:100%}
+.trust-inner{width:100%}
+.foot{width:100%}
+@media(max-width:900px){
+ .hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+ .features{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .plans,#plans .plans{grid-template-columns:minmax(0,1fr);max-width:none}
+ .faq-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+ .site-wrap{padding-left:14px!important;padding-right:14px!important}
+ .hero-grid,.workflow-grid{grid-template-columns:minmax(0,1fr);gap:25px}
+ .features,.plans,#plans .plans,.faq-grid{grid-template-columns:minmax(0,1fr)}
+ .section-head{margin-left:0;margin-right:0}
+ .bk-demo,.mock-wrap{max-width:none;width:100%}
+}
+
 </style>
 </head>
 <body>
