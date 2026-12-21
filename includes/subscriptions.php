@@ -134,7 +134,7 @@ function bk_subscription_schema(mysqli $db): void {
       ['pro','Pro','For growing shops and regular billing',49900,5000,5,2,5,0,['Everything in Free','Advanced sales and purchase reports','Stock movement and low-stock reports','Excel and CSV import/export','5 staff logins','2 branches','Up to 5 devices: mobile, tablet and PC','Priority email support']],
       ['business','Business','For multi-location business operations',99900,25000,20,5,10,0,['Everything in Pro','Advanced business reports','Multi-branch operations','20 staff logins','5 branches','Up to 10 devices: mobile, tablet and PC','Bulk data tools','Priority support']]
     ];
-    $stmt = $db->prepare("INSERT IGNORE INTO bk_plan_catalog (code,name,description,monthly_price_paise,max_products,max_staff,max_branches,monthly_invoices,features_json,sort_order) VALUES (?,?,?,?,?,?,?,?,?,?)");
+    $stmt = $db->prepare("INSERT IGNORE INTO bk_plan_catalog (code,name,description,monthly_price_paise,max_products,max_staff,max_branches,max_devices,monthly_invoices,features_json,sort_order) VALUES (?,?,?,?,?,?,?,?,?,?,?)");
     if ($stmt) {
         foreach ($seeds as $i => $p) {
             $json = json_encode($p[9], JSON_UNESCAPED_UNICODE);
