@@ -202,7 +202,7 @@ $e=static fn($v)=>bk_e($v);
 <div class="card metric"><i class="bi bi-list-check"></i><small>Tickets loaded</small><strong><?=count($supportTickets)?></strong></div>
 </section>
 <section class="card"><h2>Customer Support & Feedback Inbox</h2>
-<p class="note">Support team target: send the first reply within 24–48 hours for every plan. Free requests enter the standard queue, Pro requests receive priority ordering and Business requests receive highest priority. Replies are visible in the customer's Help &amp; Support page.</p>
+<p class="note">Support commitment: the first reply will be sent within 24–48 hours for every plan. Free requests enter the standard queue, Pro requests receive priority ordering and Business requests receive highest priority. Replies are visible in the customer's Help &amp; Support page.</p>
 <div class="tablewrap"><table style="min-width:1100px"><thead><tr><th>Ticket</th><th>Customer / Plan</th><th>Type / Category</th><th>Priority</th><th>Status</th><th>Created / Updated</th><th>Conversation &amp; Reply</th></tr></thead><tbody>
 <?php foreach($supportTickets as $sticket):?>
 <tr>
