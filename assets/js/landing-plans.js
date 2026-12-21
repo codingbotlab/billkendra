@@ -11,8 +11,12 @@ function price(p){return Math.round((Number(p.monthly_price_paise)||0)*months()*
 function setPrice(node,p){
  var monthly=Number(p.monthly_price_paise)||0;if(monthly===0){node.textContent='₹0 / forever';return;}
  var original=monthly*months(),discounted=price(p),saved=Math.max(0,original-discounted),pct=Number(discounts[period])||0;
- node.textContent=money(discounted)+' '+label();
- if(period!=='monthly'&&saved>0){var detail=document.createElement('span');detail.className='plan-saving';detail.textContent='Regular '+money(original)+' · You save '+money(saved)+' ('+pct+'%)';node.appendChild(detail);}
+ node.replaceChildren();
+ var current=document.createElement('span');current.className='plan-current-price';current.textContent=money(discounted)+' '+label();node.appendChild(current);
+ if(period!=='monthly'&&saved>0){
+  var regular=document.createElement('span');regular.className='plan-original-price';regular.textContent=money(original)+' '+label();node.appendChild(regular);
+  var detail=document.createElement('span');detail.className='plan-saving';detail.textContent='You save '+money(saved)+' ('+pct+'%)';node.appendChild(detail);
+ }
 }
 function updateStatic(){
  var cards=host.querySelectorAll('.plan');
