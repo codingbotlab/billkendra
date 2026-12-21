@@ -29,6 +29,12 @@ function bk_device_limit(mysqli $db,int $userId): int {
     if($q){$q->bind_param('i',$userId);$q->execute();$r=$q->get_result()->fetch_assoc();$q->close();if($r)return max(1,(int)$r['device_limit']);}
     return 1;
 }
+function bk_device_label(): string {
+    $ua=(string)($_SERVER['HTTP_USER_AGENT']??'Browser');
+    $platform=preg_match('/iPad|Tablet/i',$ua)?'Tablet':(preg_match('/iPhone|iPod|Android/i',$ua)?'Mobile':(preg_match('/Windows/i',$ua)?'Windows':(preg_match('/Macintosh|Mac OS/i',$ua)?'Mac':(preg_match('/Linux/i',$ua)?'Linux':'Computer'))));
+    $browser=preg_match('/Edg\\//i',$ua)?'Edge':(preg_match('/Firefox\\//i',$ua)?'Firefox':(preg_match('/Chrome\\//i',$ua)?'Chrome':(preg_match('/Safari\\//i',$ua)?'Safari':'Browser')));
+    return substr($browser.' · '.$platform,0,190);
+}
 function bk_device_active_count(mysqli $db,int $userId): int {
     $q=$db->prepare("SELECT COUNT(*) AS n FROM bk_user_devices WHERE user_id=? AND revoked_at IS NULL");
     if(!$q)return 0;$q->bind_param('i',$userId);$q->execute();$r=$q->get_result()->fetch_assoc();$q->close();return (int)($r['n']??0);
@@ -58,7 +64,7 @@ function bk_device_issue(int $userId,bool $replaceOld=false): void {
         else {$q=$db->prepare("UPDATE bk_user_devices SET revoked_at=NOW() WHERE user_id=? AND revoked_at IS NULL ORDER BY last_seen_at ASC LIMIT 1");if($q){$q->bind_param('i',$userId);$q->execute();$q->close();}}
     }
     $selector=bin2hex(random_bytes(12));$validator=bin2hex(random_bytes(32));$hash=hash('sha256',$validator);
-    $ua=substr((string)($_SERVER['HTTP_USER_AGENT']??'Browser'),0,180);
+    $ua=bk_device_label();
     $q=$db->prepare("INSERT INTO bk_user_devices(selector,token_hash,user_id,device_label) VALUES(?,?,?,?)");
     if(!$q)throw new RuntimeException('Could not register this device. Please try again.');
     $q->bind_param('ssis',$selector,$hash,$userId,$ua);$q->execute();$q->close();
