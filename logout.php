@@ -1,5 +1,13 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php';
+if (!empty($_COOKIE['bk_device'])) {
+    $deviceParts=explode(':',(string)$_COOKIE['bk_device'],2);
+    if (count($deviceParts)===2 && preg_match('/^[a-f0-9]{24}$/',$deviceParts[0])) {
+        $q=bk_db()->prepare('UPDATE bk_user_devices SET revoked_at=NOW() WHERE selector=? AND revoked_at IS NULL');
+        if($q){$q->bind_param('s',$deviceParts[0]);$q->execute();$q->close();}
+    }
+}
+bk_device_cookie_clear();
 if (!empty($_COOKIE['bk_remember'])) {
     $selector=explode(':',(string)$_COOKIE['bk_remember'],2)[0];
     if (preg_match('/^[a-f0-9]{24}$/',$selector)) {
