@@ -144,8 +144,7 @@ function bk_subscription_schema(mysqli $db): void {
         }
         $stmt->close();
     }
-    // Keep device caps consistent for existing installations whose plans were seeded earlier.
-    $db->query("UPDATE bk_plan_catalog SET max_devices=CASE code WHEN 'free' THEN 1 WHEN 'pro' THEN 5 WHEN 'business' THEN 10 ELSE max_devices END WHERE code IN ('free','pro','business')");
+    // Plan limits are administrator-managed. Never overwrite saved values on page load.
 }
 
 function bk_subscription_discounts(mysqli $db): array {
@@ -174,16 +173,21 @@ function bk_subscription_ensure_free(mysqli $db, int $userId): void {
 
 function bk_subscription_current(mysqli $db, int $userId): array {
     bk_subscription_ensure_free($db,$userId);
-    $stmt = $db->prepare("SELECT s.*,p.monthly_price_paise,p.max_products,p.max_staff,p.max_branches,p.max_devices,p.monthly_invoices,p.features_json
+    $stmt = $db->prepare("SELECT s.*,p.name AS catalog_plan_name,p.description AS plan_description,p.monthly_price_paise,p.max_products,p.max_staff,p.max_branches,p.max_devices,p.monthly_invoices,p.features_json
       FROM bk_user_subscriptions s LEFT JOIN bk_plan_catalog p ON p.id=s.plan_id WHERE s.user_id=? LIMIT 1");
     if (!$stmt) return [];
     $stmt->bind_param('i',$userId); $stmt->execute(); $row=$stmt->get_result()->fetch_assoc(); $stmt->close();
     if (!$row) return [];
     if ($row['status']==='active' && !empty($row['ends_at']) && strtotime((string)$row['ends_at']) < time()) {
         $up=$db->prepare("UPDATE bk_user_subscriptions s JOIN bk_plan_catalog p ON p.code='free' SET s.plan_id=p.id,s.plan_code='free',s.plan_name='Free',s.billing_period='monthly',s.status='active',s.starts_at=NOW(),s.ends_at=NULL,s.last_order_id=NULL,s.updated_at=NOW() WHERE s.user_id=? AND s.status='active'");
-        if($up){$up->bind_param('i',$userId);$up->execute();$up->close();}
-        $row['plan_code']='free';$row['plan_name']='Free';$row['billing_period']='monthly';$row['status']='active';$row['ends_at']=null;$row['max_products']=100;$row['max_staff']=1;$row['max_branches']=1;$row['monthly_invoices']=100;
+        if($up){
+            $up->bind_param('i',$userId);
+            $updated=$up->execute();
+            $up->close();
+            if($updated) return bk_subscription_current($db,$userId);
+        }
     }
+    if (!empty($row['catalog_plan_name'])) $row['plan_name']=(string)$row['catalog_plan_name'];
     return $row;
 }
 
