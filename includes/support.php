@@ -37,7 +37,10 @@ function bk_support_schema(mysqli $db): void {
         $columnResult->free();
     }
     if (!isset($ticketColumns['last_customer_read_message_id'])) {
-        $db->query("ALTER TABLE bk_support_tickets ADD COLUMN last_customer_read_message_id BIGINT UNSIGNED NOT NULL DEFAULT 0");
+        if ($db->query("ALTER TABLE bk_support_tickets ADD COLUMN last_customer_read_message_id BIGINT UNSIGNED NOT NULL DEFAULT 0")) {
+            // Existing replies predate unread tracking, so treat them as already seen.
+            $db->query("UPDATE bk_support_tickets t SET last_customer_read_message_id=COALESCE((SELECT MAX(m.id) FROM bk_support_messages m WHERE m.ticket_id=t.id AND m.sender_type='admin'),0)");
+        }
     }
     $db->query("CREATE TABLE IF NOT EXISTS bk_support_attachments (
       id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -187,7 +190,7 @@ function bk_support_save_attachments(mysqli $db, int $ticketId, int $messageId, 
         $original = (string)$item['original_name'];
         $mime = (string)$item['mime_type'];
         $size = (int)$item['size'];
-        $insert->bind_param('iissssi', $ticketId, $messageId, $uploaderUserId, $original, $stored, $mime, $size);
+        $insert->bind_param('iiisssi', $ticketId, $messageId, $uploaderUserId, $original, $stored, $mime, $size);
         if (!$insert->execute()) {
             @unlink($target);
             $insert->close();
