@@ -9,6 +9,7 @@ bk_subscription_schema(bk_db());
 $currentSubscription=bk_subscription_current(bk_db(),$uid);
 $currentPlanName=(string)($currentSubscription['plan_name']??'Free');
 $currentPlanDescription=(string)($currentSubscription['plan_description']??'');
+$currentPlanMonthlyPrice=(int)($currentSubscription['monthly_price_paise']??0);
 $planLimitText=static fn($value)=>((int)$value===0?'Unlimited':number_format((int)$value));
 $currentPlanFeatures=json_decode((string)($currentSubscription['features_json']??'[]'),true);
 if(!is_array($currentPlanFeatures))$currentPlanFeatures=[];
@@ -182,7 +183,7 @@ a{color:inherit;text-decoration:none}.appbar{height:58px;background:var(--navy);
       <div class="panel-sub" style="margin-top:5px"><i class="bi bi-geo-alt"></i> <?=bk_e($business['address'] ?: 'Business address not added')?></div>
       <div style="border-top:1px solid #e8eee8;margin-top:13px;padding-top:12px">
         <div style="font-size:12px;font-weight:800;margin-bottom:4px"><?=bk_e($currentPlanName)?> Plan details</div>
-        <?php if($currentPlanDescription!==''):?><div class="panel-sub"><?=bk_e($currentPlanDescription)?></div><?php endif;?>
+        <?php if($currentPlanDescription!==''):?><div class="panel-sub"><?=bk_e($currentPlanDescription)?></div><?php endif;?><div class="panel-sub" style="margin-top:4px">Monthly base price: <strong>₹<?=number_format($currentPlanMonthlyPrice/100,2)?></strong><?= $currentPlanMonthlyPrice===0?' · Free forever':'' ?></div>
         <div class="panel-sub" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:7px 14px">
           <span>Products: <strong><?=bk_e($planLimitText($currentSubscription['max_products']??0))?></strong></span>
           <span>Staff: <strong><?=bk_e($planLimitText($currentSubscription['max_staff']??0))?></strong></span>
