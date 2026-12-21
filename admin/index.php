@@ -93,7 +93,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
       else{
        $msg->bind_param('iiss',$ticketId,$adminId,$senderName,$reply);
        if(!$msg->execute())$error='Could not save the support reply.';
-       else{$adminMessageId=(int)$msg->insert_id;$attachmentWarning=bk_support_save_attachments($db,$ticketId,$adminMessageId,$adminId,$uploadCheck['items']);if($attachmentWarning)$notice=$attachmentWarning;}
+       else{$adminMessageId=(int)$msg->insert_id;$attachmentWarning=bk_support_save_attachments($db,$ticketId,$adminMessageId,$adminId,$uploadCheck['items']);if($attachmentWarning)$_SESSION['bk_support_attachment_notice']=$attachmentWarning;}
        $msg->close();
        if($error===''){
         $up=$db->prepare("UPDATE bk_support_tickets SET status=?,updated_at=NOW() WHERE id=?");
@@ -139,7 +139,8 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  }
  if($error==='')bk_redirect('/admin/?tab='.rawurlencode($tab).'&saved=1');
 }
-if(isset($_GET['saved']))$notice='Changes saved successfully.';
+if(!empty($_SESSION['bk_support_attachment_notice'])){$notice=trim($notice.' '.(string)$_SESSION['bk_support_attachment_notice']);unset($_SESSION['bk_support_attachment_notice']);}
+if(isset($_GET['saved']))$notice=trim($notice.' Changes saved successfully.');
 $scalar=static function(string $sql)use($db):float{$r=$db->query($sql);$row=$r?$r->fetch_row():null;return (float)($row[0]??0);};
 $totalUsers=(int)$scalar("SELECT COUNT(*) FROM bk_users");
 $activeUsers=(int)$scalar("SELECT COUNT(*) FROM bk_users WHERE status='active'");
