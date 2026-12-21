@@ -24,6 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 session_regenerate_id(true);
                 unset($_SESSION['staff_session']);
                 $_SESSION['user'] = ['id'=>(int)$user['id'],'name'=>$user['name'],'email'=>$user['email'],'role'=>$user['role']];
+                bk_remember_login((int)$user['id']);
                 unset($_SESSION['csrf_token']);
                 $pending=$_SESSION['bk_pending_checkout']??null;
                 if(is_array($pending) && !empty($pending['plan']) && !empty($pending['period']) && in_array($pending['period'],['monthly','half_yearly','yearly'],true)){
