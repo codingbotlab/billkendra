@@ -1,5 +1,13 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php';
+if (!empty($_COOKIE['bk_remember'])) {
+    $selector=explode(':',(string)$_COOKIE['bk_remember'],2)[0];
+    if (preg_match('/^[a-f0-9]{24}$/',$selector)) {
+        $q=bk_db()->prepare('DELETE FROM bk_remember_tokens WHERE selector=?');
+        $q->bind_param('s',$selector);$q->execute();$q->close();
+    }
+}
+setcookie('bk_remember','',['expires'=>time()-3600,'path'=>'/','secure'=>!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off','httponly'=>true,'samesite'=>'Lax']);
 $_SESSION = [];
 if (ini_get('session.use_cookies')) {
     $p = session_get_cookie_params();
