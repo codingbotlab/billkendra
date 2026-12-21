@@ -221,3 +221,60 @@ function bk_support_mark_read(mysqli $db, int $userId): void {
         $stmt->close();
     }
 }
+
+/** Email the account owner when a customer creates or updates a support request. */
+function bk_support_notify_admin(mysqli $db, int $ticketId, int $messageId): bool {
+    $to = defined('BK_SUPPORT_NOTIFY_EMAIL') ? trim((string)BK_SUPPORT_NOTIFY_EMAIL) : 'maddyhunk30@gmail.com';
+    $from = defined('BK_MAIL_FROM_EMAIL') ? trim((string)BK_MAIL_FROM_EMAIL) : 'admin@billkendra.com';
+    if (!filter_var($to, FILTER_VALIDATE_EMAIL) || !filter_var($from, FILTER_VALIDATE_EMAIL)) {
+        error_log('BillKendra support notification skipped: invalid sender or recipient address.');
+        return false;
+    }
+
+    $stmt = $db->prepare("SELECT t.id,t.request_type,t.category,t.subject,t.plan_code,t.priority,t.status,u.name AS customer_name,u.email AS customer_email,m.sender_name,m.message FROM bk_support_tickets t JOIN bk_users u ON u.id=t.user_id JOIN bk_support_messages m ON m.ticket_id=t.id WHERE t.id=? AND m.id=? LIMIT 1");
+    if (!$stmt) {
+        error_log('BillKendra support notification: ticket lookup could not be prepared.');
+        return false;
+    }
+    $stmt->bind_param('ii', $ticketId, $messageId);
+    $stmt->execute();
+    $row = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+    if (!$row) return false;
+
+    $type = (string)$row['request_type'];
+    $senderType = (string)$row['sender_name'];
+    $event = $type === 'feedback' ? 'New customer feedback' : ($senderType === 'BillKendra Support' ? 'Support team message' : 'New customer support activity');
+    $kind = $type === 'feedback' ? 'Feedback' : 'Support ticket';
+    $subjectText = '[' . $kind . ' #' . (int)$row['id'] . '] ' . (string)$row['subject'];
+    $messageText = trim((string)$row['message']);
+    if (mb_strlen($messageText) > 3500) $messageText = mb_substr($messageText, 0, 3500) . "\n\n[Message shortened in email. Open the Support Inbox to read the full message.]";
+
+    $body = $event . "\n\n"
+        . "Ticket: #" . (int)$row['id'] . "\n"
+        . "Type: " . $kind . "\n"
+        . "Subject: " . (string)$row['subject'] . "\n"
+        . "Category: " . ucwords(str_replace('_', ' ', (string)$row['category'])) . "\n"
+        . "Customer: " . (string)$row['customer_name'] . "\n"
+        . "Customer email: " . (string)$row['customer_email'] . "\n"
+        . "Plan: " . strtoupper((string)$row['plan_code']) . "\n"
+        . "Queue priority: " . bk_support_priority_label((string)$row['priority']) . "\n"
+        . "Status: " . ucwords(str_replace('_', ' ', (string)$row['status'])) . "\n"
+        . "Message from: " . $senderType . "\n\n"
+        . $messageText . "\n\n"
+        . "Open Super Admin Support Inbox: https://billkendra.com/admin/?tab=support\n"
+        . "Customer Help & Support: https://billkendra.com/support.php?tab=my-requests\n";
+
+    $headers = "From: BillKendra <" . $from . ">\r\n"
+        . "Reply-To: " . $from . "\r\n"
+        . "MIME-Version: 1.0\r\n"
+        . "Content-Type: text/plain; charset=UTF-8\r\n"
+        . "X-Mailer: BillKendra Support\r\n";
+    $encodedSubject = '=?UTF-8?B?' . base64_encode($subjectText) . '?=';
+
+    if (!@mail($to, $encodedSubject, $body, $headers)) {
+        error_log('BillKendra support notification email could not be queued for ticket #' . $ticketId . '.');
+        return false;
+    }
+    return true;
+}
