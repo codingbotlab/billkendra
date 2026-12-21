@@ -15,6 +15,7 @@ define('BK_SUPER_ADMIN_EMAIL', 'admin@billkendra.com');
 define('BK_MAIL_FROM_EMAIL', 'admin@billkendra.com');
 // Destination for new support tickets, customer replies and feedback notifications.
 define('BK_SUPPORT_NOTIFY_EMAIL', 'maddyhunk30@gmail.com');
+define('BK_SUPPORT_NOTIFY_FROM_EMAIL', 'admin@billkendra.com');
 
 // Public business/support details used on the Contact and Grievance pages. Fill these in private config.php before launch.
 define('BK_LEGAL_NAME', '');
