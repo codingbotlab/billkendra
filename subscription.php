@@ -6,7 +6,8 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Pragma: no-cache');
 if(bk_is_staff_session()){http_response_code(403);exit('Only the account owner can manage subscriptions.');}
 require_once __DIR__.'/includes/subscriptions.php';
-$db=bk_db();bk_subscription_schema($db);
+require_once __DIR__.'/includes/support.php';
+$db=bk_db();bk_subscription_schema($db);bk_support_schema($db);
 $uid=(int)$user['id'];$sub=bk_subscription_current($db,$uid);$deviceLimit=bk_device_limit($db,$uid);$deviceCount=bk_device_active_count($db,$uid);
 $paymentNotice='';
 $expiryDays=null;
