@@ -14,6 +14,11 @@ function bk_device_schema(mysqli $db): void {
       revoked_at DATETIME DEFAULT NULL,
       INDEX idx_device_user_active(user_id,revoked_at,last_seen_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    // Capture connection details for the Super Admin's account-security view.
+    $ipColumn = $db->query("SHOW COLUMNS FROM bk_user_devices LIKE 'ip_address'");
+    if ($ipColumn && $ipColumn->num_rows === 0) $db->query("ALTER TABLE bk_user_devices ADD COLUMN ip_address VARCHAR(45) DEFAULT NULL AFTER device_label");
+    $uaColumn = $db->query("SHOW COLUMNS FROM bk_user_devices LIKE 'user_agent'");
+    if ($uaColumn && $uaColumn->num_rows === 0) $db->query("ALTER TABLE bk_user_devices ADD COLUMN user_agent VARCHAR(500) DEFAULT NULL AFTER ip_address");
 }
 function bk_device_cookie_clear(): void {
     setcookie('bk_device','',['expires'=>time()-3600,'path'=>'/','secure'=>!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off','httponly'=>true,'samesite'=>'Lax']);
@@ -50,7 +55,9 @@ function bk_device_current_valid(int $userId): bool {
     if(!$q)return false;$q->bind_param('s',$selector);$q->execute();$r=$q->get_result()->fetch_assoc();$q->close();
     if(!$r||(int)$r['user_id']!==$userId||!hash_equals((string)$r['token_hash'],hash('sha256',$validator)))return false;
     $_SESSION['bk_device_selector']=$selector;
-    $up=$db->prepare("UPDATE bk_user_devices SET last_seen_at=NOW() WHERE selector=?");if($up){$up->bind_param('s',$selector);$up->execute();$up->close();}
+    $ip=substr((string)($_SERVER['REMOTE_ADDR']??''),0,45);
+    $ua=substr((string)($_SERVER['HTTP_USER_AGENT']??''),0,500);
+    $up=$db->prepare("UPDATE bk_user_devices SET last_seen_at=NOW(),ip_address=?,user_agent=? WHERE selector=?");if($up){$up->bind_param('sss',$ip,$ua,$selector);$up->execute();$up->close();}
     return true;
 }
 function bk_device_issue(int $userId,bool $replaceOld=false): void {
@@ -65,9 +72,11 @@ function bk_device_issue(int $userId,bool $replaceOld=false): void {
     }
     $selector=bin2hex(random_bytes(12));$validator=bin2hex(random_bytes(32));$hash=hash('sha256',$validator);
     $ua=bk_device_label();
-    $q=$db->prepare("INSERT INTO bk_user_devices(selector,token_hash,user_id,device_label) VALUES(?,?,?,?)");
+    $ip=substr((string)($_SERVER['REMOTE_ADDR']??''),0,45);
+    $userAgent=substr((string)($_SERVER['HTTP_USER_AGENT']??''),0,500);
+    $q=$db->prepare("INSERT INTO bk_user_devices(selector,token_hash,user_id,device_label,ip_address,user_agent) VALUES(?,?,?,?,?,?)");
     if(!$q)throw new RuntimeException('Could not register this device. Please try again.');
-    $q->bind_param('ssis',$selector,$hash,$userId,$ua);$q->execute();$q->close();
+    $q->bind_param('ssisss',$selector,$hash,$userId,$ua,$ip,$userAgent);$q->execute();$q->close();
     $expires=time()+31536000;$secure=!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off';
     setcookie('bk_device',$selector.':'.$validator,['expires'=>$expires,'path'=>'/','secure'=>$secure,'httponly'=>true,'samesite'=>'Lax']);
     $_COOKIE['bk_device']=$selector.':'.$validator;$_SESSION['bk_device_selector']=$selector;
