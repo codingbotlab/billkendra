@@ -76,8 +76,10 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    }
   }elseif($action==='support_reply'){
    $ticketId=(int)($_POST['ticket_id']??0);$reply=trim((string)($_POST['reply']??''));$status=(string)($_POST['status']??'in_progress');
+   $uploadCheck=bk_support_validate_uploads($_FILES['attachments']??[]);
    if(!in_array($status,['open','in_progress','waiting_user','resolved','closed'],true))$status='in_progress';
    if($ticketId<1||$reply===''||mb_strlen($reply)>5000)$error='Choose a ticket and enter a reply (maximum 5,000 characters).';
+   elseif($uploadCheck['error'])$error=(string)$uploadCheck['error'];
    else{
     $check=$db->prepare("SELECT user_id FROM bk_support_tickets WHERE id=? LIMIT 1");
     if(!$check)$error='Could not open this support ticket.';
@@ -91,6 +93,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
       else{
        $msg->bind_param('iiss',$ticketId,$adminId,$senderName,$reply);
        if(!$msg->execute())$error='Could not save the support reply.';
+       else{$adminMessageId=(int)$msg->insert_id;$attachmentWarning=bk_support_save_attachments($db,$ticketId,$adminMessageId,$adminId,$uploadCheck['items']);if($attachmentWarning)$notice=$attachmentWarning;}
        $msg->close();
        if($error===''){
         $up=$db->prepare("UPDATE bk_support_tickets SET status=?,updated_at=NOW() WHERE id=?");
@@ -211,12 +214,13 @@ $e=static fn($v)=>bk_e($v);
 <td style="white-space:normal;min-width:330px">
 <details><summary style="cursor:pointer;color:#236b45;font-weight:800">Open conversation / reply</summary>
 <div style="display:grid;gap:7px;margin:10px 0">
-<?php $messageStmt=$db->prepare("SELECT sender_type,sender_name,message,created_at FROM bk_support_messages WHERE ticket_id=? ORDER BY id ASC");if($messageStmt):$messageTicketId=(int)$sticket['id'];$messageStmt->bind_param('i',$messageTicketId);$messageStmt->execute();$messageRows=$messageStmt->get_result();while($messageRow=$messageRows->fetch_assoc()):?>
-<div style="padding:9px;border:1px solid #e6ece6;border-radius:6px;background:<?=$messageRow['sender_type']==='admin'?'#eef6ef':'#fafcfa'?>"><strong style="font-size:10px"><?=$e($messageRow['sender_type']==='admin'?'BillKendra Support':$messageRow['sender_name'])?></strong><small class="muted"> · <?=$e(date('d M Y H:i',strtotime($messageRow['created_at'])))?></small><div style="margin-top:5px;white-space:pre-wrap;overflow-wrap:anywhere"><?=$e($messageRow['message'])?></div></div>
+<?php $messageStmt=$db->prepare("SELECT id,sender_type,sender_name,message,created_at FROM bk_support_messages WHERE ticket_id=? ORDER BY id ASC");if($messageStmt):$messageTicketId=(int)$sticket['id'];$messageStmt->bind_param('i',$messageTicketId);$messageStmt->execute();$messageRows=$messageStmt->get_result();while($messageRow=$messageRows->fetch_assoc()):?>
+<div style="padding:9px;border:1px solid #e6ece6;border-radius:6px;background:<?=$messageRow['sender_type']==='admin'?'#eef6ef':'#fafcfa'?>"><strong style="font-size:10px"><?=$e($messageRow['sender_type']==='admin'?'BillKendra Support':$messageRow['sender_name'])?></strong><small class="muted"> · <?=$e(date('d M Y H:i',strtotime($messageRow['created_at'])))?></small><div style="margin-top:5px;white-space:pre-wrap;overflow-wrap:anywhere"><?=$e($messageRow['message'])?></div><?php $attachmentQuery=$db->prepare("SELECT id,original_name,size_bytes FROM bk_support_attachments WHERE message_id=? ORDER BY id ASC");if($attachmentQuery){$attachmentMessageId=(int)$messageRow['id'];$attachmentQuery->bind_param('i',$attachmentMessageId);$attachmentQuery->execute();$attachmentRows=$attachmentQuery->get_result();while($attachment=$attachmentRows->fetch_assoc()):?><div style="margin-top:6px;font-size:11px"><i class="bi bi-paperclip"></i> <a href="/support-attachment.php?id=<?=(int)$attachment['id']?>"><?=$e($attachment['original_name'])?></a> <small class="muted">(<?=number_format(((int)$attachment['size_bytes'])/1024,0)?> KB)</small></div><?php endwhile;$attachmentQuery->close();}?></div>
 <?php endwhile;$messageStmt->close();endif;?>
 </div>
-<form method="post"><input type="hidden" name="csrf_token" value="<?=$e(bk_csrf_token())?>"><input type="hidden" name="action" value="support_reply"><input type="hidden" name="ticket_id" value="<?=(int)$sticket['id']?>">
+<form method="post" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="<?=$e(bk_csrf_token())?>"><input type="hidden" name="action" value="support_reply"><input type="hidden" name="ticket_id" value="<?=(int)$sticket['id']?>">
 <div class="field"><label>Reply to customer</label><textarea name="reply" required maxlength="5000" style="width:100%;min-height:75px;padding:9px;border:1px solid #dce5dd;border-radius:5px" placeholder="Write a clear support response…"></textarea></div>
+<div class="field"><label>Attach files (optional)</label><input type="file" name="attachments[]" multiple accept=".jpg,.jpeg,.png,.webp,.pdf,.txt,.csv"><small class="muted">Up to 3 files · 5 MB each.</small></div>
 <div class="actions" style="flex-wrap:wrap"><select name="status" style="padding:8px;border:1px solid #dce5dd;border-radius:5px"><option value="in_progress">In progress</option><option value="waiting_user">Waiting for customer</option><option value="resolved">Resolved</option><option value="closed">Close ticket</option><option value="open">Keep open</option></select><button class="btn">Send Reply</button></div>
 </form></details></td></tr>
 <?php endforeach;?><?php if(!$supportTickets):?><tr><td colspan="7" class="muted" style="text-align:center;padding:25px">No support requests or feedback yet.</td></tr><?php endif;?>
