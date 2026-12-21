@@ -12,6 +12,7 @@ function bk_subscription_schema(mysqli $db): void {
       max_products INT UNSIGNED NOT NULL DEFAULT 0,
       max_staff INT UNSIGNED NOT NULL DEFAULT 0,
       max_branches INT UNSIGNED NOT NULL DEFAULT 1,
+      max_devices INT UNSIGNED NOT NULL DEFAULT 1,
       monthly_invoices INT UNSIGNED NOT NULL DEFAULT 0,
       features_json LONGTEXT DEFAULT NULL,
       is_active TINYINT(1) NOT NULL DEFAULT 1,
@@ -46,6 +47,8 @@ function bk_subscription_schema(mysqli $db): void {
       is_active TINYINT(1) NOT NULL DEFAULT 1,
       created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $deviceColumn = $db->query("SHOW COLUMNS FROM bk_plan_catalog LIKE 'max_devices'");
+    if ($deviceColumn && $deviceColumn->num_rows === 0) $db->query("ALTER TABLE bk_plan_catalog ADD COLUMN max_devices INT UNSIGNED NOT NULL DEFAULT 1 AFTER max_branches");
     // Automatic first-purchase welcome offer: ₹50 off once per account.
     $db->query("INSERT IGNORE INTO bk_subscription_coupons (code,discount_type,discount_value,max_uses,is_active) VALUES ('WELCOME50','fixed',50,0,1)");
 
@@ -127,20 +130,22 @@ function bk_subscription_schema(mysqli $db): void {
     $db->query("INSERT IGNORE INTO bk_subscription_settings (setting_key,setting_value) VALUES ('half_year_discount','10'),('yearly_discount','20')");
 
     $seeds = [
-      ['free','Free','For a small business getting started',0,100,1,1,100,['POS billing','Purchase and basic stock','Customer and supplier records','Basic reports','1 staff login','1 branch','Limited bulk import']],
-      ['pro','Pro','For growing shops and regular billing',49900,5000,5,2,0,['Everything in Free','Advanced sales and purchase reports','Stock movement and low-stock reports','Excel and CSV import/export','5 staff logins','2 branches','Priority email support']],
-      ['business','Business','For multi-location business operations',99900,25000,20,5,0,['Everything in Pro','Advanced business reports','Multi-branch operations','20 staff logins','5 branches','Bulk data tools','Priority support']]
+      ['free','Free','For a small business getting started',0,100,1,1,1,100,['POS billing','Purchase and basic stock','Customer and supplier records','Basic reports','1 staff login','1 branch','1 device (mobile, tablet or PC)','Limited bulk import']],
+      ['pro','Pro','For growing shops and regular billing',49900,5000,5,2,5,0,['Everything in Free','Advanced sales and purchase reports','Stock movement and low-stock reports','Excel and CSV import/export','5 staff logins','2 branches','Up to 5 devices: mobile, tablet and PC','Priority email support']],
+      ['business','Business','For multi-location business operations',99900,25000,20,5,10,0,['Everything in Pro','Advanced business reports','Multi-branch operations','20 staff logins','5 branches','Up to 10 devices: mobile, tablet and PC','Bulk data tools','Priority support']]
     ];
     $stmt = $db->prepare("INSERT IGNORE INTO bk_plan_catalog (code,name,description,monthly_price_paise,max_products,max_staff,max_branches,monthly_invoices,features_json,sort_order) VALUES (?,?,?,?,?,?,?,?,?,?)");
     if ($stmt) {
         foreach ($seeds as $i => $p) {
             $json = json_encode($p[9], JSON_UNESCAPED_UNICODE);
             $sort = $i + 1;
-            $stmt->bind_param('sssiiiiisi', $p[0],$p[1],$p[2],$p[3],$p[4],$p[5],$p[6],$p[7],$json,$sort);
+            $stmt->bind_param('sssiiiiiisi', $p[0],$p[1],$p[2],$p[3],$p[4],$p[5],$p[6],$p[7],$p[8],$json,$sort);
             $stmt->execute();
         }
         $stmt->close();
     }
+    // Keep device caps consistent for existing installations whose plans were seeded earlier.
+    $db->query("UPDATE bk_plan_catalog SET max_devices=CASE code WHEN 'free' THEN 1 WHEN 'pro' THEN 5 WHEN 'business' THEN 10 ELSE max_devices END WHERE code IN ('free','pro','business')");
 }
 
 function bk_subscription_discounts(mysqli $db): array {
@@ -169,7 +174,7 @@ function bk_subscription_ensure_free(mysqli $db, int $userId): void {
 
 function bk_subscription_current(mysqli $db, int $userId): array {
     bk_subscription_ensure_free($db,$userId);
-    $stmt = $db->prepare("SELECT s.*,p.monthly_price_paise,p.max_products,p.max_staff,p.max_branches,p.monthly_invoices,p.features_json
+    $stmt = $db->prepare("SELECT s.*,p.monthly_price_paise,p.max_products,p.max_staff,p.max_branches,p.max_devices,p.monthly_invoices,p.features_json
       FROM bk_user_subscriptions s LEFT JOIN bk_plan_catalog p ON p.id=s.plan_id WHERE s.user_id=? LIMIT 1");
     if (!$stmt) return [];
     $stmt->bind_param('i',$userId); $stmt->execute(); $row=$stmt->get_result()->fetch_assoc(); $stmt->close();
