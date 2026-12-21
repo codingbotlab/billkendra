@@ -74,7 +74,7 @@ function bk_module_for_page(string $page): string {
       'customers.php'=>'customers',
       'expenses.php'=>'expenses','expense-categories.php'=>'expenses',
       'themes.php'=>'settings','print-settings.php'=>'settings',
-      'user-manual.php'=>'help','about.php'=>'help','support.php'=>'help','support-assistant.php'=>'help','support-attachment.php'=>'help','support-mark-read.php'=>'help'
+      'user-manual.php'=>'help','about.php'=>'help','support.php'=>'help','support-assistant.php'=>'help','support-attachment.php'=>'help','support-mark-read.php'=>'help','support-unread.php'=>'help'
     ];
     return $map[$page] ?? 'other';
 }
