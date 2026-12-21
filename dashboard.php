@@ -8,6 +8,10 @@ require_once __DIR__ . '/includes/subscriptions.php';
 bk_subscription_schema(bk_db());
 $currentSubscription=bk_subscription_current(bk_db(),$uid);
 $currentPlanName=(string)($currentSubscription['plan_name']??'Free');
+$currentPlanDescription=(string)($currentSubscription['plan_description']??'');
+$planLimitText=static fn($value)=>((int)$value===0?'Unlimited':number_format((int)$value));
+$currentPlanFeatures=json_decode((string)($currentSubscription['features_json']??'[]'),true);
+if(!is_array($currentPlanFeatures))$currentPlanFeatures=[];
 
 $stmt = bk_db()->prepare('SELECT * FROM bk_businesses WHERE user_id=? ORDER BY id');
 $stmt->bind_param('i', $uid); $stmt->execute(); $businessRows=$stmt->get_result(); $businesses=[];
@@ -176,6 +180,19 @@ a{color:inherit;text-decoration:none}.appbar{height:58px;background:var(--navy);
       <div class="panel-sub"><?=bk_e($business['business_type'] ?: 'Business type not added')?> · <?=bk_e($business['phone'] ?: 'Phone not added')?></div>
       <div class="panel-sub" style="margin-top:7px"><i class="bi bi-envelope"></i> <?=bk_e($business['email'] ?: 'Email not added')?></div>
       <div class="panel-sub" style="margin-top:5px"><i class="bi bi-geo-alt"></i> <?=bk_e($business['address'] ?: 'Business address not added')?></div>
+      <div style="border-top:1px solid #e8eee8;margin-top:13px;padding-top:12px">
+        <div style="font-size:12px;font-weight:800;margin-bottom:4px"><?=bk_e($currentPlanName)?> Plan details</div>
+        <?php if($currentPlanDescription!==''):?><div class="panel-sub"><?=bk_e($currentPlanDescription)?></div><?php endif;?>
+        <div class="panel-sub" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:7px 14px">
+          <span>Products: <strong><?=bk_e($planLimitText($currentSubscription['max_products']??0))?></strong></span>
+          <span>Staff: <strong><?=bk_e($planLimitText($currentSubscription['max_staff']??0))?></strong></span>
+          <span>Branches: <strong><?=bk_e($planLimitText($currentSubscription['max_branches']??0))?></strong></span>
+          <span>Devices: <strong><?=bk_e($planLimitText($currentSubscription['max_devices']??1))?></strong></span>
+          <span>Invoices / month: <strong><?=bk_e($planLimitText($currentSubscription['monthly_invoices']??0))?></strong></span>
+        </div>
+        <?php if($currentPlanFeatures):?><div class="panel-sub" style="margin-top:8px"><strong>Included:</strong> <?=bk_e(implode(' · ',array_slice(array_map('strval',$currentPlanFeatures),0,3)))?><?=count($currentPlanFeatures)>3?' · more':''?></div><?php endif;?>
+        <a class="soft-link" style="display:inline-block;margin-top:8px" href="/subscription.php">View complete plan details</a>
+      </div>
     </section>
   </div>
   <div class="setup"><i class="bi bi-check-circle"></i><div><strong>Dashboard is connected to your records</strong><span>Summary and recent entries update for the selected business and branch.</span></div></div>
