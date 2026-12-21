@@ -34,8 +34,12 @@ function bk_device_active_count(mysqli $db,int $userId): int {
     if(!$q)return 0;$q->bind_param('i',$userId);$q->execute();$r=$q->get_result()->fetch_assoc();$q->close();return (int)($r['n']??0);
 }
 function bk_device_current_valid(int $userId): bool {
+    $db=bk_db();$limit=bk_device_limit($db,$userId);$active=[];
+    $list=$db->prepare("SELECT selector FROM bk_user_devices WHERE user_id=? AND revoked_at IS NULL ORDER BY last_seen_at DESC,created_at DESC");
+    if($list){$list->bind_param('i',$userId);$list->execute();$rows=$list->get_result();while($item=$rows->fetch_assoc())$active[]=(string)$item['selector'];$list->close();}
+    if(count($active)>$limit){$revoke=$db->prepare("UPDATE bk_user_devices SET revoked_at=NOW() WHERE selector=? AND user_id=? AND revoked_at IS NULL");if($revoke){foreach(array_slice($active,$limit) as $old){$revoke->bind_param('si',$old,$userId);$revoke->execute();}$revoke->close();}}
     $parts=bk_device_cookie_parts();if(!$parts)return false;
-    [$selector,$validator]=$parts;$db=bk_db();
+    [$selector,$validator]=$parts;
     $q=$db->prepare("SELECT user_id,token_hash FROM bk_user_devices WHERE selector=? AND revoked_at IS NULL LIMIT 1");
     if(!$q)return false;$q->bind_param('s',$selector);$q->execute();$r=$q->get_result()->fetch_assoc();$q->close();
     if(!$r||(int)$r['user_id']!==$userId||!hash_equals((string)$r['token_hash'],hash('sha256',$validator)))return false;
