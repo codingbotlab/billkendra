@@ -2,7 +2,7 @@
 'use strict';
 var host=document.getElementById('landingPlans');
 if(!host)return;
-var period='monthly',discounts={monthly:0,half_yearly:0,yearly:0},plans=[];
+var period='monthly',discounts={monthly:0,half_yearly:10,yearly:20},plans=[];
 var fallback=[{code:'free',monthly_price_paise:0},{code:'pro',monthly_price_paise:49900},{code:'business',monthly_price_paise:99900}];
 function money(paise){return '₹'+Math.round((Number(paise)||0)/100).toLocaleString('en-IN');}
 function months(){return period==='yearly'?12:period==='half_yearly'?6:1;}
