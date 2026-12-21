@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 if (session_status() !== PHP_SESSION_ACTIVE) {
     $secure = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
-    session_set_cookie_params(['httponly'=>true,'secure'=>$secure,'samesite'=>'Lax','path'=>'/']);
+    session_set_cookie_params(['lifetime'=>31536000,'httponly'=>true,'secure'=>$secure,'samesite'=>'Lax','path'=>'/']);
     session_start();
 }
 date_default_timezone_set('Asia/Kolkata');
@@ -202,6 +202,51 @@ function bk_auth_schema(mysqli $db): void {
 bk_auth_schema($db);
 require_once __DIR__ . '/access-control.php';
 bk_access_schema($db);
+
+// Persistent owner login: a random, revocable, hashed device token; password is never stored in a cookie.
+$db->query("CREATE TABLE IF NOT EXISTS bk_remember_tokens (
+ selector CHAR(24) NOT NULL PRIMARY KEY,
+ token_hash CHAR(64) NOT NULL,
+ user_id BIGINT UNSIGNED NOT NULL,
+ expires_at DATETIME NOT NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ INDEX idx_remember_user(user_id),
+ INDEX idx_remember_expiry(expires_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+function bk_remember_login(int $userId): void {
+    $selector=bin2hex(random_bytes(12));
+    $validator=bin2hex(random_bytes(32));
+    $hash=hash('sha256',$validator);
+    $expires=time()+31536000;
+    $db=bk_db();
+    $q=$db->prepare('INSERT INTO bk_remember_tokens(selector,token_hash,user_id,expires_at) VALUES(?,?,?,FROM_UNIXTIME(?))');
+    $q->bind_param('ssii',$selector,$hash,$userId,$expires);
+    $q->execute();$q->close();
+    $secure=!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off';
+    setcookie('bk_remember',$selector.':'.$validator,['expires'=>$expires,'path'=>'/','secure'=>$secure,'httponly'=>true,'samesite'=>'Lax']);
+}
+function bk_restore_remembered_login(): void {
+    if (bk_user() || empty($_COOKIE['bk_remember'])) return;
+    $parts=explode(':',(string)$_COOKIE['bk_remember'],2);
+    if(count($parts)!==2 || !preg_match('/^[a-f0-9]{24}$/',$parts[0]) || !preg_match('/^[a-f0-9]{64}$/',$parts[1])) return;
+    [$selector,$validator]=$parts;
+    $db=bk_db();
+    $q=$db->prepare("SELECT t.token_hash,t.user_id,u.name,u.email,u.role,u.status FROM bk_remember_tokens t JOIN bk_users u ON u.id=t.user_id WHERE t.selector=? AND t.expires_at>NOW() LIMIT 1");
+    $q->bind_param('s',$selector);$q->execute();$row=$q->get_result()->fetch_assoc();$q->close();
+    if(!$row || $row['status']!=='active' || !hash_equals((string)$row['token_hash'],hash('sha256',$validator))){
+        setcookie('bk_remember','',['expires'=>time()-3600,'path'=>'/','secure'=>!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off','httponly'=>true,'samesite'=>'Lax']);return;
+    }
+    session_regenerate_id(true);
+    $_SESSION['user']=['id'=>(int)$row['user_id'],'name'=>$row['name'],'email'=>$row['email'],'role'=>$row['role']];
+    // Rotate the validator after every successful restoration.
+    $next=bin2hex(random_bytes(32));$nextHash=hash('sha256',$next);
+    $up=$db->prepare('UPDATE bk_remember_tokens SET token_hash=? WHERE selector=?');
+    $up->bind_param('ss',$nextHash,$selector);$up->execute();$up->close();
+    $secure=!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off';
+    setcookie('bk_remember',$selector.':'.$next,['expires'=>time()+31536000,'path'=>'/','secure'=>$secure,'httponly'=>true,'samesite'=>'Lax']);
+}
+bk_restore_remembered_login();
 
 /**
  * Replace visible escaped line-break sequences in HTML text nodes only.
