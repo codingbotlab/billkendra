@@ -135,4 +135,4 @@ if($answer===''){
         $answer="इस सवाल का सटीक जवाब अभी User Manual में नहीं मिला। अनुमान लगाकर गलत निर्देश देने के बजाय कृपया Support Ticket बनाएं; Support Team आपके सवाल को देख सकेगी।";
     }
 }
-echo json_encode(['ok'=>true,'answer'=>$answer,'mode'=>$mode,'sources'=>$sourceSections],JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_SUBSTITUTE);
+echo json_encode(['ok'=>true,'answer'=>$answer,'mode'=>$mode,'ai_configured'=>($apiKey!==''),'sources'=>$sourceSections],JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_SUBSTITUTE);
