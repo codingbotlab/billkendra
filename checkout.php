@@ -9,7 +9,8 @@ if(!bk_user() && isset($_GET['plan'],$_GET['period'])) {
 $user=bk_require_login();
 if(bk_is_staff_session()){http_response_code(403);exit('Only the account owner can purchase or change a plan.');}
 require_once __DIR__.'/includes/subscriptions.php';
-$db=bk_db();bk_subscription_schema($db);
+require_once __DIR__.'/includes/support.php';
+$db=bk_db();bk_subscription_schema($db);bk_support_schema($db);
 $uid=(int)$user['id'];$error='';$checkoutData=null;
 $planLimitText=static fn($v)=>((int)$v===0?'Unlimited':number_format((int)$v));
 $planFeatures=[];
