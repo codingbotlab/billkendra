@@ -8,16 +8,19 @@ function money(paise){return '₹'+Math.round((Number(paise)||0)/100).toLocaleSt
 function months(){return period==='yearly'?12:period==='half_yearly'?6:1;}
 function label(){return period==='yearly'?'/ year':period==='half_yearly'?'/ 6 months':'/ month';}
 function price(p){return Math.round((Number(p.monthly_price_paise)||0)*months()*(1-(Number(discounts[period])||0)/100));}
+function setPrice(node,p){
+ var monthly=Number(p.monthly_price_paise)||0;if(monthly===0){node.textContent='₹0 / forever';return;}
+ var original=monthly*months(),discounted=price(p),saved=Math.max(0,original-discounted),pct=Number(discounts[period])||0;
+ node.textContent=money(discounted)+' '+label();
+ if(period!=='monthly'&&saved>0){var detail=document.createElement('span');detail.className='plan-saving';detail.textContent='Regular '+money(original)+' · You save '+money(saved)+' ('+pct+'%)';node.appendChild(detail);}
+}
 function updateStatic(){
  var cards=host.querySelectorAll('.plan');
  cards.forEach(function(card){
   var code=(card.id||'').replace('landing-plan-','');
   var p=fallback.find(function(x){return x.code===code;});if(!p)return;
   var priceNode=card.querySelector('.price');if(!priceNode)return;
-  priceNode.textContent=(p.monthly_price_paise===0?'₹0':money(price(p))+' ')+(p.monthly_price_paise===0?'/ forever':label());
-  if(p.monthly_price_paise>0&&period!=='monthly'&&discounts[period]>0){
-   var save=document.createElement('span');save.className='plan-saving';save.textContent='Save '+discounts[period]+'% · '+money(price(p))+' total';priceNode.appendChild(save);
-  }
+  setPrice(priceNode,p);
   var link=card.querySelector('a.btn');
   if(link&&p.monthly_price_paise>0){link.href='/checkout.php?plan='+encodeURIComponent(code)+'&period='+encodeURIComponent(period);link.textContent=period==='monthly'?'Choose '+(code==='pro'?'Pro':'Business'):'Continue with '+(code==='pro'?'Pro':'Business');}
  });
@@ -30,8 +33,7 @@ function render(){
   if(!card)return;
   var node=card.cloneNode(true),priceNode=node.querySelector('.price');
   if(priceNode){
-   priceNode.textContent=Number(p.monthly_price_paise)===0?'₹0':money(price(p))+' '+label();
-   if(Number(p.monthly_price_paise)>0&&period!=='monthly'&&discounts[period]>0){var save=document.createElement('span');save.className='plan-saving';save.textContent='Save '+discounts[period]+'% · '+money(price(p))+' total';priceNode.appendChild(save);}
+   setPrice(priceNode,p);
   }
   var link=node.querySelector('a.btn');
   if(link&&code!=='free'){link.href='/checkout.php?plan='+encodeURIComponent(code)+'&period='+encodeURIComponent(period);link.textContent=period==='monthly'?'Choose '+(p.name||'Plan'):'Continue with '+(p.name||'Plan');}
