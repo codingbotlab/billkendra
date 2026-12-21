@@ -53,7 +53,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
                             $ticketId=(int)$ticket->insert_id;$ticket->close();
                             $senderName=(string)($user['name']??'Customer');
                             $msg=$db->prepare("INSERT INTO bk_support_messages (ticket_id,sender_type,sender_user_id,sender_name,message) VALUES (?,'customer',?,?,?)");
-                            if($msg){$msg->bind_param('iiss',$ticketId,$uid,$senderName,$message);if($msg->execute()){$messageId=(int)$msg->insert_id;if($type==='support'){$attachmentWarning=bk_support_save_attachments($db,$ticketId,$messageId,$uid,$uploadCheck['items']);if($attachmentWarning)$_SESSION['bk_support_attachment_notice']=$attachmentWarning;}}$msg->close();}
+                            if($msg){$msg->bind_param('iiss',$ticketId,$uid,$senderName,$message);if($msg->execute()){$messageId=(int)$msg->insert_id;if($type==='support'){$attachmentWarning=bk_support_save_attachments($db,$ticketId,$messageId,$uid,$uploadCheck['items']);if($attachmentWarning)$_SESSION['bk_support_attachment_notice']=$attachmentWarning;}bk_support_notify_admin($db,$ticketId,$messageId);}$msg->close();}
                             $redirectTab=$type==='feedback'?'feedback':'my-requests';
                             $sentType=$type==='feedback'?'feedback':'ticket';
                             bk_redirect('/support.php?sent='.$sentType.'&tab='.$redirectTab.'#'.$redirectTab);
@@ -76,7 +76,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
                 else{
                     $senderName=(string)($user['name']??'Customer');
                     $msg=$db->prepare("INSERT INTO bk_support_messages (ticket_id,sender_type,sender_user_id,sender_name,message) VALUES (?,'customer',?,?,?)");
-                    if($msg){$msg->bind_param('iiss',$ticketId,$uid,$senderName,$message);if($msg->execute()){$messageId=(int)$msg->insert_id;$attachmentWarning=bk_support_save_attachments($db,$ticketId,$messageId,$uid,$uploadCheck['items']);if($attachmentWarning)$_SESSION['bk_support_attachment_notice']=$attachmentWarning;}$msg->close();}
+                    if($msg){$msg->bind_param('iiss',$ticketId,$uid,$senderName,$message);if($msg->execute()){$messageId=(int)$msg->insert_id;$attachmentWarning=bk_support_save_attachments($db,$ticketId,$messageId,$uid,$uploadCheck['items']);if($attachmentWarning)$_SESSION['bk_support_attachment_notice']=$attachmentWarning;bk_support_notify_admin($db,$ticketId,$messageId);}$msg->close();}
                     $up=$db->prepare("UPDATE bk_support_tickets SET status='open',updated_at=NOW() WHERE id=? AND user_id=?");
                     if($up){$up->bind_param('ii',$ticketId,$uid);$up->execute();$up->close();}
                     bk_redirect('/support.php?replied=1&tab=my-requests#my-requests');
