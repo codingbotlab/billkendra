@@ -18,7 +18,7 @@ function makePlan(p){
  price.appendChild(el('span','',Number(p.monthly_price_paise)===0?'/ forever':'/ month'));
  article.appendChild(price);
  var limits=el('div','plan-limits');
- [['Products',limitLabel(p.max_products,'')],['Staff logins',limitLabel(p.max_staff,'')],['Branches',limitLabel(p.max_branches,'')],['Invoices / month',Number(p.monthly_invoices)>0?Number(p.monthly_invoices).toLocaleString('en-IN'):'Unlimited']].forEach(function(x){
+ [['Products',limitLabel(p.max_products,'')],['Staff logins',limitLabel(p.max_staff,'')],['Branches',limitLabel(p.max_branches,'')],['Devices (mobile / tablet / PC)',Number(p.max_devices)>0?Number(p.max_devices).toLocaleString('en-IN'):'Unlimited'],['Invoices / month',Number(p.monthly_invoices)>0?Number(p.monthly_invoices).toLocaleString('en-IN'):'Unlimited']].forEach(function(x){
   var item=el('div','plan-limit');
   item.appendChild(el('span','',x[0]));
   item.appendChild(el('strong','',x[1]));
