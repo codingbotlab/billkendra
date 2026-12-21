@@ -218,41 +218,75 @@ footer{padding:27px 0;border-top:1px solid var(--line);background:#fff}.foot{dis
  .site-header .navlinks .mobile-login{display:none!important}
 }
 
-/* Pricing cards: clearly larger, high-contrast readable type */
-#plans .plan{padding:29px!important}
-#plans .plan.featured{padding:28px!important}
-#plans .plan>small{font-size:14px!important;line-height:1.4}
-#plans .plan .popular{font-size:13px!important;padding:7px 13px!important}
-#plans .plan h3{font-size:28px!important;line-height:1.2;margin:14px 0 9px!important}
-#plans .plan p{font-size:16px!important;line-height:1.6!important;min-height:50px}
-#plans .plan .price{font-size:42px!important;line-height:1.25;margin:22px 0!important}
-#plans .plan .price span{font-size:16px!important}
-#plans .plan .price .plan-current-price{font-size:inherit!important}
-#plans .plan .price .plan-original-price{font-size:16px!important;line-height:1.4;margin-top:5px}
-#plans .plan .price .plan-saving{font-size:15px!important;line-height:1.4;margin-top:5px}
-#plans .plan-limits{gap:9px!important;margin:13px 0 19px!important}
-#plans .plan-limit{padding:13px!important}
-#plans .plan-limit span{font-size:13px!important;line-height:1.4}
-#plans .plan-limit strong{font-size:17px!important;line-height:1.3}
-#plans .plan-includes{font-size:16px!important;margin:5px 0 8px!important}
-#plans .plan-features{gap:0!important}
-#plans .plan-features li{font-size:16px!important;line-height:1.55!important;padding:10px 0 10px 23px!important}
-#plans .plan .btn{font-size:16px!important;min-height:52px}
-#plans .plan-note{font-size:14px!important;line-height:1.6}
-@media(max-width:800px){
- #plans .plan{padding:25px!important}
- #plans .plan.featured{padding:24px!important}
- #plans .plan h3{font-size:27px!important}
- #plans .plan p{font-size:16px!important}
- #plans .plan .price{font-size:40px!important}
- #plans .plan-features li{font-size:16px!important}
+/* Refined pricing cards */
+#plans{background:linear-gradient(180deg,#f7f8f3 0%,#f1f6ef 100%);scroll-margin-top:82px}
+#plans .section-head{max-width:760px;margin-bottom:30px}
+#plans .section-head .kicker{font-size:13px;letter-spacing:1.5px}
+#plans .section-head h2{font-size:clamp(32px,4vw,46px);margin:14px 0}
+#plans .section-head p{font-size:16px;line-height:1.65}
+#plans .period-switch{margin:0 auto 30px;padding:6px;gap:5px;background:#e8f0e7;border-color:#d8e5d7}
+#plans .period-switch button{font-size:14px;padding:12px 22px;min-height:44px}
+#plans .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch}
+#plans .plan{position:relative;display:flex;flex-direction:column;min-width:0;padding:28px 26px 24px;border:1px solid #dce6dc;border-radius:17px;background:#fff;box-shadow:0 8px 26px rgba(25,55,36,.055);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+#plans .plan:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(25,55,36,.10);border-color:#b8d2bd}
+#plans .plan.featured{border:2px solid #23744f;padding:27px 25px 23px;box-shadow:0 14px 34px rgba(23,107,75,.12)}
+#plans .plan>small{display:block;font-size:12px;line-height:1.4;letter-spacing:1.1px;font-weight:850;color:#26734f}
+#plans .plan .popular{position:absolute;top:17px;right:17px;background:#e7f4e9;color:#176b4b;border:1px solid #cde5d1;border-radius:30px;padding:7px 11px;font-size:10px;letter-spacing:.55px;line-height:1.2}
+#plans .plan h3{font-size:27px;letter-spacing:-.6px;margin:14px 0 6px;color:#17251f}
+#plans .plan p{font-size:14px;line-height:1.6;color:#68766d;min-height:46px;margin:0}
+#plans .plan .price{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:104px;padding:16px 17px;margin:19px 0 17px;border-radius:12px;background:#f4f8f2;border:1px solid #e4eee1;color:#183c2a;font-size:34px;line-height:1.2;letter-spacing:-1.1px}
+#plans .plan.featured .price{background:#edf7ef;border-color:#d6ead9}
+#plans .plan .price span{font-size:14px;line-height:1.4;color:#748178;font-weight:600;letter-spacing:0}
+#plans .plan .price .plan-current-price{font-size:34px;line-height:1.2;color:#173d2a;font-weight:900}
+#plans .plan .price .plan-original-price{font-size:14px;line-height:1.35;color:#89948c;font-weight:600;letter-spacing:0;text-decoration:line-through}
+#plans .plan .price .plan-saving{font-size:13px;line-height:1.35;color:#18734b;font-weight:850;letter-spacing:0;margin-top:2px}
+#plans .plan-limits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 20px}
+#plans .plan-limit{display:flex;flex-direction:column;justify-content:center;gap:5px;min-height:61px;padding:10px 12px;border:1px solid #e3ebe2;border-radius:9px;background:#fafcf9}
+#plans .plan-limit span{font-size:11px;line-height:1.35;color:#738078}
+#plans .plan-limit strong{font-size:16px;line-height:1.25;color:#1e432e;font-weight:850;overflow-wrap:anywhere}
+#plans .plan-includes{font-size:14px;font-weight:850;color:#294b36;margin:0 0 5px}
+#plans .plan-features{display:grid;gap:0;list-style:none;padding:0;margin:0 0 22px;flex:1}
+#plans .plan-features li{position:relative;padding:10px 0 10px 23px;border-bottom:1px solid #edf1ec;font-size:13px;line-height:1.5;color:#536159}
+#plans .plan-features li:before{content:"✓";position:absolute;left:1px;top:10px;color:#218052;font-size:15px;font-weight:900}
+#plans .plan .btn{width:100%;min-height:50px;margin-top:auto;border-radius:9px;font-size:15px;font-weight:800}
+#plans .plan-note{text-align:center;color:#748178;font-size:13px;line-height:1.6;margin:16px auto 0}
+#plans .plan-note a{color:#176b4b;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:900px){
+ #plans .plans{gap:14px}
+ #plans .plan{padding:23px 19px 20px}
+ #plans .plan.featured{padding:22px 18px 19px}
+ #plans .plan h3{font-size:24px}
+ #plans .plan .price{font-size:30px;padding:14px;min-height:98px}
+ #plans .plan .price .plan-current-price{font-size:30px}
+ #plans .plan-limit{padding:9px;min-height:58px}
+ #plans .plan-limit span{font-size:10px}
+ #plans .plan-limit strong{font-size:15px}
 }
-@media(max-width:520px){
- #plans .plan{padding:21px!important}
- #plans .plan.featured{padding:20px!important}
- #plans .plan-limit span{font-size:12px!important}
- #plans .plan-limit strong{font-size:16px!important}
- #plans .plan-features li{font-size:15px!important}
+@media(max-width:700px){
+ #plans{padding:58px 0}
+ #plans .section-head{margin-bottom:25px}
+ #plans .section-head p{font-size:15px}
+ #plans .plans{grid-template-columns:minmax(0,1fr);max-width:520px;margin:0 auto;gap:16px}
+ #plans .plan,#plans .plan.featured{padding:24px 22px 21px}
+ #plans .plan h3{font-size:27px}
+ #plans .plan p{font-size:15px;min-height:0}
+ #plans .plan .price{min-height:0;margin:16px 0;padding:15px}
+ #plans .plan .price .plan-current-price{font-size:34px}
+ #plans .plan-limits{gap:8px}
+ #plans .plan-limit{min-height:62px;padding:10px 11px}
+ #plans .plan-limit span{font-size:11px}
+ #plans .plan-limit strong{font-size:16px}
+ #plans .plan-features li{font-size:14px;padding:10px 0 10px 23px}
+ #plans .plan .btn{min-height:50px}
+ #plans .period-switch{width:min(100%,390px);margin-bottom:23px}
+ #plans .period-switch button{flex:1;padding:10px 6px;font-size:13px}
+}
+@media(max-width:390px){
+ #plans .plan,#plans .plan.featured{padding:21px 17px 18px}
+ #plans .plan .popular{top:12px;right:12px;font-size:9px}
+ #plans .plan>small{max-width:65%;font-size:11px}
+ #plans .plan-limit span{font-size:10px}
+ #plans .plan-limit strong{font-size:15px}
 }
 
 </style>
