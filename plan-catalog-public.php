@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/includes/bootstrap.php';
 require_once __DIR__ . '/includes/subscriptions.php';
+require_once __DIR__ . '/includes/support.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
@@ -12,6 +13,7 @@ header('X-Content-Type-Options: nosniff');
 try {
     $db = bk_db();
     bk_subscription_schema($db);
+    bk_support_schema($db);
     $plans = [];
     $discounts = bk_subscription_discounts($db);
     $result = $db->query("SELECT code,name,description,monthly_price_paise,max_products,max_staff,max_branches,max_devices,monthly_invoices,features_json
