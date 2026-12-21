@@ -25,6 +25,7 @@ elseif ($bkNavPage === 'sales.php' || $bkNavPage === 'sale_invoices.php' || $bkN
 elseif ($bkNavPage === 'products.php' || $bkNavPage === 'inventory.php') $bkNavGroup='inventory';
 elseif ($bkNavPage === 'expenses.php' || $bkNavPage === 'expense-categories.php') $bkNavGroup='accounts';
 elseif ($bkNavPage === 'staff.php' || $bkNavPage === 'staff_management.php') $bkNavGroup='staff';
+elseif ($bkNavPage === 'support.php' || $bkNavPage === 'user-manual.php' || $bkNavPage === 'about.php') $bkNavGroup='help';
 elseif ($bkNavPage === 'reports.php' && in_array($bkNavReportType,['parties','customer-ledger','supplier-ledger','daybook'],true)) $bkNavGroup='accounts';
 elseif ($bkNavPage === 'reports.php') $bkNavGroup='reports';
 elseif ($bkNavPage === 'user-manual.php' || $bkNavPage === 'about.php') $bkNavGroup='help';
@@ -123,8 +124,9 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
   <a class="<?=$bkNavActive('reports.php','type','gst')?>" href="/reports.php?type=gst&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-file-earmark-spreadsheet"></i> GST Summary</a>
  </div></div><?php endif;?>
 
- <?php $helpPages=['user-manual.php','about.php'];if($bkNavGroupHas($helpPages)):?>
+ <?php $helpPages=['user-manual.php','about.php','support.php'];if($bkNavGroupHas($helpPages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='help'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-question-circle"></i> Help <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
+  <?php if($bkNavCanPage('support.php')):?><a class="<?=$bkNavActive('support.php')?>" href="/support.php"><i class="bi bi-headset"></i> Help &amp; Support / Feedback</a><?php endif;?>
   <?php if($bkNavCanPage('user-manual.php')):?><a class="<?=$bkNavActive('user-manual.php')?>" href="/user-manual.php"><i class="bi bi-book"></i> User Manual</a><?php endif;?>
   <?php if($bkNavCanPage('about.php')):?><a class="<?=$bkNavActive('about.php')?>" href="/about.php"><i class="bi bi-info-circle"></i> About BillKendra</a><?php endif;?>
  </div></div><?php endif;?>
@@ -138,6 +140,8 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
  </div></div><?php endif;?>
 <?php if(bk_is_super_admin()):?><a class="bk-nav-link<?=$bkNavPage==='index.php' && str_contains((string)($_SERVER['REQUEST_URI']??''),'/admin/')?' is-active':''?>" href="/admin/"><i class="bi bi-shield-lock"></i> Super Admin</a><?php endif;?>
 </nav>
+<a class="bk-support-float" href="/support.php" aria-label="Open BillKendra Help and Support"><i class="bi bi-headset"></i><span>Help &amp; Feedback</span></a>
+<style>.bk-support-float{position:fixed;right:18px;bottom:18px;z-index:9998;display:inline-flex;align-items:center;gap:8px;padding:12px 16px;border-radius:28px;background:#176b4b;color:#fff;text-decoration:none;font:750 12px system-ui,Arial;box-shadow:0 5px 20px #152d1d35}.bk-support-float:hover{background:#10583d;color:#fff}@media(max-width:520px){.bk-support-float{right:10px;bottom:10px;padding:11px 13px}.bk-support-float span{display:inline}}</style>
 <script>
 (function(){
  const nav=document.getElementById('bk-main-nav');
