@@ -11,7 +11,8 @@ header('X-Content-Type-Options: nosniff');
 try {
     $db = bk_db();
     bk_subscription_schema($db);
-    $plans = [];\n    $discounts = bk_subscription_discounts($db);
+    $plans = [];
+    $discounts = bk_subscription_discounts($db);
     $result = $db->query("SELECT code,name,description,monthly_price_paise,max_products,max_staff,max_branches,max_devices,monthly_invoices,features_json
         FROM bk_plan_catalog WHERE is_active=1 ORDER BY sort_order,id");
     if (!$result) {
