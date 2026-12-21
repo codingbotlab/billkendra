@@ -206,7 +206,7 @@ $e=static fn($v)=>bk_e($v);
 <td><strong><?=$e($sticket['name']??'Unknown user')?></strong><br><?=$e($sticket['email']??'')?><br><span class="pill"><?=$e($sticket['current_plan']??'Free')?></span></td>
 <td><?=$sticket['request_type']==='feedback'?'Feedback':'Support' ?><br><small><?=$e(ucwords(str_replace('_',' ',$sticket['category'])))?></small><?php if(!empty($sticket['rating'])):?><br><small>Rating: <?=(int)$sticket['rating']?> / 5</small><?php endif;?></td>
 <td><span class="pill <?=$sticket['priority']==='high'?'bad':($sticket['priority']==='priority'?'priority':'')?>"><?=bk_support_priority_label($sticket['priority'])?></span></td>
-<td><span class="pill <?=$sticket['status']==='resolved'||$sticket['status']==='closed'?'ok':'')?>"><?=$e(ucwords(str_replace('_',' ',$sticket['status'])))?></span></td>
+<td><span class="pill <?=$sticket['status']==='resolved'||$sticket['status']==='closed'?'ok':''?>"><?=$e(ucwords(str_replace('_',' ',$sticket['status'])))?></span></td>
 <td><?=$e(date('d M Y H:i',strtotime($sticket['created_at'])))?><br><small>Updated: <?=$e(date('d M Y H:i',strtotime($sticket['updated_at'])))?></small></td>
 <td style="white-space:normal;min-width:330px">
 <details><summary style="cursor:pointer;color:#236b45;font-weight:800">Open conversation / reply</summary>
