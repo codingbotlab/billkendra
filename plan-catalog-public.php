@@ -12,7 +12,7 @@ try {
     $db = bk_db();
     bk_subscription_schema($db);
     $plans = [];
-    $result = $db->query("SELECT code,name,description,monthly_price_paise,max_products,max_staff,max_branches,monthly_invoices,features_json
+    $result = $db->query("SELECT code,name,description,monthly_price_paise,max_products,max_staff,max_branches,max_devices,monthly_invoices,features_json
         FROM bk_plan_catalog WHERE is_active=1 ORDER BY sort_order,id");
     if (!$result) {
         throw new RuntimeException('Could not load plan catalogue.');
@@ -28,6 +28,7 @@ try {
             'max_products' => (int)$row['max_products'],
             'max_staff' => (int)$row['max_staff'],
             'max_branches' => (int)$row['max_branches'],
+            'max_devices' => (int)($row['max_devices'] ?? 1),
             'monthly_invoices' => (int)$row['monthly_invoices'],
             'features' => array_values(array_filter(array_map(
                 static fn($item): string => trim((string)$item),
