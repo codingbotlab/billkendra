@@ -14,6 +14,7 @@ $sub=bk_subscription_current($db,$uid);
 $planCode=strtolower((string)($sub['plan_code']??'free'));
 $planName=(string)($sub['plan_name']??'Free');
 $priority=bk_support_priority($planCode);
+$priorityCode=(string)$priority['code'];
 $notice='';$error='';
 $cleanText=static fn($value): string=>bk_e($value);
 $priorityText=bk_support_priority_label((string)$priority['code']);
@@ -45,7 +46,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
                     $ticket=$db->prepare("INSERT INTO bk_support_tickets (user_id,request_type,category,subject,plan_code,priority,status,rating) VALUES (?,?,?,?,?,?,'open',?)");
                     if(!$ticket)$error='Support is temporarily unavailable. Please retry.';
                     else{
-                        $ticket->bind_param('isssssi',$uid,$type,$category,$subject,$planCode,$priority['code'],$ratingValue);
+                        $ticket->bind_param('isssssi',$uid,$type,$category,$subject,$planCode,$priorityCode,$ratingValue);
                         if($ticket->execute()){
                             $ticketId=(int)$ticket->insert_id;$ticket->close();
                             $senderName=(string)($user['name']??'Customer');
@@ -133,7 +134,7 @@ $statusLabel=static fn($status)=>match((string)$status){'in_progress'=>'In progr
  const csrf=<?=json_encode(bk_csrf_token())?>;
  function addBubble(text,kind){const el=document.createElement('div');el.className='bubble '+kind;el.textContent=text;chat.appendChild(el);chat.scrollTop=chat.scrollHeight;return el;}
  function addSources(node,sources){if(!Array.isArray(sources)||!sources.length)return;const wrap=document.createElement('div');wrap.className='safety';wrap.textContent='Manual reference: ';sources.forEach(function(source,index){if(index)wrap.append(' · ');const link=document.createElement('a');link.href='/user-manual.php#'+encodeURIComponent(source.id);link.textContent=source.title;wrap.appendChild(link);});node.appendChild(wrap);}
- async function ask(question){question=String(question||'').trim();if(!question)return;addBubble(question,'user');input.value='';input.disabled=true;const pending=addBubble('Searching the BillKendra User Manual…','bot');try{const response=await fetch('/support-assistant.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRF-Token':csrf},body:JSON.stringify({question:question,csrf:csrf})});const data=await response.json();pending.remove();if(!response.ok||!data.ok)throw new Error(data.error||'Could not get an answer.');const answer=addBubble(data.answer,'bot');addSources(answer,data.sources);const mode=document.createElement('div');mode.className='safety';mode.textContent=data.mode==='ai'?'AI-assisted answer based on the User Manual.':'Manual-based answer. Add the private AI key to enable conversational AI answers.';answer.appendChild(mode);}catch(error){pending.textContent=(error&&error.message?error.message:'Help assistant is unavailable.')+' You can send a support ticket below.';}finally{input.disabled=false;input.focus();}}
+ async function ask(question){question=String(question||'').trim();if(!question)return;addBubble(question,'user');input.value='';input.disabled=true;const pending=addBubble('Searching the BillKendra User Manual…','bot');try{const response=await fetch('/support-assistant.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRF-Token':csrf},body:JSON.stringify({question:question,csrf:csrf})});const data=await response.json();pending.remove();if(!response.ok||!data.ok)throw new Error(data.error||'Could not get an answer.');const answer=addBubble(data.answer,'bot');addSources(answer,data.sources);const mode=document.createElement('div');mode.className='safety';mode.textContent=data.mode==='ai'?'AI-assisted answer based on the User Manual.':(data.ai_configured?'AI service was unavailable, so this answer was taken from the User Manual.':'Manual-based answer. An optional AI service can be configured privately by the account owner.');answer.appendChild(mode);}catch(error){pending.textContent=(error&&error.message?error.message:'Help assistant is unavailable.')+' You can send a support ticket below.';}finally{input.disabled=false;input.focus();}}
  form.addEventListener('submit',function(e){e.preventDefault();ask(input.value);});
  document.querySelectorAll('[data-question]').forEach(function(button){button.addEventListener('click',function(){ask(button.dataset.question);});});
 })();
