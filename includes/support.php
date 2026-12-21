@@ -225,7 +225,7 @@ function bk_support_mark_read(mysqli $db, int $userId): void {
 /** Email the account owner when a customer creates or updates a support request. */
 function bk_support_notify_admin(mysqli $db, int $ticketId, int $messageId): bool {
     $to = defined('BK_SUPPORT_NOTIFY_EMAIL') ? trim((string)BK_SUPPORT_NOTIFY_EMAIL) : 'maddyhunk30@gmail.com';
-    $from = defined('BK_MAIL_FROM_EMAIL') ? trim((string)BK_MAIL_FROM_EMAIL) : 'admin@billkendra.com';
+    $from = defined('BK_SUPPORT_NOTIFY_FROM_EMAIL') ? trim((string)BK_SUPPORT_NOTIFY_FROM_EMAIL) : 'admin@billkendra.com';
     if (!filter_var($to, FILTER_VALIDATE_EMAIL) || !filter_var($from, FILTER_VALIDATE_EMAIL)) {
         error_log('BillKendra support notification skipped: invalid sender or recipient address.');
         return false;
