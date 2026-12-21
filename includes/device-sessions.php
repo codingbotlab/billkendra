@@ -25,7 +25,7 @@ function bk_device_cookie_parts(): ?array {
     return $parts;
 }
 function bk_device_limit(mysqli $db,int $userId): int {
-    $q=$db->prepare("SELECT COALESCE(NULLIF(p.max_devices,0),1) AS device_limit FROM bk_user_subscriptions s LEFT JOIN bk_plan_catalog p ON p.id=s.plan_id WHERE s.user_id=? AND s.status='active' AND (s.ends_at IS NULL OR s.ends_at>=NOW()) LIMIT 1");
+    $q=$db->prepare("SELECT COALESCE(NULLIF(p.max_devices,0),CASE s.plan_code WHEN 'pro' THEN 5 WHEN 'business' THEN 10 ELSE 1 END) AS device_limit FROM bk_user_subscriptions s LEFT JOIN bk_plan_catalog p ON p.id=s.plan_id OR p.code=s.plan_code WHERE s.user_id=? AND s.status='active' AND (s.ends_at IS NULL OR s.ends_at>=NOW()) ORDER BY p.id DESC LIMIT 1");
     if($q){$q->bind_param('i',$userId);$q->execute();$r=$q->get_result()->fetch_assoc();$q->close();if($r)return max(1,(int)$r['device_limit']);}
     return 1;
 }
