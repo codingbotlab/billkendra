@@ -126,7 +126,7 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
 
  <?php $helpPages=['user-manual.php','about.php','support.php'];if($bkNavGroupHas($helpPages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='help'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-question-circle"></i> Help <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
-  <?php if($bkNavCanPage('support.php')):?><a class="<?=$bkNavActive('support.php')?>" href="/support.php"><i class="bi bi-headset"></i> Help &amp; Support / Feedback <?php if(isset($bkSupportUnreadCount)&&(int)$bkSupportUnreadCount>0):?><span class="bk-support-unread"><?= (int)$bkSupportUnreadCount ?></span><?php endif;?></a><?php endif;?>
+  <?php if($bkNavCanPage('support.php')):?><a class="bk-support-menu-link <?=$bkNavActive('support.php')?>" href="/support.php"><i class="bi bi-headset"></i> Help &amp; Support / Feedback <?php if(isset($bkSupportUnreadCount)&&(int)$bkSupportUnreadCount>0):?><span class="bk-support-unread"><?= (int)$bkSupportUnreadCount ?></span><?php endif;?></a><?php endif;?>
   <?php if($bkNavCanPage('user-manual.php')):?><a class="<?=$bkNavActive('user-manual.php')?>" href="/user-manual.php"><i class="bi bi-book"></i> User Manual</a><?php endif;?>
   <?php if($bkNavCanPage('about.php')):?><a class="<?=$bkNavActive('about.php')?>" href="/about.php"><i class="bi bi-info-circle"></i> About BillKendra</a><?php endif;?>
  </div></div><?php endif;?>
@@ -169,3 +169,30 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
 })();
 </script>
 <script src="/assets/js/pwa.js?v=2" defer></script>
+<script>
+// Refresh unread support replies across BillKendra modules.
+(function(){
+ const links=[...document.querySelectorAll('.bk-support-menu-link,.bk-support-float')];
+ if(!links.length)return;
+ async function refreshUnread(){
+  try{
+   const response=await fetch('/support-unread.php',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});
+   if(!response.ok)return;
+   const data=await response.json();
+   if(!data||!data.ok)return;
+   links.forEach(function(link){
+    let badge=link.querySelector('.bk-support-unread');
+    const count=Math.max(0,Number(data.unread)||0);
+    if(count>0){
+     if(!badge){badge=document.createElement(link.classList.contains('bk-support-float')?'b':'span');badge.className='bk-support-unread';link.appendChild(badge);}
+     badge.textContent=count>99?'99+':String(count);
+    }else if(badge){badge.remove();}
+   });
+  }catch(error){}
+ }
+ refreshUnread();
+ window.addEventListener('focus',refreshUnread);
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)refreshUnread();});
+ window.setInterval(refreshUnread,60000);
+})();
+</script>
