@@ -2,7 +2,9 @@
 declare(strict_types=1);
 require_once __DIR__.'/includes/bootstrap.php';
 require_once __DIR__.'/includes/subscriptions.php';
+require_once __DIR__.'/includes/support.php';
 bk_subscription_schema(bk_db());
+bk_support_schema(bk_db());
 $plans=[];
 $r=bk_db()->query("SELECT * FROM bk_plan_catalog WHERE is_active=1 ORDER BY sort_order,id");
 if($r) while($row=$r->fetch_assoc()) $plans[]=$row;
