@@ -20,6 +20,13 @@ define('BK_SUPPORT_EMAIL', '');
 define('BK_SUPPORT_PHONE', '');
 define('BK_BUSINESS_ADDRESS', '');
 
+// Optional AI-powered Help Assistant. Keep this key ONLY in private config.php or a server environment variable.
+// Without a key, the built-in assistant still searches the User Manual and returns relevant steps.
+// AI mode sends the user's question and relevant public manual excerpts to the configured API; do not enter private business data in chat.
+// An adult account owner should manage any external API access and usage.
+// define('BK_OPENAI_API_KEY', '');
+define('BK_OPENAI_MODEL', 'gpt-6-luna');
+
 // Razorpay credentials must be configured privately on the hosting server.
 // Preferred server environment variable names:
 // RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET
