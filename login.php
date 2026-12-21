@@ -4,6 +4,7 @@ if (bk_user()) bk_redirect('/dashboard.php');
 $error = isset($_GET['device']) && $_GET['device']==='revoked' ? 'This device session was revoked. Please sign in again.' : '';
 $showDeviceConfirm = false;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $error = '';
     if (!bk_verify_csrf()) $error = 'Session expired. Please refresh and try again.';
     else {
         $email = strtolower(trim((string)($_POST['email'] ?? '')));
