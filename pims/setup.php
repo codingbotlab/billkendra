@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/auth.php';
-const PIMS_SETUP_TOKEN_SHA256='bc7cbd368d5c9de20eb05f8eaaa786e8f240dca003db4bdaf13c6aed9f9ea445';
+const PIMS_SETUP_TOKEN_SHA256='e07ee9849aec841e96779566a3fe845aba0fd66601f6128e97e5ad208d6fae31';
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store');
 header('Referrer-Policy: no-referrer');
