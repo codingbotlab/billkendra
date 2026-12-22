@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once __DIR__.'/includes/bootstrap.php';
 $user=bk_require_login();
 bk_db()->query("CREATE TABLE IF NOT EXISTS bk_user_themes (user_id BIGINT UNSIGNED NOT NULL PRIMARY KEY,settings_json TEXT NOT NULL,updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,CONSTRAINT fk_bk_theme_user FOREIGN KEY (user_id) REFERENCES bk_users(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-$defaults=['primary'=>'#176b4b','accent'=>'#2f9b72','page'=>'#f3f6f3','surface'=>'#ffffff','text'=>'#243129','sidebar'=>'#172b25','font'=>'system','fontSize'=>'13','density'=>'comfortable','radius'=>'8'];
+$defaults=['mode'=>'light','primary'=>'#176b4b','accent'=>'#2f9b72','page'=>'#f3f6f3','surface'=>'#ffffff','text'=>'#243129','sidebar'=>'#172b25','font'=>'system','fontSize'=>'13','density'=>'comfortable','radius'=>'8'];
 $bkThemeSettings=[];$themeStmt=bk_db()->prepare('SELECT settings_json FROM bk_user_themes WHERE user_id=? LIMIT 1');if($themeStmt){$themeUid=(int)$user['id'];$themeStmt->bind_param('i',$themeUid);if($themeStmt->execute()){$themeRow=$themeStmt->get_result()->fetch_assoc();if($themeRow){$decoded=json_decode((string)$themeRow['settings_json'],true);if(is_array($decoded))$bkThemeSettings=$decoded;}}$themeStmt->close();}$settings=array_merge($defaults,$bkThemeSettings);
 $csrf=bk_csrf_token();
 ?><!doctype html><html lang="en"><head><?php require_once __DIR__.'/includes/theme-runtime.php'; ?><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Themes | BillKendra</title><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"><link rel="stylesheet" href="/assets/css/responsive.css?v=3"><style>
@@ -13,7 +13,7 @@ $csrf=bk_csrf_token();
 <?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="heading"><div><h1 style="font-size:21px;margin:0">Theme Settings</h1><div class="hint">Changes preview instantly. Save to apply this theme across your account.</div></div><span id="saveState" class="hint">Unsaved changes</span></div>
 <div class="grid"><section class="panel"><h2>Appearance</h2><div class="presets"><button class="preset" type="button" data-preset="classic">Classic Green</button><button class="preset" type="button" data-preset="blue">Office Blue</button><button class="preset" type="button" data-preset="dark">Dark Slate</button><button class="preset" type="button" data-preset="warm">Warm Sand</button></div>
-<div class="fields">
+<div class="field" style="margin-bottom:14px"><label>Display Mode</label><div class="presets" style="margin:0"><button class="preset" type="button" data-mode="light"><i class="bi bi-sun"></i> Light</button><button class="preset" type="button" data-mode="dark"><i class="bi bi-moon-stars"></i> Dark</button></div></div><div class="fields">
 <div class="field"><label>Primary / Buttons</label><div class="color-field"><input type="color" data-key="primary"><input type="text" data-text="primary" maxlength="7"></div></div>
 <div class="field"><label>Accent</label><div class="color-field"><input type="color" data-key="accent"><input type="text" data-text="accent" maxlength="7"></div></div>
 <div class="field"><label>Page Background</label><div class="color-field"><input type="color" data-key="page"><input type="text" data-text="page" maxlength="7"></div></div>
@@ -29,7 +29,7 @@ $csrf=bk_csrf_token();
 <script>
 const csrf=<?=json_encode($csrf)?>;
 const defaults=<?=json_encode($settings,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)?>;
-const presets={classic:{primary:'#176b4b',accent:'#2f9b72',page:'#f3f6f3',surface:'#ffffff',text:'#243129',sidebar:'#172b25'},blue:{primary:'#2457a7',accent:'#4285d4',page:'#f1f5fb',surface:'#ffffff',text:'#202d40',sidebar:'#172c4d'},dark:{primary:'#5b9bd5',accent:'#70b7a1',page:'#18212b',surface:'#24313e',text:'#edf2f7',sidebar:'#111923'},warm:{primary:'#8b5e34',accent:'#b78350',page:'#f7f1e8',surface:'#fffdf9',text:'#382f27',sidebar:'#473629'}};
+const presets={classic:{mode:'light',primary:'#176b4b',accent:'#2f9b72',page:'#f3f6f3',surface:'#ffffff',text:'#243129',sidebar:'#172b25'},blue:{mode:'light',primary:'#2457a7',accent:'#4285d4',page:'#f1f5fb',surface:'#ffffff',text:'#202d40',sidebar:'#172c4d'},dark:{mode:'dark',primary:'#5b9bd5',accent:'#70b7a1',page:'#18212b',surface:'#24313e',text:'#edf2f7',sidebar:'#111923'},warm:{mode:'light',primary:'#8b5e34',accent:'#b78350',page:'#f7f1e8',surface:'#fffdf9',text:'#382f27',sidebar:'#473629'}};
 const state={...defaults};
 function get(k){const el=document.querySelector('[data-key="'+k+'"]');return el?el.value:state[k]}
 let initializing=true,saveTimer=null;
@@ -37,7 +37,7 @@ async function persistTheme(showButton){const payload={...state,csrf_token:csrf}
 function scheduleSave(){if(initializing)return;document.getElementById('saveState').textContent='Applying…';clearTimeout(saveTimer);saveTimer=setTimeout(()=>persistTheme(false),650)}
 function apply(){
  document.querySelectorAll('[data-key]').forEach(el=>{state[el.dataset.key]=el.value});
- const root=document.documentElement;root.style.setProperty('--bk-primary',state.primary);root.style.setProperty('--bk-accent',state.accent);root.style.setProperty('--bk-page',state.page);root.style.setProperty('--bk-surface',state.surface);root.style.setProperty('--bk-text',state.text);root.style.setProperty('--bk-sidebar',state.sidebar);root.style.setProperty('--bk-font-size',state.fontSize+'px');root.style.setProperty('--bk-radius',state.radius+'px');document.body.style.background=state.page;document.body.style.color=state.text;document.body.style.fontFamily=({system:'system-ui',inter:'Inter,system-ui',arial:'Arial',roboto:'Roboto,Arial',georgia:'Georgia,serif'})[state.font];
+ const root=document.documentElement;root.dataset.bkMode=state.mode||'light';document.querySelectorAll('[data-mode]').forEach(b=>{b.style.background=b.dataset.mode===root.dataset.bkMode?'var(--bk-primary)':'#fff';b.style.color=b.dataset.mode===root.dataset.bkMode?'#fff':'#243129'});root.style.setProperty('--bk-primary',state.primary);root.style.setProperty('--bk-accent',state.accent);root.style.setProperty('--bk-page',state.page);root.style.setProperty('--bk-surface',state.surface);root.style.setProperty('--bk-text',state.text);root.style.setProperty('--bk-sidebar',state.sidebar);root.style.setProperty('--bk-font-size',state.fontSize+'px');root.style.setProperty('--bk-radius',state.radius+'px');document.body.style.background=state.page;document.body.style.color=state.text;document.body.style.fontFamily=({system:'system-ui',inter:'Inter,system-ui',arial:'Arial',roboto:'Roboto,Arial',georgia:'Georgia,serif'})[state.font];
  const p=document.getElementById('preview');
  p.style.setProperty('--pv-primary',state.primary);p.style.setProperty('--pv-accent',state.accent);p.style.setProperty('--pv-sidebar',state.sidebar);p.style.setProperty('--pv-page',state.page);p.style.setProperty('--pv-surface',state.surface);p.style.setProperty('--pv-text',state.text);p.style.setProperty('--pv-radius',state.radius+'px');
  p.style.fontFamily=({system:'system-ui',inter:'Inter,system-ui',arial:'Arial',roboto:'Roboto,Arial',georgia:'Georgia,serif'})[state.font];p.style.fontSize=state.fontSize+'px';
@@ -48,9 +48,10 @@ function apply(){
 }
 document.querySelectorAll('[data-key]').forEach(el=>el.addEventListener('input',apply));
 document.querySelectorAll('[data-text]').forEach(el=>el.addEventListener('input',()=>{const k=el.dataset.text;if(/^#[0-9a-fA-F]{6}$/.test(el.value)){document.querySelector('[data-key="'+k+'"]').value=el.value;apply()}}));
+document.querySelectorAll('[data-mode]').forEach(btn=>btn.addEventListener('click',()=>{state.mode=btn.dataset.mode;apply()}));
 document.querySelectorAll('[data-preset]').forEach(btn=>btn.addEventListener('click',()=>{Object.assign(state,presets[btn.dataset.preset]);document.querySelectorAll('[data-key]').forEach(el=>el.value=state[el.dataset.key]??el.value);apply()}));
 function loadForm(){document.querySelectorAll('[data-key]').forEach(el=>el.value=state[el.dataset.key]??el.value);apply()}
 document.getElementById('saveTheme').addEventListener('click',async()=>{const b=document.getElementById('saveTheme');clearTimeout(saveTimer);b.disabled=true;b.textContent='Saving…';const ok=await persistTheme(true);b.disabled=false;b.textContent='Save Theme';if(ok)document.getElementById('saveState').textContent='Saved successfully';});
-document.getElementById('resetTheme').addEventListener('click',()=>{Object.assign(state,{primary:'#176b4b',accent:'#2f9b72',page:'#f3f6f3',surface:'#ffffff',text:'#243129',sidebar:'#172b25',font:'system',fontSize:'13',density:'comfortable',radius:'8'});loadForm();});
+document.getElementById('resetTheme').addEventListener('click',()=>{Object.assign(state,{mode:'light',primary:'#176b4b',accent:'#2f9b72',page:'#f3f6f3',surface:'#ffffff',text:'#243129',sidebar:'#172b25',font:'system',fontSize:'13',density:'comfortable',radius:'8'});loadForm();});
 loadForm();initializing=false;
 </script></body></html>
