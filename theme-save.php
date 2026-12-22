@@ -10,6 +10,7 @@ if(!is_array($data)){$data=$_POST;}
 $postedToken=(string)($data['csrf_token']??'');
 if($postedToken===''||empty($_SESSION['csrf_token'])||!hash_equals((string)$_SESSION['csrf_token'],$postedToken)){http_response_code(419);echo json_encode(['ok'=>false,'message'=>'Session expired. Refresh and try again.']);exit;}
 $allowed=['primary','accent','page','surface','text','sidebar'];
+$settings['mode']=in_array(($data['mode']??'light'),['light','dark'],true)?$data['mode']:'light';
 $settings=[];
 $defaults=['primary'=>'#176b4b','accent'=>'#2f9b72','page'=>'#f3f6f3','surface'=>'#ffffff','text'=>'#243129','sidebar'=>'#172b25'];
 foreach($allowed as $key){$value=(string)($data[$key]??$defaults[$key]);if(!preg_match('/^#[0-9a-fA-F]{6}$/',$value)){http_response_code(422);echo json_encode(['ok'=>false,'message'=>'Invalid color value: '.$key]);exit;}$settings[$key]=$value;}
