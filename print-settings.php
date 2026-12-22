@@ -3,6 +3,14 @@ declare(strict_types=1);
 require_once __DIR__.'/includes/bootstrap.php';
 $user=bk_require_login();
 $db=bk_db();
+$db->query("CREATE TABLE IF NOT EXISTS bk_purchase_return_print_settings (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ user_id BIGINT UNSIGNED NOT NULL,
+ business_id BIGINT UNSIGNED NOT NULL,
+ settings_json LONGTEXT NOT NULL,
+ updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ UNIQUE KEY uq_return_print_user_business(user_id,business_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 $db->query("CREATE TABLE IF NOT EXISTS bk_user_print_settings (
  user_id BIGINT UNSIGNED NOT NULL PRIMARY KEY,
  settings_json TEXT NOT NULL,
@@ -37,10 +45,51 @@ $settings=$defaults;
 $q=$db->prepare('SELECT settings_json FROM bk_user_print_settings WHERE user_id=? LIMIT 1');
 $uid=(int)$user['id'];
 $latestPurchaseId=0;$latestPurchase=$db->prepare('SELECT id FROM bk_purchases WHERE user_id=? ORDER BY id DESC LIMIT 1');if($latestPurchase){$latestPurchase->bind_param('i',$uid);$latestPurchase->execute();$latestRow=$latestPurchase->get_result()->fetch_assoc();$latestPurchaseId=(int)($latestRow['id']??0);$latestPurchase->close();}
+$returnPrintDefaults=['preset'=>'return-a4','paper_size'=>'A4','orientation'=>'portrait','custom_width_mm'=>'210','custom_height_mm'=>'297','margin_mm'=>'12','font_size'=>'10','color'=>'#176b4b','columns'=>['product','sku','barcode','hsn','color','size','qty','rate','gst','amount'],'show_subtotal'=>1,'show_gst'=>1,'show_grand_total'=>1,'show_amount_words'=>1,'show_reason'=>1,'show_notes'=>1,'show_signature'=>1,'show_generated'=>1];
+$returnPresets=[
+ 'return-a4'=>['name'=>'A4 Return Detailed','paper_size'=>'A4','orientation'=>'portrait','custom_width_mm'=>'210','custom_height_mm'=>'297','margin_mm'=>'12','font_size'=>'10'],
+ 'return-a4-compact'=>['name'=>'A4 Return Compact','paper_size'=>'A4','orientation'=>'portrait','custom_width_mm'=>'210','custom_height_mm'=>'297','margin_mm'=>'7','font_size'=>'9'],
+ 'return-a4-landscape'=>['name'=>'A4 Return Landscape','paper_size'=>'A4','orientation'=>'landscape','custom_width_mm'=>'297','custom_height_mm'=>'210','margin_mm'=>'8','font_size'=>'9'],
+ 'return-a5'=>['name'=>'A5 Return Bill','paper_size'=>'A5','orientation'=>'portrait','custom_width_mm'=>'148','custom_height_mm'=>'210','margin_mm'=>'7','font_size'=>'9'],
+ 'return-80mm'=>['name'=>'Thermal 80mm Return','paper_size'=>'80mm','orientation'=>'portrait','custom_width_mm'=>'80','custom_height_mm'=>'297','margin_mm'=>'2','font_size'=>'8'],
+ 'return-58mm'=>['name'=>'Thermal 58mm Return','paper_size'=>'58mm','orientation'=>'portrait','custom_width_mm'=>'58','custom_height_mm'=>'297','margin_mm'=>'1','font_size'=>'8'],
+ 'return-custom'=>['name'=>'Custom 100 × 150mm','paper_size'=>'Custom','orientation'=>'portrait','custom_width_mm'=>'100','custom_height_mm'=>'150','margin_mm'=>'3','font_size'=>'9']
+];
+$returnPrintSettings=$returnPrintDefaults;
+$returnSettingsBusinessId=(int)($_SESSION['bk_business_id']??0);
+$latestReturn=$db->prepare('SELECT id,business_id FROM bk_purchase_returns WHERE user_id=? ORDER BY id DESC LIMIT 1');
+if($latestReturn){$latestReturn->bind_param('i',$uid);$latestReturn->execute();$latestReturnRow=$latestReturn->get_result()->fetch_assoc();$latestReturnId=(int)($latestReturnRow['id']??0);if($latestReturnId>0)$returnSettingsBusinessId=(int)$latestReturnRow['business_id'];$latestReturn->close();}else{$latestReturnId=0;}
+$returnPrintSettings['business_id']=$returnSettingsBusinessId;
+if($returnSettingsBusinessId>0){$rps=$db->prepare('SELECT settings_json FROM bk_purchase_return_print_settings WHERE user_id=? AND business_id=? LIMIT 1');$rps->bind_param('ii',$uid,$returnSettingsBusinessId);$rps->execute();$rpsRow=$rps->get_result()->fetch_assoc();$rps->close();if($rpsRow){$rpsDecoded=json_decode((string)$rpsRow['settings_json'],true);if(is_array($rpsDecoded))$returnPrintSettings=array_merge($returnPrintDefaults,$rpsDecoded);}}
+$returnLabels=['product'=>'Product','sku'=>'SKU','barcode'=>'Barcode','hsn'=>'HSN','color'=>'Color','size'=>'Size','qty'=>'Return Qty','rate'=>'Purchase Rate','gst'=>'GST %','amount'=>'Return Amount'];
+$returnNotice='';$returnError='';
 $q->bind_param('i',$uid);$q->execute();$savedRow=$q->get_result()->fetch_assoc();$q->close();
 if($savedRow){$decoded=json_decode((string)$savedRow['settings_json'],true);if(is_array($decoded))$settings=array_merge($defaults,$decoded);}
 $error='';$notice='';
 $allowedColumns=['product','sku','barcode','hsn','qty','rate','discount','gst','amount'];
+if($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['save_return_print_settings'])){
+ if(!bk_verify_csrf()){http_response_code(419);exit('Session expired. Refresh and try again.');}
+ $saveBusinessId=(int)($_POST['business_id']??0);$verifyBusiness=$db->prepare('SELECT id FROM bk_businesses WHERE id=? AND user_id=? LIMIT 1');$verifyBusiness->bind_param('ii',$saveBusinessId,$uid);$verifyBusiness->execute();$validBusiness=$verifyBusiness->get_result()->fetch_assoc();$verifyBusiness->close();
+ if(!$validBusiness){$returnError='Select a valid business before saving Purchase Return print settings.';}
+ else{
+  $postedPreset=(string)($_POST['return_preset']??'custom');$returnPrintSettings=$returnPrintDefaults;
+  $returnPrintSettings['preset']=isset($returnPresets[$postedPreset])?$postedPreset:'custom';
+  $returnPrintSettings['paper_size']=in_array($_POST['return_paper_size']??'A4',['A4','A5','Letter','Legal','80mm','58mm','Custom'],true)?(string)$_POST['return_paper_size']:'A4';
+  $returnPrintSettings['orientation']=in_array($_POST['return_orientation']??'portrait',['portrait','landscape'],true)?(string)$_POST['return_orientation']:'portrait';
+  $returnPrintSettings['custom_width_mm']=(string)max(50,min(500,(int)($_POST['return_custom_width_mm']??210)));
+  $returnPrintSettings['custom_height_mm']=(string)max(80,min(600,(int)($_POST['return_custom_height_mm']??297)));
+  $returnPrintSettings['margin_mm']=(string)max(0,min(25,(int)($_POST['return_margin_mm']??12)));
+  $returnPrintSettings['font_size']=(string)max(7,min(16,(int)($_POST['return_font_size']??10)));
+  $returnColor=strtolower((string)($_POST['return_color']??'#176b4b'));$returnPrintSettings['color']=preg_match('/^#[0-9a-f]{6}$/',$returnColor)?$returnColor:'#176b4b';
+  $allowedReturnColumns=array_keys($returnLabels);$postedCols=$_POST['return_columns']??[];$returnPrintSettings['columns']=array_values(array_intersect($allowedReturnColumns,is_array($postedCols)?$postedCols:[]));
+  foreach(['show_subtotal','show_gst','show_grand_total','show_amount_words','show_reason','show_notes','show_signature','show_generated'] as $flag)$returnPrintSettings[$flag]=isset($_POST[$flag])?1:0;
+  $returnJson=json_encode($returnPrintSettings,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
+  $save=$db->prepare('INSERT INTO bk_purchase_return_print_settings(user_id,business_id,settings_json) VALUES(?,?,?) ON DUPLICATE KEY UPDATE settings_json=VALUES(settings_json)');
+  $save->bind_param('iis',$uid,$saveBusinessId,$returnJson);
+  if($save->execute()){$returnNotice='Purchase Return print settings saved separately.';$returnSettingsBusinessId=$saveBusinessId;}else{$returnError='Purchase Return print settings could not be saved.';}
+  $save->close();
+ }
+}
 if($_SERVER['REQUEST_METHOD']==='POST'){
  if(!bk_verify_csrf()){http_response_code(419);exit('Session expired. Refresh and try again.');}
  $settings['preset']=(string)($_POST['preset']??'custom');
@@ -70,7 +119,7 @@ $labels=['product'=>'Product Name','sku'=>'SKU','barcode'=>'Barcode','hsn'=>'HSN
 @media(max-width:600px){#purchasePrintPanel>section{padding:10px}#purchasePrintFrame{border-radius:7px}}@media(max-width:560px){.print-tabs{display:grid;grid-template-columns:1fr 1fr}.print-tab{padding:10px 7px;font-size:12px}}@media(max-width:900px){.grid{grid-template-columns:1fr}}@media(max-width:560px){.wrap{padding:12px}.fields,.checks,.presets{grid-template-columns:1fr}.preview-shell{padding:8px}.paper{padding:10px}}
 </style></head><body><header class="top"><a href="/dashboard.php">BillKendra</a><span>Settings / Print Settings</span><span><?=bk_e($user['name']??'Account')?></span></header><?php require __DIR__.'/includes/main-nav.php'; ?><main class="wrap">
 <div class="heading"><div><h1 style="font-size:21px;margin:0">Print Settings</h1><p class="muted">Choose a ready-made invoice layout or customize paper size and visible columns.</p></div><span class="msg-state" id="previewState">Live preview</span></div>
-<div class="print-tabs" role="tablist" aria-label="Print setting categories"><button type="button" class="print-tab active" id="invoicePrintTab" role="tab" aria-selected="true">Invoice Print</button><button type="button" class="print-tab" id="purchasePrintTab" role="tab" aria-selected="false">Purchase Print Setting</button></div>
+<div class="print-tabs" role="tablist" aria-label="Print setting categories"><button type="button" class="print-tab active" id="invoicePrintTab" role="tab" aria-selected="true">Invoice Print</button><button type="button" class="print-tab" id="purchasePrintTab" role="tab" aria-selected="false">Purchase Print Setting</button><button type="button" class="print-tab" id="purchaseReturnPrintTab" role="tab" aria-selected="false">Purchase Return Print Setting</button></div>
 <?php if($notice):?><div class="msg"><?=bk_e($notice)?></div><?php endif;?><?php if($error):?><div class="msg err"><?=bk_e($error)?></div><?php endif;?>
 <div class="invoice-tab-panel" id="invoicePrintPanel">
 <form method="post" id="printSettingsForm"><input type="hidden" name="csrf_token" value="<?=bk_e($csrf)?>">
@@ -88,7 +137,48 @@ $labels=['product'=>'Product Name','sku'=>'SKU','barcode'=>'Barcode','hsn'=>'HSN
 <div class="muted" style="margin-top:7px">Product Name and Amount are always kept visible so the printed bill remains understandable.</div>
 <h2 style="margin-top:18px">Terms &amp; Conditions</h2><div class="field"><label for="terms_conditions">Bill पर दिखाने के लिए T&amp;C</label><textarea id="terms_conditions" name="terms_conditions" maxlength="3000" placeholder="1. Goods once sold will not be taken back.&#10;2. Please check items before leaving."><?=bk_e($settings['terms_conditions']??'')?></textarea><span class="muted">यह टेक्स्ट हर नए बिल पर print होगा। खाली छोड़ने पर T&amp;C नहीं दिखेंगे।</span></div>
 <div class="actions"><button class="btn" type="submit"><i class="bi bi-save"></i> Save Print Settings</button><button class="btn alt" type="button" id="resetPreset">Reset Default</button></div></section>
-<section class="panel"><h2>Live Print Preview</h2><div class="preview-shell"><div class="paper" id="paperPreview"><div class="paper-head"><strong>NAV Enterprises</strong><span>GST TAX INVOICE</span></div><div class="paper-title">SALE INVOICE</div><div class="paper-meta"><span>Invoice: BK-SAL-1001<br>Date: 19-12-2026</span><span>Customer: Sample Customer<br>Payment: UPI</span></div><table class="demo-table"><thead><tr id="previewHead"></tr></thead><tbody><tr id="previewRow"></tr><tr id="previewRow2"></tr></tbody></table><div class="demo-total"><div>Subtotal: ₹1,500.00</div><div>Discount: ₹100.00</div><div>GST: ₹66.67</div><strong>Grand Total: ₹1,400.00</strong></div><div class="paper-terms" id="previewTerms" style="white-space:pre-line;margin-top:12px;font-size:9px"></div><div class="paper-foot">Thank you for your business</div></div></div><p class="muted">Sample invoice only. Your live sales bills and inventory are not changed by this preview.</p></section></div></form></div><div class="purchase-tab-panel" id="purchasePrintPanel"><section class="panel"><h2><i class="bi bi-printer"></i> Purchase Print Setting</h2><p class="muted">Purchase invoice ke liye alag print layout, paper size, columns, supplier details aur totals customize karein. Settings selected business ke liye save hoti hain.</p><?php if($latestPurchaseId>0): ?><iframe id="purchasePrintFrame" title="Purchase Invoice Print Settings" src="/purchase_invoice.php?purchase_id=<?=$latestPurchaseId?>&amp;format=print&amp;settings=1&amp;embed=1" loading="eager"></iframe><div class="actions"><a class="btn alt" href="/purchase.php"><i class="bi bi-receipt"></i> Purchase Register</a></div><?php else: ?><p class="muted">Abhi koi purchase invoice nahi hai. Pehle Purchase Register me purchase add karein.</p><div class="actions"><a class="btn" href="/purchase.php">Open Purchase Register</a></div><?php endif; ?></section></div></main>
+<section class="panel"><h2>Live Print Preview</h2><div class="preview-shell"><div class="paper" id="paperPreview"><div class="paper-head"><strong>NAV Enterprises</strong><span>GST TAX INVOICE</span></div><div class="paper-title">SALE INVOICE</div><div class="paper-meta"><span>Invoice: BK-SAL-1001<br>Date: 19-12-2026</span><span>Customer: Sample Customer<br>Payment: UPI</span></div><table class="demo-table"><thead><tr id="previewHead"></tr></thead><tbody><tr id="previewRow"></tr><tr id="previewRow2"></tr></tbody></table><div class="demo-total"><div>Subtotal: ₹1,500.00</div><div>Discount: ₹100.00</div><div>GST: ₹66.67</div><strong>Grand Total: ₹1,400.00</strong></div><div class="paper-terms" id="previewTerms" style="white-space:pre-line;margin-top:12px;font-size:9px"></div><div class="paper-foot">Thank you for your business</div></div></div><p class="muted">Sample invoice only. Your live sales bills and inventory are not changed by this preview.</p></section></div></form></div><div class="purchase-tab-panel" id="purchasePrintPanel"><section class="panel"><h2><i class="bi bi-printer"></i> Purchase Print Setting</h2><p class="muted">Purchase invoice ke liye alag print layout, paper size, columns, supplier details aur totals customize karein. Settings selected business ke liye save hoti hain.</p><?php if($latestPurchaseId>0): ?><iframe id="purchasePrintFrame" title="Purchase Invoice Print Settings" src="/purchase_invoice.php?purchase_id=<?=$latestPurchaseId?>&amp;format=print&amp;settings=1&amp;embed=1" loading="eager"></iframe><div class="actions"><a class="btn alt" href="/purchase.php"><i class="bi bi-receipt"></i> Purchase Register</a></div><?php else: ?><p class="muted">Abhi koi purchase invoice nahi hai. Pehle Purchase Register me purchase add karein.</p><div class="actions"><a class="btn" href="/purchase.php">Open Purchase Register</a></div><?php endif; ?>
+</section></div>
+<div class="purchase-tab-panel" id="purchaseReturnPrintPanel">
+ <section class="panel">
+  <h2><i class="bi bi-arrow-return-left"></i> Purchase Return Print Setting</h2>
+  <p class="muted">Purchase Return invoice ke paper size, layout, columns aur footer settings alag save hongi. Ye Purchase Invoice Print Settings ko change nahi karega.</p>
+  <?php if($returnNotice):?><div class="msg"><?=bk_e($returnNotice)?></div><?php endif;?><?php if($returnError):?><div class="msg err"><?=bk_e($returnError)?></div><?php endif;?>
+  <?php if($returnSettingsBusinessId>0):?>
+  <form method="post" id="returnPrintSettingsForm"><input type="hidden" name="csrf_token" value="<?=bk_e($csrf)?>"><input type="hidden" name="save_return_print_settings" value="1"><input type="hidden" name="business_id" value="<?=$returnSettingsBusinessId?>">
+   <div class="grid">
+    <section class="panel">
+     <h2>Ready-made Return Presets</h2>
+     <div class="presets" id="returnPresetList"><?php foreach($returnPresets as $rid=>$rp):?><button class="preset" type="button" data-return-preset="<?=$rid?>"><?=bk_e($rp['name'])?></button><?php endforeach;?></div>
+     <h2 style="margin-top:18px">Paper & Layout</h2>
+     <div class="fields">
+      <div class="field"><label>Selected Preset</label><select name="return_preset" id="return_preset"><option value="custom">Custom</option><?php foreach($returnPresets as $rid=>$rp):?><option value="<?=$rid?>" <?=($returnPrintSettings['preset']===$rid?'selected':'')?>><?=bk_e($rp['name'])?></option><?php endforeach;?></select></div>
+      <div class="field"><label>Paper Size</label><select name="return_paper_size" id="return_paper_size"><?php foreach(['A4','A5','Letter','Legal','80mm','58mm','Custom'] as $v):?><option value="<?=$v?>" <?=($returnPrintSettings['paper_size']===$v?'selected':'')?>><?=$v?></option><?php endforeach;?></select></div>
+      <div class="field"><label>Orientation</label><select name="return_orientation" id="return_orientation"><option value="portrait" <?=($returnPrintSettings['orientation']==='portrait'?'selected':'')?>>Portrait</option><option value="landscape" <?=($returnPrintSettings['orientation']==='landscape'?'selected':'')?>>Landscape</option></select></div>
+      <div class="field"><label>Font Size</label><input type="number" min="7" max="16" name="return_font_size" id="return_font_size" value="<?=bk_e($returnPrintSettings['font_size'])?>"></div>
+      <div class="field"><label>Print Margin (mm)</label><input type="number" min="0" max="25" name="return_margin_mm" id="return_margin_mm" value="<?=bk_e($returnPrintSettings['margin_mm'])?>"></div>
+      <div class="field"><label>Custom Width (mm)</label><input type="number" min="50" max="500" name="return_custom_width_mm" id="return_custom_width_mm" value="<?=bk_e($returnPrintSettings['custom_width_mm'])?>"></div>
+      <div class="field"><label>Custom Height (mm)</label><input type="number" min="80" max="600" name="return_custom_height_mm" id="return_custom_height_mm" value="<?=bk_e($returnPrintSettings['custom_height_mm'])?>"></div>
+      <div class="field"><label>Theme Color</label><input type="color" name="return_color" id="return_color" value="<?=bk_e($returnPrintSettings['color'])?>"></div>
+     </div>
+     <h2 style="margin-top:18px">Return Invoice Columns</h2>
+     <div class="checks"><?php foreach($returnLabels as $key=>$label):?><label class="check"><input type="checkbox" name="return_columns[]" value="<?=$key?>" <?=in_array($key,$returnPrintSettings['columns'],true)?'checked':''?>> <span><?=bk_e($label)?></span></label><?php endforeach;?></div>
+     <h2 style="margin-top:18px">Totals & Footer</h2>
+     <div class="checks"><?php foreach(['show_subtotal'=>'Taxable Subtotal','show_gst'=>'GST Total','show_grand_total'=>'Grand Total','show_amount_words'=>'Amount in Words','show_reason'=>'Return Reason','show_notes'=>'Notes','show_signature'=>'Authorized Signature','show_generated'=>'Generated By'] as $key=>$label):?><label class="check"><input type="checkbox" name="<?=$key?>" value="1" <?=!empty($returnPrintSettings[$key])?'checked':''?>> <span><?=bk_e($label)?></span></label><?php endforeach;?></div>
+     <div class="actions"><button class="btn" type="submit"><i class="bi bi-save"></i> Save Purchase Return Settings</button><button class="btn alt" type="button" id="resetReturnPreset">Reset Default</button></div>
+    </section>
+    <section class="panel"><h2>Live Return Preview</h2><div class="preview-shell"><div class="paper" id="returnPaperPreview">
+      <div class="paper-head"><strong>YOUR BUSINESS</strong><span>PURCHASE RETURN</span></div><div class="paper-title">RETURN NOTE</div>
+      <div class="paper-meta"><span>Return No.: BK-PR-2026-000001<br>Date: 22-12-2026</span><span>Supplier: Sample Supplier<br>Purchase: BK-PUR-00001</span></div>
+      <table class="demo-table"><thead><tr id="returnPreviewHead"></tr></thead><tbody><tr id="returnPreviewRow"></tr><tr id="returnPreviewRow2"></tr></tbody></table>
+      <div class="demo-total" id="returnPreviewTotals"><div>Taxable Subtotal: ₹1,000.00</div><div>GST: ₹50.00</div><strong>Grand Total: ₹1,050.00</strong></div><div id="returnPreviewFooter" class="paper-foot">Authorized Signature · Generated by BillKendra</div>
+    </div></div><p class="muted" id="returnPreviewState">Changes update in the preview. Save to apply to Purchase Return print invoices.</p></section>
+   </div>
+  </form>
+  <?php else:?><div class="msg">Pehle Purchase Return module open karke kam se kam ek Return record banayein. Uske baad us business ke liye yahan print settings save kar sakte hain.</div><?php endif;?>
+ </section>
+</div>
+</main>
 <script>(function(){var f=document.getElementById('purchasePrintFrame');if(!f)return;window.addEventListener('message',function(e){if(e.origin!==window.location.origin||!e.data||e.data.type!=='bk-purchase-print-settings-height')return;var h=Number(e.data.height);if(Number.isFinite(h))f.style.height=Math.max(900,Math.min(9000,h+8))+'px';});})();</script>
 <script>
 const presetData=<?=json_encode($presets,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)?>;
@@ -123,7 +213,38 @@ document.querySelectorAll('[name="columns[]"]').forEach(x=>x.addEventListener('c
 document.getElementById('resetPreset').addEventListener('click',()=>fill({...presetData['a4-tax'],preset:'a4-tax'}));
 document.getElementById('terms_conditions').addEventListener('input',render);
 fill({...current,preset:current.preset||'a4-tax'});
-const invoiceTab=document.getElementById('invoicePrintTab'),purchaseTab=document.getElementById('purchasePrintTab'),invoicePanel=document.getElementById('invoicePrintPanel'),purchasePanel=document.getElementById('purchasePrintPanel');
-function activatePrintTab(which,updateUrl=true){const purchase=which==='purchase';invoiceTab.classList.toggle('active',!purchase);purchaseTab.classList.toggle('active',purchase);invoiceTab.setAttribute('aria-selected',String(!purchase));purchaseTab.setAttribute('aria-selected',String(purchase));invoicePanel.classList.toggle('hidden',purchase);purchasePanel.classList.toggle('active',purchase);invoicePanel.setAttribute('aria-hidden',String(purchase));purchasePanel.setAttribute('aria-hidden',String(!purchase));if(updateUrl){const url=new URL(window.location.href);url.hash=purchase?'purchase-print':'invoice-print';window.history.replaceState(null,'',url.toString());}}
-invoiceTab.addEventListener('click',()=>activatePrintTab('invoice'));purchaseTab.addEventListener('click',()=>activatePrintTab('purchase'));window.addEventListener('hashchange',()=>activatePrintTab(window.location.hash==='#purchase-print'?'purchase':'invoice',false));activatePrintTab(window.location.hash==='#purchase-print'?'purchase':'invoice',false);
+
+const returnPresetData=<?=json_encode($returnPresets,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)?>;
+const returnForm=document.getElementById('returnPrintSettingsForm');
+if(returnForm){
+ const rids=['return_preset','return_paper_size','return_orientation','return_font_size','return_margin_mm','return_custom_width_mm','return_custom_height_mm','return_color'];
+ const rlabels=<?=json_encode($returnLabels,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)?>;
+ function rfield(id){return returnForm.querySelector('[name="'+id+'"]');}
+ function rrender(){
+  const s={};rids.forEach(id=>s[id]=rfield(id)?.value||'');
+  const cols=[...returnForm.querySelectorAll('[name="return_columns[]"]:checked')].map(x=>x.value);
+  const data={product:['Cotton Kurti','Ladies Dupatta'],sku:['CK-101','DP-210'],barcode:['89010000101','89010000210'],hsn:['6204','6214'],color:['Blue','Pink'],size:['M','Free'],qty:['2','1'],rate:['₹499','₹250'],gst:['5%','5%'],amount:['₹1,047.90','₹262.50']};
+  document.getElementById('returnPreviewHead').innerHTML=cols.map(k=>'<th>'+rlabels[k]+'</th>').join('');
+  document.getElementById('returnPreviewRow').innerHTML=cols.map(k=>'<td>'+data[k][0]+'</td>').join('');
+  document.getElementById('returnPreviewRow2').innerHTML=cols.map(k=>'<td>'+data[k][1]+'</td>').join('');
+  const paper=document.getElementById('returnPaperPreview'),sizes={A4:[210,297],A5:[148,210],Letter:[216,279],Legal:[216,356],'80mm':[80,297],'58mm':[58,297],Custom:[Number(s.return_custom_width_mm)||100,Number(s.return_custom_height_mm)||150]};
+  let dims=(sizes[s.return_paper_size]||sizes.A4).slice();if(s.return_orientation==='landscape'&&!['80mm','58mm'].includes(s.return_paper_size))dims.reverse();
+  paper.style.width=dims[0]+'mm';paper.style.maxWidth='100%';paper.style.minHeight=Math.max(280,Math.min(650,dims[1]*2.2))+'px';paper.style.aspectRatio=dims[0]+'/'+dims[1];paper.style.fontSize=(s.return_font_size||10)+'px';paper.style.padding=(s.return_margin_mm||12)+'mm';paper.style.setProperty('--return-accent',s.return_color||'#176b4b');
+  paper.querySelector('.paper-head').style.borderColor=s.return_color||'#176b4b';
+  const totals=document.getElementById('returnPreviewTotals');totals.style.display=['show_subtotal','show_gst','show_grand_total'].some(k=>rfield(k)?.checked)?'block':'none';
+  document.getElementById('returnPreviewFooter').textContent=[rfield('show_signature')?.checked?'Authorized Signature':'',rfield('show_generated')?.checked?'Generated by BillKendra':''].filter(Boolean).join(' · ');
+  document.getElementById('returnPreviewState').textContent=s.return_paper_size+' · '+s.return_orientation+' · '+cols.length+' columns · Preview only until saved';
+  returnForm.querySelectorAll('[data-return-preset]').forEach(b=>b.classList.toggle('active',b.dataset.returnPreset===s.return_preset));
+ }
+ function rapply(id){const p=returnPresetData[id];if(!p)return;Object.keys(p).forEach(k=>{const el=rfield('return_'+k);if(el)el.value=p[k];});rfield('return_preset').value=id;rrender();}
+ returnForm.querySelectorAll('[data-return-preset]').forEach(b=>b.addEventListener('click',()=>rapply(b.dataset.returnPreset)));
+ rids.forEach(id=>rfield(id)?.addEventListener('input',()=>{if(id!=='return_preset')rfield('return_preset').value='custom';rrender();}));
+ returnForm.querySelectorAll('input[type="checkbox"]').forEach(x=>x.addEventListener('change',rrender));
+ rfield('return_preset')?.addEventListener('change',e=>rapply(e.target.value));
+ document.getElementById('resetReturnPreset')?.addEventListener('click',()=>rapply('return-a4'));
+ rrender();
+}
+const invoiceTab=document.getElementById('invoicePrintTab'),purchaseTab=document.getElementById('purchasePrintTab'),returnTab=document.getElementById('purchaseReturnPrintTab'),invoicePanel=document.getElementById('invoicePrintPanel'),purchasePanel=document.getElementById('purchasePrintPanel'),returnPanel=document.getElementById('purchaseReturnPrintPanel');
+function activatePrintTab(which,updateUrl=true){const purchase=which==='purchase',ret=which==='purchase-return';invoiceTab.classList.toggle('active',!purchase&&!ret);purchaseTab.classList.toggle('active',purchase);returnTab.classList.toggle('active',ret);invoiceTab.setAttribute('aria-selected',String(!purchase&&!ret));purchaseTab.setAttribute('aria-selected',String(purchase));returnTab.setAttribute('aria-selected',String(ret));invoicePanel.classList.toggle('hidden',purchase||ret);purchasePanel.classList.toggle('active',purchase);returnPanel.classList.toggle('active',ret);invoicePanel.setAttribute('aria-hidden',String(purchase||ret));purchasePanel.setAttribute('aria-hidden',String(!purchase));returnPanel.setAttribute('aria-hidden',String(!ret));if(updateUrl){const url=new URL(window.location.href);url.hash=ret?'purchase-return-print':(purchase?'purchase-print':'invoice-print');window.history.replaceState(null,'',url.toString());}}
+invoiceTab.addEventListener('click',()=>activatePrintTab('invoice'));purchaseTab.addEventListener('click',()=>activatePrintTab('purchase'));returnTab.addEventListener('click',()=>activatePrintTab('purchase-return'));window.addEventListener('hashchange',()=>activatePrintTab(window.location.hash==='#purchase-print'?'purchase':(window.location.hash==='#purchase-return-print'?'purchase-return':'invoice'),false));activatePrintTab(window.location.hash==='#purchase-print'?'purchase':(window.location.hash==='#purchase-return-print'?'purchase-return':'invoice'),false);
 </script></body></html>
