@@ -1,5 +1,6 @@
 Options -Indexes
 DirectoryIndex index.php
+AddType application/manifest+json .webmanifest
 RewriteEngine On
 RewriteBase /pims/
 RewriteRule ^api/?$ router.php [QSA,L]
