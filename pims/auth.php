@@ -4,11 +4,14 @@ function pims_session_start(): void {
     if (session_status() === PHP_SESSION_ACTIVE) return;
     $https = !empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off';
     session_name('PIMSSESSID');
+    // Keep PIMS login alive across browser restarts; logout still clears the session.
+    $sessionLifetime = 60 * 60 * 24 * 30;
     ini_set('session.use_strict_mode', '1');
+    ini_set('session.gc_maxlifetime', (string)$sessionLifetime);
     $scriptDir = str_replace('\\', '/', dirname((string)($_SERVER['SCRIPT_NAME'] ?? '/')));
     $cookiePath = '/' . trim($scriptDir, '/') . '/';
     if ($cookiePath === '//') $cookiePath = '/';
-    session_set_cookie_params(['lifetime'=>0,'path'=>$cookiePath,'secure'=>$https,'httponly'=>true,'samesite'=>'Strict']);
+    session_set_cookie_params(['lifetime'=>$sessionLifetime,'path'=>$cookiePath,'secure'=>$https,'httponly'=>true,'samesite'=>'Strict']);
     session_start();
 }
 function pims_config_path(): string { return __DIR__ . '/private-data/pims-config.php'; }
