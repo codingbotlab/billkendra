@@ -764,7 +764,7 @@ function renderTable(){
     const monthLabel=key=>{const [year,month]=key.split("-").map(Number);return new Date(year,month-1,1).toLocaleDateString("hi-IN",{month:"long",year:"numeric"});};
     const monthRows=dates.length?[...monthGroups.entries()].map(([monthKey,monthDates])=>{
       const expanded=monthKey===dates[dates.length-1].slice(0,7);
-      const heading='<tr class="water-month-group"><td colspan="16" style="text-align:left;background:#eaf0f5;padding:8px 12px"><button type="button" class="water-month-toggle" aria-expanded="'+expanded+'" onclick="toggleWaterMonth(this,\''+monthKey+'\')"><span class="water-month-arrow">'+(expanded?'▼':'▶')+'</span><b>'+esc(monthLabel(monthKey))+'</b><span class="water-month-total">'+monthDates.length+' दिन</span></button></td></tr>';
+      const heading='<tr class="water-month-group"><td colspan="16" style="text-align:left;background:#eaf0f5;padding:8px 12px"><button type="button" class="water-month-toggle" aria-expanded="'+expanded+'"><span class="water-month-arrow">'+(expanded?'▼':'▶')+'</span><b>'+esc(monthLabel(monthKey))+'</b><span class="water-month-total">'+monthDates.length+' दिन</span></button></td></tr>';
       const rows=monthDates.map(date=>{
         const records=byDate.get(date),day=dayNames[new Date(date+"T00:00:00").getDay()];
         const isDash=dashDates.includes(date);
