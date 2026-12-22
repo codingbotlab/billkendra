@@ -179,6 +179,23 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
  filterInvoices();
 })();
 </script>
+<script>
+(function(){
+ const table=document.getElementById('purchaseInvoiceTable');if(!table)return;
+ const headers=Array.from(table.tHead.rows[0].cells).slice(0,-1).map(x=>x.textContent.trim());
+ const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+ const vals=row=>Array.from(row.cells).slice(0,headers.length).map(x=>x.innerText.trim().replace(/\s+/g,' '));
+ function save(content,type,name){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+ function run(row,format){const v=vals(row),invoice=(v[1]||v[3]||'purchase-invoice').replace(/[^a-z0-9_-]+/gi,'-');
+  if(format==='csv'){save('\ufeff'+[headers,v].map(a=>a.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8','purchase-'+invoice+'.csv');return;}
+  if(format==='excel'){const h='<!doctype html><html><head><meta charset="utf-8"></head><body><table><tr>'+headers.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr><tr>'+v.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr></table></body></html>';save('\ufeff'+h,'application/vnd.ms-excel;charset=utf-8','purchase-'+invoice+'.xls');return;}
+  const w=window.open('','_blank');if(!w){alert('PDF print window blocked. Please allow pop-ups.');return;}
+  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Purchase '+esc(invoice)+'</title><style>body{font:13px Arial;padding:24px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #aaa;padding:9px;text-align:left}th{background:#eee}@page{size:landscape;margin:14mm}</style></head><body><h2>Purchase Invoice · '+esc(invoice)+'</h2><table><tr>'+headers.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr><tr>'+v.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr></table><script>window.onload=function(){window.print()}<\\/script></body></html>');w.document.close();
+ }
+ table.querySelectorAll('tbody tr[data-invoice-search]').forEach(row=>{const b=row.querySelector('.row-export-toggle'),m=row.querySelector('.row-export-options');if(!b||!m)return;b.addEventListener('click',()=>{document.querySelectorAll('.row-export-options').forEach(x=>{if(x!==m)x.hidden=true;});m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden));});m.querySelectorAll('[data-format]').forEach(x=>x.addEventListener('click',()=>{run(row,x.dataset.format);m.hidden=true;b.setAttribute('aria-expanded','false');}));});
+ document.addEventListener('click',e=>{if(!e.target.closest('.row-export'))document.querySelectorAll('.row-export-options').forEach(m=>{m.hidden=true;const b=m.parentElement.querySelector('.row-export-toggle');if(b)b.setAttribute('aria-expanded','false');});});
+})();
+</script>
 <?php endif;?></main>
 <div class="settings-backdrop" id="settingsBackdrop"></div><aside class="settings-drawer" id="settingsDrawer" aria-hidden="true"><div class="settings-head"><div><strong>Purchase Settings</strong><div class="muted">Choose the columns shown in the purchase form</div></div><button type="button" class="btn secondary" id="closePurchaseSettings" aria-label="Close">×</button></div><div class="settings-body"><div class="settings-list" id="columnChooser"></div></div><div class="settings-foot"><button type="button" class="btn secondary" id="cancelPurchaseSettings">Cancel</button><button type="button" class="btn primary" id="savePurchaseSettings">Save Settings</button></div></aside>
 <script>
