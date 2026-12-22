@@ -150,3 +150,6 @@ button,.btn,a{touch-action:manipulation}
 @media(max-width:760px){html body table.bk-mobile-cards tbody tr.return-item-row[style*="display:none"].bk-mobile-card{display:none!important;visibility:hidden!important}}
 
 @media(max-width:760px){html body table.bk-mobile-cards tbody tr.bk-card-hidden{display:none!important;visibility:hidden!important}}
+
+/* Product Master: keep filtered rows hidden even after mobile-card layout rules */
+@media(max-width:760px){html body table#productTable.bk-mobile-cards tbody tr[hidden],html body table#productTable.bk-mobile-cards tbody tr.bk-search-hidden,html body table#productTable.bk-mobile-cards tbody tr.bk-card-hidden{display:none!important;visibility:hidden!important}}
