@@ -518,4 +518,37 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
 })();
 </script><script src="/includes/analytics.js" defer></script>  <script src="/assets/js/mobile-nav.js?v=1" defer></script>
   <script src="/assets/js/mobile-cards.js?v=2" defer></script>
-</body></html>
+<style>
+/* Make all four purchase action buttons identical */
+#purchaseInvoiceTable td:nth-last-child(4)>.btn,
+#purchaseInvoiceTable td:nth-last-child(3)>.purchase-export-button,
+#purchaseInvoiceTable td:nth-last-child(2)>.purchase-export-button,
+#purchaseInvoiceTable td:last-child>.print-purchase-invoice{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;min-width:0!important;max-width:100%!important;
+ height:32px!important;min-height:32px!important;max-height:32px!important;
+ box-sizing:border-box!important;padding:4px 5px!important;margin:0!important;
+ font-size:10px!important;line-height:1!important;font-weight:600!important;
+ gap:4px!important;border-radius:4px!important;white-space:nowrap!important
+}
+#purchaseInvoiceTable td:nth-last-child(4)>.btn i,
+#purchaseInvoiceTable td:nth-last-child(3)>.purchase-export-button i,
+#purchaseInvoiceTable td:nth-last-child(2)>.purchase-export-button i,
+#purchaseInvoiceTable td:last-child>.print-purchase-invoice i{font-size:11px!important}
+@media(max-width:760px){
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(4),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(3),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child{
+  display:flex!important;flex:0 0 50%!important;width:50%!important;max-width:50%!important;
+  min-width:0!important;padding:4px!important;box-sizing:border-box!important
+ }
+ #purchaseInvoiceTable td:nth-last-child(4)>.btn,
+ #purchaseInvoiceTable td:nth-last-child(3)>.purchase-export-button,
+ #purchaseInvoiceTable td:nth-last-child(2)>.purchase-export-button,
+ #purchaseInvoiceTable td:last-child>.print-purchase-invoice{
+  height:30px!important;min-height:30px!important;max-height:30px!important;
+  font-size:9px!important;padding:3px 2px!important
+ }
+}
+</style></body></html>
