@@ -121,6 +121,19 @@ td,th{font-variant-numeric:tabular-nums}.notice{border-radius:8px;background:#f6
 #standard-record-table:has(#table-head tr:nth-child(2)) tbody tr:nth-child(even):not(.water-month-group) td:nth-child(1),
 #standard-record-table:has(#table-head tr:nth-child(2)) tbody tr:nth-child(even):not(.water-month-group) td:nth-child(2){background:#fbfcfd}
 #standard-record-table:has(#table-head tr:nth-child(2)) thead tr:nth-child(2) th{z-index:6}
+/* Correct selectors: water's two header rows are rendered inside tbody, not thead. */
+#standard-record-table:has(.water-column-head){max-height:calc(100vh - 250px);overflow:auto;position:relative}
+#standard-record-table:has(.water-column-head) table{border-collapse:separate;border-spacing:0;min-width:1180px;width:max-content}
+#standard-record-table:has(.water-column-head) .water-column-head th{position:sticky;top:0;z-index:9;background:#eaf1f4}
+#standard-record-table:has(.water-column-head) .water-column-subhead th{position:sticky;top:37px;z-index:8;background:#eaf1f4}
+#standard-record-table:has(.water-column-head) .water-column-head th:nth-child(1),
+#standard-record-table:has(.water-column-head) .water-column-head th:nth-child(2){position:sticky;left:0;z-index:12;background:#eaf1f4;min-width:105px;width:105px}
+#standard-record-table:has(.water-column-head) .water-column-head th:nth-child(2){left:105px;min-width:55px;width:55px}
+#standard-record-table:has(.water-column-head) tbody tr:not(.water-month-group):not(.water-column-head):not(.water-column-subhead) td:nth-child(1),
+#standard-record-table:has(.water-column-head) tbody tr:not(.water-month-group):not(.water-column-head):not(.water-column-subhead) td:nth-child(2){position:sticky;left:0;z-index:5;background:#fff;min-width:105px;width:105px}
+#standard-record-table:has(.water-column-head) tbody tr:not(.water-month-group):not(.water-column-head):not(.water-column-subhead) td:nth-child(2){left:105px;min-width:55px;width:55px}
+#standard-record-table:has(.water-column-head) tbody tr:nth-child(even):not(.water-month-group) td:nth-child(1),
+#standard-record-table:has(.water-column-head) tbody tr:nth-child(even):not(.water-month-group) td:nth-child(2){background:#fbfcfd}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
