@@ -118,7 +118,12 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
 .purchase-list-filters{display:grid;grid-template-columns:repeat(3,minmax(200px,320px));gap:12px;width:100%}
 #purchaseInvoiceTable tbody tr[hidden]{display:none!important}
 @media(max-width:760px){.purchase-list-filters{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important;gap:10px!important}.purchase-list-filters .field{display:block!important;width:100%!important;min-width:0!important}.purchase-list-filters select{display:block!important;width:100%!important;min-height:43px!important}}
- .invoice-search-wrap{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin-bottom:14px}.invoice-search-wrap .field input{height:38px} .invoice-search-wrap .btn{min-height:38px}@media(max-width:600px){.invoice-search-wrap{align-items:stretch}.invoice-search-wrap .field{width:100%!important}.invoice-search-wrap .btn{width:100%}}\n</style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
+ .invoice-search-wrap{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin-bottom:14px}.invoice-search-wrap .field input{height:38px} .invoice-search-wrap .btn{min-height:38px}@media(max-width:600px){.invoice-search-wrap{align-items:stretch}.invoice-search-wrap .field{width:100%!important}.invoice-search-wrap .btn{width:100%}}\n
+.export-menu [hidden]{display:none!important}
+.purchase-export-option{display:flex;align-items:center;gap:9px;width:100%;padding:10px 12px;border:0;border-radius:5px;background:#fff;color:#34463a;text-align:left;font:600 12px Arial;cursor:pointer}
+.purchase-export-option:hover{background:#eef5ef;color:#176b4b}
+@media(max-width:600px){.invoice-search-wrap .export-menu{width:100%}.invoice-search-wrap .export-menu>button{width:100%;min-height:43px}.invoice-search-wrap #purchaseExportOptions{width:100%}}
+</style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap <?=$show?'purchase-full':''?>"><div class="head"><div><h1><?=$show?'Add Purchase Invoice':'Purchase'?></h1><div class="muted"><?=bk_e($businessName)?> / <?=bk_e($branchName)?> · <?=bk_e($businessType?:'General Business')?><?= $show?'':' · '.count($rows).' purchase invoices' ?></div></div><div class="actions"><?php if($show):?><button type="button" class="btn secondary" id="openPurchaseSettings"><i class="bi bi-gear"></i> Settings</button><a class="btn secondary" href="/purchase.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Close</a><?php else:?><button type="button" class="btn secondary" id="openPurchaseSettings"><i class="bi bi-gear"></i> Settings</button><a class="btn primary" href="/purchase.php?add=1&business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-plus-lg"></i> Add Purchase</a><?php endif;?></div></div>
 <?php if($notice):?><div class="alert"><?=bk_e($notice)?></div><?php endif;?><?php if($error):?><div class="alert err"><?=bk_e($error)?></div><?php endif;?>
@@ -129,6 +134,15 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
 </form></section>
 <section class="panel">
 <div class="invoice-search-wrap">
+ <div class="export-menu" style="position:relative">
+  <button type="button" class="btn secondary" id="purchaseExportToggle" aria-expanded="false"><i class="bi bi-download"></i> Download <i class="bi bi-chevron-down"></i></button>
+  <div id="purchaseExportOptions" hidden style="position:absolute;top:calc(100% + 5px);left:0;z-index:50;min-width:160px;background:#fff;border:1px solid #dce4dd;border-radius:7px;box-shadow:0 8px 22px #172b2520;padding:5px">
+   <button type="button" class="purchase-export-option" data-format="excel"> <i class="bi bi-file-earmark-excel"></i> Excel</button>
+   <button type="button" class="purchase-export-option" data-format="csv"><i class="bi bi-filetype-csv"></i> CSV</button>
+   <button type="button" class="purchase-export-option" data-format="pdf"><i class="bi bi-file-earmark-pdf"></i> PDF</button>
+  </div>
+ </div>
+
  <div class="field" style="width:min(100%,360px)">
   <label for="purchaseInvoiceSearch">Search Invoice</label>
   <input type="search" id="purchaseInvoiceSearch" list="purchaseInvoiceOptions" placeholder="Type invoice number..." autocomplete="off">
@@ -168,7 +182,28 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
  if(clear)clear.addEventListener('click',()=>{input.value='';if(supplier)supplier.value='';filterInvoices();input.focus();});
  filterInvoices();
 })();
-</script><?php endif;?>
+</script>
+<script>
+(function(){
+ const table=document.getElementById('purchaseInvoiceTable');
+ const toggle=document.getElementById('purchaseExportToggle');
+ const options=document.getElementById('purchaseExportOptions');
+ if(!table||!toggle||!options)return;
+ const headers=Array.from(table.tHead.rows[0].cells).map(cell=>cell.textContent.trim());
+ function visibleRows(){return Array.from(table.tBodies[0].rows).filter(row=>row.dataset.invoiceSearch!==undefined&&!row.hidden&&getComputedStyle(row).display!=='none');}
+ function values(row){return Array.from(row.cells).slice(0,headers.length).map(cell=>cell.innerText.trim().replace(/\\s+/g,' '));}
+ function csvCell(value){return '"'+String(value??'').replace(/"/g,'""')+'"';}
+ function download(content,type,name){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+ function exportExcel(rows){const tableHtml='<table><thead><tr>'+headers.map(h=>'<th>'+escapeHtml(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+values(row).map(v=>'<td>'+escapeHtml(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';const html='<!doctype html><html><head><meta charset="utf-8"></head><body>'+tableHtml+'</body></html>';download('\\ufeff'+html,'application/vnd.ms-excel;charset=utf-8','purchase-invoices.xls');}
+ function exportCsv(rows){const lines=[headers,...rows.map(values)].map(row=>row.map(csvCell).join(',')).join('\\r\\n');download('\\ufeff'+lines,'text/csv;charset=utf-8','purchase-invoices.csv');}
+ function escapeHtml(value){return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+ function exportPdf(rows){const w=window.open('','_blank');if(!w){alert('PDF print window blocked. Please allow pop-ups for this site.');return;}const body=rows.map(row=>'<tr>'+values(row).map(v=>'<td>'+escapeHtml(v)+'</td>').join('')+'</tr>').join('');w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Purchase Invoices</title><style>body{font:12px Arial;padding:20px;color:#222}h2{margin:0 0 6px}p{margin:0 0 14px;color:#666}table{width:100%;border-collapse:collapse}th,td{border:1px solid #bbb;padding:7px;text-align:left;font-size:10px}th{background:#eee}@page{size:landscape;margin:12mm}</style></head><body><h2>Purchase Invoices</h2><p>BillKendra · Exported '+new Date().toLocaleString()+'</p><table><thead><tr>'+headers.map(h=>'<th>'+escapeHtml(h)+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table><script>window.onload=function(){window.print()}<\\/script></body></html>');w.document.close();}
+ toggle.addEventListener('click',()=>{options.hidden=!options.hidden;toggle.setAttribute('aria-expanded',String(!options.hidden));});
+ document.addEventListener('click',event=>{if(!event.target.closest('.export-menu')){options.hidden=true;toggle.setAttribute('aria-expanded','false');}});
+ options.querySelectorAll('[data-format]').forEach(button=>button.addEventListener('click',()=>{const rows=visibleRows();if(!rows.length){alert('Export karne ke liye koi purchase invoice nahi hai.');return;}if(button.dataset.format==='excel')exportExcel(rows);else if(button.dataset.format==='csv')exportCsv(rows);else exportPdf(rows);options.hidden=true;toggle.setAttribute('aria-expanded','false');}));
+})();
+</script>
+<?php endif;?>
 <?php if($show):?><section class="panel purchase-form-panel"><div class="formhead"><div><h2 style="margin:0">Add Purchase Invoice</h2><div class="muted"><?=bk_e($businessName)?> / <?=bk_e($branchName)?></div></div><a class="btn secondary" href="/purchase.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Close</a></div>
 <form method="post" id="purchaseForm"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="business_id" value="<?=$businessId?>"><input type="hidden" name="branch_id" value="<?=$branchId?>">
 <div class="grid"><div class="field"><label>Supplier *</label><select name="supplier_id" required><option value="">Select Supplier</option><?php foreach($suppliers as $s):?><option value="<?=(int)$s['id']?>" <?=((int)($_POST['supplier_id']??0)===(int)$s['id']?'selected':'')?>><?=bk_e($s['supplier_name'])?></option><?php endforeach;?></select></div><div class="field"><label>Supplier Invoice Date *</label><input type="date" name="supplier_invoice_date" required value="<?=bk_e($_POST['supplier_invoice_date']??date('Y-m-d'))?>"></div><div class="field"><label>Supplier Invoice Number *</label><input name="supplier_invoice_no" required maxlength="100" value="<?=bk_e($_POST['supplier_invoice_no']??'')?>"></div><div class="field"><label>Our Invoice Date</label><input type="date" value="<?=bk_e(date('Y-m-d'))?>" readonly></div><div class="field"><label>Our Invoice Number</label><input value="Auto-generated after saving" readonly></div><div class="field"><label>Notes</label><input name="notes" value="<?=bk_e($_POST['notes']??'')?>"></div></div>
