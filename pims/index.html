@@ -755,7 +755,7 @@ function renderTable(){
     currentRows.forEach(r=>{const date=String(r.entry_date||"");if(!date)return;if(!byDate.has(date))byDate.set(date,new Map());const k=canalKey(r.canal);if(k&&!byDate.get(date).has(k))byDate.get(date).set(k,r);});
     // Sort by actual reading date, not by save time.
     // November 2026 and December 1-10 are displayed with dashes, never Nil.
-    const dashDates=[...Array.from({length:30},(_,i)=>"2026-11-"+String(i+1).padStart(2,"0")),...Array.from({length:10},(_,i)=>"2026-12-"+String(i+1).padStart(2,"0"))];
+    const dashDates=[...Array.from({length:31},(_,i)=>"2026-10-"+String(i+1).padStart(2,"0")),...Array.from({length:30},(_,i)=>"2026-11-"+String(i+1).padStart(2,"0")),...Array.from({length:10},(_,i)=>"2026-12-"+String(i+1).padStart(2,"0"))];
     dashDates.forEach(date=>{if(!byDate.has(date))byDate.set(date,new Map());});
     const dates=[...byDate.keys()].sort((a,b)=>a.localeCompare(b));
     const dayNames=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
