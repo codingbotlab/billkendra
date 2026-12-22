@@ -737,6 +737,22 @@ function renderTable(){
   }
   accordion.style.display="none";
   standard.style.display="block";
+  if(currentType==="water"){
+    const wanted=[["Umri","??????? ????"],["Vilayatnagar","????? ?????????"],["Rananagla","????? ????????"],["ChajjaNagla","????? ?????????"],["Alipura","????? ???????"],["Telipura","????? ????????"],["Aidalpur","????? ??????"]];
+    const norm=v=>String(v||"").toLowerCase().replace(/[^a-z]/g,"");
+    const canalKey=v=>{const n=norm(v);return n.includes("umri")?"Umri":n.includes("vilayat")?"Vilayatnagar":n.includes("ranan")?"Rananagla":n.includes("chaj")?"ChajjaNagla":n.includes("alipur")?"Alipura":n.includes("telipur")?"Telipura":n.includes("aidalpur")?"Aidalpur":""};
+    const cols=columns.water;
+    document.getElementById("table-head").innerHTML="<tr>"+cols.map(c=>"<th>"+c[0]+"</th>").join("")+"<th>????????</th></tr>";
+    document.getElementById("record-count").textContent="??? ???????: "+currentRows.length+" ? 7 ????????? ????? ? ?????/???? ??????? ????";
+    const body=document.getElementById("table-body");
+    body.innerHTML=wanted.map(([key,label])=>{
+      const matches=currentRows.map((r,i)=>({r,i})).filter(x=>canalKey(x.r.canal)===key);
+      if(!matches.length)return '<tr class="water-empty-row"><td>?</td><td>'+(key==="Umri"||key==="Vilayatnagar"?"????":"??????????")+'</td><td><b>'+label+'</b></td><td>?</td><td>?</td><td>?</td><td>?</td></tr>';
+      return matches.map(({r,i})=>'<tr>'+cols.map(c=>{let v=r[c[1]];if(c[1]==="entry_date")v=niceDate(v);return "<td>"+(c[1]==="canal"?"<b>"+esc(label)+"</b>":esc(fmt(v)))+"</td>"}).join("")+'<td><button class="btn small" data-edit-index="'+i+'"><svg class="icon"><use href="#i-edit"/></svg>????? / ?????</button> <button class="btn small danger" data-delete-index="'+i+'"><svg class="icon"><use href="#i-trash"/></svg>?????</button></td></tr>').join("");
+    }).join("");
+    bindStandardTableActions(body);
+    return;
+  }
   const cols=columns[currentType];
   document.getElementById("table-head").innerHTML="<tr>"+cols.map(c=>"<th>"+c[0]+"</th>").join("")+"<th>कार्रवाई</th></tr>";
   document.getElementById("record-count").textContent="कुल रिकॉर्ड: "+currentRows.length+" · खोज/चौकी फ़िल्टर लागू";
