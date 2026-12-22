@@ -155,7 +155,7 @@ body{display:grid!important;grid-template-columns:minmax(340px,42%) minmax(0,1fr
 @media(max-width:560px){body{gap:10px!important}.settings-panel{padding:12px!important}.settings-grid{grid-template-columns:1fr 1fr!important;gap:8px!important}.settings-checks{grid-template-columns:1fr 1fr!important;gap:6px!important}.settings-checks label{padding:7px!important;font-size:10px!important}.sheet{padding:12px!important}.brand{gap:8px!important}.brand h1{font-size:18px!important}.brand h2{font-size:15px!important}.meta{gap:7px!important;margin:12px 0!important}.meta section{padding:8px!important}}
 <?php endif; ?></style></head><body>
 
-<div class="toolbar"><a href="/purchase.php?business_id=<?= (int)$invoice['business_id'] ?>&branch_id=<?= (int)$invoice['branch_id'] ?>">Back to Purchase</a><a href="/purchase_invoice.php?purchase_id=<?=$purchaseId?>&format=print&settings=1">Print Settings</a><button onclick="window.print()">Download / Print PDF</button></div>
+
 <?php if($settingsMode): ?>
 <?php if(isset($_GET['saved'])): ?><div class="settings-saved">Print settings saved for this business.</div><?php endif; ?>
 <section class="settings-panel" id="purchaseSettingsPanel"><div class="settings-heading"><strong>Purchase Invoice Print Settings · 21 Ready-made Presets</strong><span>Live Preview</span></div>
