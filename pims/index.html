@@ -276,7 +276,7 @@ img,svg,canvas,iframe{max-width:100%}
 
   <section class="section" id="section-records">
     <div class="heading"><div><div class="eyebrow" id="list-eyebrow">अभिलेख</div><h1 id="list-title">रजिस्टर</h1><p id="list-desc">रिकॉर्ड खोजें, जोड़ें और संशोधित करें।</p></div><div class="actions"><button class="btn" onclick="exportCurrent()"><svg class="icon"><use href="#i-sheet"/></svg>CSV निर्यात</button><button class="btn primary" id="add-btn" onclick="openForm(currentType)"><svg class="icon"><use href="#i-plus"/></svg>नया रिकॉर्ड</button></div></div>
-    <div class="toolbar"><div class="search"><input id="search" placeholder="नाम, नंबर या विवरण से खोजें…" oninput="loadRecords()"></div><select id="filter-chuki" onchange="loadRecords()"><option value="">सभी चौकियाँ</option></select><button class="btn" onclick="loadRecords()"><svg class="icon"><use href="#i-refresh"/></svg>रिफ्रेश</button></div>
+    <div class="toolbar"><div class="search" id="records-search-control"><input id="search" placeholder="नाम, नंबर या विवरण से खोजें…" oninput="loadRecords()"></div><select id="filter-chuki" onchange="loadRecords()" style="display:block"><option value="">सभी चौकियाँ</option></select><button class="btn" onclick="loadRecords()"><svg class="icon"><use href="#i-refresh"/></svg>रिफ्रेश</button></div>
     <p class="countline" id="record-count"></p>
     <div id="kulava-accordion" class="kulava-accordion-wrap" style="display:none"></div>
     <div id="khasra-hierarchy" class="kulava-accordion-wrap" style="display:none"></div>
@@ -419,6 +419,8 @@ function go(page,chukiFilter){
   document.getElementById("list-desc").textContent=page==="khasra"&&chukiFilter?label+" के सभी खसरा / गाटा रिकॉर्ड।":page==="kulavas"&&chukiFilter?label+" के सभी कुलावा रिकॉर्ड।":c.desc;
   document.getElementById("list-eyebrow").textContent=(page==="kulavas"||page==="khasra")&&chukiFilter?"चौकीवार रजिस्टर":"मुख्य रजिस्टर";
   document.getElementById("search").value="";document.getElementById("filter-chuki").value=chukiFilter||"";
+  document.getElementById("records-search-control").style.display=page==="water"?"none":"";
+  document.getElementById("filter-chuki").style.display=page==="water"?"none":"";
   selectedKulavaChuki=page==="kulavas"?(chukiFilter||""):"";selectedKhasraChuki=page==="khasra"?(chukiFilter||""):"";
   document.querySelectorAll("#kulava-submenu button").forEach(b=>b.classList.toggle("selected",page==="kulavas"&&b.dataset.chuki===selectedKulavaChuki));
   document.querySelectorAll("#khasra-submenu button").forEach(b=>b.classList.toggle("selected",page==="khasra"&&b.dataset.khasraChuki===selectedKhasraChuki));
