@@ -772,7 +772,10 @@ function renderTable(){
       }).join("");
       return heading+rows;
     }).join(""):"";
-    body.innerHTML=monthRows||'<tr><td colspan="16" class="empty">\\u0905\\u092d\\u0940 \\u0915\\u094b\\u0908 \\u0930\\u0940\\u0921\\u093f\\u0902\\u0917 \\u0926\\u0930\\u094d\\u091c \\u0928\\u0939\\u0940\\u0902 \\u0939\\u0948\\u0964</td></tr>';
+    body.innerHTML=monthRows||'<tr><td colspan="17" class="empty">\\u0905\\u092d\\u0940 \\u0915\\u094b\\u0908 \\u0930\\u0940\\u0921\\u093f\\u0902\\u0917 \\u0926\\u0930\\u094d\\u091c \\u0928\\u0939\\u0940\\u0902 \\u0939\\u0948\\u0964</td></tr>';
+    head.querySelector("tr:first-child").insertAdjacentHTML("beforeend",'<th rowspan="2">कार्रवाई</th>');
+    body.querySelectorAll('tr[data-water-month]').forEach(row=>{const label=row.cells[0]?.textContent||"",items=currentRows.map((r,i)=>({r,i})).filter(x=>niceDate(x.r.entry_date)===label);const cell=document.createElement("td");cell.innerHTML=items.map(x=>'<button class="btn small" data-edit-index="'+x.i+'" title="बदलें">✎</button> <button class="btn small danger" data-delete-index="'+x.i+'" title="हटाएँ">×</button>').join(" ")||"—";row.appendChild(cell);});
+    bindStandardTableActions(body);
     body.querySelectorAll(".water-month-toggle").forEach(button=>button.addEventListener("click",()=>{
       const monthKey=button.getAttribute("data-month");
       const open=button.getAttribute("aria-expanded")!=="true";
