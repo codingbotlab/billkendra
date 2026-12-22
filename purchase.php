@@ -140,6 +140,25 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
  #purchaseInvoiceTable td:last-child .row-export-toggle{width:100%!important}
 }
 
+
+/* Mobile purchase action cards: put the label above its full-width button */
+@media(max-width:760px){
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:stretch!important;gap:7px!important;
+ }
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2)::before,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child::before{
+  display:block!important;width:100%!important;white-space:normal!important;
+ }
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2)>.btn,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child>.row-export,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child .row-export-toggle{
+  width:100%!important;max-width:none!important;min-width:0!important;
+ }
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child>.row-export{display:block!important}
+}
+
 /* Full-width purchase actions on every screen size */
 #purchaseInvoiceTable td:nth-last-child(2)>.btn,
 #purchaseInvoiceTable td:last-child>.row-export,
