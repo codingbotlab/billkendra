@@ -128,6 +128,17 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
 .row-export-options .purchase-export-option{display:flex;align-items:center;gap:8px;width:100%;padding:9px 11px;border:0;border-radius:5px;background:#fff;color:#34463a;text-align:left;font:600 12px Arial;cursor:pointer}
 .row-export-options .purchase-export-option:hover{background:#eef5ef;color:#176b4b}
 @media(max-width:760px){#purchaseInvoiceTable td:last-child .row-export{width:100%}#purchaseInvoiceTable td:last-child .row-export-toggle{width:100%;min-height:40px}}
+
+/* Purchase list action buttons */
+#purchaseInvoiceTable td .btn{display:flex;align-items:center;justify-content:center;gap:6px;background:#198754!important;color:#fff!important;border:1px solid #198754!important;text-decoration:none!important}
+#purchaseInvoiceTable td .btn:hover,#purchaseInvoiceTable td .btn:focus{background:#146c43!important;color:#fff!important;border-color:#146c43!important}
+@media(max-width:760px){
+ #purchaseInvoiceTable td:nth-last-child(2) .btn,
+ #purchaseInvoiceTable td:last-child .row-export,
+ #purchaseInvoiceTable td:last-child .row-export-toggle{display:flex!important;width:100%!important;min-height:44px!important;align-items:center!important;justify-content:center!important}
+ #purchaseInvoiceTable td:last-child .row-export{display:block!important}
+ #purchaseInvoiceTable td:last-child .row-export-toggle{width:100%!important}
+}
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap <?=$show?'purchase-full':''?>"><div class="head"><div><h1><?=$show?'Add Purchase Invoice':'Purchase'?></h1><div class="muted"><?=bk_e($businessName)?> / <?=bk_e($branchName)?> · <?=bk_e($businessType?:'General Business')?><?= $show?'':' · '.count($rows).' purchase invoices' ?></div></div><div class="actions"><?php if($show):?><button type="button" class="btn secondary" id="openPurchaseSettings"><i class="bi bi-gear"></i> Settings</button><a class="btn secondary" href="/purchase.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Close</a><?php else:?><button type="button" class="btn secondary" id="openPurchaseSettings"><i class="bi bi-gear"></i> Settings</button><a class="btn primary" href="/purchase.php?add=1&business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-plus-lg"></i> Add Purchase</a><?php endif;?></div></div>
