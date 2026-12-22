@@ -108,6 +108,7 @@ td,th{font-variant-numeric:tabular-nums}.notice{border-radius:8px;background:#f6
  #more-submenu .navgroup .submenu{display:none!important}
  #more-submenu .navgroup.open .submenu{display:grid!important}
 }
+.water-month-toggle{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:#24465a;padding:3px 2px;text-align:left;font:inherit;cursor:pointer}.water-month-arrow{width:18px;color:#155c70;font-size:12px}.water-month-total{margin-left:auto;color:#627586;font-size:11px;font-weight:600}tr[hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -714,6 +715,12 @@ function bindStandardTableActions(body){
     button.addEventListener("click", () => deleteRecord(Number(button.dataset.deleteIndex)));
   });
 }
+function toggleWaterMonth(button,monthKey){
+  const open=button.getAttribute("aria-expanded")!=="true";
+  button.setAttribute("aria-expanded",String(open));
+  const arrow=button.querySelector(".water-month-arrow");if(arrow)arrow.textContent=open?"▼":"▶";
+  document.querySelectorAll('tr[data-water-month="'+monthKey+'"]').forEach(row=>{row.hidden=!open;});
+}
 function renderTable(){
   const accordion=document.getElementById("kulava-accordion");
   const khasraTree=document.getElementById("khasra-hierarchy");
@@ -756,11 +763,12 @@ function renderTable(){
     dates.forEach(date=>{const key=date.slice(0,7);if(!monthGroups.has(key))monthGroups.set(key,[]);monthGroups.get(key).push(date);});
     const monthLabel=key=>{const [year,month]=key.split("-").map(Number);return new Date(year,month-1,1).toLocaleDateString("hi-IN",{month:"long",year:"numeric"});};
     const monthRows=dates.length?[...monthGroups.entries()].map(([monthKey,monthDates])=>{
-      const heading='<tr class="water-month-group"><td colspan="16" style="text-align:left;font-weight:700;background:#eaf0f5;padding:9px 12px">'+esc(monthLabel(monthKey))+'</td></tr>';
+      const expanded=monthKey===dates[dates.length-1].slice(0,7);
+      const heading='<tr class="water-month-group"><td colspan="16" style="text-align:left;background:#eaf0f5;padding:8px 12px"><button type="button" class="water-month-toggle" aria-expanded="'+expanded+'" onclick="toggleWaterMonth(this,\''+monthKey+'\')"><span class="water-month-arrow">'+(expanded?'▼':'▶')+'</span><b>'+esc(monthLabel(monthKey))+'</b><span class="water-month-total">'+monthDates.length+' दिन</span></button></td></tr>';
       const rows=monthDates.map(date=>{
         const records=byDate.get(date),day=dayNames[new Date(date+"T00:00:00").getDay()];
         const isDash=dashDates.includes(date);
-        return '<tr><td>'+esc(niceDate(date))+'</td><td>'+day+'</td>'+wanted.map(([key])=>{const r=records.get(key);return isDash?'<td>—</td><td>—</td>':r?'<td>'+esc(fmt(r.head_cusec)||"—")+'</td><td>'+esc(fmt(r.tail_cusec)||"—")+'</td>':'<td>—</td><td>—</td>'}).join("")+'</tr>';
+        return '<tr data-water-month="'+monthKey+'" '+(expanded?'':'hidden')+'><td>'+esc(niceDate(date))+'</td><td>'+day+'</td>'+wanted.map(([key])=>{const r=records.get(key);return isDash?'<td>—</td><td>—</td>':r?'<td>'+esc(fmt(r.head_cusec)||"—")+'</td><td>'+esc(fmt(r.tail_cusec)||"—")+'</td>':'<td>—</td><td>—</td>'}).join("")+'</tr>';
       }).join("");
       return heading+rows;
     }).join(""):"";
