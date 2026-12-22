@@ -204,6 +204,23 @@ img,svg,canvas,iframe{max-width:100%}
   .stat{padding:9px}
   .statvalue{font-size:18px}
 }
+
+/* Mobile horizontal scrolling for Kulava Bahi tables */
+.kulava-accordion-wrap,
+.kulava-accordion-wrap .chuki-accordion,
+.kulava-accordion-wrap .canal-accordion,
+.kulava-accordion-wrap .accordion-body,
+.kulava-accordion-wrap .accordion-table{min-width:0;max-width:100%}
+.kulava-accordion-wrap .accordion-table{display:block;width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain;scrollbar-width:thin}
+.kulava-accordion-wrap .accordion-table table{width:max-content;min-width:1080px;table-layout:auto}
+.kulava-accordion-wrap .accordion-table th,
+.kulava-accordion-wrap .accordion-table td{white-space:nowrap}
+@media(max-width:650px){
+ .kulava-accordion-wrap .accordion-body{padding-left:5px;padding-right:5px}
+ .kulava-accordion-wrap .accordion-table{width:100%;max-width:calc(100vw - 42px);overflow-x:scroll}
+ .kulava-accordion-wrap .accordion-table table{min-width:900px}
+ .kulava-accordion-wrap .kulava-detail-row .accordion-table{max-width:calc(100vw - 70px)}
+}
 </style></head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
