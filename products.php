@@ -71,7 +71,7 @@ $businessName='';foreach($businesses as $b)if((int)$b['id']===$businessId)$busin
 <main class="wrap"><div class="head"><div><h1>Purchase Product</h1><div class="muted">Product variants, stock controls, clothing attributes and pricing details</div></div><div style="display:flex;gap:8px"><button type="button" class="btn secondary" id="openProductSettings"><i class="bi bi-gear"></i> Settings</button><a class="btn primary" href="/purchase.php?add=1&business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-cart-plus"></i> Add Purchase</a></div></div>
 <?php if($notice):?><div class="panel" style="color:#176b4b"><?=bk_e($notice)?></div><?php endif;?><?php if($error):?><div class="panel" style="color:#a33e35"><?=bk_e($error)?></div><?php endif;?>
 <section class="panel"><form class="filters" method="get"><div class="field"><label>Business</label><select name="business_id" onchange="this.form.submit()"><?php foreach($businesses as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$businessId?'selected':'')?>><?=bk_e($b['business_name'])?></option><?php endforeach;?></select></div><div class="field"><label>Branch</label><select name="branch_id" onchange="this.form.submit()"><?php foreach($branches as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$branchId?'selected':'')?>><?=bk_e($b['branch_name'])?></option><?php endforeach;?></select></div><div class="field"><label>Supplier</label><select name="supplier_id" onchange="this.form.submit()"><option value="0">All Suppliers</option><?php foreach($suppliers as $s):?><option value="<?=(int)$s['id']?>" <?=((int)$s['id']===$supplierId?'selected':'')?>><?=bk_e($s['supplier_name'])?></option><?php endforeach;?></select></div><div class="field"><label>Invoice</label><select name="invoice_id" onchange="this.form.submit()"><option value="0">All Invoices</option><?php foreach($invoiceOptions as $ix):?><option value="<?=(int)$ix['id']?>" <?=((int)$ix['id']===$invoiceId?'selected':'')?>><?=bk_e(($ix['invoice_no']?:$ix['our_invoice_no']).' · '.$ix['invoice_date'])?></option><?php endforeach;?></select></div><div class="field"><label>Search</label><input id="globalSearch" type="search" placeholder="Name, SKU, barcode, brand..."></div><div class="stats"><span>Variants<strong><?=$count?></strong></span><span>Stock Units<strong><?=number_format($totalUnits,2)?></strong></span></div></form></section>
-<section class="panel"><div class="tablewrap"><?php if(!$products):?><div class="empty">No products found. Add a purchase to create products automatically.</div><?php else:?><table id="productTable"><thead><tr><?php $headers=['Product','SKU','Barcode','HSN','Category','Brand','Color','Size','Unit','Stock In','Stock Out','Min Stock','Reorder','Fabric','Pattern','Fit','Gender','Season','Design No.','Wholesale','Sale Rate','MRP','Discount %','GST %','Rack','Last Purchase'];foreach($headers as $h):?><th><?=bk_e($h)?><input type="search" aria-label="Filter <?=bk_e($h)?>" placeholder="Filter"></th><?php endforeach;?></tr></thead><tbody><?php foreach($products as $p):$k=$p['product_key'];$pr=$profiles[$k]??[];$stock=$p['stock']+(float)($pr['opening_stock']??0);$min=(float)($pr['minimum_stock']??0);$reorder=(float)($pr['reorder_level']??0);?><tr><?php $img=(string)($pr['image_url']??'');?><td><?php if($img!==''):?><img class="thumb" src="<?=bk_e($img)?>" alt=""><?php endif;?> <?=bk_e($p['product_name'])?></td><?php foreach(['sku','barcode','hsn','category','brand','color','size','unit'] as $f):?><td><?=bk_e($p[$f])?></td><?php endforeach;?><td class="num"><?=number_format((float)$p['stock_in'],2)?></td><td class="num"><?=number_format((float)$p['stock_out'],2)?></td><td class="num"><?=number_format($min,2)?></td><td class="num"><?=number_format($reorder,2)?></td><?php foreach(['fabric','pattern','fit_type','gender','season','design_no'] as $f):?><td><?=bk_e($pr[$f]??'')?></td><?php endforeach;?><td class="num"><?=number_format((float)($pr['wholesale_rate']??0),2)?></td><td class="num"><?=number_format((float)$p['sale_rate'],2)?></td><td class="num"><?=number_format((float)$p['mrp'],2)?></td><td class="num"><?=number_format((float)($pr['discount_percent']??0),2)?></td><td class="num"><?=number_format((float)$p['gst_percent'],2)?></td><td><?=bk_e($pr['rack_location']??'')?></td><td><?=bk_e($p['last_date'])?></td></tr>
+<section class="panel"><div class="tablewrap"><?php if(!$products):?><div class="empty">No products found. Add a purchase to create products automatically.</div><?php else:?><table id="productTable"><thead><tr><?php $headers=['Product','SKU','Barcode','HSN','Category','Brand','Color','Size','Unit','Stock In','Stock Out','Min Stock','Reorder','Fabric','Pattern','Fit','Gender','Season','Design No.','Wholesale','Sale Rate','MRP','Discount %','GST %','Rack','Last Purchase'];foreach($headers as $h):?><th><?=bk_e($h)?></th><?php endforeach;?></tr></thead><tbody><?php foreach($products as $p):$k=$p['product_key'];$pr=$profiles[$k]??[];$stock=$p['stock']+(float)($pr['opening_stock']??0);$min=(float)($pr['minimum_stock']??0);$reorder=(float)($pr['reorder_level']??0);?><tr><?php $img=(string)($pr['image_url']??'');?><td><?php if($img!==''):?><img class="thumb" src="<?=bk_e($img)?>" alt=""><?php endif;?> <?=bk_e($p['product_name'])?></td><?php foreach(['sku','barcode','hsn','category','brand','color','size','unit'] as $f):?><td><?=bk_e($p[$f])?></td><?php endforeach;?><td class="num"><?=number_format((float)$p['stock_in'],2)?></td><td class="num"><?=number_format((float)$p['stock_out'],2)?></td><td class="num"><?=number_format($min,2)?></td><td class="num"><?=number_format($reorder,2)?></td><?php foreach(['fabric','pattern','fit_type','gender','season','design_no'] as $f):?><td><?=bk_e($pr[$f]??'')?></td><?php endforeach;?><td class="num"><?=number_format((float)($pr['wholesale_rate']??0),2)?></td><td class="num"><?=number_format((float)$p['sale_rate'],2)?></td><td class="num"><?=number_format((float)$p['mrp'],2)?></td><td class="num"><?=number_format((float)($pr['discount_percent']??0),2)?></td><td class="num"><?=number_format((float)$p['gst_percent'],2)?></td><td><?=bk_e($pr['rack_location']??'')?></td><td><?=bk_e($p['last_date'])?></td></tr>
 <?php endforeach;?></tbody></table><?php endif;?></div></section></main>
 <div class="settings-backdrop" id="productSettingsBackdrop"></div><aside class="settings-drawer" id="productSettingsDrawer" aria-hidden="true"><div class="settings-head"><div><strong>Product Settings</strong><div class="muted">Choose which columns appear in Product Master</div></div><button type="button" class="btn secondary" id="closeProductSettings">×</button></div><div class="settings-body"><div class="settings-list" id="productColumnChooser"></div></div><div class="settings-foot"><button type="button" class="btn secondary" id="resetProductSettings">Show All</button><button type="button" class="btn secondary" id="cancelProductSettings">Cancel</button><button type="button" class="btn primary" id="saveProductSettings">Save Settings</button></div></aside>
 <script>
@@ -101,32 +101,22 @@ $businessName='';foreach($businesses as $b)if((int)$b['id']===$businessId)$busin
  const table=document.getElementById('productTable');
  const search=document.getElementById('globalSearch');
  if(!table || !search || !table.tBodies.length) return;
- const body=table.tBodies[0];
- const rows=Array.from(body.rows).filter(row=>!row.classList.contains('detail-row'));
- const filters=Array.from(table.tHead.querySelectorAll('input[aria-label^="Filter "]'));
- function norm(value){return String(value||'').toLocaleLowerCase().replace(/\\s+/g,' ').trim();}
- function apply(){
-  const all=norm(search.value);
-  const terms=filters.map(input=>norm(input.value));
+ const rows=Array.from(table.tBodies[0].rows).filter(row=>!row.classList.contains('detail-row'));
+ const normalize=value=>String(value||'').toLowerCase().replace(/\\s+/g,' ').trim();
+ function applySearch(){
+  const term=normalize(search.value);
   rows.forEach(row=>{
-   const cells=Array.from(row.cells);
-   const searchable=norm(cells.map(cell=>cell.textContent).join(' '));
-   let visible=(!all || searchable.includes(all));
-   if(visible){
-    for(let i=0;i<terms.length;i++){
-     if(terms[i] && !norm(cells[i] ? cells[i].textContent : '').includes(terms[i])){visible=false;break;}
-    }
-   }
-   row.hidden=!visible;
+   const text=normalize(Array.from(row.cells).map(cell=>cell.textContent).join(' '));
+   const show=!term || text.includes(term);
+   row.style.setProperty('display',show?'':'none','important');
    const detail=row.nextElementSibling;
-   if(detail && detail.classList.contains('detail-row')) detail.hidden=true;
+   if(detail && detail.classList.contains('detail-row')) detail.style.setProperty('display','none','important');
   });
  }
- search.addEventListener('input',apply);
- search.addEventListener('search',apply);
- filters.forEach(input=>input.addEventListener('input',apply));
- search.addEventListener('keydown',event=>{if(event.key==='Escape'){search.value='';apply();}});
- apply();
+ search.addEventListener('input',applySearch);
+ search.addEventListener('search',applySearch);
+ search.addEventListener('keyup',applySearch);
+ applySearch();
 })();
 </script><script src="/includes/analytics.js" defer></script>  <script src="/assets/js/mobile-nav.js?v=1" defer></script>
   <script src="/assets/js/mobile-cards.js?v=1" defer></script>
