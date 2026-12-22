@@ -12,7 +12,7 @@ if($postedToken===''||empty($_SESSION['csrf_token'])||!hash_equals((string)$_SES
 $allowed=['primary','accent','page','surface','text','sidebar'];
 $settings=[];
 $settings['mode']=in_array(($data['mode']??'light'),['light','dark'],true)?$data['mode']:'light';
-$defaults=['primary'=>'#334155','accent'=>'#64748b','page'=>'#f5f6f8','surface'=>'#ffffff','text'=>'#1f2937','sidebar'=>'#273449'];
+$defaults=['primary'=>'#475569','accent'=>'#94a3b8','page'=>'#f8fafc','surface'=>'#ffffff','text'=>'#0f172a','sidebar'=>'#1e293b'];
 foreach($allowed as $key){$value=(string)($data[$key]??$defaults[$key]);if(!preg_match('/^#[0-9a-fA-F]{6}$/',$value)){http_response_code(422);echo json_encode(['ok'=>false,'message'=>'Invalid color value: '.$key]);exit;}$settings[$key]=$value;}
 $settings['font']=in_array(($data['font']??'system'),['system','inter','arial','roboto','georgia'],true)?$data['font']:'system';
 $settings['fontSize']=in_array((string)($data['fontSize']??'13'),['12','13','14','15','16'],true)?(string)$data['fontSize']:'13';
