@@ -289,7 +289,31 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
  }
 }
 </style>
-</head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?>
+<style>
+/* Purchase action buttons: Excel, CSV and Print stay separate */
+#purchaseInvoiceTable td .purchase-export-button{display:flex!important;width:100%!important;min-height:44px!important;align-items:center!important;justify-content:center!important;white-space:normal!important}
+@media(max-width:760px){
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(4),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(3),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child{
+  display:flex!important;flex:0 0 50%!important;width:50%!important;max-width:50%!important;min-width:0!important;
+  justify-content:center!important;padding:7px 4px!important;border:0!important
+ }
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(4):before,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(3):before,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2):before,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child:before{display:none!important;content:none!important}
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(4)>.btn,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(3)>.purchase-export-button,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2)>.purchase-export-button,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child>.print-purchase-invoice{
+  display:flex!important;width:100%!important;max-width:100%!important;min-width:0!important;min-height:44px!important;
+  align-items:center!important;justify-content:center!important;padding:6px 3px!important;font-size:10px!important;
+  white-space:normal!important;overflow-wrap:anywhere!important
+ }
+}
+</style></head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap <?=$show?'purchase-full':''?>"><div class="head"><div><h1><?=$show?'Add Purchase Invoice':'Purchase'?></h1><div class="muted"><?=bk_e($businessName)?> / <?=bk_e($branchName)?> · <?=bk_e($businessType?:'General Business')?><?= $show?'':' · '.count($rows).' purchase invoices' ?></div></div><div class="actions"><?php if($show):?><button type="button" class="btn secondary" id="openPurchaseSettings"><i class="bi bi-gear"></i> Settings</button><a class="btn secondary" href="/purchase.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Close</a><?php else:?><button type="button" class="btn secondary" id="openPurchaseSettings"><i class="bi bi-gear"></i> Settings</button><a class="btn primary" href="/purchase.php?add=1&business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-plus-lg"></i> Add Purchase</a><?php endif;?></div></div>
 <?php if($notice):?><div class="alert"><?=bk_e($notice)?></div><?php endif;?><?php if($error):?><div class="alert err"><?=bk_e($error)?></div><?php endif;?>
 <?php if(!$show):?><section class="panel"><form method="get" class="filters purchase-list-filters"><div class="field"><label>Business</label><select name="business_id" onchange="this.form.submit()"><?php foreach($businesses as $x):?><option value="<?=(int)$x['id']?>" <?=((int)$x['id']===$businessId?'selected':'')?>><?=bk_e($x['business_name'])?></option><?php endforeach;?></select></div><div class="field"><label>Branch</label><select name="branch_id" onchange="this.form.submit()"><?php foreach($branches as $x):?><option value="<?=(int)$x['id']?>" <?=((int)$x['id']===$branchId?'selected':'')?>><?=bk_e($x['branch_name'])?></option><?php endforeach;?></select></div> <div class="field" >
@@ -342,24 +366,15 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
 <script>
 (function(){
  const table=document.getElementById('purchaseInvoiceTable');if(!table)return;
- const headers=Array.from(table.tHead.rows[0].cells).slice(0,-3).map(x=>x.textContent.trim());
- const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
- const vals=row=>Array.from(row.cells).slice(0,headers.length).map(x=>x.innerText.trim().replace(/\s+/g,' '));
- function save(content,type,name){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
- function run(row,format){
-  const purchaseId=Number(row.dataset.purchaseId||0);
-  if(!purchaseId){alert('Invoice record not found.');return;}
-  const data=[headers,...vals(row).map(v=>v)];
-  if(format==='csv'){
-   const csv=data.map(line=>line.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
-   save('\ufeff'+csv,'text/csv;charset=utf-8','purchase-'+purchaseId+'.csv');
-  }else{
-   const html='<html><head><meta charset="utf-8"></head><body><table border="1"><thead><tr>'+headers.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody><tr>'+vals(row).map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr></tbody></table></body></html>';
-   save('\ufeff'+html,'application/vnd.ms-excel;charset=utf-8','purchase-'+purchaseId+'.xls');
-  }
- }
  table.querySelectorAll('tbody tr[data-invoice-search]').forEach(row=>{
-  row.querySelectorAll('.purchase-export-button').forEach(button=>button.addEventListener('click',()=>run(row,button.dataset.format)));
+  row.querySelectorAll('.purchase-export-button').forEach(button=>{
+   button.addEventListener('click',()=>{
+    const id=Number(row.dataset.purchaseId||0);
+    const format=button.dataset.format;
+    if(!id||!['excel','csv'].includes(format)){alert('Invoice record not found.');return;}
+    window.location.href='/purchase_invoice.php?purchase_id='+encodeURIComponent(id)+'&format='+encodeURIComponent(format);
+   });
+  });
  });
 })();</script>
 <?php endif;?></main>
