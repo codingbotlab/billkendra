@@ -130,10 +130,11 @@ body{margin:0;background:#eef1ee;color:#202a23;font:var(--print-font,10px) var(-
 @media print{@page{size:<?= $paperValue ?> <?= $orientationValue ?>;margin:<?= $marginValue ?>mm}body{background:#fff}.settings-panel,.settings-saved,.toolbar{display:none!important}.sheet{width:100%;margin:0;padding:0;border:0}.items{min-width:0}.items th,.items td{font-size:9px;padding:6px 4px}.meta section,.foot{break-inside:avoid}}
 <?php if($embedMode): ?>
 *{box-sizing:border-box}
-body{display:grid!important;grid-template-columns:minmax(300px,440px) minmax(0,1fr)!important;grid-template-rows:auto auto!important;align-items:start!important;gap:14px!important;max-width:1450px!important;margin:0 auto!important;padding:0!important;background:transparent!important;color:#243129!important}
+body{display:grid!important;grid-template-columns:minmax(340px,42%) minmax(0,1fr)!important;grid-template-rows:auto auto!important;align-items:start!important;gap:14px!important;max-width:1450px!important;margin:0 auto!important;padding:0!important;background:transparent!important;color:#243129!important}
 .toolbar{display:none!important}
 .settings-saved{grid-column:1;grid-row:1;margin:0!important;padding:10px 12px!important;border:1px solid #d7e9db;border-radius:6px;background:#eef7ed;color:#21643f}
 .settings-panel{grid-column:1;grid-row:1 / span 2;position:relative!important;max-width:none!important;width:100%!important;margin:0!important;padding:16px!important;background:#fff!important;border:1px solid #dfe7e1!important;border-radius:9px!important;box-shadow:0 4px 18px #183b2810!important}
+.settings-panel,.settings-panel *{pointer-events:auto!important}.settings-panel{z-index:20!important}.settings-panel select,.settings-panel input,.settings-panel button{position:relative!important;z-index:21!important;cursor:pointer!important}.sheet{z-index:1!important;pointer-events:auto!important}
 .settings-panel summary{display:flex;align-items:center;gap:8px;list-style:none;color:#243129!important;font-size:15px!important;font-weight:800;padding-bottom:12px;border-bottom:1px solid #e4ebe5}
 .settings-panel summary::-webkit-details-marker{display:none}
 .settings-panel summary span{margin-left:auto!important;font-size:11px!important;color:#176b4b!important}
