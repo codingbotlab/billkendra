@@ -135,9 +135,17 @@ if($exportReturnId>0&&in_array($exportType,['excel','csv'],true)){
 .return-history-panel .return-action-cell .btn i{font-size:11px}
 .return-history-panel .return-action-cell .btn:hover,.return-history-panel .return-action-cell .btn:focus{background:#146c43!important;color:#fff!important;border-color:#146c43!important}
 @media(max-width:760px){
- .return-history-panel .tablewrap{overflow-x:auto}
- .return-history-panel .return-action-cell{min-width:118px;padding:5px 4px}
- .return-history-panel .return-action-cell .btn{width:100%;min-width:0;min-height:30px;max-height:none;padding:4px 3px;font-size:9px;line-height:1.1;overflow-wrap:anywhere}
+ .return-history-panel .tablewrap{overflow:visible}
+ .return-history-panel #purchaseReturnTable{display:block;width:100%;border:0}
+ .return-history-panel #purchaseReturnTable thead{display:none}
+ .return-history-panel #purchaseReturnTable tbody{display:block;width:100%}
+ .return-history-panel #purchaseReturnTable tbody tr{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px;width:100%;padding:8px 0;border-bottom:1px solid #e5e9e6;box-sizing:border-box}
+ .return-history-panel #purchaseReturnTable tbody tr td{display:block!important;min-width:0!important;width:auto!important;max-width:none!important;grid-column:span 2;padding:2px 0!important;box-sizing:border-box}
+ .return-history-panel #purchaseReturnTable tbody tr td:nth-child(n+6){grid-column:span 1;padding:0!important}
+ .return-history-panel #purchaseReturnTable tbody tr td:nth-child(-n+5):before{display:inline!important;font-weight:600}
+ .return-history-panel #purchaseReturnTable tbody tr td:nth-child(n+6):before{display:none!important;content:none!important}
+ .return-history-panel .return-action-cell .btn{display:flex!important;align-items:center;justify-content:center;gap:4px;width:100%!important;min-width:0!important;min-height:30px!important;max-height:30px!important;padding:4px 3px!important;font-size:9px!important;line-height:1.1!important;white-space:nowrap!important;overflow:hidden;background:#198754!important;color:#fff!important;border:1px solid #198754!important;border-radius:5px!important;box-sizing:border-box}
+ .return-history-panel .return-action-cell .btn i{font-size:10px!important}
 }
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><?=bk_e($user['name']??'Account')?> · <a href="/logout.php" style="color:#fff">Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
