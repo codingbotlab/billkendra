@@ -1,0 +1,16 @@
+{
+  "id": "/pims/",
+  "name": "PIMS - सिंचपाल अभिलेख",
+  "short_name": "PIMS",
+  "description": "सिंचाई अभिलेख, गाटा, कुलावा, खसरा और GIS मैप",
+  "start_url": "/pims/",
+  "scope": "/pims/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#eff4f6",
+  "theme_color": "#155c70",
+  "icons": [
+    {"src": "/pims/pims-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+    {"src": "/pims/pims-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable"}
+  ]
+}
