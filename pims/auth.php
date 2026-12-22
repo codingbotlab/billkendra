@@ -5,7 +5,10 @@ function pims_session_start(): void {
     $https = !empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off';
     session_name('PIMSSESSID');
     ini_set('session.use_strict_mode', '1');
-    session_set_cookie_params(['lifetime'=>0,'path'=>'/pims/','secure'=>$https,'httponly'=>true,'samesite'=>'Strict']);
+    $scriptDir = str_replace('\\', '/', dirname((string)($_SERVER['SCRIPT_NAME'] ?? '/')));
+    $cookiePath = '/' . trim($scriptDir, '/') . '/';
+    if ($cookiePath === '//') $cookiePath = '/';
+    session_set_cookie_params(['lifetime'=>0,'path'=>$cookiePath,'secure'=>$https,'httponly'=>true,'samesite'=>'Strict']);
     session_start();
 }
 function pims_config_path(): string { return __DIR__ . '/private-data/pims-config.php'; }

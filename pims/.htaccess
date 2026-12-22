@@ -2,9 +2,14 @@ Options -Indexes
 DirectoryIndex index.php
 AddType application/manifest+json .webmanifest
 RewriteEngine On
-RewriteBase /pims/
-RewriteRule ^api/?$ router.php [QSA,L]
-RewriteRule ^api/(.*)$ router.php [QSA,L]
+RewriteCond %{HTTP_HOST} ^pims\.billkendra\.com$ [NC]
+RewriteRule ^api/?$ /router.php [QSA,L]
+RewriteCond %{HTTP_HOST} ^pims\.billkendra\.com$ [NC]
+RewriteRule ^api/(.*)$ /router.php [QSA,L]
+RewriteCond %{HTTP_HOST} !^pims\.billkendra\.com$ [NC]
+RewriteRule ^api/?$ /pims/router.php [QSA,L]
+RewriteCond %{HTTP_HOST} !^pims\.billkendra\.com$ [NC]
+RewriteRule ^api/(.*)$ /pims/router.php [QSA,L]
 <FilesMatch "(?i)(\.sqlite$|\.sqlite3$|\.db$|\.sql$|\.bak$|\.log$|^auth\.php$)">
     Require all denied
 </FilesMatch>
