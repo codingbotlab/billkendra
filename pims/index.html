@@ -109,6 +109,18 @@ td,th{font-variant-numeric:tabular-nums}.notice{border-radius:8px;background:#f6
  #more-submenu .navgroup.open .submenu{display:grid!important}
 }
 .water-month-toggle{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:#24465a;padding:3px 2px;text-align:left;font:inherit;cursor:pointer}.water-month-arrow{width:18px;color:#155c70;font-size:12px}.water-month-total{margin-left:auto;color:#627586;font-size:11px;font-weight:600}tr[hidden]{display:none!important}#standard-record-table:has(#table-head tr:nth-child(2)){max-height:calc(100vh - 250px);overflow:auto}#standard-record-table:has(#table-head tr:nth-child(2)) thead th{position:sticky;z-index:5;background:#eaf1f4}#standard-record-table:has(#table-head tr:nth-child(2)) thead tr:first-child th{top:0}#standard-record-table:has(#table-head tr:nth-child(2)) thead tr:nth-child(2) th{top:36px}#standard-record-table:has(#table-head tr:nth-child(2)) thead{position:relative}#standard-record-table:has(#table-head tr:nth-child(2)) .water-month-group td{position:relative;z-index:1}
+/* Keep Date and Day visible while the wide Head/Tail table scrolls horizontally. */
+#standard-record-table:has(#table-head tr:nth-child(2)) table{border-collapse:separate;border-spacing:0;min-width:1120px}
+#standard-record-table:has(#table-head tr:nth-child(2)) thead tr:first-child th:nth-child(1),
+#standard-record-table:has(#table-head tr:nth-child(2)) thead tr:first-child th:nth-child(2){position:sticky;left:0;min-width:105px;width:105px;z-index:8;background:#eaf1f4}
+#standard-record-table:has(#table-head tr:nth-child(2)) thead tr:first-child th:nth-child(2){left:105px;min-width:55px;width:55px}
+#standard-record-table:has(#table-head tr:nth-child(2)) tbody tr:not(.water-month-group) td:nth-child(1),
+#standard-record-table:has(#table-head tr:nth-child(2)) tbody tr:not(.water-month-group) td:nth-child(2){position:sticky;left:0;z-index:3;min-width:105px;width:105px;background:#fff}
+#standard-record-table:has(#table-head tr:nth-child(2)) tbody tr:not(.water-month-group) td:nth-child(1){box-shadow:1px 0 0 #dce5ea}
+#standard-record-table:has(#table-head tr:nth-child(2)) tbody tr:not(.water-month-group) td:nth-child(2){left:105px;min-width:55px;width:55px;box-shadow:1px 0 0 #dce5ea}
+#standard-record-table:has(#table-head tr:nth-child(2)) tbody tr:nth-child(even):not(.water-month-group) td:nth-child(1),
+#standard-record-table:has(#table-head tr:nth-child(2)) tbody tr:nth-child(even):not(.water-month-group) td:nth-child(2){background:#fbfcfd}
+#standard-record-table:has(#table-head tr:nth-child(2)) thead tr:nth-child(2) th{z-index:6}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
