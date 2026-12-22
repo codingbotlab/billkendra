@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__.'/auth.php';
 pims_require_page();
+header('Content-Type: text/html; charset=UTF-8');
 header('Cache-Control: no-store, private');
 header('X-Content-Type-Options: nosniff');
 $html=file_get_contents(__DIR__.'/index.html');
