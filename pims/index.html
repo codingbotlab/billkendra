@@ -116,7 +116,69 @@ td,th{font-variant-numeric:tabular-nums}.notice{border-radius:8px;background:#f6
 <style>.map-layer-toggles{display:flex;gap:16px;flex-wrap:wrap;margin-top:9px}.map-layer-toggles label{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600}.map-layer-panel{margin-bottom:12px}.map-layer-panel .panelhead{margin-bottom:10px}</style><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@10.11.0/ol.css"><script src="https://cdn.jsdelivr.net/npm/ol@10.11.0/dist/ol.js"></script><style>
 .bhu-wrap{display:grid;grid-template-columns:275px minmax(0,1fr);gap:12px;margin:12px 0}.bhu-side,.bhu-main{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0}.bhu-map{height:610px;width:100%;border:1px solid #d5dfe6;border-radius:6px}.bhu-form{display:grid;gap:8px}.bhu-form label{display:grid;gap:4px;font-size:11px;color:#536779}.bhu-form input,.bhu-form select{width:100%;padding:8px;border:1px solid #ccd7df;border-radius:5px}.bhu-layers{display:grid;gap:6px;margin:10px 0}.bhu-layer{display:flex;align-items:center;gap:6px;padding:7px;border:1px solid #e1e7ec;border-radius:5px;font-size:11px}.bhu-layer.active{border-color:#2563eb;background:#eff6ff}.bhu-layer button{margin-left:auto;border:1px solid #ccd7df;background:#fff;border-radius:4px;padding:4px}.bhu-tools{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}.bhu-status{padding:8px;background:#f1f5f7;border-radius:5px;font-size:11px;margin-top:8px}@media(max-width:850px){.bhu-wrap{grid-template-columns:1fr}.bhu-map{height:65vh;min-height:420px}}</style><link rel="stylesheet" href="gata-command.css">
 <link rel="stylesheet" href="responsive.css">
-</head>
+<style id="pims-mobile-layout-fix">
+/* Mobile/tablet layout hardening — isolated to PIMS */
+html,body{max-width:100%;overflow-x:hidden}
+img,svg,canvas,iframe{max-width:100%}
+@media(max-width:850px){
+  .main{width:100%;max-width:100%;margin:0;padding:12px 12px 88px}
+  .bhu-wrap{display:flex!important;flex-direction:column!important;gap:10px;min-width:0;width:100%}
+  .bhu-main,.bhu-side{width:100%!important;min-width:0!important;max-width:100%;flex:0 0 auto}
+  .bhu-main{order:0;padding:8px}
+  .bhu-side{order:1;padding:10px}
+  .bhu-map{width:100%!important;height:clamp(320px,58svh,620px)!important;min-height:320px!important}
+  #pims-area-gis-map{height:clamp(340px,62svh,620px)!important;min-height:340px!important}
+  .bhu-tools,.pims-map-toolbar,.toolbar,.actions{display:flex;flex-wrap:wrap;gap:7px;max-width:100%}
+  .bhu-tools .btn,.pims-map-toolbar .btn{flex:1 1 125px;min-width:0}
+  .bhu-form,.bhu-form label,.bhu-form input,.bhu-form select{min-width:0;max-width:100%}
+  .map-control-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .map-layer-toggles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .tablewrap,.accordion-table,.pims-gata-table{width:100%;max-width:100%;overflow:auto;-webkit-overflow-scrolling:touch}
+  .tablewrap table{min-width:620px}
+  .accordion-table table{min-width:680px}
+  .pims-gata-table table{min-width:820px}
+  .panel,.stat,.chuki-card,.pims-map-panel{min-width:0;max-width:100%}
+  .modalback{padding:6px}
+  .modal{width:100%;max-width:100%;max-height:92dvh;overflow:auto}
+  input,select,textarea,button{max-width:100%;font-size:16px}
+  .nav{width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;justify-content:flex-start!important;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .nav::-webkit-scrollbar{display:none}
+  .nav>button,.nav>.navgroup{flex:0 0 76px!important;width:76px;min-width:76px}
+  .nav .nav-parent{width:100%;min-width:0}
+  .submenu{max-width:min(85vw,230px);max-height:55vh;overflow:auto}
+  .topbar{gap:8px;flex-wrap:wrap}
+  .topright{min-width:0;flex-wrap:wrap}
+  .heading{min-width:0}
+  .heading .actions .btn{flex:1 1 125px}
+  .home-hero{min-width:0;overflow:hidden}
+  .home-hero h1{overflow-wrap:anywhere}
+  .bhu-detail-card{right:7px;left:7px;width:auto;max-width:none;max-height:48%;top:58px}
+  .bhu-detail-card dl{grid-template-columns:minmax(75px, .8fr) minmax(0,1.2fr)}
+  .ol-viewport,.ol-unselectable{max-width:100%}
+}
+@media(max-width:560px){
+  .main{padding:10px 9px 86px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .map-control-grid{grid-template-columns:minmax(0,1fr)!important}
+  .bhu-map{height:55svh!important;min-height:300px!important}
+  #pims-area-gis-map{height:58svh!important;min-height:320px!important}
+  .bhu-tools .btn{flex:1 1 42%}
+  .panelhead{flex-wrap:wrap}
+  .formgrid{grid-template-columns:minmax(0,1fr)}
+  .field.full{grid-column:auto}
+  .pims-gata-controls{grid-template-columns:minmax(0,1fr)!important}
+  .map-layer-toggles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .accordion-table table{min-width:620px}
+}
+@media(max-width:380px){
+  .main{padding-left:7px;padding-right:7px}
+  .nav>button,.nav>.navgroup{flex-basis:68px!important;width:68px;min-width:68px}
+  .stats{gap:6px}
+  .stat{padding:9px}
+  .statvalue{font-size:18px}
+}
+</style></head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
 <symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></symbol>
