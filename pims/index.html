@@ -776,7 +776,7 @@ function renderTable(){
     }).join(""):"";
     body.innerHTML=monthRows||'<tr><td colspan="17" class="empty">\\u0905\\u092d\\u0940 \\u0915\\u094b\\u0908 \\u0930\\u0940\\u0921\\u093f\\u0902\\u0917 \\u0926\\u0930\\u094d\\u091c \\u0928\\u0939\\u0940\\u0902 \\u0939\\u0948\\u0964</td></tr>';
     head.querySelector("tr:first-child").insertAdjacentHTML("beforeend",'<th rowspan="2">कार्रवाई</th>');
-    body.querySelectorAll('tr[data-water-month]').forEach(row=>{const date=dates.find(d=>niceDate(d)===(row.cells[0]?.textContent||""));const items=currentRows.filter(r=>String(r.entry_date||"")===date);const cell=document.createElement("td");cell.innerHTML='<button class="btn small" data-water-edit-date="'+date+'" title="इस तारीख की रीडिंग भरें या बदलें">✎ बदलें</button>';row.appendChild(cell);});
+    body.querySelectorAll('tr[data-water-month]').forEach(row=>{const date=dates.find(d=>niceDate(d)===(row.cells[0]?.textContent||""));const items=currentRows.filter(r=>String(r.entry_date||"")===date);const cell=document.createElement("td");cell.innerHTML='<button class="btn small" data-water-edit-date="'+date+'" title="इस तारीख की रीडिंग भरें या बदलें" aria-label="रीडिंग बदलें"><svg class="icon"><use href="#i-edit"/></svg></button>';row.appendChild(cell);});
     body.addEventListener("click",e=>{const edit=e.target.closest("[data-water-edit-date]");if(edit)openForm("water",edit.dataset.waterEditDate);});
     body.querySelectorAll(".water-month-toggle").forEach(button=>button.addEventListener("click",()=>{
       const monthKey=button.getAttribute("data-month");
