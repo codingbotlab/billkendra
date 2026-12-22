@@ -307,8 +307,51 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
   const url='/purchase_invoice.php?purchase_id='+encodeURIComponent(purchaseId)+'&format='+encodeURIComponent(format==='pdf'?'print':format);
   window.open(url,'_blank');
  }
- table.querySelectorAll('tbody tr[data-invoice-search]').forEach(row=>{const b=row.querySelector('.row-export-toggle'),m=row.querySelector('.row-export-options');if(!b||!m)return;b.addEventListener('click',()=>{document.querySelectorAll('.row-export-options').forEach(x=>{if(x!==m)x.hidden=true;});m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden));});m.querySelectorAll('[data-format]').forEach(x=>x.addEventListener('click',()=>{run(row,x.dataset.format);m.hidden=true;b.setAttribute('aria-expanded','false');}));});
- document.addEventListener('click',e=>{if(!e.target.closest('.row-export'))document.querySelectorAll('.row-export-options').forEach(m=>{m.hidden=true;const b=m.parentElement.querySelector('.row-export-toggle');if(b)b.setAttribute('aria-expanded','false');});});
+ const menuButtons=new Map();
+ function closeMenu(menu){
+  menu.hidden=true;
+  const button=menuButtons.get(menu);
+  if(button)button.setAttribute('aria-expanded','false');
+ }
+ function placeMenu(menu,button){
+  const r=button.getBoundingClientRect();
+  menu.style.setProperty('position','fixed','important');
+  menu.style.setProperty('z-index','2147483000','important');
+  menu.style.setProperty('min-width',Math.max(r.width,145)+'px','important');
+  menu.style.setProperty('width',Math.max(r.width,145)+'px','important');
+  menu.style.setProperty('max-width','calc(100vw - 16px)','important');
+  menu.style.setProperty('max-height','none','important');
+  menu.style.setProperty('overflow','visible','important');
+  const w=Math.min(Math.max(r.width,145),window.innerWidth-16);
+  const left=Math.max(8,Math.min(r.right-w,window.innerWidth-w-8));
+  const h=menu.getBoundingClientRect().height||150;
+  const below=window.innerHeight-r.bottom-8;
+  const top=below>=h+8?r.bottom+5:Math.max(8,r.top-h-5);
+  menu.style.setProperty('left',left+'px','important');
+  menu.style.setProperty('right','auto','important');
+  menu.style.setProperty('top',top+'px','important');
+ }
+ table.querySelectorAll('tbody tr[data-invoice-search]').forEach(row=>{
+  const b=row.querySelector('.row-export-toggle'),m=row.querySelector('.row-export-options');
+  if(!b||!m)return;
+  menuButtons.set(m,b);
+  b.addEventListener('click',()=>{
+   document.querySelectorAll('.row-export-options').forEach(x=>{if(x!==m)closeMenu(x);});
+   if(!m.hidden){closeMenu(m);return;}
+   if(m.parentElement!==document.body)document.body.appendChild(m);
+   m.hidden=false;b.setAttribute('aria-expanded','true');
+   placeMenu(m,b);
+  });
+  m.querySelectorAll('[data-format]').forEach(x=>x.addEventListener('click',()=>{
+   run(row,x.dataset.format);closeMenu(m);
+  }));
+ });
+ document.addEventListener('click',e=>{
+  if(e.target.closest('.row-export-toggle')||e.target.closest('.row-export-options'))return;
+  document.querySelectorAll('.row-export-options').forEach(closeMenu);
+ });
+ window.addEventListener('resize',()=>document.querySelectorAll('.row-export-options:not([hidden])').forEach(m=>placeMenu(m,menuButtons.get(m))));
+ window.addEventListener('scroll',()=>document.querySelectorAll('.row-export-options:not([hidden])').forEach(m=>placeMenu(m,menuButtons.get(m))),true);
 })();
 </script>
 <?php endif;?></main>
