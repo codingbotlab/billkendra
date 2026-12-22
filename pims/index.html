@@ -747,9 +747,10 @@ function renderTable(){
     const byDate=new Map();
     currentRows.forEach(r=>{const date=String(r.entry_date||"");if(!date)return;if(!byDate.has(date))byDate.set(date,new Map());const k=canalKey(r.canal);if(k&&!byDate.get(date).has(k))byDate.get(date).set(k,r);});
     // Sort by actual reading date, not by save time.
-    // December 1-10, 2026 are pre-marked Nil in the register.
-    const nilDates=Array.from({length:10},(_,i)=>"2026-12-"+String(i+1).padStart(2,"0"));
-    nilDates.forEach(date=>{if(!byDate.has(date))byDate.set(date,new Map());});
+    // November 2026 is Nil for the full month; December 1-10 is shown as a dash.
+    const nilDates=Array.from({length:30},(_,i)=>"2026-11-"+String(i+1).padStart(2,"0"));
+    const dashDates=Array.from({length:10},(_,i)=>"2026-12-"+String(i+1).padStart(2,"0"));
+    [...nilDates,...dashDates].forEach(date=>{if(!byDate.has(date))byDate.set(date,new Map());});
     const dates=[...byDate.keys()].sort((a,b)=>a.localeCompare(b));
     const dayNames=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
     const monthGroups=new Map();
@@ -759,8 +760,8 @@ function renderTable(){
       const heading='<tr class="water-month-group"><td colspan="16" style="text-align:left;font-weight:700;background:#eaf0f5;padding:9px 12px">'+esc(monthLabel(monthKey))+'</td></tr>';
       const rows=monthDates.map(date=>{
         const records=byDate.get(date),day=dayNames[new Date(date+"T00:00:00").getDay()];
-        const isNil=nilDates.includes(date);
-        return '<tr><td>'+esc(niceDate(date))+'</td><td>'+day+'</td>'+wanted.map(([key])=>{const r=records.get(key);return isNil?'<td>Nil</td><td>Nil</td>':r?'<td>'+esc(fmt(r.head_cusec)||"—")+'</td><td>'+esc(fmt(r.tail_cusec)||"—")+'</td>':'<td>—</td><td>—</td>'}).join("")+'</tr>';
+        const isNil=nilDates.includes(date),isDash=dashDates.includes(date);
+        return '<tr><td>'+esc(niceDate(date))+'</td><td>'+day+'</td>'+wanted.map(([key])=>{const r=records.get(key);return isNil?'<td>Nil</td><td>Nil</td>':isDash?'<td>—</td><td>—</td>':r?'<td>'+esc(fmt(r.head_cusec)||"—")+'</td><td>'+esc(fmt(r.tail_cusec)||"—")+'</td>':'<td>—</td><td>—</td>'}).join("")+'</tr>';
       }).join("");
       return heading+rows;
     }).join(""):"";
