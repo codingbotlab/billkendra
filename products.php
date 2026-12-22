@@ -97,8 +97,37 @@ $businessName='';foreach($businesses as $b)if((int)$b['id']===$businessId)$busin
 })();
 </script>
 <script>
-(function(){const table=document.getElementById('productTable');if(!table)return;const rows=Array.from(table.tBodies[0].rows).filter(r=>!r.classList.contains('detail-row'));const filters=Array.from(table.tHead.querySelectorAll('input'));const search=document.getElementById('globalSearch');function apply(){const terms=filters.map(x=>x.value.trim().toLowerCase());const all=(search.value||'').trim().toLowerCase();rows.forEach(row=>{const cells=Array.from(row.cells);let ok=(!all||cells.some(c=>c.textContent.toLowerCase().includes(all)))&&terms.every((term,i)=>!term||cells[i].textContent.toLowerCase().includes(term));row.style.display=ok?'':'none';const detail=table.querySelector('#'+row.nextElementSibling.id);if(detail)detail.style.display='none';});}filters.forEach(x=>x.addEventListener('input',apply));search.addEventListener('input',apply);})();
-
+(function(){
+ const table=document.getElementById('productTable');
+ const search=document.getElementById('globalSearch');
+ if(!table || !search || !table.tBodies.length) return;
+ const body=table.tBodies[0];
+ const rows=Array.from(body.rows).filter(row=>!row.classList.contains('detail-row'));
+ const filters=Array.from(table.tHead.querySelectorAll('input[aria-label^="Filter "]'));
+ function norm(value){return String(value||'').toLocaleLowerCase().replace(/\\s+/g,' ').trim();}
+ function apply(){
+  const all=norm(search.value);
+  const terms=filters.map(input=>norm(input.value));
+  rows.forEach(row=>{
+   const cells=Array.from(row.cells);
+   const searchable=norm(cells.map(cell=>cell.textContent).join(' '));
+   let visible=(!all || searchable.includes(all));
+   if(visible){
+    for(let i=0;i<terms.length;i++){
+     if(terms[i] && !norm(cells[i] ? cells[i].textContent : '').includes(terms[i])){visible=false;break;}
+    }
+   }
+   row.hidden=!visible;
+   const detail=row.nextElementSibling;
+   if(detail && detail.classList.contains('detail-row')) detail.hidden=true;
+  });
+ }
+ search.addEventListener('input',apply);
+ search.addEventListener('search',apply);
+ filters.forEach(input=>input.addEventListener('input',apply));
+ search.addEventListener('keydown',event=>{if(event.key==='Escape'){search.value='';apply();}});
+ apply();
+})();
 </script><script src="/includes/analytics.js" defer></script>  <script src="/assets/js/mobile-nav.js?v=1" defer></script>
   <script src="/assets/js/mobile-cards.js?v=1" defer></script>
 </body></html>
