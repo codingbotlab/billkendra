@@ -3,6 +3,9 @@ declare(strict_types=1);
 require_once __DIR__.'/includes/bootstrap.php';
 $user=bk_require_login();
 $db=bk_db();
+$db->query("CREATE TABLE IF NOT EXISTS bk_purchase_returns (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,user_id BIGINT UNSIGNED NOT NULL,business_id BIGINT UNSIGNED NOT NULL,branch_id BIGINT UNSIGNED NOT NULL,supplier_id BIGINT UNSIGNED NOT NULL,purchase_id BIGINT UNSIGNED NOT NULL,return_no VARCHAR(100) NOT NULL,return_date DATE NOT NULL,subtotal DECIMAL(14,2) NOT NULL DEFAULT 0,tax_total DECIMAL(14,2) NOT NULL DEFAULT 0,grand_total DECIMAL(14,2) NOT NULL DEFAULT 0,reason VARCHAR(255) DEFAULT NULL,notes TEXT DEFAULT NULL,created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,INDEX idx_return_scope(user_id,business_id,branch_id,return_date),INDEX idx_return_purchase(purchase_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 $db->query("CREATE TABLE IF NOT EXISTS bk_purchase_return_print_settings (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
  user_id BIGINT UNSIGNED NOT NULL,
@@ -59,6 +62,8 @@ $returnPrintSettings=$returnPrintDefaults;
 $returnSettingsBusinessId=(int)($_SESSION['bk_business_id']??0);
 $latestReturn=$db->prepare('SELECT id,business_id FROM bk_purchase_returns WHERE user_id=? ORDER BY id DESC LIMIT 1');
 if($latestReturn){$latestReturn->bind_param('i',$uid);$latestReturn->execute();$latestReturnRow=$latestReturn->get_result()->fetch_assoc();$latestReturnId=(int)($latestReturnRow['id']??0);if($latestReturnId>0)$returnSettingsBusinessId=(int)$latestReturnRow['business_id'];$latestReturn->close();}else{$latestReturnId=0;}
+if($returnSettingsBusinessId<=0){$firstBusiness=$db->prepare('SELECT id FROM bk_businesses WHERE user_id=? ORDER BY id LIMIT 1');if($firstBusiness){$firstBusiness->bind_param('i',$uid);$firstBusiness->execute();$firstBusinessRow=$firstBusiness->get_result()->fetch_assoc();$returnSettingsBusinessId=(int)($firstBusinessRow['id']??0);$firstBusiness->close();}}
+
 $returnPrintSettings['business_id']=$returnSettingsBusinessId;
 if($returnSettingsBusinessId>0){$rps=$db->prepare('SELECT settings_json FROM bk_purchase_return_print_settings WHERE user_id=? AND business_id=? LIMIT 1');$rps->bind_param('ii',$uid,$returnSettingsBusinessId);$rps->execute();$rpsRow=$rps->get_result()->fetch_assoc();$rps->close();if($rpsRow){$rpsDecoded=json_decode((string)$rpsRow['settings_json'],true);if(is_array($rpsDecoded))$returnPrintSettings=array_merge($returnPrintDefaults,$rpsDecoded);}}
 $returnLabels=['product'=>'Product','sku'=>'SKU','barcode'=>'Barcode','hsn'=>'HSN','color'=>'Color','size'=>'Size','qty'=>'Return Qty','rate'=>'Purchase Rate','gst'=>'GST %','amount'=>'Return Amount'];
@@ -90,7 +95,7 @@ if($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['save_return_print_settin
   $save->close();
  }
 }
-if($_SERVER['REQUEST_METHOD']==='POST'){
+if($_SERVER['REQUEST_METHOD']==='POST' && !isset($_POST['save_return_print_settings'])){
  if(!bk_verify_csrf()){http_response_code(419);exit('Session expired. Refresh and try again.');}
  $settings['preset']=(string)($_POST['preset']??'custom');
  if(!isset($presets[$settings['preset']])&&$settings['preset']!=='custom')$settings['preset']='custom';
@@ -116,7 +121,7 @@ $labels=['product'=>'Product Name','sku'=>'SKU','barcode'=>'Barcode','hsn'=>'HSN
 #purchasePrintPanel>section>h2{display:flex;align-items:center;gap:9px;font-size:17px;color:#173d2c;margin:0 0 7px}
 #purchasePrintPanel>section>p.muted{margin:0 0 12px}
 #purchasePrintFrame{display:block;width:100%;height:1500px;border:1px solid #dce7df;border-radius:10px;background:#f5f8f6}
-@media(max-width:600px){#purchasePrintPanel>section{padding:10px}#purchasePrintFrame{border-radius:7px}}@media(max-width:560px){.print-tabs{display:grid;grid-template-columns:1fr 1fr}.print-tab{padding:10px 7px;font-size:12px}}@media(max-width:900px){.grid{grid-template-columns:1fr}}@media(max-width:560px){.wrap{padding:12px}.fields,.checks,.presets{grid-template-columns:1fr}.preview-shell{padding:8px}.paper{padding:10px}}
+@media(max-width:600px){#purchasePrintPanel>section{padding:10px}#purchasePrintFrame{border-radius:7px}}@media(max-width:560px){.print-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.print-tab{padding:10px 5px;font-size:11px;line-height:1.25}}@media(max-width:900px){.grid{grid-template-columns:1fr}}@media(max-width:560px){.wrap{padding:12px}.fields,.checks,.presets{grid-template-columns:1fr}.preview-shell{padding:8px}.paper{padding:10px}}
 </style></head><body><header class="top"><a href="/dashboard.php">BillKendra</a><span>Settings / Print Settings</span><span><?=bk_e($user['name']??'Account')?></span></header><?php require __DIR__.'/includes/main-nav.php'; ?><main class="wrap">
 <div class="heading"><div><h1 style="font-size:21px;margin:0">Print Settings</h1><p class="muted">Choose a ready-made invoice layout or customize paper size and visible columns.</p></div><span class="msg-state" id="previewState">Live preview</span></div>
 <div class="print-tabs" role="tablist" aria-label="Print setting categories"><button type="button" class="print-tab active" id="invoicePrintTab" role="tab" aria-selected="true">Invoice Print</button><button type="button" class="print-tab" id="purchasePrintTab" role="tab" aria-selected="false">Purchase Print Setting</button><button type="button" class="print-tab" id="purchaseReturnPrintTab" role="tab" aria-selected="false">Purchase Return Print Setting</button></div>
