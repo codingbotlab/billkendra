@@ -223,6 +223,26 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
   color:#34463a!important;background:#fff!important;border:0!important
  }
 }
+
+/* Keep the open download menu above and outside the mobile table clipping area */
+@media(max-width:760px){
+ main.wrap:not(.purchase-full){overflow:visible!important}
+ main.wrap:not(.purchase-full) .panel,
+ main.wrap:not(.purchase-full) .tablewrap{overflow:visible!important}
+ #purchaseInvoiceTable.bk-mobile-cards{overflow:visible!important}
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card{overflow:visible!important}
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card:has(.row-export-options:not([hidden])){
+  position:relative!important;z-index:100!important
+ }
+ #purchaseInvoiceTable .row-export{position:relative!important;z-index:101!important}
+ #purchaseInvoiceTable .row-export-options{
+  position:absolute!important;top:calc(100% + 5px)!important;right:0!important;
+  left:auto!important;z-index:9999!important;max-height:none!important;
+  overflow:visible!important;min-width:145px!important;width:max(100%,145px)!important;
+  background:#fff!important;border:1px solid #dce4dd!important;border-radius:7px!important;
+  box-shadow:0 8px 22px #172b2520!important
+ }
+}
 </style>
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap <?=$show?'purchase-full':''?>"><div class="head"><div><h1><?=$show?'Add Purchase Invoice':'Purchase'?></h1><div class="muted"><?=bk_e($businessName)?> / <?=bk_e($branchName)?> · <?=bk_e($businessType?:'General Business')?><?= $show?'':' · '.count($rows).' purchase invoices' ?></div></div><div class="actions"><?php if($show):?><button type="button" class="btn secondary" id="openPurchaseSettings"><i class="bi bi-gear"></i> Settings</button><a class="btn secondary" href="/purchase.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Close</a><?php else:?><button type="button" class="btn secondary" id="openPurchaseSettings"><i class="bi bi-gear"></i> Settings</button><a class="btn primary" href="/purchase.php?add=1&business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-plus-lg"></i> Add Purchase</a><?php endif;?></div></div>
