@@ -156,7 +156,7 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
  #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child .row-export-toggle{
   width:100%!important;max-width:none!important;min-width:0!important;
  }
- #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child>.row-export{display:block!important}
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2)>.row-export{display:block!important}
 }
 
 /* Full-width purchase actions on every screen size */
@@ -167,9 +167,9 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
  display:flex!important;align-items:center!important;justify-content:center!important;
  box-sizing:border-box!important
 }
-#purchaseInvoiceTable td:last-child>.row-export{display:block!important}
-#purchaseInvoiceTable td:last-child .row-export-options{width:100%;min-width:0}
-#purchaseInvoiceTable td:last-child .purchase-export-option{width:100%}
+#purchaseInvoiceTable td:nth-last-child(2)>.row-export{display:block!important}
+#purchaseInvoiceTable td:nth-last-child(2) .row-export-options{width:100%;min-width:0}
+#purchaseInvoiceTable td:nth-last-child(2) .purchase-export-option{width:100%}
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
 <style>
 /* Purchase list: stable mobile invoice cards and two equal action buttons */
@@ -215,10 +215,10 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
   border:1px solid #198754!important
  }
  #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child>.row-export{display:block!important}
- #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child .row-export-options{
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2) .row-export-options{
   right:0!important;left:auto!important;min-width:100%!important;width:100%!important
  }
- #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child .purchase-export-option{
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2) .purchase-export-option{
   display:flex!important;width:100%!important;min-height:40px!important;
   color:#34463a!important;background:#fff!important;border:0!important
  }
@@ -261,7 +261,7 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
  </div>
  <button type="button" class="btn secondary" id="clearPurchaseInvoiceSearch">Clear Search</button>
 </div>
-<?php if(!$rows):?><div class="empty">No purchase entries found for this Branch.</div><?php else:?><div class="tablewrap"><table id="purchaseInvoiceTable"><thead><tr><th>Our Invoice Date</th><th>Our Invoice No.</th><th>Supplier Invoice Date</th><th>Supplier Invoice No.</th><th>Supplier</th><th>Purchase Amount</th><th>Products</th><th>Download Purchase Invoice</th></tr></thead><tbody><?php foreach($rows as $r):?><tr data-purchase-id="<?=(int)$r['id']?>" data-invoice-search="<?=bk_e(strtolower(implode(' ',[(string)($r['our_invoice_no']??''),(string)$r['invoice_no'],(string)$r['supplier_name']])))?>"><td><?=bk_e(date('d-m-Y',strtotime($r['our_invoice_date']?:$r['invoice_date'])))?></td><td><strong><?=bk_e($r['our_invoice_no']??'')?></strong></td><td><?=bk_e(date('d-m-Y',strtotime($r['invoice_date'])))?></td><td><?=bk_e($r['invoice_no'])?></td><td><?=bk_e($r['supplier_name'])?></td><td>₹<?=number_format((float)$r['grand_total'],2)?></td><td><a class="btn secondary" href="/products.php?business_id=<?=$businessId?>&amp;branch_id=<?=$branchId?>&amp;invoice_id=<?=(int)$r['id']?>"><i class="bi bi-eye"></i> View Products</a></td><td><div class="row-export" style="position:relative;display:inline-block"><button type="button" class="btn secondary row-export-toggle" aria-expanded="false"><i class="bi bi-download"></i> Download</button><div class="row-export-options" hidden style="position:absolute;right:0;top:calc(100% + 4px);z-index:60;min-width:145px;background:#fff;border:1px solid #dce4dd;border-radius:7px;box-shadow:0 8px 22px #172b2520;padding:5px"><button type="button" class="purchase-export-option" data-format="excel"><i class="bi bi-file-earmark-excel"></i> Excel</button><button type="button" class="purchase-export-option" data-format="csv"><i class="bi bi-filetype-csv"></i> CSV</button><button type="button" class="purchase-export-option" data-format="pdf"><i class="bi bi-file-earmark-pdf"></i> PDF</button></div></div></td></tr><?php endforeach;?></tbody></table><div class="empty" id="purchaseInvoiceNoMatch" style="display:none">No matching invoice found.</div></div><?php endif;?>
+<?php if(!$rows):?><div class="empty">No purchase entries found for this Branch.</div><?php else:?><div class="tablewrap"><table id="purchaseInvoiceTable"><thead><tr><th>Our Invoice Date</th><th>Our Invoice No.</th><th>Supplier Invoice Date</th><th>Supplier Invoice No.</th><th>Supplier</th><th>Purchase Amount</th><th>Products</th><th>Download</th><th>Print Invoice</th></tr></thead><tbody><?php foreach($rows as $r):?><tr data-purchase-id="<?=(int)$r['id']?>" data-invoice-search="<?=bk_e(strtolower(implode(' ',[(string)($r['our_invoice_no']??''),(string)$r['invoice_no'],(string)$r['supplier_name']])))?>"><td><?=bk_e(date('d-m-Y',strtotime($r['our_invoice_date']?:$r['invoice_date'])))?></td><td><strong><?=bk_e($r['our_invoice_no']??'')?></strong></td><td><?=bk_e(date('d-m-Y',strtotime($r['invoice_date'])))?></td><td><?=bk_e($r['invoice_no'])?></td><td><?=bk_e($r['supplier_name'])?></td><td>₹<?=number_format((float)$r['grand_total'],2)?></td><td><a class="btn secondary" href="/products.php?business_id=<?=$businessId?>&amp;branch_id=<?=$branchId?>&amp;invoice_id=<?=(int)$r['id']?>"><i class="bi bi-eye"></i> View Products</a></td><td><div class="row-export" style="position:relative;display:inline-block"><button type="button" class="btn secondary row-export-toggle" aria-expanded="false"><i class="bi bi-download"></i> Download</button><div class="row-export-options" hidden style="position:absolute;right:0;top:calc(100% + 4px);z-index:60;min-width:145px;background:#fff;border:1px solid #dce4dd;border-radius:7px;box-shadow:0 8px 22px #172b2520;padding:5px"><button type="button" class="purchase-export-option" data-format="excel"><i class="bi bi-file-earmark-excel"></i> Excel</button><button type="button" class="purchase-export-option" data-format="csv"><i class="bi bi-filetype-csv"></i> CSV</button></div></div></td><td><a class="btn secondary print-purchase-invoice" target="_blank" href="/purchase_invoice.php?purchase_id=<?=(int)$r['id']?>&amp;format=print&amp;autoprint=1"><i class="bi bi-printer"></i> Print Invoice</a></td></tr><?php endforeach;?></tbody></table><div class="empty" id="purchaseInvoiceNoMatch" style="display:none">No matching invoice found.</div></div><?php endif;?>
 </section>
 <script>
 (function(){
@@ -297,7 +297,7 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
 <script>
 (function(){
  const table=document.getElementById('purchaseInvoiceTable');if(!table)return;
- const headers=Array.from(table.tHead.rows[0].cells).slice(0,-1).map(x=>x.textContent.trim());
+ const headers=Array.from(table.tHead.rows[0].cells).slice(0,-2).map(x=>x.textContent.trim());
  const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
  const vals=row=>Array.from(row.cells).slice(0,headers.length).map(x=>x.innerText.trim().replace(/\s+/g,' '));
  function save(content,type,name){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
