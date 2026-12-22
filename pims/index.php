@@ -8,7 +8,8 @@ $html=file_get_contents(__DIR__.'/index.html');
 if($html===false){http_response_code(500);exit('PIMS UI could not be loaded.');}
 $head='<meta name="theme-color" content="#155c70"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./pims-icon.svg" type="image/svg+xml">';
 $html=preg_replace('~(<meta charset="utf-8">)~','$1'.$head,$html,1);
-$html=str_replace('const API = "";','const API = "/pims";',$html);
+$apiBase = (isset($_SERVER['HTTP_HOST']) && strtolower((string)$_SERVER['HTTP_HOST']) === 'pims.billkendra.com') ? '' : '/pims';
+$html=str_replace('const API = "";','const API = "'.$apiBase.'";',$html);
 $csrf=htmlspecialchars(pims_csrf_token(),ENT_QUOTES,'UTF-8');
 $extra='<style>.pims-session-tools{display:flex;gap:7px;align-items:center}.pims-session-tools button{border:1px solid #cbd9e0;background:#fff;color:#285064;border-radius:7px;padding:6px 9px;font:600 11px "Segoe UI",Arial,sans-serif;cursor:pointer}.pims-session-tools button:hover{background:#eef5f6}</style><span class="pims-session-tools"><button type="button" id="pims-install-app" hidden>Install PIMS</button><form method="post" action="./logout.php" style="margin:0"><input type="hidden" name="csrf" value="'.$csrf.'"><button type="submit">Logout</button></form></span>';
 $html=str_replace('<span class="date" id="today"></span></div></div>','<span class="date" id="today"></span>'.$extra.'</div></div>',$html);
