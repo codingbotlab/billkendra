@@ -37,8 +37,10 @@ function bk_user(): ?array { return isset($_SESSION['user']) && is_array($_SESSI
 function bk_require_login(): array {
     $user = bk_user();
     if (!$user) bk_redirect('/login.php');
-    if (function_exists('bk_device_require_current')) bk_device_require_current();
-    if (function_exists('bk_is_staff_session') && bk_is_staff_session()) {
+    // Super Admin view-as mode uses the already-authenticated admin session; do not bind it to the customer's device session.
+    $bkImpersonating = !empty($_SESSION['bk_impersonation']['admin_user']) && is_array($_SESSION['bk_impersonation']['admin_user']);
+    if (!$bkImpersonating && function_exists('bk_device_require_current')) bk_device_require_current();
+    if (!$bkImpersonating && function_exists('bk_is_staff_session') && bk_is_staff_session()) {
         bk_staff_refresh_session();
         bk_staff_force_scope();
         $module = bk_module_for_page(basename((string)($_SERVER['PHP_SELF'] ?? '')));
