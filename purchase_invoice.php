@@ -127,27 +127,28 @@ body{margin:0;background:#eef1ee;color:#202a23;font:var(--print-font,10px) var(-
 @media(max-width:650px){.sheet{padding:16px 10px;overflow-x:auto}.brand h1{font-size:19px}.brand h2{font-size:16px}.meta{grid-template-columns:1fr}.items{min-width:720px}.settings-grid{grid-template-columns:1fr 1fr}.settings-checks{gap:8px}.toolbar{padding:0 12px}.toolbar button,.toolbar a{flex:1;text-align:center}}
 @media print{@page{size:<?= $paperValue ?> <?= $orientationValue ?>;margin:<?= $marginValue ?>mm}body{background:#fff}.settings-panel,.settings-saved,.toolbar{display:none!important}.sheet{width:100%;margin:0;padding:0;border:0}.items{min-width:0}.items th,.items td{font-size:9px;padding:6px 4px}.meta section,.foot{break-inside:avoid}}
 <?php if($embedMode): ?>
-body{background:#f4f7f5!important;padding:8px!important;color:#1d3025!important}
-.settings-panel{max-width:none!important;margin:0 0 14px!important;padding:16px!important;border:1px solid #dce8df!important;border-radius:12px!important;box-shadow:0 3px 14px #173b2810!important}
-.settings-panel summary{display:flex;align-items:center;gap:10px;list-style:none;font-size:15px!important;color:#173d2c!important;padding:2px 0 10px!important;border-bottom:1px solid #e8eee9}
+*{box-sizing:border-box}
+body{display:grid!important;grid-template-columns:minmax(300px,440px) minmax(0,1fr)!important;grid-template-rows:auto auto!important;align-items:start!important;gap:14px!important;max-width:1450px!important;margin:0 auto!important;padding:0!important;background:transparent!important;color:#243129!important}
+.toolbar{display:none!important}
+.settings-saved{grid-column:1;grid-row:1;margin:0!important;padding:10px 12px!important;border:1px solid #d7e9db;border-radius:6px;background:#eef7ed;color:#21643f}
+.settings-panel{grid-column:1;grid-row:1 / span 2;position:relative!important;max-width:none!important;width:100%!important;margin:0!important;padding:16px!important;background:#fff!important;border:1px solid #dfe7e1!important;border-radius:9px!important;box-shadow:0 4px 18px #183b2810!important}
+.settings-panel summary{display:flex;align-items:center;gap:8px;list-style:none;color:#243129!important;font-size:15px!important;font-weight:800;padding-bottom:12px;border-bottom:1px solid #e4ebe5}
 .settings-panel summary::-webkit-details-marker{display:none}
-.settings-panel summary:before{content:"⚙";display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#e8f3ec;color:#176b4b;font-size:17px}
-.settings-panel summary span{margin-left:auto!important;font-weight:600}
+.settings-panel summary span{margin-left:auto!important;font-size:11px!important;color:#176b4b!important}
 .settings-form{padding-top:14px!important}
-.settings-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}
-.settings-grid label{font-size:11px!important;color:#415247!important;gap:6px!important}
-.settings-grid input,.settings-grid select{width:100%;min-height:38px!important;padding:8px 10px!important;border:1px solid #d6e1d8!important;border-radius:7px!important;background:#fbfdfb!important;color:#20362a!important;font:inherit!important}
-.settings-grid input:focus,.settings-grid select:focus{outline:2px solid #b8d9c4;border-color:#39865c!important}
-.settings-checks{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;padding:13px 0!important;margin-top:8px!important;border-top:1px solid #edf1ed!important}
-.settings-checks b{grid-column:1/-1!important;color:#1c3e2c!important;font-size:12px!important;margin-bottom:2px}
-.settings-checks label{display:flex;align-items:center;gap:7px!important;min-width:0;padding:8px 9px;border:1px solid #e2eae3;border-radius:7px;background:#fbfdfb;font-size:11px!important;color:#405248}
-.settings-checks label input{accent-color:#176b4b;width:15px;height:15px;margin:0}
-.settings-save{min-height:38px!important;padding:9px 17px!important;border-radius:7px!important;background:#176b4b!important;box-shadow:0 2px 5px #176b4b22}
-#purchaseLiveStatus{display:inline-block;margin-left:8px;padding:7px 9px;border-radius:6px;background:#edf7f0;color:#176b4b!important}
-.sheet{width:min(100%,1120px)!important;max-width:100%!important;margin:0 auto 14px!important;padding:26px!important;border:1px solid #e0e7e1!important;border-radius:10px;box-shadow:0 4px 16px #173b2810!important;overflow-x:auto}
-.items{min-width:680px}
-@media(max-width:900px){.settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.settings-checks{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
-@media(max-width:560px){body{padding:5px!important}.settings-panel{padding:11px!important}.settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.settings-checks{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}.settings-checks label{padding:7px!important;font-size:10px!important}.sheet{padding:12px!important}.brand{gap:8px!important}.brand h1{font-size:18px!important}.brand h2{font-size:15px!important}.meta{gap:7px!important;margin:12px 0!important}.meta section{padding:8px!important}}
+.settings-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:11px!important}
+.settings-grid label{display:flex!important;flex-direction:column!important;gap:5px!important;min-width:0!important;font-size:12px!important;font-weight:700!important;color:#35463b!important}
+.settings-grid input,.settings-grid select{width:100%!important;min-height:38px!important;padding:7px 9px!important;border:1px solid #ccd8cf!important;border-radius:5px!important;background:#fff!important;color:#243129!important;font:inherit!important}
+.settings-checks{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;margin-top:8px!important;padding:12px 0!important;border-top:1px solid #e5ebe6!important}
+.settings-checks b{grid-column:1/-1!important;width:auto!important;margin:0 0 2px!important;font-size:12px!important;color:#243b2d!important}
+.settings-checks label{display:flex!important;align-items:center!important;gap:7px!important;min-width:0!important;padding:8px!important;border:1px solid #e1e8e2!important;border-radius:6px!important;background:#fbfdfb!important;font-size:11px!important;color:#35463b!important}
+.settings-checks label input{width:16px!important;height:16px!important;margin:0!important;accent-color:#176b4b}
+.settings-save{min-height:38px!important;padding:10px 15px!important;border:0!important;border-radius:6px!important;background:#176b4b!important;color:#fff!important;font-weight:700!important}
+#purchaseLiveStatus{display:inline-block!important;margin:8px 0 0!important;padding:8px!important;border-radius:6px!important;background:#eef7ed!important;color:#21643f!important}
+.sheet{grid-column:2;grid-row:1 / span 2;position:sticky!important;top:10px!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:18px!important;border:1px solid #dfe7e1!important;border-radius:9px!important;box-shadow:0 4px 20px #0002!important;overflow-x:auto!important}
+.items{min-width:620px!important}
+@media(max-width:950px){body{grid-template-columns:minmax(0,1fr)!important}.settings-panel,.settings-saved,.sheet{grid-column:1!important;grid-row:auto!important;position:relative!important}.sheet{top:auto!important}}
+@media(max-width:560px){body{gap:10px!important}.settings-panel{padding:12px!important}.settings-grid{grid-template-columns:1fr 1fr!important;gap:8px!important}.settings-checks{grid-template-columns:1fr 1fr!important;gap:6px!important}.settings-checks label{padding:7px!important;font-size:10px!important}.sheet{padding:12px!important}.brand{gap:8px!important}.brand h1{font-size:18px!important}.brand h2{font-size:15px!important}.meta{gap:7px!important;margin:12px 0!important}.meta section{padding:8px!important}}
 <?php endif; ?></style></head><body>
 
 <div class="toolbar"><a href="/purchase.php?business_id=<?= (int)$invoice['business_id'] ?>&branch_id=<?= (int)$invoice['branch_id'] ?>">Back to Purchase</a><a href="/purchase_invoice.php?purchase_id=<?=$purchaseId?>&format=print&settings=1">Print Settings</a><button onclick="window.print()">Download / Print PDF</button></div>
