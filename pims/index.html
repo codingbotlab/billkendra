@@ -764,7 +764,7 @@ function renderTable(){
     const monthLabel=key=>{const [year,month]=key.split("-").map(Number);return new Date(year,month-1,1).toLocaleDateString("hi-IN",{month:"long",year:"numeric"});};
     const monthRows=dates.length?[...monthGroups.entries()].map(([monthKey,monthDates])=>{
       const expanded=monthKey===dates[dates.length-1].slice(0,7);
-      const heading='<tr class="water-month-group"><td colspan="16" style="text-align:left;background:#eaf0f5;padding:8px 12px"><button type="button" class="water-month-toggle" aria-expanded="'+expanded+'"><span class="water-month-arrow">'+(expanded?'▼':'▶')+'</span><b>'+esc(monthLabel(monthKey))+'</b><span class="water-month-total">'+monthDates.length+' दिन</span></button></td></tr>';
+      const heading='<tr class="water-month-group"><td colspan="17" style="text-align:left;background:#eaf0f5;padding:8px 12px"><button type="button" class="water-month-toggle" aria-expanded="'+expanded+'"><span class="water-month-arrow">'+(expanded?'▼':'▶')+'</span><b>'+esc(monthLabel(monthKey))+'</b><span class="water-month-total">'+monthDates.length+' दिन</span></button></td></tr>';
       const rows=monthDates.map(date=>{
         const records=byDate.get(date),day=dayNames[new Date(date+"T00:00:00").getDay()];
         const isDash=dashDates.includes(date);
@@ -784,7 +784,7 @@ function renderTable(){
       body.querySelectorAll('tr[data-water-month="'+monthKey+'"]').forEach(row=>{row.hidden=!open;});
     }));
     body.querySelectorAll(".water-month-toggle").forEach(button=>{const row=button.closest("tr");const monthText=button.querySelector("b")?.textContent||"";const key=[...monthGroups.keys()].find(k=>monthLabel(k)===monthText)||"";button.setAttribute("data-month",key);});
-    const table=head.closest("table");if(table){table.style.minWidth="1180px";table.style.tableLayout="fixed";table.querySelectorAll("th,td").forEach(c=>{c.style.textAlign="center";c.style.whiteSpace="nowrap";});}
+    const table=head.closest("table");if(table){table.style.minWidth="1250px";table.style.tableLayout="fixed";table.querySelectorAll("th,td").forEach(c=>{c.style.textAlign="center";c.style.whiteSpace="nowrap";});}
     return;
   }  const cols=columns[currentType];
   document.getElementById("table-head").innerHTML="<tr>"+cols.map(c=>"<th>"+c[0]+"</th>").join("")+"<th>कार्रवाई</th></tr>";
