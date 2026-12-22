@@ -749,7 +749,8 @@ function renderTable(){
     const norm=v=>String(v||"").toLowerCase().replace(/[^a-z]/g,"");
     const canalKey=v=>{const n=norm(v);return n.includes("umri")?"Umri":n.includes("vilayat")?"Vilayatnagar":n.includes("ranan")?"Rananagla":n.includes("chaj")?"ChajjaNagla":n.includes("alipur")?"Alipura":n.includes("telipur")?"Telipura":n.includes("aidalpur")?"Aidalpur":""};
     const head=document.getElementById("table-head"),body=document.getElementById("table-body");
-    head.innerHTML='<tr><th rowspan="2">\u0924\u093e\u0930\u0940\u0916</th><th rowspan="2">Day</th>'+wanted.map(x=>'<th colspan="2">'+x[1]+'</th>').join("")+'</tr><tr>'+wanted.map(()=>'<th>Head</th><th>Tail</th>').join("")+'</tr>';
+    head.innerHTML="";
+    const waterColumnHead='<tr class="water-column-head"><th rowspan="2">\u0924\u093e\u0930\u0940\u0916</th><th rowspan="2">Day</th>'+wanted.map(x=>'<th colspan="2">'+x[1]+'</th>').join("")+'<th rowspan="2">\u0915\u093e\u0930\u094d\u0930\u0935\u093e\u0908</th></tr><tr class="water-column-subhead">'+wanted.map(()=>'<th>Head</th><th>Tail</th>').join("")+'</tr>';
     document.getElementById("record-count").textContent="\u0924\u093e\u0930\u0940\u0916\u0935\u093e\u0930 \u0930\u0940\u0921\u093f\u0902\u0917: "+new Set(currentRows.map(r=>r.entry_date)).size+" \u0926\u093f\u0928";
     const byDate=new Map();
     currentRows.forEach(r=>{const date=String(r.entry_date||"");if(!date)return;if(!byDate.has(date))byDate.set(date,new Map());const k=canalKey(r.canal);if(k&&!byDate.get(date).has(k))byDate.get(date).set(k,r);});
@@ -772,11 +773,11 @@ function renderTable(){
         const isDash=dashDates.includes(date);
         return '<tr data-water-month="'+monthKey+'" '+(expanded?'':'hidden')+'><td>'+esc(niceDate(date))+'</td><td>'+day+'</td>'+wanted.map(([key])=>{const r=records.get(key);return isDash&&!records.size?'<td>—</td><td>—</td>':r?'<td>'+esc(fmt(r.head_cusec)||"—")+'</td><td>'+esc(fmt(r.tail_cusec)||"—")+'</td>':'<td>—</td><td>—</td>'}).join("")+'</tr>';
       }).join("");
-      return heading+rows;
+      const monthColumnHead=waterColumnHead.replace('<tr class="water-column-head">','<tr class="water-column-head" data-water-month="'+monthKey+'">').replace('<tr class="water-column-subhead">','<tr class="water-column-subhead" data-water-month="'+monthKey+'">');
+      return heading+monthColumnHead+rows;
     }).join(""):"";
     body.innerHTML=monthRows||'<tr><td colspan="17" class="empty">\\u0905\\u092d\\u0940 \\u0915\\u094b\\u0908 \\u0930\\u0940\\u0921\\u093f\\u0902\\u0917 \\u0926\\u0930\\u094d\\u091c \\u0928\\u0939\\u0940\\u0902 \\u0939\\u0948\\u0964</td></tr>';
-    head.querySelector("tr:first-child").insertAdjacentHTML("beforeend",'<th rowspan="2">कार्रवाई</th>');
-    body.querySelectorAll('tr[data-water-month]').forEach(row=>{const date=dates.find(d=>niceDate(d)===(row.cells[0]?.textContent||""));const items=currentRows.filter(r=>String(r.entry_date||"")===date);const cell=document.createElement("td");cell.innerHTML='<button class="btn small" data-water-edit-date="'+date+'" title="इस तारीख की रीडिंग भरें या बदलें" aria-label="रीडिंग बदलें"><svg class="icon"><use href="#i-edit"/></svg></button>';row.appendChild(cell);});
+    body.querySelectorAll('tr[data-water-month]:not(.water-column-head):not(.water-column-subhead)').forEach(row=>{const date=dates.find(d=>niceDate(d)===(row.cells[0]?.textContent||""));const cell=document.createElement("td");cell.innerHTML='<button class="btn small" data-water-edit-date="'+date+'" title="इस तारीख की रीडिंग भरें या बदलें" aria-label="रीडिंग बदलें"><svg class="icon"><use href="#i-edit"/></svg></button>';row.appendChild(cell);});
     body.addEventListener("click",e=>{const edit=e.target.closest("[data-water-edit-date]");if(edit)openForm("water",edit.dataset.waterEditDate);});
     body.querySelectorAll(".water-month-toggle").forEach(button=>button.addEventListener("click",()=>{
       const monthKey=button.getAttribute("data-month");
