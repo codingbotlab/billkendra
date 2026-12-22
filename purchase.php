@@ -139,6 +139,18 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
  #purchaseInvoiceTable td:last-child .row-export{display:block!important}
  #purchaseInvoiceTable td:last-child .row-export-toggle{width:100%!important}
 }
+
+/* Full-width purchase actions on every screen size */
+#purchaseInvoiceTable td:nth-last-child(2)>.btn,
+#purchaseInvoiceTable td:last-child>.row-export,
+#purchaseInvoiceTable td:last-child .row-export-toggle{
+ width:100%!important;max-width:none!important;min-height:44px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box!important
+}
+#purchaseInvoiceTable td:last-child>.row-export{display:block!important}
+#purchaseInvoiceTable td:last-child .row-export-options{width:100%;min-width:0}
+#purchaseInvoiceTable td:last-child .purchase-export-option{width:100%}
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap <?=$show?'purchase-full':''?>"><div class="head"><div><h1><?=$show?'Add Purchase Invoice':'Purchase'?></h1><div class="muted"><?=bk_e($businessName)?> / <?=bk_e($branchName)?> · <?=bk_e($businessType?:'General Business')?><?= $show?'':' · '.count($rows).' purchase invoices' ?></div></div><div class="actions"><?php if($show):?><button type="button" class="btn secondary" id="openPurchaseSettings"><i class="bi bi-gear"></i> Settings</button><a class="btn secondary" href="/purchase.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Close</a><?php else:?><button type="button" class="btn secondary" id="openPurchaseSettings"><i class="bi bi-gear"></i> Settings</button><a class="btn primary" href="/purchase.php?add=1&business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-plus-lg"></i> Add Purchase</a><?php endif;?></div></div>
