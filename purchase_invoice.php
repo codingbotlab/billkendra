@@ -28,6 +28,7 @@ $settingsJson=json_encode($printSettings,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ER
 header('Location: /purchase_invoice.php?purchase_id='.$purchaseId.'&format=print&settings=1&embed=1&saved=1');exit;}
 $printTemplateNames=[1=>'Classic GST',2=>'Modern Green',3=>'Compact Ledger',4=>'Corporate Blue',5=>'Minimal Black',6=>'Elegant Serif',7=>'Retail Grid',8=>'Clean White',9=>'Bold Header',10=>'Professional Gray',11=>'Borderless Modern',12=>'Traditional Voucher',13=>'Landscape Wide',14=>'Color Band',15=>'Simple Mono',16=>'Premium Gold',17=>'Soft Green',18=>'Blue Ledger',19=>'Compact Tax',20=>'Executive'];
 $layoutClass='layout-'.(int)$printSettings['template'];$paperValue=$printSettings['paper'];$orientationValue=$printSettings['orientation'];$fontSizeValue=(int)$printSettings['font_size'];$marginValue=(int)$printSettings['margin'];$accentValue=$printSettings['color'];
+$paperSizesMm=['A4'=>[210,297],'A5'=>[148,210],'Letter'=>[216,279],'Legal'=>[216,356],'80mm'=>[80,297],'58mm'=>[58,297],'Custom'=>[100,150]];$pageDimensionsMm=$paperSizesMm[$paperValue]??$paperSizesMm['A4'];if($orientationValue==='landscape'&&!in_array($paperValue,['80mm','58mm'],true))$pageDimensionsMm=array_reverse($pageDimensionsMm);[$pageWidthMm,$pageHeightMm]=$pageDimensionsMm;
 $e=static fn($v):string=>htmlspecialchars((string)($v??''),ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
 $money=static fn($v):string=>'₹'.number_format((float)$v,2);
 $sub=(float)$invoice['subtotal'];$tax=(float)$invoice['tax_total'];$grand=(float)$invoice['grand_total'];
@@ -127,7 +128,7 @@ body{margin:0;background:#eef1ee;color:#202a23;font:var(--print-font,10px) var(-
 .layout-19 .sheet{padding:14px}.layout-19 .items th,.layout-19 .items td{font-size:8px;padding:3px}.layout-19 .meta{margin:10px 0;gap:6px}
 .layout-20 .brand{padding-bottom:24px;border-bottom:1px solid var(--accent)}.layout-20 .meta section{border:1px solid var(--accent);border-radius:0}.layout-20 .items th{background:#f3f0e9}
 @media(max-width:650px){.sheet{padding:16px 10px;overflow-x:auto}.brand h1{font-size:19px}.brand h2{font-size:16px}.meta{grid-template-columns:1fr}.items{min-width:720px}.settings-grid{grid-template-columns:1fr 1fr}.settings-checks{gap:8px}.toolbar{padding:0 12px}.toolbar button,.toolbar a{flex:1;text-align:center}}
-@media print{@page{size:<?= $paperValue ?> <?= $orientationValue ?>;margin:<?= $marginValue ?>mm}body{background:#fff}.settings-panel,.settings-saved,.toolbar{display:none!important}.sheet{width:100%;margin:0;padding:0;border:0}.items{min-width:0}.items th,.items td{font-size:9px;padding:6px 4px}.meta section,.foot{break-inside:avoid}}
+@media print{@page{size:<?= (int)$pageWidthMm ?>mm <?= (int)$pageHeightMm ?>mm;margin:<?= $marginValue ?>mm}body{background:#fff}.settings-panel,.settings-saved,.toolbar{display:none!important}.sheet{width:<?= (int)$pageWidthMm ?>mm;min-height:<?= (int)$pageHeightMm ?>mm;margin:0;padding:0;border:0}.items{min-width:0}.items th,.items td{font-size:9px;padding:6px 4px}.meta section,.foot{break-inside:avoid}}
 <?php if($embedMode): ?>
 *{box-sizing:border-box}
 body{display:grid!important;grid-template-columns:minmax(340px,42%) minmax(0,1fr)!important;grid-template-rows:auto auto!important;align-items:start!important;gap:14px!important;max-width:1450px!important;margin:0 auto!important;padding:0!important;background:transparent!important;color:#243129!important}
@@ -147,7 +148,7 @@ body{display:grid!important;grid-template-columns:minmax(340px,42%) minmax(0,1fr
 .settings-checks label input{width:16px!important;height:16px!important;margin:0!important;accent-color:#176b4b}
 .settings-save{min-height:38px!important;padding:10px 15px!important;border:0!important;border-radius:6px!important;background:#176b4b!important;color:#fff!important;font-weight:700!important}
 #purchaseLiveStatus{display:inline-block!important;margin:8px 0 0!important;padding:8px!important;border-radius:6px!important;background:#eef7ed!important;color:#21643f!important}
-.sheet{grid-column:2;grid-row:1 / span 2;position:sticky!important;top:10px!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:18px!important;border:1px solid #dfe7e1!important;border-radius:9px!important;box-shadow:0 4px 20px #0002!important;overflow-x:auto!important}
+.sheet{grid-column:2;grid-row:1 / span 2;position:sticky!important;top:10px!important;min-width:0!important;margin:0!important;padding:18px!important;border:1px solid #dfe7e1!important;border-radius:9px!important;box-shadow:0 4px 20px #0002!important;overflow-x:auto!important}
 .items{min-width:620px!important}
 @media(max-width:950px){body{grid-template-columns:minmax(0,1fr)!important}.settings-panel,.settings-saved,.sheet{grid-column:1!important;grid-row:auto!important;position:relative!important}.sheet{top:auto!important}}
 @media(max-width:560px){body{gap:10px!important}.settings-panel{padding:12px!important}.settings-grid{grid-template-columns:1fr 1fr!important;gap:8px!important}.settings-checks{grid-template-columns:1fr 1fr!important;gap:6px!important}.settings-checks label{padding:7px!important;font-size:10px!important}.sheet{padding:12px!important}.brand{gap:8px!important}.brand h1{font-size:18px!important}.brand h2{font-size:15px!important}.meta{gap:7px!important;margin:12px 0!important}.meta section{padding:8px!important}}
@@ -190,10 +191,11 @@ sheet.style.setProperty('--accent',color);sheet.style.setProperty('--print-font'
 sheet.style.fontFamily=family;sheet.style.fontSize=font+'px';sheet.style.padding=margin+'mm';
 var sizes={A4:[210,297],A5:[148,210],Letter:[216,279],Legal:[216,356],'80mm':[80,297],'58mm':[58,297],Custom:[100,150]};
 var dims=(sizes[paper]||sizes.A4).slice();if(orientation==='landscape'&&paper!=='80mm'&&paper!=='58mm')dims.reverse();
-sheet.style.width=dims[0]+'mm';sheet.style.maxWidth='calc(100% - 28px)';
+var pageWidth=dims[0],pageHeight=dims[1];
+sheet.style.width=pageWidth+'mm';sheet.style.minHeight=pageHeight+'mm';sheet.style.maxWidth='none';sheet.style.aspectRatio=pageWidth+'/'+pageHeight;
 var pageStyle=document.getElementById('purchaseLivePageStyle');
 if(!pageStyle){pageStyle=document.createElement('style');pageStyle.id='purchaseLivePageStyle';document.head.appendChild(pageStyle);}
-pageStyle.textContent='@page{size:'+paper+' '+orientation+';margin:'+margin+'mm}';
+pageStyle.textContent='@page{size:'+pageWidth+'mm '+pageHeight+'mm;margin:'+margin+'mm}.sheet{width:'+pageWidth+'mm!important;min-height:'+pageHeight+'mm!important;max-width:none!important;box-sizing:border-box!important;}';
 sheet.querySelectorAll('[data-print-setting]').forEach(function(el){el.hidden=!checked(el.getAttribute('data-print-setting'));});
 var supplier=sheet.querySelector('[data-print-section="supplier"]');if(supplier)supplier.hidden=!['supplier_address','supplier_contact','supplier_gstin','supplier_state'].some(checked);
 var totals=sheet.querySelector('[data-print-section="totals"]');if(totals)totals.hidden=!['taxable','gst_total','grand_total','amount_words'].some(checked);
