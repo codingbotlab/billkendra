@@ -179,46 +179,7 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
  filterInvoices();
 })();
 </script>
-<script>
-(function(){
- const table=document.getElementById('purchaseInvoiceTable');
- const toggle=document.getElementById('purchaseExportToggle');
- const options=document.getElementById('purchaseExportOptions');
- if(!table||!toggle||!options)return;
- const headers=Array.from(table.tHead.rows[0].cells).map(cell=>cell.textContent.trim());
- function visibleRows(){return Array.from(table.tBodies[0].rows).filter(row=>row.dataset.invoiceSearch!==undefined&&!row.hidden&&getComputedStyle(row).display!=='none');}
- function values(row){return Array.from(row.cells).slice(0,headers.length).map(cell=>cell.innerText.trim().replace(/\\s+/g,' '));}
- function csvCell(value){return '"'+String(value??'').replace(/"/g,'""')+'"';}
- function download(content,type,name){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a'')?>><?=bk_e($s['supplier_name'])?></option><?php endforeach;?></select></div><div class="field"><label>Supplier Invoice Date *</label><input type="date" name="supplier_invoice_date" required value="<?=bk_e($_POST['supplier_invoice_date']??date('Y-m-d'))?>"></div><div class="field"><label>Supplier Invoice Number *</label><input name="supplier_invoice_no" required maxlength="100" value="<?=bk_e($_POST['supplier_invoice_no']??'')?>"></div><div class="field"><label>Our Invoice Date</label><input type="date" value="<?=bk_e(date('Y-m-d'))?>" readonly></div><div class="field"><label>Our Invoice Number</label><input value="Auto-generated after saving" readonly></div><div class="field"><label>Notes</label><input name="notes" value="<?=bk_e($_POST['notes']??'')?>"></div></div>
-<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 8px"><strong>Purchase Products</strong><div class="actions"><button type="button" class="btn secondary" id="bulkToggle">Bulk Add from Excel</button><button type="button" class="btn secondary" id="addRow">+ Add Single Product</button></div></div><div class="purchase-sticky-summary"><div class="sum"><span>Qty Total: <b id="qtyTotal">0</b></span><span>Subtotal: ₹<b id="subTotal">0.00</b></span><span>GST: ₹<b id="taxTotal">0.00</b></span><span>Total: ₹<b id="grandTotal">0.00</b></span></div><button type="submit" class="btn primary">Save Purchase</button></div><div id="bulkBox" style="display:none;background:#f7faf7;border:1px solid #dce4dd;border-radius:6px;padding:12px;margin-bottom:12px"><div style="font-weight:700;margin-bottom:6px">Paste multiple product rows from Excel</div><div class="muted" style="margin-bottom:8px">Paste Excel rows or choose a CSV file. Import columns follow the columns currently saved in Settings, from left to right. Hidden columns are skipped. Keep Product Name visible.</div><textarea id="bulkData" rows="5" style="width:100%;padding:10px;border:1px solid #dce4dd;border-radius:5px;font:12px monospace" placeholder="Paste Excel rows here in saved visible-column order."></textarea><div style="display:flex;gap:8px;align-items:center;margin-top:8px"><label class="btn secondary" for="csvFile">Choose CSV / Excel</label><input type="file" id="csvFile" accept=".csv,.txt,.tsv,.xls,.xlsx,text/csv,text/tab-separated-values,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="max-width:260px"><span class="muted">CSV, Excel (.xls, .xlsx) या Excel rows paste करें</span></div><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn primary" id="importBulk">Add All Rows</button><button type="button" class="btn secondary" id="cancelBulk">Cancel</button></div></div><div class="tablewrap"><table class="items"><thead><tr><th>Product Name *</th><th>SKU</th><th>Barcode</th><th>HSN</th><th>Category</th><th>Brand</th><th>Color</th><th>Size</th><th>Unit</th><th>Qty</th><th>Purchase Rate (before GST)</th><th>Sale Rate</th><th>GST %</th><th>MRP</th><?php foreach($extraFields as $ef):?><th><?=bk_e($ef[1])?></th><?php endforeach;?><th>Description</th><th>Image URL</th><th>Tags</th><th>Minimum Stock</th><th>Reorder Level</th><th>Opening Stock</th><th>Rack / Shelf</th><th>Fabric</th><th>Pattern</th><th>Fit</th><th>Gender</th><th>Season</th><th>Design No.</th><th>Wholesale Rate</th><th>Discount %</th><th>GST Amount (Auto)</th><th>Net Amount (Auto)</th><th>Est. Profit (Auto)</th><th></th></tr></thead><tbody id="itemRows"></tbody></table></div></form></section>
-<script>
-(function(){
- const table=document.getElementById('purchaseInvoiceTable');
- if(!table)return;
- const headers=Array.from(table.tHead.rows[0].cells).slice(0,-1).map(cell=>cell.textContent.trim());
- const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
- const cellValues=row=>Array.from(row.cells).slice(0,headers.length).map(cell=>cell.innerText.trim().replace(/\\s+/g,' '));
- function download(content,type,name){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
- function csv(values){return '"'+String(values??'').replace(/"/g,'""')+'"';}
- function exportOne(row,format){
-  const values=cellValues(row);
-  const invoice=(values[1]||values[3]||'purchase-invoice').replace(/[^a-z0-9_-]+/gi,'-');
-  if(format==='csv'){download('\\ufeff'+[headers,values].map(line=>line.map(csv).join(',')).join('\\r\\n'),'text/csv;charset=utf-8','purchase-'+invoice+'.csv');return;}
-  if(format==='excel'){
-   const html='<!doctype html><html><head><meta charset="utf-8"></head><body><table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody><tr>'+values.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr></tbody></table></body></html>';
-   download('\\ufeff'+html,'application/vnd.ms-excel;charset=utf-8','purchase-'+invoice+'.xls');return;
-  }
-  const w=window.open('','_blank');if(!w){alert('PDF print window blocked. Please allow pop-ups for this site.');return;}
-  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Purchase '+esc(invoice)+'</title><style>body{font:13px Arial;padding:24px}h2{margin:0 0 16px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #aaa;padding:9px;text-align:left}th{background:#eee}@page{size:landscape;margin:14mm}</style></head><body><h2>Purchase Invoice · '+esc(invoice)+'</h2><table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody><tr>'+values.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr></tbody></table><script>window.onload=function(){window.print()}<\\/script></body></html>');w.document.close();
- }
- table.querySelectorAll('tbody tr[data-invoice-search]').forEach(row=>{
-  const toggle=row.querySelector('.row-export-toggle'),menu=row.querySelector('.row-export-options');if(!toggle||!menu)return;
-  toggle.addEventListener('click',()=>{document.querySelectorAll('.row-export-options').forEach(other=>{if(other!==menu)other.hidden=true;});menu.hidden=!menu.hidden;toggle.setAttribute('aria-expanded',String(!menu.hidden));});
-  menu.querySelectorAll('[data-format]').forEach(button=>button.addEventListener('click',()=>{exportOne(row,button.dataset.format);menu.hidden=true;toggle.setAttribute('aria-expanded','false');}));
- });
- document.addEventListener('click',event=>{if(!event.target.closest('.row-export'))document.querySelectorAll('.row-export-options').forEach(menu=>{menu.hidden=true;const btn=menu.parentElement.querySelector('.row-export-toggle');if(btn)btn.setAttribute('aria-expanded','false');});});
-})();
-</script><?php endif;?></main>
+<?php endif;?></main>
 <div class="settings-backdrop" id="settingsBackdrop"></div><aside class="settings-drawer" id="settingsDrawer" aria-hidden="true"><div class="settings-head"><div><strong>Purchase Settings</strong><div class="muted">Choose the columns shown in the purchase form</div></div><button type="button" class="btn secondary" id="closePurchaseSettings" aria-label="Close">×</button></div><div class="settings-body"><div class="settings-list" id="columnChooser"></div></div><div class="settings-foot"><button type="button" class="btn secondary" id="cancelPurchaseSettings">Cancel</button><button type="button" class="btn primary" id="savePurchaseSettings">Save Settings</button></div></aside>
 <script>
 (function(){
