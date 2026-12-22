@@ -171,6 +171,29 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
 #purchaseInvoiceTable td:nth-last-child(2) .row-export-options{width:100%;min-width:0}
 #purchaseInvoiceTable td:nth-last-child(2) .purchase-export-option{width:100%}
 </style><style>
+/* Separate Excel and CSV export buttons */
+#purchaseInvoiceTable td .purchase-export-button{width:100%;min-height:44px;white-space:normal}
+@media(max-width:760px){
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(4),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(3),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child{
+  display:flex!important;flex:0 0 50%!important;width:50%!important;max-width:50%!important;
+  min-width:0!important;justify-content:center!important;padding:7px 4px!important;border:0!important
+ }
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(4):before,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(3):before,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2):before,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child:before{display:none!important;content:none!important}
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(4)>.btn,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(3)>.purchase-export-button,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2)>.purchase-export-button,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child>.print-purchase-invoice{
+  width:100%!important;max-width:100%!important;min-width:0!important;min-height:44px!important;
+  padding:6px 3px!important;font-size:10px!important;white-space:normal!important;overflow-wrap:anywhere!important
+ }
+}
+</style><style>
 /* Three compact purchase actions on mobile */
 @media(max-width:760px){
  #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(3),
@@ -283,7 +306,7 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
  </div>
  <button type="button" class="btn secondary" id="clearPurchaseInvoiceSearch">Clear Search</button>
 </div>
-<?php if(!$rows):?><div class="empty">No purchase entries found for this Branch.</div><?php else:?><div class="tablewrap"><table id="purchaseInvoiceTable"><thead><tr><th>Our Invoice Date</th><th>Our Invoice No.</th><th>Supplier Invoice Date</th><th>Supplier Invoice No.</th><th>Supplier</th><th>Purchase Amount</th><th>Products</th><th>Download</th><th>Print Invoice</th></tr></thead><tbody><?php foreach($rows as $r):?><tr data-purchase-id="<?=(int)$r['id']?>" data-invoice-search="<?=bk_e(strtolower(implode(' ',[(string)($r['our_invoice_no']??''),(string)$r['invoice_no'],(string)$r['supplier_name']])))?>"><td><?=bk_e(date('d-m-Y',strtotime($r['our_invoice_date']?:$r['invoice_date'])))?></td><td><strong><?=bk_e($r['our_invoice_no']??'')?></strong></td><td><?=bk_e(date('d-m-Y',strtotime($r['invoice_date'])))?></td><td><?=bk_e($r['invoice_no'])?></td><td><?=bk_e($r['supplier_name'])?></td><td>₹<?=number_format((float)$r['grand_total'],2)?></td><td><a class="btn secondary" href="/products.php?business_id=<?=$businessId?>&amp;branch_id=<?=$branchId?>&amp;invoice_id=<?=(int)$r['id']?>"><i class="bi bi-eye"></i> View Products</a></td><td><div class="row-export" style="position:relative;display:inline-block"><button type="button" class="btn secondary row-export-toggle" aria-expanded="false"><i class="bi bi-download"></i> Download</button><div class="row-export-options" hidden style="position:absolute;right:0;top:calc(100% + 4px);z-index:60;min-width:145px;background:#fff;border:1px solid #dce4dd;border-radius:7px;box-shadow:0 8px 22px #172b2520;padding:5px"><button type="button" class="purchase-export-option" data-format="excel"><i class="bi bi-file-earmark-excel"></i> Excel</button><button type="button" class="purchase-export-option" data-format="csv"><i class="bi bi-filetype-csv"></i> CSV</button></div></div></td><td><a class="btn secondary print-purchase-invoice" target="_blank" href="/purchase_invoice.php?purchase_id=<?=(int)$r['id']?>&amp;format=print&amp;autoprint=1"><i class="bi bi-printer"></i> Print Invoice</a></td></tr><?php endforeach;?></tbody></table><div class="empty" id="purchaseInvoiceNoMatch" style="display:none">No matching invoice found.</div></div><?php endif;?>
+<?php if(!$rows):?><div class="empty">No purchase entries found for this Branch.</div><?php else:?><div class="tablewrap"><table id="purchaseInvoiceTable"><thead><tr><th>Our Invoice Date</th><th>Our Invoice No.</th><th>Supplier Invoice Date</th><th>Supplier Invoice No.</th><th>Supplier</th><th>Purchase Amount</th><th>Products</th><th>Export Excel</th><th>Export CSV</th><th>Print Invoice</th></tr></thead><tbody><?php foreach($rows as $r):?><tr data-purchase-id="<?=(int)$r['id']?>" data-invoice-search="<?=bk_e(strtolower(implode(' ',[(string)($r['our_invoice_no']??''),(string)$r['invoice_no'],(string)$r['supplier_name']])))?>"><td><?=bk_e(date('d-m-Y',strtotime($r['our_invoice_date']?:$r['invoice_date'])))?></td><td><strong><?=bk_e($r['our_invoice_no']??'')?></strong></td><td><?=bk_e(date('d-m-Y',strtotime($r['invoice_date'])))?></td><td><?=bk_e($r['invoice_no'])?></td><td><?=bk_e($r['supplier_name'])?></td><td>₹<?=number_format((float)$r['grand_total'],2)?></td><td><a class="btn secondary" href="/products.php?business_id=<?=$businessId?>&amp;branch_id=<?=$branchId?>&amp;invoice_id=<?=(int)$r['id']?>"><i class="bi bi-eye"></i> View Products</a></td><td><button type="button" class="btn secondary purchase-export-button" data-format="excel"><i class="bi bi-file-earmark-excel"></i> Export Excel</button></td><td><button type="button" class="btn secondary purchase-export-button" data-format="csv"><i class="bi bi-filetype-csv"></i> Export CSV</button></td><td><a class="btn secondary print-purchase-invoice" target="_blank" href="/purchase_invoice.php?purchase_id=<?=(int)$r['id']?>&amp;format=print&amp;autoprint=1"><i class="bi bi-printer"></i> Print Invoice</a></td></tr><?php endforeach;?></tbody></table><div class="empty" id="purchaseInvoiceNoMatch" style="display:none">No matching invoice found.</div></div><?php endif;?>
 </section>
 <script>
 (function(){
@@ -319,63 +342,26 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
 <script>
 (function(){
  const table=document.getElementById('purchaseInvoiceTable');if(!table)return;
- const headers=Array.from(table.tHead.rows[0].cells).slice(0,-2).map(x=>x.textContent.trim());
+ const headers=Array.from(table.tHead.rows[0].cells).slice(0,-3).map(x=>x.textContent.trim());
  const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
  const vals=row=>Array.from(row.cells).slice(0,headers.length).map(x=>x.innerText.trim().replace(/\s+/g,' '));
  function save(content,type,name){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
  function run(row,format){
   const purchaseId=Number(row.dataset.purchaseId||0);
   if(!purchaseId){alert('Invoice record not found.');return;}
-  const url='/purchase_invoice.php?purchase_id='+encodeURIComponent(purchaseId)+'&format='+encodeURIComponent(format==='pdf'?'print':format);
-  window.open(url,'_blank');
- }
- const menuButtons=new Map();
- function closeMenu(menu){
-  menu.hidden=true;
-  const button=menuButtons.get(menu);
-  if(button)button.setAttribute('aria-expanded','false');
- }
- function placeMenu(menu,button){
-  const r=button.getBoundingClientRect();
-  menu.style.setProperty('position','fixed','important');
-  menu.style.setProperty('z-index','2147483000','important');
-  menu.style.setProperty('min-width',Math.max(r.width,145)+'px','important');
-  menu.style.setProperty('width',Math.max(r.width,145)+'px','important');
-  menu.style.setProperty('max-width','calc(100vw - 16px)','important');
-  menu.style.setProperty('max-height','none','important');
-  menu.style.setProperty('overflow','visible','important');
-  const w=Math.min(Math.max(r.width,145),window.innerWidth-16);
-  const left=Math.max(8,Math.min(r.right-w,window.innerWidth-w-8));
-  const h=menu.getBoundingClientRect().height||150;
-  const below=window.innerHeight-r.bottom-8;
-  const top=below>=h+8?r.bottom+5:Math.max(8,r.top-h-5);
-  menu.style.setProperty('left',left+'px','important');
-  menu.style.setProperty('right','auto','important');
-  menu.style.setProperty('top',top+'px','important');
+  const data=[headers,...vals(row).map(v=>v)];
+  if(format==='csv'){
+   const csv=data.map(line=>line.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+   save('\ufeff'+csv,'text/csv;charset=utf-8','purchase-'+purchaseId+'.csv');
+  }else{
+   const html='<html><head><meta charset="utf-8"></head><body><table border="1"><thead><tr>'+headers.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody><tr>'+vals(row).map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr></tbody></table></body></html>';
+   save('\ufeff'+html,'application/vnd.ms-excel;charset=utf-8','purchase-'+purchaseId+'.xls');
+  }
  }
  table.querySelectorAll('tbody tr[data-invoice-search]').forEach(row=>{
-  const b=row.querySelector('.row-export-toggle'),m=row.querySelector('.row-export-options');
-  if(!b||!m)return;
-  menuButtons.set(m,b);
-  b.addEventListener('click',()=>{
-   document.querySelectorAll('.row-export-options').forEach(x=>{if(x!==m)closeMenu(x);});
-   if(!m.hidden){closeMenu(m);return;}
-   if(m.parentElement!==document.body)document.body.appendChild(m);
-   m.hidden=false;b.setAttribute('aria-expanded','true');
-   placeMenu(m,b);
-  });
-  m.querySelectorAll('[data-format]').forEach(x=>x.addEventListener('click',()=>{
-   run(row,x.dataset.format);closeMenu(m);
-  }));
+  row.querySelectorAll('.purchase-export-button').forEach(button=>button.addEventListener('click',()=>run(row,button.dataset.format)));
  });
- document.addEventListener('click',e=>{
-  if(e.target.closest('.row-export-toggle')||e.target.closest('.row-export-options'))return;
-  document.querySelectorAll('.row-export-options').forEach(closeMenu);
- });
- window.addEventListener('resize',()=>document.querySelectorAll('.row-export-options:not([hidden])').forEach(m=>placeMenu(m,menuButtons.get(m))));
- window.addEventListener('scroll',()=>document.querySelectorAll('.row-export-options:not([hidden])').forEach(m=>placeMenu(m,menuButtons.get(m))),true);
-})();
-</script>
+})();</script>
 <?php endif;?></main>
 <div class="settings-backdrop" id="settingsBackdrop"></div><aside class="settings-drawer" id="settingsDrawer" aria-hidden="true"><div class="settings-head"><div><strong>Purchase Settings</strong><div class="muted">Choose the columns shown in the purchase form</div></div><button type="button" class="btn secondary" id="closePurchaseSettings" aria-label="Close">×</button></div><div class="settings-body"><div class="settings-list" id="columnChooser"></div></div><div class="settings-foot"><button type="button" class="btn secondary" id="cancelPurchaseSettings">Cancel</button><button type="button" class="btn primary" id="savePurchaseSettings">Save Settings</button></div></aside>
 <script>
