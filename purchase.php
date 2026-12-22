@@ -171,6 +171,32 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
 #purchaseInvoiceTable td:last-child .row-export-options{width:100%;min-width:0}
 #purchaseInvoiceTable td:last-child .purchase-export-option{width:100%}
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
+<style>
+/* Purchase invoice actions: keep both action buttons side by side on mobile */
+@media(max-width:760px){
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child{
+  display:inline-flex!important;vertical-align:top!important;
+  width:calc(50% - 5px)!important;min-width:0!important;
+  box-sizing:border-box!important;align-items:stretch!important;
+  padding:8px 3px 0!important;border:0!important;
+ }
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2):before,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child:before{display:none!important;content:none!important}
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2)>.btn,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child .row-export,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child .row-export-toggle{
+  display:flex!important;width:100%!important;max-width:100%!important;
+  min-width:0!important;min-height:46px!important;height:auto!important;
+  box-sizing:border-box!important;align-items:center!important;justify-content:center!important;
+  text-align:center!important;white-space:normal!important;line-height:1.25!important;
+  padding:8px 5px!important;font-size:12px!important;
+ }
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child .row-export{display:block!important}
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child .row-export-options{right:0!important;left:auto!important;min-width:100%!important;width:100%!important}
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child .purchase-export-option{width:100%!important}
+}
+</style>
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap <?=$show?'purchase-full':''?>"><div class="head"><div><h1><?=$show?'Add Purchase Invoice':'Purchase'?></h1><div class="muted"><?=bk_e($businessName)?> / <?=bk_e($branchName)?> · <?=bk_e($businessType?:'General Business')?><?= $show?'':' · '.count($rows).' purchase invoices' ?></div></div><div class="actions"><?php if($show):?><button type="button" class="btn secondary" id="openPurchaseSettings"><i class="bi bi-gear"></i> Settings</button><a class="btn secondary" href="/purchase.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Close</a><?php else:?><button type="button" class="btn secondary" id="openPurchaseSettings"><i class="bi bi-gear"></i> Settings</button><a class="btn primary" href="/purchase.php?add=1&business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-plus-lg"></i> Add Purchase</a><?php endif;?></div></div>
 <?php if($notice):?><div class="alert"><?=bk_e($notice)?></div><?php endif;?><?php if($error):?><div class="alert err"><?=bk_e($error)?></div><?php endif;?>
