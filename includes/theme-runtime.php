@@ -22,7 +22,7 @@ if (function_exists('bk_user') && ($bkThemeUser = bk_user())) {
         }
         $bkThemeStmt->close();
     }
-    $bkThemeDefaults = ['mode'=>'light','primary'=>'#176b4b','accent'=>'#2f9b72','page'=>'#f3f6f3','surface'=>'#ffffff','text'=>'#243129','sidebar'=>'#172b25','font'=>'system','fontSize'=>'13','density'=>'comfortable','radius'=>'8'];
+    $bkThemeDefaults = ['mode'=>'light','primary'=>'#334155','accent'=>'#64748b','page'=>'#f5f6f8','surface'=>'#ffffff','text'=>'#1f2937','sidebar'=>'#273449','font'=>'system','fontSize'=>'13','density'=>'comfortable','radius'=>'8'];
     $bkThemeSettings = array_merge($bkThemeDefaults, $bkThemeSettings);
     $hex = static function($v,$fallback){ return is_string($v) && preg_match('/^#[0-9a-fA-F]{6}$/',$v) ? $v : $fallback; };
     $primary=$hex($bkThemeSettings['primary'],$bkThemeDefaults['primary']);
