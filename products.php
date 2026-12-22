@@ -109,6 +109,7 @@ $businessName='';foreach($businesses as $b)if((int)$b['id']===$businessId)$busin
    const text=normalize(Array.from(row.cells).map(cell=>cell.textContent).join(' '));
    const show=!term || text.includes(term);
    row.classList.toggle('bk-search-hidden',!show);
+   row.classList.toggle('bk-card-hidden',!show);
    const detail=row.nextElementSibling;
    if(detail && detail.classList.contains('detail-row')) detail.style.setProperty('display','none','important');
   });
