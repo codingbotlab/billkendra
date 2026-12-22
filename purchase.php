@@ -172,29 +172,56 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
 #purchaseInvoiceTable td:last-child .purchase-export-option{width:100%}
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
 <style>
-/* Purchase invoice actions: keep both action buttons side by side on mobile */
+/* Purchase list: stable mobile invoice cards and two equal action buttons */
 @media(max-width:760px){
+ #purchaseInvoiceTable.bk-mobile-cards{display:block!important;width:100%!important;min-width:0!important;border-collapse:separate!important}
+ #purchaseInvoiceTable.bk-mobile-cards thead{display:none!important}
+ #purchaseInvoiceTable.bk-mobile-cards tbody{display:block!important;width:100%!important}
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card{
+  display:flex!important;flex-flow:row wrap!important;align-items:stretch!important;
+  width:100%!important;box-sizing:border-box!important;margin:0 0 12px!important;
+  padding:10px!important;border:1px solid #dce6dd!important;border-radius:9px!important;
+  background:#fff!important;overflow:visible!important
+ }
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td{
+  display:flex!important;flex:0 0 100%!important;align-items:center!important;
+  justify-content:space-between!important;gap:10px!important;min-width:0!important;
+  width:100%!important;box-sizing:border-box!important;padding:8px 2px!important;
+  border:0!important;border-bottom:1px solid #edf1ed!important;
+  white-space:normal!important;text-align:left!important;font-size:12px!important
+ }
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:before{
+  display:block!important;flex:0 0 38%!important;min-width:0!important;
+  color:#596b5e!important;font-size:11px!important;font-weight:700!important;
+  line-height:1.25!important;white-space:normal!important
+ }
  #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2),
  #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child{
-  display:inline-flex!important;vertical-align:top!important;
-  width:calc(50% - 5px)!important;min-width:0!important;
-  box-sizing:border-box!important;align-items:stretch!important;
-  padding:8px 3px 0!important;border:0!important;
+  display:flex!important;flex:0 0 50%!important;width:50%!important;
+  min-width:0!important;max-width:50%!important;justify-content:center!important;
+  padding:9px 4px 2px!important;border:0!important
  }
  #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2):before,
  #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child:before{display:none!important;content:none!important}
  #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2)>.btn,
- #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child .row-export,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child>.row-export,
  #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child .row-export-toggle{
-  display:flex!important;width:100%!important;max-width:100%!important;
-  min-width:0!important;min-height:46px!important;height:auto!important;
-  box-sizing:border-box!important;align-items:center!important;justify-content:center!important;
-  text-align:center!important;white-space:normal!important;line-height:1.25!important;
-  padding:8px 5px!important;font-size:12px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;min-height:44px!important;
+  height:auto!important;box-sizing:border-box!important;margin:0!important;padding:7px 4px!important;
+  border-radius:6px!important;font-size:11px!important;font-weight:700!important;
+  line-height:1.2!important;text-align:center!important;white-space:normal!important;
+  overflow-wrap:anywhere!important;background:#198754!important;color:#fff!important;
+  border:1px solid #198754!important
  }
- #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child .row-export{display:block!important}
- #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child .row-export-options{right:0!important;left:auto!important;min-width:100%!important;width:100%!important}
- #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child .purchase-export-option{width:100%!important}
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child>.row-export{display:block!important}
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child .row-export-options{
+  right:0!important;left:auto!important;min-width:100%!important;width:100%!important
+ }
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child .purchase-export-option{
+  display:flex!important;width:100%!important;min-height:40px!important;
+  color:#34463a!important;background:#fff!important;border:0!important
+ }
 }
 </style>
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?>
