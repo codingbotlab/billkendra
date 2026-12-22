@@ -564,8 +564,7 @@ function renderCanalAccordion(rows,scopeKey){
         '<td>'+esc(displayKulavaCell('cca_total',r.cca_total))+'</td>'+
         '<td>'+esc(displayKulavaCell('ppa_k_total',r.ppa_k_total))+'</td>'+
         '<td>'+esc(displayKulavaCell('ppa_r_total',r.ppa_r_total))+'</td>'+
-        '<td><button class="btn small" data-edit-index="'+i+'"><svg class="icon"><use href="#i-edit"/></svg>बदलें</button> '+
-        '<button class="btn small danger" data-delete-index="'+i+'"><svg class="icon"><use href="#i-trash"/></svg>हटाएँ</button></td></tr>';
+        '<td><button class="btn small" data-edit-index="'+i+'" aria-label="बदलें" title="बदलें"><svg class="icon"><use href="#i-edit"/></svg></button></td></tr>';
     }).join("");
     return '<details class="canal-accordion" data-canal="'+esc(canal)+'">'+
       '<summary><div><div class="accordion-title">'+esc([canal,items[0]?.canal_type].filter(Boolean).join(" · "))+'</div>'+
