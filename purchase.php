@@ -170,6 +170,28 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
 #purchaseInvoiceTable td:nth-last-child(2)>.row-export{display:block!important}
 #purchaseInvoiceTable td:nth-last-child(2) .row-export-options{width:100%;min-width:0}
 #purchaseInvoiceTable td:nth-last-child(2) .purchase-export-option{width:100%}
+</style><style>
+/* Three compact purchase actions on mobile */
+@media(max-width:760px){
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(3),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child{
+  display:flex!important;flex:0 0 33.333%!important;width:33.333%!important;max-width:33.333%!important;
+  min-width:0!important;justify-content:center!important;padding:8px 3px!important;border:0!important
+ }
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(3):before,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2):before,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child:before{display:none!important;content:none!important}
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(3)>.btn,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2) .row-export-toggle,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child>.print-purchase-invoice{
+  display:flex!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:44px!important;
+  align-items:center!important;justify-content:center!important;padding:6px 3px!important;font-size:10px!important;
+  white-space:normal!important;overflow-wrap:anywhere!important
+ }
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2)>.row-export{display:block!important;width:100%!important}
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2) .row-export-options{right:0!important;left:auto!important;width:100%!important}
+}
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
 <style>
 /* Purchase list: stable mobile invoice cards and two equal action buttons */
