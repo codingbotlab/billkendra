@@ -155,7 +155,7 @@ body{display:grid!important;grid-template-columns:minmax(300px,440px) minmax(0,1
 
 <div class="toolbar"><a href="/purchase.php?business_id=<?= (int)$invoice['business_id'] ?>&branch_id=<?= (int)$invoice['branch_id'] ?>">Back to Purchase</a><a href="/purchase_invoice.php?purchase_id=<?=$purchaseId?>&format=print&settings=1">Print Settings</a><button onclick="window.print()">Download / Print PDF</button></div>
 <?php if(isset($_GET['saved'])): ?><div class="settings-saved">Print settings saved for this business.</div><?php endif; ?>
-<details class="settings-panel" open><summary>Purchase Invoice Print Settings · 21 Ready-made Presets <span style="float:right;font-size:11px;color:#647168">Live Preview</span>
+<details class="settings-panel" open><summary>Purchase Invoice Print Settings · 21 Ready-made Presets <span>Live Preview</span></summary>
 <form method="post" class="settings-form" id="purchasePrintSettingsForm"><input type="hidden" name="csrf_token" value="<?=$e(bk_csrf_token())?>"><input type="hidden" name="save_print_settings" value="1">
 <div class="purchase-presets"><b>21 Ready-made Presets</b><div class="purchase-preset-buttons"><?php foreach($purchaseReadyPresets as $presetId=>$preset):?><button type="button" class="purchase-preset" data-preset="<?=$e($presetId)?>"><?=$e($preset['name'])?></button><?php endforeach;?></div></div>
 <div class="settings-grid"><label>Selected Preset<select name="preset" id="purchasePreset"><option value="custom">Custom</option><?php foreach($purchaseReadyPresets as $presetId=>$preset):?><option value="<?=$e($presetId)?>" <?=((($printSettings['preset']??'a4-gst-detailed')===$presetId)?'selected':'')?>><?=$e($preset['name'])?></option><?php endforeach;?></select></label>
