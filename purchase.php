@@ -313,6 +313,31 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
   white-space:normal!important;overflow-wrap:anywhere!important
  }
 }
+</style><style>
+/* Compact purchase action buttons */
+#purchaseInvoiceTable td .btn,
+#purchaseInvoiceTable td .purchase-export-button{
+ min-height:32px!important;padding:5px 7px!important;gap:4px!important;
+ font-size:10px!important;line-height:1.15!important;border-radius:5px!important;
+ white-space:normal!important
+}
+#purchaseInvoiceTable td .btn i,
+#purchaseInvoiceTable td .purchase-export-button i{font-size:11px!important}
+@media(max-width:760px){
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(4),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(3),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child{
+  padding:5px 3px!important
+ }
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(4)>.btn,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(3)>.purchase-export-button,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2)>.purchase-export-button,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child>.print-purchase-invoice{
+  min-height:30px!important;padding:4px 3px!important;font-size:9px!important;
+  line-height:1.1!important;border-radius:4px!important
+ }
+}
 </style></head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap <?=$show?'purchase-full':''?>"><div class="head"><div><h1><?=$show?'Add Purchase Invoice':'Purchase'?></h1><div class="muted"><?=bk_e($businessName)?> / <?=bk_e($branchName)?> · <?=bk_e($businessType?:'General Business')?><?= $show?'':' · '.count($rows).' purchase invoices' ?></div></div><div class="actions"><?php if($show):?><button type="button" class="btn secondary" id="openPurchaseSettings"><i class="bi bi-gear"></i> Settings</button><a class="btn secondary" href="/purchase.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Close</a><?php else:?><button type="button" class="btn secondary" id="openPurchaseSettings"><i class="bi bi-gear"></i> Settings</button><a class="btn primary" href="/purchase.php?add=1&business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-plus-lg"></i> Add Purchase</a><?php endif;?></div></div>
 <?php if($notice):?><div class="alert"><?=bk_e($notice)?></div><?php endif;?><?php if($error):?><div class="alert err"><?=bk_e($error)?></div><?php endif;?>
