@@ -108,7 +108,7 @@ td,th{font-variant-numeric:tabular-nums}.notice{border-radius:8px;background:#f6
  #more-submenu .navgroup .submenu{display:none!important}
  #more-submenu .navgroup.open .submenu{display:grid!important}
 }
-.water-month-toggle{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:#24465a;padding:3px 2px;text-align:left;font:inherit;cursor:pointer}.water-month-arrow{width:18px;color:#155c70;font-size:12px}.water-month-total{margin-left:auto;color:#627586;font-size:11px;font-weight:600}tr[hidden]{display:none!important}
+.water-month-toggle{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:#24465a;padding:3px 2px;text-align:left;font:inherit;cursor:pointer}.water-month-arrow{width:18px;color:#155c70;font-size:12px}.water-month-total{margin-left:auto;color:#627586;font-size:11px;font-weight:600}tr[hidden]{display:none!important}#standard-record-table:has(#table-head tr:nth-child(2)){max-height:calc(100vh - 250px);overflow:auto}#standard-record-table:has(#table-head tr:nth-child(2)) thead th{position:sticky;z-index:5;background:#eaf1f4}#standard-record-table:has(#table-head tr:nth-child(2)) thead tr:first-child th{top:0}#standard-record-table:has(#table-head tr:nth-child(2)) thead tr:nth-child(2) th{top:36px}#standard-record-table:has(#table-head tr:nth-child(2)) thead{position:relative}#standard-record-table:has(#table-head tr:nth-child(2)) .water-month-group td{position:relative;z-index:1}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -773,7 +773,15 @@ function renderTable(){
       return heading+rows;
     }).join(""):"";
     body.innerHTML=monthRows||'<tr><td colspan="16" class="empty">\\u0905\\u092d\\u0940 \\u0915\\u094b\\u0908 \\u0930\\u0940\\u0921\\u093f\\u0902\\u0917 \\u0926\\u0930\\u094d\\u091c \\u0928\\u0939\\u0940\\u0902 \\u0939\\u0948\\u0964</td></tr>';
-        const table=head.closest("table");if(table){table.style.minWidth="1180px";table.style.tableLayout="fixed";table.querySelectorAll("th,td").forEach(c=>{c.style.textAlign="center";c.style.whiteSpace="nowrap";});}
+    body.querySelectorAll(".water-month-toggle").forEach(button=>button.addEventListener("click",()=>{
+      const monthKey=button.getAttribute("data-month");
+      const open=button.getAttribute("aria-expanded")!=="true";
+      button.setAttribute("aria-expanded",String(open));
+      const arrow=button.querySelector(".water-month-arrow");if(arrow)arrow.textContent=open?"▼":"▶";
+      body.querySelectorAll('tr[data-water-month="'+monthKey+'"]').forEach(row=>{row.hidden=!open;});
+    }));
+    body.querySelectorAll(".water-month-toggle").forEach(button=>{const row=button.closest("tr");const monthText=button.querySelector("b")?.textContent||"";const key=[...monthGroups.keys()].find(k=>monthLabel(k)===monthText)||"";button.setAttribute("data-month",key);});
+    const table=head.closest("table");if(table){table.style.minWidth="1180px";table.style.tableLayout="fixed";table.querySelectorAll("th,td").forEach(c=>{c.style.textAlign="center";c.style.whiteSpace="nowrap";});}
     return;
   }  const cols=columns[currentType];
   document.getElementById("table-head").innerHTML="<tr>"+cols.map(c=>"<th>"+c[0]+"</th>").join("")+"<th>कार्रवाई</th></tr>";
