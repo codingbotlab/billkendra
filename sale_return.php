@@ -81,12 +81,13 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
                 if(!$it||$qty>(float)$it['remaining']+0.0001){$error='Returned quantity exceeds the remaining quantity for an original invoice item.';break;}
                 $soldQty=max(0.0001,(float)$it['qty']);
                 $lineTotal=round(((float)$it['line_total']/$soldQty)*$qty,2);
+                $returnDiscountPercent=max(0,(float)($it['discount_percent']??0));$returnDiscountAmount=max(0,round($qty*(float)$it['sale_rate']-$lineTotal,2));
                 $gst=max(0,(float)$it['gst_percent']);
                 $tax=$gst>0?$lineTotal*$gst/(100+$gst):0;
                 $base=$lineTotal-$tax;
                 $returnSubtotal+=$base;$returnTax+=$tax;$returnTotal+=$lineTotal;
                 $pid=(int)$it['purchase_item_id'];$returnedByPid[$pid]=($returnedByPid[$pid]??0)+$qty;
-                $returnLines[]=['row'=>$it,'qty'=>$qty,'line_total'=>$lineTotal];
+                $returnLines[]=['row'=>$it,'qty'=>$qty,'line_total'=>$lineTotal,'discount_percent'=>$returnDiscountPercent,'discount_amount'=>$returnDiscountAmount];
             }
             if(!$error&&!$returnLines)$error='Select quantity of at least one product to return.';
         }
@@ -157,8 +158,8 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
                 $returnSubtotal,$returnTax,$returnTotal,$newSubtotal,$newTax,$newTotal,$difference,$settlementType,$settlementMode,$refundAmount,$creditAmount,$reasonValue,$replacementDiscountTotal,$replacementBillDiscount);
             if(!$q->execute())throw new RuntimeException($q->error);$exchangeId=(int)$q->insert_id;$q->close();
 
-            $iq=$db->prepare('INSERT INTO bk_sale_exchange_return_items(exchange_id,sale_item_id,purchase_item_id,product_name,sku,barcode,brand,qty,sale_rate,gst_percent,line_total) VALUES(?,?,?,?,?,?,?,?,?,?,?)');
-            foreach($returnLines as $line){$it=$line['row'];$saleItemId=(int)$it['id'];$purchaseItemId=(int)$it['purchase_item_id'];$productName=(string)$it['product_name'];$sku=(string)($it['sku']??'');$barcode=(string)($it['barcode']??'');$brand=(string)($it['brand']??'');$qty=$line['qty'];$rate=(float)$it['sale_rate'];$gst=(float)$it['gst_percent'];$amount=$line['line_total'];$iq->bind_param('iiissssdddd',$exchangeId,$saleItemId,$purchaseItemId,$productName,$sku,$barcode,$brand,$qty,$rate,$gst,$amount);if(!$iq->execute())throw new RuntimeException($iq->error);}
+            $iq=$db->prepare('INSERT INTO bk_sale_exchange_return_items(exchange_id,sale_item_id,purchase_item_id,product_name,sku,barcode,brand,qty,sale_rate,gst_percent,line_total,discount_percent,discount_amount) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)');
+            foreach($returnLines as $line){$it=$line['row'];$saleItemId=(int)$it['id'];$purchaseItemId=(int)$it['purchase_item_id'];$productName=(string)$it['product_name'];$sku=(string)($it['sku']??'');$barcode=(string)($it['barcode']??'');$brand=(string)($it['brand']??'');$qty=$line['qty'];$rate=(float)$it['sale_rate'];$gst=(float)$it['gst_percent'];$amount=$line['line_total'];$discountPercent=$line['discount_percent'];$discountAmount=$line['discount_amount'];$iq->bind_param('iiissssdddddd',$exchangeId,$saleItemId,$purchaseItemId,$productName,$sku,$barcode,$brand,$qty,$rate,$gst,$amount,$discountPercent,$discountAmount);if(!$iq->execute())throw new RuntimeException($iq->error);}
             $iq->close();
 
             $nq=$db->prepare('INSERT INTO bk_sale_exchange_new_items(exchange_id,purchase_item_id,product_name,sku,barcode,brand,qty,sale_rate,gst_percent,line_total,discount_percent,item_discount_amount,bill_discount_share) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)');
@@ -320,12 +321,12 @@ tbody tr:hover{background:#f8fbf8}
 </div>
 <section class="panel exchange-column"><h3 class="section-title">Products Returned by Customer</h3>
 <div class="field search" style="margin-bottom:8px"><label>Search Original Items</label><input type="search" id="returnSearch" placeholder="Product name / SKU / barcode"></div>
-<div class="tablewrap"><table id="returnTable"><thead><tr><th>Product</th><th>Brand</th><th>SKU</th><th>Sold Qty</th><th>Previously Returned</th><th>Available Qty</th><th>Original Rate</th><th>Return Qty</th><th>Return Value</th></tr></thead><tbody>
+<div class="tablewrap"><table id="returnTable"><thead><tr><th>Product</th><th>Brand</th><th>SKU</th><th>Sold Qty</th><th>Previously Returned</th><th>Available Qty</th><th>Original Rate</th><th>Item Disc %</th><th>Discount ₹</th><th>Return Qty</th><th>Return Value</th></tr></thead><tbody>
 <?php foreach($sold as $it):$already=max(0,(float)$it['qty']-(float)$it['remaining']);$unit=(float)$it['qty']>0?(float)$it['line_total']/(float)$it['qty']:0;?>
 <tr data-search="<?=bk_e(strtolower($it['product_name'].' '.($it['brand']??'').' '.($it['sku']??'').' '.($it['barcode']??'')))?>" data-unit-total="<?=number_format($unit,6,'.','')?>">
-<td><b><?=bk_e($it['product_name'])?></b><div class="muted"><?=bk_e($it['barcode']??'')?></div></td><td><?=bk_e($it['brand']??'')?:'—'?></td><td><?=bk_e($it['sku']??'')?></td><td><?=number_format((float)$it['qty'],0)?></td><td><?=number_format($already,0)?></td><td><?=number_format((float)$it['remaining'],0)?></td><td>₹<?=number_format((float)$it['sale_rate'],2)?></td>
+<td><b><?=bk_e($it['product_name'])?></b><div class="muted"><?=bk_e($it['barcode']??'')?></div></td><td><?=bk_e($it['brand']??'')?:'—'?></td><td><?=bk_e($it['sku']??'')?></td><td><?=number_format((float)$it['qty'],0)?></td><td><?=number_format($already,0)?></td><td><?=number_format((float)$it['remaining'],0)?></td><td>₹<?=number_format((float)$it['sale_rate'],2)?></td><td><?=number_format((float)($it['discount_percent']??0),2)?>%</td><td>₹<?=number_format(max(0,((float)$it['qty']*(float)$it['sale_rate'])-(float)$it['line_total']),2)?></td>
 <td><input class="qty-input return-qty" type="number" name="return_qty[<?=(int)$it['id']?>]" min="0" max="<?=max(0,(float)$it['remaining'])?>" step="1" value="0" <?=((float)$it['remaining']<=0?'disabled':'')?>></td><td class="return-line">₹0.00</td></tr>
-<?php endforeach;?><?php if(!$sold):?><tr><td colspan="9">No items found in this invoice.</td></tr><?php endif;?></tbody></table></div></section><section class="panel replacement-pos pos-shell">
+<?php endforeach;?><?php if(!$sold):?><tr><td colspan="11">No items found in this invoice.</td></tr><?php endif;?></tbody></table></div></section><section class="panel replacement-pos pos-shell">
  <div class="pos-title"><i class="bi bi-bag-plus"></i> Replacement Products POS</div>
  <div class="field compact-scan">
   <label>Search Product Details</label>
@@ -375,7 +376,7 @@ tbody tr:hover{background:#f8fbf8}
   let returned=0,replacement=0,returnCount=0,newCount=0,sub=0,itemDiscount=0,tax=0,netTaxable=0;
   const rows=[...document.querySelectorAll('#replacementRows tr')];
   document.querySelectorAll('#returnTable .return-qty').forEach(input=>{const tr=input.closest('tr'),qty=Math.max(0,Number(input.value)||0),max=Number(input.max)||0; if(qty>max)input.value=max;const amount=Math.max(0,Number(input.value)||0)*(Number(tr.dataset.unitTotal)||0);tr.querySelector('.return-line').textContent=money(amount);returned+=amount;if(Number(input.value)>0)returnCount++;});
-  rows.forEach(tr=>{const input=tr.querySelector('.new-qty'),qty=Math.max(0,Number(input.value)||0),max=Number(input.max)||0;if(qty>max)input.value=max;const q=Math.max(0,Number(input.value)||0),rate=Number(tr.dataset.rate)||0,disc=Math.max(0,Math.min(100,Number(tr.querySelector('.new-discount')?.value)||0)),base=q*rate,off=Math.round(base*disc)/100,after=base-off;sub+=base;itemDiscount+=off;tr.dataset.after=String(after);const discAmount=tr.querySelector('.new-discount-amount');if(discAmount)discAmount.textContent=money(off);const line=tr.querySelector('.new-line');if(line)line.textContent=money(after);if(q>0)newCount++;});
+  rows.forEach(tr=>{const input=tr.querySelector('.new-qty'),qty=Math.max(0,Number(input.value)||0),max=Number(input.max)||0;if(qty>max)input.value=max;const q=Math.max(0,Number(input.value)||0),rate=Number(tr.dataset.rate)||0,disc=Math.max(0,Math.min(100,Number(tr.querySelector('.new-discount')?.value)||0)),base=q*rate,off=Math.round((base*disc/100)*100)/100,after=base-off;sub+=base;itemDiscount+=off;tr.dataset.after=String(after);const discAmount=tr.querySelector('.new-discount-amount');if(discAmount)discAmount.textContent=money(off);const line=tr.querySelector('.new-line');if(line)line.textContent=money(after);if(q>0)newCount++;});
   const billInput=document.getElementById('replacementBillDiscount'),billOff=Math.min(Math.max(0,Number(billInput?.value)||0),Math.max(0,sub-itemDiscount)),discountable=Math.max(0,sub-itemDiscount);
   rows.forEach(tr=>{const input=tr.querySelector('.new-qty'),q=Math.max(0,Number(input.value)||0),rate=Number(tr.dataset.rate)||0,disc=Math.max(0,Math.min(100,Number(tr.querySelector('.new-discount')?.value)||0)),after=q*rate*(1-disc/100),share=discountable>0?billOff*(after/discountable):0,gross=Math.max(0,after-share),gst=Number(tr.dataset.gst)||0,taxable=gross/(1+gst/100),taxLine=gross-taxable;tr.querySelector('.new-line').textContent=money(gross);replacement+=gross;netTaxable+=taxable;tax+=taxLine;});
   const diff=Math.round((replacement-returned)*100)/100;
