@@ -51,6 +51,7 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
 .bk-main-nav .is-active{color:var(--bk-primary,#176b4b)!important;background:color-mix(in srgb,var(--bk-primary,#176b4b) 9%,var(--bk-surface,#fff));font-weight:750}
 .bk-main-nav .bk-nav-parent.is-active{background:color-mix(in srgb,var(--bk-primary,#176b4b) 8%,var(--bk-surface,#fff))}
 .bk-main-nav .bk-menu-divider{height:1px;background:#e7ede8;margin:4px 6px}
+.bk-main-nav .bk-mobile-install-group{display:none}
 .bk-main-nav .bk-mobile-install-app{display:none;width:100%;align-items:center;gap:7px;min-height:38px;padding:8px 11px;border:0;border-radius:4px;background:transparent;color:inherit;text-align:left;font:600 12px var(--bk-font,system-ui,Arial);cursor:pointer}
 .bk-main-nav .bk-mobile-install-app:hover{background:color-mix(in srgb,var(--bk-accent,#2f9b72) 10%,var(--bk-surface,#fff));color:var(--bk-primary,#176b4b)}
 
@@ -66,6 +67,7 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
  .bk-main-nav .bk-submenu{display:none;position:static;min-width:0;width:auto;margin:0 0 5px 12px;padding:4px 8px;border:0;border-left:2px solid var(--bk-accent,#2f9b72);border-radius:0;box-shadow:none}
  .bk-main-nav .bk-nav-group.bk-sub-open>.bk-submenu{display:block}
  .bk-main-nav .bk-submenu a{white-space:normal;min-height:38px}
+ .bk-main-nav .bk-mobile-install-group{display:flex}
  .bk-main-nav .bk-mobile-install-app{display:flex}
 }
 </style>
