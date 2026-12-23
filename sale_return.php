@@ -162,7 +162,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
             $iq->close();
 
             $nq=$db->prepare('INSERT INTO bk_sale_exchange_new_items(exchange_id,purchase_item_id,product_name,sku,barcode,qty,sale_rate,gst_percent,line_total,discount_percent) VALUES(?,?,?,?,?,?,?,?,?,?)');
-            foreach($newLines as $line){$it=$line['row'];$purchaseItemId=(int)$it['id'];$productName=(string)$it['product_name'];$sku=(string)($it['sku']??'');$barcode=(string)($it['barcode']??'');$qty=$line['qty'];$rate=$line['rate'];$gst=(float)$it['gst_percent'];$amount=$line['line_total'];$discountPercent=$line['discount_percent'];$nq->bind_param('iisssdddddd',$exchangeId,$purchaseItemId,$productName,$sku,$barcode,$qty,$rate,$gst,$amount,$discountPercent);if(!$nq->execute())throw new RuntimeException($nq->error);}
+            foreach($newLines as $line){$it=$line['row'];$purchaseItemId=(int)$it['id'];$productName=(string)$it['product_name'];$sku=(string)($it['sku']??'');$barcode=(string)($it['barcode']??'');$qty=$line['qty'];$rate=$line['rate'];$gst=(float)$it['gst_percent'];$amount=$line['line_total'];$discountPercent=$line['discount_percent'];$nq->bind_param('iisssddddd',$exchangeId,$purchaseItemId,$productName,$sku,$barcode,$qty,$rate,$gst,$amount,$discountPercent);if(!$nq->execute())throw new RuntimeException($nq->error);}
             $nq->close();
             $db->commit();
             bk_redirect('/sale_exchange_invoice.php?id='.$exchangeId.'&business_id='.$businessId.'&branch_id='.$branchId);
