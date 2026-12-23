@@ -25,9 +25,9 @@ elseif ($bkNavPage === 'sales.php' || $bkNavPage === 'sale_return.php') $bkNavGr
 elseif ($bkNavPage === 'sale_invoices.php' || $bkNavPage === 'sale_exchanges.php' || $bkNavPage === 'sale_exchange_invoice.php') $bkNavGroup='register';
 elseif ($bkNavPage === 'products.php' || $bkNavPage === 'inventory.php') $bkNavGroup='inventory';
 elseif ($bkNavPage === 'expenses.php' || $bkNavPage === 'expense-categories.php') $bkNavGroup='accounts';
+elseif ($bkNavPage === 'reports.php' && in_array($bkNavReportType,['parties','customer-ledger','supplier-ledger','daybook'],true)) $bkNavGroup='ledgers';
 elseif ($bkNavPage === 'staff.php' || $bkNavPage === 'staff_management.php') $bkNavGroup='staff';
 elseif ($bkNavPage === 'support.php' || $bkNavPage === 'user-manual.php' || $bkNavPage === 'about.php') $bkNavGroup='help';
-elseif ($bkNavPage === 'reports.php' && in_array($bkNavReportType,['parties','customer-ledger','supplier-ledger','daybook'],true)) $bkNavGroup='accounts';
 elseif ($bkNavPage === 'reports.php') $bkNavGroup='reports';
 elseif ($bkNavPage === 'user-manual.php' || $bkNavPage === 'about.php') $bkNavGroup='help';
 elseif ($bkNavPage === 'themes.php' || $bkNavPage === 'print-settings.php' || $bkNavPage === 'pos-settings.php' || $bkNavPage === 'subscription.php' || $bkNavPage === 'devices.php') $bkNavGroup='settings';
@@ -102,15 +102,18 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
   <?php if($bkNavCanPage('inventory.php')):?><a class="<?=$bkNavActive('inventory.php','view','summary')?>" href="/inventory.php?view=summary&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-grid"></i> Stock Summary</a><a class="<?=$bkNavActive('inventory.php','view','low')?>" href="/inventory.php?view=low&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-exclamation-triangle"></i> Low Stock</a><a class="<?=$bkNavActive('inventory.php','view','ledger')?>" href="/inventory.php?view=ledger&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-arrow-left-right"></i> Stock Movement Ledger</a><?php endif;?>
  </div></div><?php endif;?>
 
- <?php $accountPages=['expenses.php','expense-categories.php','reports.php'];if($bkNavGroupHas($accountPages)):?>
+ <?php $accountPages=['expenses.php','expense-categories.php'];if($bkNavGroupHas($accountPages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='accounts'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-wallet2"></i> Accounts <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <?php if($bkNavCanPage('expenses.php')):?><a class="<?=$bkNavActive('expenses.php')?>" href="/expenses.php<?=$bkNavContext?>"><i class="bi bi-receipt"></i> Expense Register</a><?php endif;?>
   <?php if($bkNavCanPage('expense-categories.php')):?><a class="<?=$bkNavActive('expense-categories.php')?>" href="/expense-categories.php<?=$bkNavContext?>"><i class="bi bi-tags"></i> Expense Categories</a><?php endif;?>
-  <?php if($bkNavCanPage('reports.php')):?><div class="bk-menu-divider"></div>
-   <a class="<?=$bkNavActive('reports.php','type','customer-ledger')?>" href="/reports.php?type=customer-ledger&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-person-lines-fill"></i> Customer Ledger Summary</a>
-   <a class="<?=$bkNavActive('reports.php','type','supplier-ledger')?>" href="/reports.php?type=supplier-ledger&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-truck"></i> Supplier Ledger Summary</a>
-   <a class="<?=$bkNavActive('reports.php','type','parties')?>" href="/reports.php?type=parties&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-journal-text"></i> Party Ledger Summary</a>
-   <a class="<?=$bkNavActive('reports.php','type','daybook')?>" href="/reports.php?type=daybook&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-book"></i> Transaction Day Book</a><?php endif;?>
+ </div></div><?php endif;?>
+
+ <?php $ledgerPages=['reports.php'];if($bkNavGroupHas($ledgerPages)):?>
+ <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='ledgers'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-journal-bookmark"></i> Ledgers <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
+  <a class="<?=$bkNavActive('reports.php','type','customer-ledger')?>" href="/reports.php?type=customer-ledger&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-person-lines-fill"></i> Customer Ledger Summary</a>
+  <a class="<?=$bkNavActive('reports.php','type','supplier-ledger')?>" href="/reports.php?type=supplier-ledger&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-truck"></i> Supplier Ledger Summary</a>
+  <a class="<?=$bkNavActive('reports.php','type','parties')?>" href="/reports.php?type=parties&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-journal-text"></i> Party Ledger Summary</a>
+  <a class="<?=$bkNavActive('reports.php','type','daybook')?>" href="/reports.php?type=daybook&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-book"></i> Transaction Day Book</a>
  </div></div><?php endif;?>
 
  <?php $staffPages=['staff.php','staff_management.php'];if($bkNavGroupHas($staffPages)):?>
