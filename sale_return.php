@@ -35,6 +35,10 @@ $q->bind_param('ii',$uid,$businessId);$q->execute();$r=$q->get_result();while($x
 $branchId=(int)($_REQUEST['branch_id']??$_SESSION['bk_branch_id']??($branches[0]['id']??0));
 $valid=array_column($branches,'branch_name','id');if(!isset($valid[$branchId]))$branchId=(int)($branches[0]['id']??0);
 $_SESSION['bk_business_id']=$businessId;$_SESSION['bk_branch_id']=$branchId;
+require_once __DIR__.'/includes/pos-settings.php';
+$posSettings=bk_pos_settings_load($db,$uid,$businessId);
+$priceBasis=(string)($posSettings['price_basis']??'sale_rate');
+$allowedPaymentModes=[];if(!empty($posSettings['payment_cash']))$allowedPaymentModes[]='Cash';if(!empty($posSettings['payment_upi']))$allowedPaymentModes[]='UPI';if(!empty($posSettings['payment_card']))$allowedPaymentModes[]='Card';if(!$allowedPaymentModes)$allowedPaymentModes=['Cash'];
 
 $error='';$saleId=(int)($_REQUEST['sale_id']??0);
 if($_SERVER['REQUEST_METHOD']==='POST'){
@@ -98,7 +102,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
                     if(!$locked){$error='A selected replacement product does not belong to this branch.';break;}
 
                     $sql="SELECT pi.id,pi.product_name,pi.sku,pi.barcode,pi.gst_percent,
-                      CASE WHEN COALESCE(pi.sale_rate,0)>0 THEN pi.sale_rate ELSE COALESCE(pi.mrp,0) END AS exchange_rate,
+                      pi.sale_rate,pi.mrp,
                       (pi.qty
                        - COALESCE((SELECT SUM(pri.qty) FROM bk_purchase_return_items pri JOIN bk_purchase_returns pr ON pr.id=pri.return_id WHERE pri.purchase_item_id=pi.id AND pr.user_id=p.user_id AND pr.business_id=p.business_id AND pr.branch_id=p.branch_id),0)
                        - COALESCE((SELECT SUM(si.qty) FROM bk_sale_items si JOIN bk_sales ss ON ss.id=si.sale_id WHERE si.purchase_item_id=pi.id AND ss.user_id=p.user_id AND ss.business_id=p.business_id AND ss.branch_id=p.branch_id),0)
@@ -111,7 +115,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
                     $st=$db->prepare($sql);$st->bind_param('iiii',$pid,$uid,$businessId,$branchId);$st->execute();$prod=$st->get_result()->fetch_assoc();$st->close();
                     $available=(float)($prod['stock']??0)+($returnedByPid[$pid]??0);
                     if(!$prod||$qty>$available+0.0001){$error='Insufficient stock for '.($prod['product_name']??'selected product').'. Available: '.number_format(max(0,$available),3);break;}
-                    $rate=(float)$prod['exchange_rate'];if($rate<=0){$error='Sale Rate / MRP is not set for '.$prod['product_name'].'.';break;}
+                    $rate=$priceBasis==='mrp'?(float)$prod['mrp']:(float)$prod['sale_rate'];if($rate<=0)$rate=(float)($prod['sale_rate']?:$prod['mrp']);if($rate<=0){$error='Sale Rate / MRP is not set for '.$prod['product_name'].'.';break;}
                     $gst=max(0,(float)$prod['gst_percent']);$lineTotal=round($qty*$rate,2);$tax=$gst>0?$lineTotal*$gst/(100+$gst):0;$base=$lineTotal-$tax;
                     $newSubtotal+=$base;$newTax+=$tax;$newTotal+=$lineTotal;
                     $newLines[]=['row'=>$prod,'qty'=>$qty,'line_total'=>$lineTotal,'rate'=>$rate];
@@ -125,7 +129,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         if(!$error&&$difference>0.009){
             $settlementType='collect';
             $settlementMode=(string)($_POST['payment_mode']??'Cash');
-            if(!in_array($settlementMode,['Cash','UPI','Card','Bank'],true))$error='Select a valid payment mode for the additional amount.';
+            if(!in_array($settlementMode,$allowedPaymentModes,true))$error='Select a valid payment mode for the additional amount.';
         }elseif(!$error&&$difference< -0.009){
             $settlementMode=(string)($_POST['refund_method']??'cash_refund');
             if($settlementMode==='cash_refund'){$settlementType='cash_refund';$refundAmount=abs($difference);}
@@ -181,8 +185,7 @@ $sales=[];$q=$db->prepare('SELECT id,invoice_no,invoice_date,customer_name,custo
 $q->bind_param('iii',$uid,$businessId,$branchId);$q->execute();$r=$q->get_result();while($x=$r->fetch_assoc())$sales[]=$x;$q->close();
 
 $availableProducts=[];
-$productSql="SELECT pi.id,pi.product_name,pi.sku,pi.barcode,pi.color,pi.size,pi.gst_percent,
- CASE WHEN COALESCE(pi.sale_rate,0)>0 THEN pi.sale_rate ELSE COALESCE(pi.mrp,0) END AS exchange_rate,
+$productSql="SELECT pi.id,pi.product_name,pi.sku,pi.barcode,pi.color,pi.size,pi.gst_percent,pi.sale_rate,pi.mrp,
  (pi.qty
   - COALESCE((SELECT SUM(pri.qty) FROM bk_purchase_return_items pri JOIN bk_purchase_returns pr ON pr.id=pri.return_id WHERE pri.purchase_item_id=pi.id AND pr.user_id=p.user_id AND pr.business_id=p.business_id AND pr.branch_id=p.branch_id),0)
   - COALESCE((SELECT SUM(si.qty) FROM bk_sale_items si JOIN bk_sales ss ON ss.id=si.sale_id WHERE si.purchase_item_id=pi.id AND ss.user_id=p.user_id AND ss.business_id=p.business_id AND ss.branch_id=p.branch_id),0)
@@ -192,7 +195,7 @@ $productSql="SELECT pi.id,pi.product_name,pi.sku,pi.barcode,pi.color,pi.size,pi.
  ) AS stock
  FROM bk_purchase_items pi JOIN bk_purchases p ON p.id=pi.purchase_id
  WHERE p.user_id=? AND p.business_id=? AND p.branch_id=? HAVING stock>0 ORDER BY pi.product_name,pi.color,pi.size LIMIT 800";
-$q=$db->prepare($productSql);$q->bind_param('iii',$uid,$businessId,$branchId);$q->execute();$r=$q->get_result();while($x=$r->fetch_assoc())$availableProducts[]=$x;$q->close();
+$q=$db->prepare($productSql);$q->bind_param('iii',$uid,$businessId,$branchId);$q->execute();$r=$q->get_result();while($x=$r->fetch_assoc()){$x['exchange_rate']=$priceBasis==='mrp'?(float)$x['mrp']:(float)$x['sale_rate'];if($x['exchange_rate']<=0)$x['exchange_rate']=(float)($x['sale_rate']?:$x['mrp']);$availableProducts[]=$x;}$q->close();
 $businessName=(string)($owned[$businessId]??'');$branchName=(string)($valid[$branchId]??'');
 ?>
 <!doctype html><html lang="en"><head>
