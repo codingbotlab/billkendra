@@ -206,6 +206,19 @@ $businessName=(string)($owned[$businessId]??'');$branchName=(string)($valid[$bra
 <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 <style>
 *{box-sizing:border-box}
+#newTable tbody tr[hidden],#returnTable tbody tr[hidden],#invoiceList tbody tr[hidden]{display:none!important}
+.replacement-pos-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,.9fr);gap:12px;align-items:start}
+.replacement-search-pane,.selected-replacement-pane{min-width:0;border:1px solid #e1e9e2;border-radius:7px;padding:10px;background:#fff}
+.selected-replacement-pane{position:sticky;top:10px;min-height:150px}
+#newTable tbody tr{cursor:pointer}
+#newTable tbody tr.bk-selected{background:#edf8ef}
+.selected-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:9px 4px;border-bottom:1px solid #e7ede8;font-size:11px}
+.selected-item:last-child{border-bottom:0}
+.selected-item .selected-qty{display:flex;align-items:center;gap:5px;margin-top:6px}
+.selected-item .selected-qty input{width:58px;height:28px;border:1px solid #cbd8ce;border-radius:4px;text-align:center}
+.selected-item .remove-selected{background:#dc3545;color:#fff;border:0;border-radius:4px;padding:4px 7px;cursor:pointer}
+@media(max-width:760px){.replacement-pos-grid{grid-template-columns:1fr}.selected-replacement-pane{position:static}}
+
 #newTable tr[hidden],#returnTable tr[hidden],#invoiceList tr[hidden]{display:none!important}
 #newTable tbody tr[data-search]{cursor:pointer}#newTable tbody tr.bk-selected{background:#eaf6ed;outline:1px solid #198754}
 .selected-item{display:flex;justify-content:space-between;gap:12px;padding:7px 9px;border-bottom:1px solid #e7ede8;font-size:11px}.selected-item:last-child{border-bottom:0}.selected-item b{color:#244333}
@@ -281,21 +294,20 @@ tbody tr:hover{background:#f8fbf8}
  <div class="field"><label>Exchange Date *</label><input type="date" name="exchange_date" value="<?=bk_e(date('Y-m-d'))?>" required></div>
  <div class="field" style="grid-column:span 2"><label>Reason / Notes</label><input name="reason" maxlength="255" placeholder="Reason for exchange (optional)"></div>
 </div>
-<div class="exchange-columns"><section class="exchange-column"><h3 class="section-title">Products Returned by Customer</h3>
+<section class="panel exchange-column"><h3 class="section-title">Products Returned by Customer</h3>
 <div class="field search" style="margin-bottom:8px"><label>Search Original Items</label><input type="search" id="returnSearch" placeholder="Product name / SKU / barcode"></div>
 <div class="tablewrap"><table id="returnTable"><thead><tr><th>Product</th><th>SKU</th><th>Sold Qty</th><th>Previously Returned</th><th>Available Qty</th><th>Original Rate</th><th>Return Qty</th><th>Return Value</th></tr></thead><tbody>
 <?php foreach($sold as $it):$already=max(0,(float)$it['qty']-(float)$it['remaining']);$unit=(float)$it['qty']>0?(float)$it['line_total']/(float)$it['qty']:0;?>
 <tr data-search="<?=bk_e(strtolower($it['product_name'].' '.($it['sku']??'').' '.($it['barcode']??'')))?>" data-unit-total="<?=number_format($unit,6,'.','')?>">
 <td><b><?=bk_e($it['product_name'])?></b><div class="muted"><?=bk_e($it['barcode']??'')?></div></td><td><?=bk_e($it['sku']??'')?></td><td><?=number_format((float)$it['qty'],0)?></td><td><?=number_format($already,0)?></td><td><?=number_format((float)$it['remaining'],0)?></td><td>₹<?=number_format((float)$it['sale_rate'],2)?></td>
 <td><input class="qty-input return-qty" type="number" name="return_qty[<?=(int)$it['id']?>]" min="0" max="<?=max(0,(float)$it['remaining'])?>" step="1" value="0" <?=((float)$it['remaining']<=0?'disabled':'')?>></td><td class="return-line">₹0.00</td></tr>
-<?php endforeach;?><?php if(!$sold):?><tr><td colspan="8">No items found in this invoice.</td></tr><?php endif;?></tbody></table></div></section><section class="exchange-column"><h3 class="section-title">Replacement Products Given to Customer</h3>
+<?php endforeach;?><?php if(!$sold):?><tr><td colspan="8">No items found in this invoice.</td></tr><?php endif;?></tbody></table></div></section><section class="panel replacement-pos"><h3 class="section-title">Replacement Products Given to Customer</h3><div class="replacement-pos-grid"><div class="replacement-search-pane">
 <div class="field search" style="margin-bottom:8px"><label>Search Available Products</label><input type="search" id="newSearch" placeholder="Product name / SKU / barcode / size"></div>
-<div class="tablewrap"><table id="newTable"><thead><tr><th>Replacement Product</th><th>SKU / Barcode</th><th>Available Stock</th><th>Sale Rate</th><th>GST</th><th>Give Qty</th><th>Replacement Value</th></tr></thead><tbody>
+<div class="tablewrap"><table id="newTable"><thead><tr><th>Replacement Product</th><th>SKU / Barcode</th><th>Available Stock</th><th>Sale Rate</th><th>GST</th><th>Select</th></tr></thead><tbody>
 <?php foreach($availableProducts as $p):?><tr data-search="<?=bk_e(strtolower($p['product_name'].' '.($p['sku']??'').' '.($p['barcode']??'').' '.($p['color']??'').' '.($p['size']??'')))?>" data-rate="<?=number_format((float)$p['exchange_rate'],6,'.','')?>">
 <td><b><?=bk_e($p['product_name'])?></b><div class="muted"><?=bk_e(trim(($p['color']??'').' '.($p['size']??'')))?></div></td><td><?=bk_e($p['sku']??'')?> <div class="muted"><?=bk_e($p['barcode']??'')?></div></td><td><?=number_format((float)$p['stock'],0)?></td><td>₹<?=number_format((float)$p['exchange_rate'],2)?></td><td><?=number_format((float)$p['gst_percent'],2)?>%</td>
-<td><input class="qty-input new-qty" type="number" name="new_qty[<?=(int)$p['id']?>]" min="0" max="<?=max(0,(float)$p['stock'])?>" step="1" value="0" <?=((float)$p['stock']<=0?'disabled':'')?>></td><td class="new-line">₹0.00</td></tr>
-<?php endforeach;?><?php if(!$availableProducts):?><tr><td colspan="7">No replacement stock available in this branch.</td></tr><?php endif;?></tbody></table></div></section></div>
-<div class="panel" id="selectedReplacementPanel" style="margin-top:10px"><h3 class="section-title">Selected Replacement Products</h3><div id="selectedReplacementList" class="muted">No replacement products selected.</div></div>
+<td><button type="button" class="btn add-replacement" <?=((float)$p['stock']<=0?'disabled':'')?>>Add</button><input class="new-qty" type="hidden" name="new_qty[<?=(int)$p['id']?>]" value="0" data-max="<?=max(0,(float)$p['stock'])?>"></td></tr>
+<?php endforeach;?><?php if(!$availableProducts):?><tr><td colspan="7">No replacement stock available in this branch.</td></tr><?php endif;?></tbody></table></div></div><aside class="selected-replacement-pane" id="selectedReplacementPanel"><h3 class="section-title">Selected Products</h3><div id="selectedReplacementList" class="muted">No products selected.</div></aside></div></section>
 
 <div class="total-strip">
  <div><span>Returned Product Value</span><strong id="returnTotal">₹0.00</strong></div>
@@ -325,21 +337,34 @@ tbody tr:hover{background:#f8fbf8}
  filter(returnSearch,document.getElementById('returnTable'));filter(newSearch,document.getElementById('newTable'),true);
  const form=document.getElementById('exchangeForm');if(!form)return;
  const collectBox=document.getElementById('collectBox'),refundBox=document.getElementById('refundBox'),evenBox=document.getElementById('evenBox');
+
  function renderSelectedProducts(){
   const host=document.getElementById('selectedReplacementList');if(!host)return;
   const chosen=Array.from(document.querySelectorAll('#newTable tbody tr[data-search]')).filter(row=>Number(row.querySelector('.new-qty')?.value||0)>0);
-  document.querySelectorAll('#newTable tbody tr[data-search]').forEach(row=>row.classList.toggle('bk-selected',Number(row.querySelector('.new-qty')?.value||0)>0));
-  if(!chosen.length){host.className='muted';host.textContent='No replacement products selected.';return;}
-  host.className='';
-  host.innerHTML=chosen.map(row=>{
-   const name=row.cells[0]?.innerText.trim()||'Product',qty=Number(row.querySelector('.new-qty')?.value||0),value=row.querySelector('.new-line')?.textContent||'₹0.00';
-   return '<div class="selected-item"><span><b>'+name.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</b><br>Qty: '+qty+'</span><strong>'+value+'</strong></div>';
-  }).join('');
+  document.querySelectorAll('#newTable tbody tr[data-search]').forEach(row=>{
+   const q=row.querySelector('.new-qty'),selected=Number(q?.value||0)>0;
+   row.classList.toggle('bk-selected',selected);
+   const btn=row.querySelector('.add-replacement');if(btn)btn.textContent=selected?'Added':'Add';
+  });
+  if(!chosen.length){host.className='muted';host.textContent='No products selected.';return;}
+  host.className='';host.innerHTML='';
+  chosen.forEach(row=>{
+   const qty=row.querySelector('.new-qty'),name=row.cells[0]?.innerText.trim()||'Product',rate=Number(row.dataset.rate)||0;
+   const card=document.createElement('div');card.className='selected-item';
+   const info=document.createElement('div'),title=document.createElement('b');title.textContent=name;info.appendChild(title);
+   const qtyWrap=document.createElement('div');qtyWrap.className='selected-qty';qtyWrap.append('Qty');
+   const input=document.createElement('input');input.type='number';input.min='0';input.max=qty.dataset.max;input.step='1';input.value=qty.value;
+   input.addEventListener('input',()=>{qty.value=Math.max(0,Math.min(Number(input.max)||0,Number(input.value)||0));calculate();});
+   qtyWrap.appendChild(input);info.appendChild(qtyWrap);
+   const actions=document.createElement('div'),amount=document.createElement('strong');amount.textContent=money((Number(qty.value)||0)*rate);
+   const remove=document.createElement('button');remove.type='button';remove.className='remove-selected';remove.textContent='Remove';remove.addEventListener('click',()=>{qty.value=0;calculate();});
+   actions.append(amount,document.createElement('br'),remove);card.append(info,actions);host.appendChild(card);
+  });
  }
  function calculate(){
   let returned=0,replacement=0,returnCount=0,newCount=0;
   document.querySelectorAll('#returnTable .return-qty').forEach(input=>{const tr=input.closest('tr'),qty=Math.max(0,Number(input.value)||0),max=Number(input.max)||0; if(qty>max)input.value=max;const amount=Math.max(0,Number(input.value)||0)*(Number(tr.dataset.unitTotal)||0);tr.querySelector('.return-line').textContent=money(amount);returned+=amount;if(Number(input.value)>0)returnCount++;});
-  document.querySelectorAll('#newTable .new-qty').forEach(input=>{const tr=input.closest('tr'),qty=Math.max(0,Number(input.value)||0),max=Number(input.max)||0;if(qty>max)input.value=max;const amount=Math.max(0,Number(input.value)||0)*(Number(tr.dataset.rate)||0);tr.querySelector('.new-line').textContent=money(amount);replacement+=amount;if(Number(input.value)>0)newCount++;});
+  document.querySelectorAll('#newTable .new-qty').forEach(input=>{const tr=input.closest('tr'),max=Number(input.dataset.max)||0;if(Number(input.value)>max)input.value=max;const amount=Math.max(0,Number(input.value)||0)*(Number(tr.dataset.rate)||0);replacement+=amount;if(Number(input.value)>0)newCount++;});
   const diff=Math.round((replacement-returned)*100)/100;
   document.getElementById('returnTotal').textContent=money(returned);document.getElementById('newTotal').textContent=money(replacement);
   document.getElementById('differenceTotal').textContent=(diff>0?'+':diff<0?'-':'')+money(Math.abs(diff));
@@ -348,7 +373,12 @@ tbody tr:hover{background:#f8fbf8}
   renderSelectedProducts();
   return {returned,replacement,returnCount,newCount};
  }
- form.querySelectorAll('.return-qty,.new-qty').forEach(input=>input.addEventListener('input',calculate));
+ form.querySelectorAll('.return-qty').forEach(input=>input.addEventListener('input',calculate));
+ document.querySelectorAll('#newTable tbody tr[data-search]').forEach(row=>{
+  const add=()=>{const q=row.querySelector('.new-qty');if(!q)return;const n=Number(q.value)||0,max=Number(q.dataset.max)||0;if(n<max){q.value=n+1;calculate();}};
+  row.addEventListener('click',e=>{if(e.target.closest('button'))return;add();});
+  const btn=row.querySelector('.add-replacement');if(btn)btn.addEventListener('click',e=>{e.stopPropagation();add();});
+ });
  // Clicking a replacement product row selects one unit; clicking its quantity field keeps normal editing.
  document.querySelectorAll('#newTable tbody tr[data-search]').forEach(row=>{
   row.addEventListener('click',e=>{
