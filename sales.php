@@ -374,6 +374,11 @@ function restoreCart(){<?php if($notice):?>try{localStorage.removeItem(cartKey);
 formSaveListeners();
 function formSaveListeners(){document.getElementById("invoiceForm").addEventListener("change",saveCart);}
 restoreCart();
+document.addEventListener('keydown',function(e){
+ if(e.key==='F2'){e.preventDefault();document.getElementById('barcodeScan')?.focus();}
+ else if(e.key==='F4'){e.preventDefault();document.getElementById('customerName')?.focus();}
+ else if(e.key==='F8'){e.preventDefault();document.getElementById('invoiceForm')?.requestSubmit();}
+});
 </script><script src="/includes/analytics.js" defer></script>  <script src="/assets/js/mobile-nav.js?v=1" defer></script>
   <script src="/assets/js/mobile-cards.js?v=1" defer></script>
 </body></html>
