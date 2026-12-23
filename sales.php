@@ -658,4 +658,49 @@ restoreCart();
  .pos-notes{max-width:none!important;width:100%!important;margin:0!important}
  .pos-bill>.save-bill{display:flex!important;width:100%!important;min-height:46px!important;align-items:center!important;justify-content:center!important;border-radius:7px!important}
 }
+
+
+/* POS finishing pass: consistent controls, tighter spacing and clear hierarchy */
+.pos-bill>.pos-title{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  flex-wrap:wrap!important;gap:8px!important;min-height:36px!important;
+}
+.pos-bill>.pos-title>span{
+  display:inline-flex!important;align-items:center!important;gap:7px!important;
+  flex:1 1 auto!important;min-width:130px!important;
+}
+.pos-bill>.pos-title>.btn,
+.pos-bill>.pos-title>#clearCart{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  gap:6px!important;min-height:32px!important;padding:6px 11px!important;
+  border:1px solid #176b4b!important;border-radius:6px!important;
+  background:#176b4b!important;color:#fff!important;text-decoration:none!important;
+  font:700 10px/1 Arial,sans-serif!important;white-space:nowrap!important;
+  box-shadow:0 2px 5px rgba(23,107,75,.14)!important;
+  transition:background .15s ease,box-shadow .15s ease,transform .15s ease!important;
+}
+.pos-bill>.pos-title>.btn:hover,
+.pos-bill>.pos-title>#clearCart:hover{
+  background:#10583c!important;border-color:#10583c!important;
+  color:#fff!important;box-shadow:0 3px 8px rgba(23,107,75,.2)!important;
+}
+.pos-bill>.pos-title>.btn:focus-visible,
+.pos-bill>.pos-title>#clearCart:focus-visible{
+  outline:3px solid rgba(47,155,114,.25)!important;outline-offset:2px!important;
+}
+.pos-bill>.pos-title>.btn i{font-size:11px!important;line-height:1!important}
+.pos-entry-row{align-items:end!important}
+.pos-entry-row .field input,
+.pos-entry-row .field select{transition:border-color .15s ease,box-shadow .15s ease}
+.pos-entry-row .field input:focus,
+.pos-entry-row .field select:focus{
+  outline:0!important;border-color:#4c9a6e!important;
+  box-shadow:0 0 0 3px rgba(47,155,114,.12)!important;
+}
+@media screen and (max-width:650px){
+  .pos-bill>.pos-title{gap:7px!important;padding-bottom:8px!important}
+  .pos-bill>.pos-title>span{flex:1 0 100%!important;min-width:0!important}
+  .pos-bill>.pos-title>.btn,
+  .pos-bill>.pos-title>#clearCart{flex:1 1 calc(50% - 4px)!important;min-height:39px!important;padding:8px 10px!important;font-size:11px!important}
+}
 </style>
