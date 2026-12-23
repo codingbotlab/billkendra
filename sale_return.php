@@ -357,9 +357,12 @@ tbody tr:hover{background:#f8fbf8}
 <input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>">
 <input type="hidden" name="business_id" value="<?=$businessId?>"><input type="hidden" name="branch_id" value="<?=$branchId?>"><input type="hidden" name="sale_id" value="<?=$saleId?>">
 <div class="grid">
- <div class="field"><label>Exchange Date *</label><input type="date" name="exchange_date" value="<?=bk_e(date('Y-m-d'))?>" required></div>
- <div class="field" style="grid-column:span 2"><label>Reason / Notes</label><input name="reason" maxlength="255" placeholder="Reason for exchange (optional)"></div>
+ <?php if($showInvoiceDate):?><div class="field"><label>Exchange Date *</label><input type="date" name="exchange_date" value="<?=bk_e(date('Y-m-d'))?>" required></div><?php else:?><input type="hidden" name="exchange_date" value="<?=bk_e(date('Y-m-d'))?>"><?php endif;?>
+ <?php if($showCustomerName):?><div class="field"><label>Customer Name<?=$requireCustomerName?' *':''?></label><input name="customer_name" value="<?=bk_e((string)($_POST['customer_name']??($chosen['customer_name']??'')))?>" placeholder="Customer name" <?=$requireCustomerName?'required':''?>></div><?php endif;?>
+ <?php if($showCustomerPhone):?><div class="field"><label>Mobile Number<?=$requireCustomerPhone?' *':''?></label><input name="customer_phone" inputmode="numeric" value="<?=bk_e((string)($_POST['customer_phone']??($chosen['customer_phone']??'')))?>" placeholder="Customer mobile" <?=$requireCustomerPhone?'required':''?>></div><?php endif;?>
+ <?php if($showNotes):?><div class="field" style="grid-column:span 2"><label>Reason / Notes</label><input name="reason" maxlength="255" value="<?=bk_e((string)($_POST['reason']??''))?>" placeholder="Reason for exchange (optional)"></div><?php endif;?>
 </div>
+<?php if($showBilledByStaff):?><div class="field" style="max-width:360px;margin:8px 0 12px"><label>Billed By (Staff)<?=$requireBilledByStaff?' *':''?></label><select name="billed_by_staff_id" <?=$requireBilledByStaff?'required':''?> style="width:100%;height:34px;border:1px solid #cfd9d0;border-radius:4px;padding:5px"><?php if($requireBilledByStaff):?><option value="">Select staff</option><?php else:?><option value="0">Owner / Admin</option><?php endif;?><?php foreach($activeStaff as $staff):?><option value="<?=(int)$staff['id']?>" <?=((int)($_POST['billed_by_staff_id']??0)===(int)$staff['id']?'selected':'')?>><?=bk_e($staff['staff_name'])?></option><?php endforeach;?></select></div><?php else:?><input type="hidden" name="billed_by_staff_id" value="0"><?php endif;?>
 <section class="panel exchange-column"><h3 class="section-title">Products Returned by Customer</h3>
 <div class="field search" style="margin-bottom:8px"><label>Search Original Items</label><input type="search" id="returnSearch" placeholder="Product name / SKU / barcode"></div>
 <div class="tablewrap"><table id="returnTable"><thead><tr><th>Product</th><th>Brand</th><th>SKU</th><th>Sold Qty</th><th>Previously Returned</th><th>Available Qty</th><th>Original Rate</th><th>Item Disc %</th><th>Total Disc ₹</th><th>Return Qty</th><th>Return Value</th></tr></thead><tbody>
@@ -368,7 +371,7 @@ tbody tr:hover{background:#f8fbf8}
 <td><b><?=bk_e($it['product_name'])?></b><div class="muted"><?=bk_e($it['barcode']??'')?></div></td><td><?=bk_e($it['brand']??'')?:'—'?></td><td><?=bk_e($it['sku']??'')?></td><td><?=number_format((float)$it['qty'],0)?></td><td><?=number_format($already,0)?></td><td><?=number_format((float)$it['remaining'],0)?></td><td>₹<?=number_format((float)$it['sale_rate'],2)?></td><td><?=number_format((float)($it['discount_percent']??0),2)?>%</td><td>₹<?=number_format(max(0,((float)$it['qty']*(float)$it['sale_rate'])-(float)$it['line_total']),2)?></td>
 <td><input class="qty-input return-qty" type="number" name="return_qty[<?=(int)$it['id']?>]" min="0" max="<?=max(0,(float)$it['remaining'])?>" step="1" value="0" <?=((float)$it['remaining']<=0?'disabled':'')?>></td><td class="return-line">₹0.00</td></tr>
 <?php endforeach;?><?php if(!$sold):?><tr><td colspan="11">No items found in this invoice.</td></tr><?php endif;?></tbody></table></div></section><section class="panel replacement-pos pos-shell">
- <div class="pos-title"><i class="bi bi-bag-plus"></i> Replacement Products POS</div>
+ <div class="pos-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span><i class="bi bi-bag-plus"></i> Replacement Products POS</span><span style="display:flex;gap:6px"><?php if($showClearBill):?><button type="button" class="btn alt" id="clearExchange" style="padding:5px 8px;font-size:10px">Clear Bill</button><?php endif;?><a class="btn alt" href="/pos-settings.php?business_id=<?=$businessId?>&amp;branch_id=<?=$branchId?>" style="padding:5px 8px;font-size:10px;text-decoration:none"><i class="bi bi-gear"></i> Settings</a></span></div>
  <div class="field compact-scan">
   <label>Search Product Details</label>
   <input id="barcodeScan" type="search" autocomplete="off" placeholder="Name, Size, Color, SKU, Barcode, Brand, HSN…" aria-controls="productSearchResults">
@@ -376,7 +379,7 @@ tbody tr:hover{background:#f8fbf8}
  </div>
  <div class="bill-items">
   <table class="bill-table" id="newTable">
-   <thead><tr><th>Product</th><th>Brand</th><th>Available Stock</th><th>Sale Rate</th><?php if($allowItemDiscount):?><th>Disc %</th><th>Disc ₹</th><?php endif;?><th>GST</th><th>Qty</th><th>Total</th><th>Action</th></tr></thead>
+   <thead><tr><th>Product</th><th>Brand</th><th>Available Stock</th><th><?=$priceBasis==='mrp'?'MRP':'Sale Rate'?></th><?php if($allowItemDiscount):?><th>Disc %</th><th>Disc ₹</th><?php endif;?><th>GST</th><th>Qty</th><?php if($showSoldByStaff):?><th>Sold By</th><?php endif;?><th>Total</th><th>Action</th></tr></thead>
    <tbody id="replacementRows"></tbody>
   </table>
   <div id="emptyReplacement">Search and select products to add them to the exchange bill.</div>
