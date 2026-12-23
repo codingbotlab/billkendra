@@ -1,9 +1,0 @@
-<?php
-declare(strict_types=1);
-require_once __DIR__.'/includes/bootstrap.php';require_once __DIR__.'/includes/subscriptions.php';
-header('Content-Type: application/json; charset=utf-8');header('Cache-Control: no-store, max-age=0');
-$db=bk_db();bk_subscription_schema($db);
-$out=json_decode('{"newyear":{"name":"New Year","start":"01-01","end":"01-05","discount":8},"republic":{"name":"Republic Day","start":"01-23","end":"01-26","discount":7},"valentine":{"name":"Customer Love","start":"02-10","end":"02-14","discount":5},"holi":{"name":"Holi","start":"03-01","end":"03-10","discount":8},"summer":{"name":"Summer Season","start":"04-01","end":"05-15","discount":5},"monsoon":{"name":"Monsoon Season","start":"06-15","end":"07-15","discount":5},"independence":{"name":"Independence Day","start":"08-10","end":"08-15","discount":7},"rakhi":{"name":"Raksha Bandhan","start":"08-20","end":"08-30","discount":6},"ganesh":{"name":"Ganesh Utsav","start":"09-01","end":"09-15","discount":6},"navratri":{"name":"Navratri & Dussehra","start":"10-01","end":"10-25","discount":8},"diwali":{"name":"Diwali Season","start":"10-26","end":"11-10","discount":10},"winter":{"name":"Winter Season","start":"12-01","end":"12-15","discount":5},"christmas":{"name":"Christmas","start":"12-20","end":"12-26","discount":8},"newyear2":{"name":"Year End & New Year","start":"12-27","end":"01-05","discount":8}}',true);
-$r=$db->query("SELECT setting_key,setting_value FROM bk_subscription_settings WHERE setting_key REGEXP '^(newyear|republic|valentine|holi|summer|monsoon|independence|rakhi|ganesh|navratri|diwali|winter|christmas|newyear2)_(start|end|discount)$'");
-if($r)while($row=$r->fetch_assoc()){if(preg_match('/^([a-z0-9]+)_(start|end|discount)$/',$row['setting_key'],$m)&&isset($out[$m[1]]))$out[$m[1]][$m[2]]=$m[2]==='discount'?(float)$row['setting_value']:$row['setting_value'];}
-echo json_encode($out,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
