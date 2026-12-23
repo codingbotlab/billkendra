@@ -162,7 +162,7 @@ if($exportReturnId>0&&in_array($exportType,['excel','csv'],true)){
 .return-history-search button:hover{background:#dfeae1;color:#176b4b}
 .return-history-count{color:#78867c;font-size:10px;white-space:nowrap}
 @media(max-width:650px){.return-history-head{align-items:stretch}.return-history-tools{flex:1 1 100%;display:flex;flex-direction:column;align-items:stretch;gap:5px}.return-history-search{width:100%;height:42px}.return-history-search input{height:38px;font-size:13px}.return-history-count{text-align:right}}
-</style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
+</style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=5">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><?=bk_e($user['name']??'Account')?> · <a href="/logout.php" style="color:#fff">Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1><?=$show?'Create Purchase Return':'Purchase Return'?></h1><div class="muted"><?=bk_e($businessName)?> / <?=bk_e($branchName)?> · Supplier goods return</div></div><?php if(!$show):?><a class="btn primary" href="/purchase_return.php?add=1&business_id=<?=$businessId?>&branch_id=<?=$branchId?>">+ New Purchase Return</a><?php else:?><a class="btn secondary" href="/purchase_return.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Close</a><?php endif;?></div>
 <?php if($notice):?><div class="alert"><?=bk_e($notice)?></div><?php endif;?><?php if($error):?><div class="alert err"><?=bk_e($error)?></div><?php endif;?>
@@ -185,8 +185,8 @@ if(historySearch&&historyBody){
   historyRows.forEach(row=>{
    const searchable=Array.from(row.cells).slice(0,5).map(cell=>cell.textContent||'').join(' ').toLocaleLowerCase();
    const match=!term||searchable.includes(term);
-   row.hidden=!match;
-   if(match)visible++;
+   if(match){row.hidden=false;row.style.removeProperty('display');row.classList.remove('bk-search-hidden');visible++;}
+   else{row.hidden=true;row.style.setProperty('display','none','important');row.classList.add('bk-search-hidden');}
   });
   noMatch.hidden=historyRows.length===0||visible>0;
   historyCount.textContent=historyRows.length?('Showing '+visible+' of '+historyRows.length+' returns'):'0 returns';
