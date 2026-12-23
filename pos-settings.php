@@ -240,6 +240,7 @@ body{margin:0;background:var(--bk-page,#f3f6f3);color:var(--bk-text,#243129);fon
   <?php if($error):?><div class="alert error"><?=bk_e($error)?></div><?php endif;?>
   <section class="panel">
     <form method="get" class="business-select">
+      <input type="hidden" name="profile" value="<?=bk_e($profile)?>">
       <div class="field"><label for="businessSelect">Settings for Business</label><select id="businessSelect" name="business_id" onchange="this.form.submit()">
         <?php foreach($businesses as $row):?><option value="<?=(int)$row['id']?>" <?=((int)$row['id']===$businessId?'selected':'')?>><?=bk_e($row['business_name'])?></option><?php endforeach;?>
       </select></div>
