@@ -206,6 +206,9 @@ $businessName=(string)($owned[$businessId]??'');$branchName=(string)($valid[$bra
 <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 <style>
 *{box-sizing:border-box}
+#newTable tr[hidden],#returnTable tr[hidden],#invoiceList tr[hidden]{display:none!important}
+#newTable tbody tr[data-search]{cursor:pointer}#newTable tbody tr.bk-selected{background:#eaf6ed;outline:1px solid #198754}
+.selected-item{display:flex;justify-content:space-between;gap:12px;padding:7px 9px;border-bottom:1px solid #e7ede8;font-size:11px}.selected-item:last-child{border-bottom:0}.selected-item b{color:#244333}
 body{margin:0;background:#f2f5f2;color:#23342b;font:13px Inter,Arial,sans-serif}
 .top{height:54px;background:#172b25;color:#fff;padding:0 20px;display:flex;align-items:center}
 .logo{font-size:19px;color:#fff;font-weight:800;text-decoration:none}.logo b{color:#b7e47d}
@@ -292,6 +295,7 @@ tbody tr:hover{background:#f8fbf8}
 <td><b><?=bk_e($p['product_name'])?></b><div class="muted"><?=bk_e(trim(($p['color']??'').' '.($p['size']??'')))?></div></td><td><?=bk_e($p['sku']??'')?> <div class="muted"><?=bk_e($p['barcode']??'')?></div></td><td><?=number_format((float)$p['stock'],0)?></td><td>₹<?=number_format((float)$p['exchange_rate'],2)?></td><td><?=number_format((float)$p['gst_percent'],2)?>%</td>
 <td><input class="qty-input new-qty" type="number" name="new_qty[<?=(int)$p['id']?>]" min="0" max="<?=max(0,(float)$p['stock'])?>" step="1" value="0" <?=((float)$p['stock']<=0?'disabled':'')?>></td><td class="new-line">₹0.00</td></tr>
 <?php endforeach;?><?php if(!$availableProducts):?><tr><td colspan="7">No replacement stock available in this branch.</td></tr><?php endif;?></tbody></table></div></section></div>
+<div class="panel" id="selectedReplacementPanel" style="margin-top:10px"><h3 class="section-title">Selected Replacement Products</h3><div id="selectedReplacementList" class="muted">No replacement products selected.</div></div>
 
 <div class="total-strip">
  <div><span>Returned Product Value</span><strong id="returnTotal">₹0.00</strong></div>
@@ -321,6 +325,17 @@ tbody tr:hover{background:#f8fbf8}
  filter(returnSearch,document.getElementById('returnTable'));filter(newSearch,document.getElementById('newTable'),true);
  const form=document.getElementById('exchangeForm');if(!form)return;
  const collectBox=document.getElementById('collectBox'),refundBox=document.getElementById('refundBox'),evenBox=document.getElementById('evenBox');
+ function renderSelectedProducts(){
+  const host=document.getElementById('selectedReplacementList');if(!host)return;
+  const chosen=Array.from(document.querySelectorAll('#newTable tbody tr[data-search]')).filter(row=>Number(row.querySelector('.new-qty')?.value||0)>0);
+  document.querySelectorAll('#newTable tbody tr[data-search]').forEach(row=>row.classList.toggle('bk-selected',Number(row.querySelector('.new-qty')?.value||0)>0));
+  if(!chosen.length){host.className='muted';host.textContent='No replacement products selected.';return;}
+  host.className='';
+  host.innerHTML=chosen.map(row=>{
+   const name=row.cells[0]?.innerText.trim()||'Product',qty=Number(row.querySelector('.new-qty')?.value||0),value=row.querySelector('.new-line')?.textContent||'₹0.00';
+   return '<div class="selected-item"><span><b>'+name.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</b><br>Qty: '+qty+'</span><strong>'+value+'</strong></div>';
+  }).join('');
+ }
  function calculate(){
   let returned=0,replacement=0,returnCount=0,newCount=0;
   document.querySelectorAll('#returnTable .return-qty').forEach(input=>{const tr=input.closest('tr'),qty=Math.max(0,Number(input.value)||0),max=Number(input.max)||0; if(qty>max)input.value=max;const amount=Math.max(0,Number(input.value)||0)*(Number(tr.dataset.unitTotal)||0);tr.querySelector('.return-line').textContent=money(amount);returned+=amount;if(Number(input.value)>0)returnCount++;});
@@ -330,6 +345,7 @@ tbody tr:hover{background:#f8fbf8}
   document.getElementById('differenceTotal').textContent=(diff>0?'+':diff<0?'-':'')+money(Math.abs(diff));
   collectBox.classList.toggle('hide',diff<=0.009);refundBox.classList.toggle('hide',diff>=-0.009);evenBox.classList.toggle('hide',Math.abs(diff)>0.009);
   document.getElementById('collectAmount').value=money(Math.max(0,diff));document.getElementById('refundAmount').value=money(Math.max(0,-diff));
+  renderSelectedProducts();
   return {returned,replacement,returnCount,newCount};
  }
  form.querySelectorAll('.return-qty,.new-qty').forEach(input=>input.addEventListener('input',calculate));
