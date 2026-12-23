@@ -1,6 +1,6 @@
 'use strict';
-const CACHE='billkendra-pwa-v5';
-const CORE=['/manifest.webmanifest','/assets/icons/billkendra-512.png'];
+const CACHE='billkendra-pwa-v6';
+const CORE=['/manifest.webmanifest','/assets/icons/billkendra-192.png','/assets/icons/billkendra-512.png'];
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(CACHE);
