@@ -24,7 +24,8 @@ elseif ($bkNavPage === 'purchase.php' || $bkNavPage === 'purchase_return.php' ||
 elseif ($bkNavPage === 'sales.php' || $bkNavPage === 'sale_return.php') $bkNavGroup='sales';
 elseif ($bkNavPage === 'sale_invoices.php' || $bkNavPage === 'sale_exchanges.php' || $bkNavPage === 'sale_exchange_invoice.php') $bkNavGroup='register';
 elseif ($bkNavPage === 'products.php' || $bkNavPage === 'inventory.php' || $bkNavPage === 'stock-audit.php') $bkNavGroup='inventory';
-elseif ($bkNavPage === 'expenses.php' || $bkNavPage === 'expense-categories.php') $bkNavGroup='accounts';
+elseif ($bkNavPage === 'expenses.php') $bkNavGroup='register';
+elseif ($bkNavPage === 'expense-categories.php') $bkNavGroup='accounts';
 elseif ($bkNavPage === 'reports.php' && in_array($bkNavReportType,['parties','customer-ledger','supplier-ledger','daybook'],true)) $bkNavGroup='ledgers';
 elseif ($bkNavPage === 'staff.php' || $bkNavPage === 'staff_management.php') $bkNavGroup='staff';
 elseif ($bkNavPage === 'support.php' || $bkNavPage === 'user-manual.php' || $bkNavPage === 'about.php') $bkNavGroup='help';
@@ -90,10 +91,11 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
   <?php if($bkNavCanPage('sale_return.php')):?><a class="<?=$bkNavActive('sale_return.php')?>" href="/sale_return.php<?=$bkNavContext?>"><i class="bi bi-arrow-left-right"></i> Exchange POS</a><?php endif;?>
  </div></div><?php endif;?>
 
- <?php $registerPages=['sale_invoices.php','sale_exchanges.php','sale_exchange_invoice.php'];if($bkNavGroupHas($registerPages)):?>
+ <?php $registerPages=['sale_invoices.php','sale_exchanges.php','sale_exchange_invoice.php','expenses.php'];if($bkNavGroupHas($registerPages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='register'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-journal-text"></i> Register <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <?php if($bkNavCanPage('sale_invoices.php')):?><a class="<?=$bkNavActive('sale_invoices.php')?>" href="/sale_invoices.php<?=$bkNavContext?>"><i class="bi bi-receipt"></i> Sale Register</a><?php endif;?>
   <?php if($bkNavCanPage('sale_exchanges.php')):?><a class="<?=$bkNavActive('sale_exchanges.php')?>" href="/sale_exchanges.php<?=$bkNavContext?>"><i class="bi bi-arrow-left-right"></i> Exchange Register</a><?php endif;?>
+  <?php if($bkNavCanPage('expenses.php')):?><a class="<?=$bkNavActive('expenses.php')?>" href="/expenses.php<?=$bkNavContext?>"><i class="bi bi-wallet2"></i> Expense Register</a><?php endif;?>
  </div></div><?php endif;?>
 
  <?php $inventoryPages=['products.php','inventory.php','stock-audit.php'];if($bkNavGroupHas($inventoryPages)):?>
@@ -103,9 +105,8 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
   <?php if($bkNavCanPage('stock-audit.php')):?><a class="<?=$bkNavActive('stock-audit.php')?>" href="/stock-audit.php<?=$bkNavContext?>"><i class="bi bi-upc-scan"></i> Stock Verification</a><?php endif;?>
  </div></div><?php endif;?>
 
- <?php $accountPages=['expenses.php','expense-categories.php'];if($bkNavGroupHas($accountPages)):?>
+ <?php $accountPages=['expense-categories.php'];if($bkNavGroupHas($accountPages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='accounts'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-wallet2"></i> Accounts <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
-  <?php if($bkNavCanPage('expenses.php')):?><a class="<?=$bkNavActive('expenses.php')?>" href="/expenses.php<?=$bkNavContext?>"><i class="bi bi-receipt"></i> Expense Register</a><?php endif;?>
   <?php if($bkNavCanPage('expense-categories.php')):?><a class="<?=$bkNavActive('expense-categories.php')?>" href="/expense-categories.php<?=$bkNavContext?>"><i class="bi bi-tags"></i> Expense Categories</a><?php endif;?>
  </div></div><?php endif;?>
 
