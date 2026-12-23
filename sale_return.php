@@ -333,6 +333,17 @@ tbody tr:hover{background:#f8fbf8}
   return {returned,replacement,returnCount,newCount};
  }
  form.querySelectorAll('.return-qty,.new-qty').forEach(input=>input.addEventListener('input',calculate));
+ // Clicking a replacement product row selects one unit; clicking its quantity field keeps normal editing.
+ document.querySelectorAll('#newTable tbody tr[data-search]').forEach(row=>{
+  row.addEventListener('click',e=>{
+   if(e.target.closest('input,button,a,select,label'))return;
+   const qty=row.querySelector('.new-qty');
+   if(!qty||qty.disabled)return;
+   const current=Math.max(0,Number(qty.value)||0),max=Number(qty.max)||0;
+   if(current<max){qty.value=current+1;qty.dispatchEvent(new Event('input',{bubbles:true}));}
+  });
+  row.style.cursor='pointer';
+ });
  form.addEventListener('submit',e=>{const x=calculate();if(!x.returnCount){e.preventDefault();alert('Select at least one returned product.');return;}if(!x.newCount){e.preventDefault();alert('Select at least one replacement product.');return;}});
  calculate();
 })();
