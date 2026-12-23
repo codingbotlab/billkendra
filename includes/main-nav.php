@@ -22,7 +22,7 @@ $bkNavGroup = '';
 if ($bkNavPage === 'businesses.php' || $bkNavPage === 'branches.php' || $bkNavPage === 'suppliers.php' || $bkNavPage === 'customers.php') $bkNavGroup='masters';
 elseif ($bkNavPage === 'purchase.php' || $bkNavPage === 'purchase_return.php' || $bkNavPage === 'purchase_return_products.php') $bkNavGroup='purchase';
 elseif ($bkNavPage === 'sales.php' || $bkNavPage === 'sale_return.php') $bkNavGroup='sales';
-elseif ($bkNavPage === 'sale_invoices.php' || $bkNavPage === 'sale_exchanges.php' || $bkNavPage === 'sale_exchange_invoice.php') $bkNavGroup='register';
+elseif ($bkNavPage === 'sale_invoices.php' || $bkNavPage === 'sale_exchanges.php' || $bkNavPage === 'sale_exchange_invoice.php' || $bkNavPage === 'products.php') $bkNavGroup='register';
 elseif ($bkNavPage === 'products.php' || $bkNavPage === 'inventory.php' || $bkNavPage === 'stock-audit.php') $bkNavGroup='inventory';
 elseif ($bkNavPage === 'expenses.php') $bkNavGroup='register';
 elseif ($bkNavPage === 'expense-categories.php') $bkNavGroup='settings';
@@ -91,16 +91,16 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
   <?php if($bkNavCanPage('sale_return.php')):?><a class="<?=$bkNavActive('sale_return.php')?>" href="/sale_return.php<?=$bkNavContext?>"><i class="bi bi-arrow-left-right"></i> Exchange POS</a><?php endif;?>
  </div></div><?php endif;?>
 
- <?php $registerPages=['sale_invoices.php','sale_exchanges.php','sale_exchange_invoice.php','expenses.php'];if($bkNavGroupHas($registerPages)):?>
+ <?php $registerPages=['sale_invoices.php','sale_exchanges.php','sale_exchange_invoice.php','expenses.php','products.php'];if($bkNavGroupHas($registerPages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='register'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-journal-text"></i> Register <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <?php if($bkNavCanPage('sale_invoices.php')):?><a class="<?=$bkNavActive('sale_invoices.php')?>" href="/sale_invoices.php<?=$bkNavContext?>"><i class="bi bi-receipt"></i> Sale Register</a><?php endif;?>
   <?php if($bkNavCanPage('sale_exchanges.php')):?><a class="<?=$bkNavActive('sale_exchanges.php')?>" href="/sale_exchanges.php<?=$bkNavContext?>"><i class="bi bi-arrow-left-right"></i> Exchange Register</a><?php endif;?>
   <?php if($bkNavCanPage('expenses.php')):?><a class="<?=$bkNavActive('expenses.php')?>" href="/expenses.php<?=$bkNavContext?>"><i class="bi bi-wallet2"></i> Expense Register</a><?php endif;?>
+  <?php if($bkNavCanPage('products.php')):?><a class="<?=$bkNavActive('products.php')?>" href="/products.php<?=$bkNavContext?>"><i class="bi bi-box-seam"></i> Purchase Register</a><?php endif;?>
  </div></div><?php endif;?>
 
- <?php $inventoryPages=['products.php','inventory.php','stock-audit.php'];if($bkNavGroupHas($inventoryPages)):?>
+ <?php $inventoryPages=['inventory.php','stock-audit.php'];if($bkNavGroupHas($inventoryPages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='inventory'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-boxes"></i> Inventory <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
-  <?php if($bkNavCanPage('products.php')):?><a class="<?=$bkNavActive('products.php')?>" href="/products.php<?=$bkNavContext?>"><i class="bi bi-box-seam"></i> Product Master</a><?php endif;?>
   <?php if($bkNavCanPage('inventory.php')):?><a class="<?=$bkNavActive('inventory.php','view','summary')?>" href="/inventory.php?view=summary&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-grid"></i> Stock Summary</a><a class="<?=$bkNavActive('inventory.php','view','low')?>" href="/inventory.php?view=low&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-exclamation-triangle"></i> Low Stock</a><a class="<?=$bkNavActive('inventory.php','view','ledger')?>" href="/inventory.php?view=ledger&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-arrow-left-right"></i> Stock Movement Ledger</a><?php endif;?>
   <?php if($bkNavCanPage('stock-audit.php')):?><a class="<?=$bkNavActive('stock-audit.php')?>" href="/stock-audit.php<?=$bkNavContext?>"><i class="bi bi-upc-scan"></i> Stock Verification</a><?php endif;?>
  </div></div><?php endif;?>
