@@ -29,6 +29,33 @@ function bk_pos_settings_defaults(): array {
         'payment_cash' => 1,
         'payment_card' => 1,
         'payment_upi' => 1,
+
+        // Exchange POS has its own independent copy of every POS preference.
+        'exchange_show_location_selector' => 1,
+        'exchange_show_active_location' => 1,
+        'exchange_show_invoice_date' => 1,
+        'exchange_show_customer_name' => 1,
+        'exchange_show_customer_phone' => 1,
+        'exchange_show_billed_by_staff' => 1,
+        'exchange_show_sold_by_staff' => 1,
+        'exchange_show_payment_mode' => 1,
+        'exchange_show_item_discount' => 1,
+        'exchange_show_bill_discount' => 1,
+        'exchange_show_notes' => 1,
+        'exchange_show_clear_bill' => 1,
+        'exchange_show_product_meta' => 1,
+        'exchange_show_stock_in_search' => 1,
+        'exchange_require_customer_name' => 0,
+        'exchange_require_customer_phone' => 0,
+        'exchange_require_billed_by_staff' => 0,
+        'exchange_require_sold_by_staff' => 0,
+        'exchange_enable_item_discount' => 1,
+        'exchange_enable_bill_discount' => 1,
+        'exchange_price_basis' => 'mrp',
+        'exchange_default_payment_mode' => 'Cash',
+        'exchange_payment_cash' => 1,
+        'exchange_payment_card' => 1,
+        'exchange_payment_upi' => 1,
     ];
 }
 
@@ -55,7 +82,17 @@ function bk_pos_settings_load(mysqli $db, int $userId, int $businessId): array {
             $row = $stmt->get_result()->fetch_assoc();
             if ($row) {
                 $saved = json_decode((string)$row['settings_json'], true);
-                if (is_array($saved)) $settings = array_merge($settings, $saved);
+                if (is_array($saved)) {
+                    $settings = array_merge($settings, $saved);
+                    // Existing businesses keep their current POS behaviour until Exchange
+                    // preferences are explicitly configured for the first time.
+                    foreach (bk_pos_settings_defaults() as $key => $default) {
+                        if (strpos($key, 'exchange_') === 0 && !array_key_exists($key, $saved)) {
+                            $sourceKey = substr($key, 9);
+                            if (array_key_exists($sourceKey, $settings)) $settings[$key] = $settings[$sourceKey];
+                        }
+                    }
+                }
             } else {
                 // Preserve the earlier Business Master preference for existing accounts.
                 $column = $db->query("SHOW COLUMNS FROM bk_businesses LIKE 'require_customer_name'");
@@ -77,18 +114,24 @@ function bk_pos_settings_load(mysqli $db, int $userId, int $businessId): array {
     foreach (bk_pos_settings_defaults() as $key => $default) {
         if (is_int($default)) $settings[$key] = !empty($settings[$key]) ? 1 : 0;
     }
-    if (!in_array($settings['price_basis'], ['mrp', 'sale_rate'], true)) $settings['price_basis'] = 'mrp';
-    if (!in_array($settings['default_payment_mode'], ['Cash', 'Card', 'UPI'], true)) $settings['default_payment_mode'] = 'Cash';
-    $enabledModes = [];
-    if ($settings['payment_cash']) $enabledModes[] = 'Cash';
-    if ($settings['payment_upi']) $enabledModes[] = 'UPI';
-    if ($settings['payment_card']) $enabledModes[] = 'Card';
-    if (!in_array($settings['default_payment_mode'], $enabledModes, true)) $settings['default_payment_mode'] = $enabledModes[0] ?? 'Cash';
-    if (!$settings['payment_cash'] && !$settings['payment_card'] && !$settings['payment_upi']) $settings['payment_cash'] = 1;
-    if ($settings['require_customer_name']) $settings['show_customer_name'] = 1;
-    if ($settings['require_customer_phone']) $settings['show_customer_phone'] = 1;
-    if ($settings['require_billed_by_staff']) $settings['show_billed_by_staff'] = 1;
-    if ($settings['require_sold_by_staff']) $settings['show_sold_by_staff'] = 1;
+    foreach (['', 'exchange_'] as $prefix) {
+        $priceKey = $prefix . 'price_basis';
+        $defaultModeKey = $prefix . 'default_payment_mode';
+        $cashKey = $prefix . 'payment_cash';
+        $upiKey = $prefix . 'payment_upi';
+        $cardKey = $prefix . 'payment_card';
+        if (!in_array($settings[$priceKey], ['mrp', 'sale_rate'], true)) $settings[$priceKey] = 'mrp';
+        if (!in_array($settings[$defaultModeKey], ['Cash', 'Card', 'UPI'], true)) $settings[$defaultModeKey] = 'Cash';
+        if (!$settings[$cashKey] && !$settings[$cardKey] && !$settings[$upiKey]) $settings[$cashKey] = 1;
+        $enabledModes = [];
+        if ($settings[$cashKey]) $enabledModes[] = 'Cash';
+        if ($settings[$upiKey]) $enabledModes[] = 'UPI';
+        if ($settings[$cardKey]) $enabledModes[] = 'Card';
+        if (!in_array($settings[$defaultModeKey], $enabledModes, true)) $settings[$defaultModeKey] = $enabledModes[0] ?? 'Cash';
+        foreach (['customer_name','customer_phone','billed_by_staff','sold_by_staff'] as $field) {
+            if (!empty($settings[$prefix . 'require_' . $field])) $settings[$prefix . 'show_' . $field] = 1;
+        }
+    }
     return $settings;
 }
 
@@ -97,18 +140,24 @@ function bk_pos_settings_save(mysqli $db, int $userId, int $businessId, array $s
     foreach (bk_pos_settings_defaults() as $key => $default) {
         if (is_int($default)) $settings[$key] = !empty($settings[$key]) ? 1 : 0;
     }
-    if (!in_array($settings['price_basis'], ['mrp', 'sale_rate'], true)) $settings['price_basis'] = 'mrp';
-    if (!in_array($settings['default_payment_mode'], ['Cash', 'Card', 'UPI'], true)) $settings['default_payment_mode'] = 'Cash';
-    if (!$settings['payment_cash'] && !$settings['payment_card'] && !$settings['payment_upi']) $settings['payment_cash'] = 1;
-    $enabledModes = [];
-    if ($settings['payment_cash']) $enabledModes[] = 'Cash';
-    if ($settings['payment_upi']) $enabledModes[] = 'UPI';
-    if ($settings['payment_card']) $enabledModes[] = 'Card';
-    if (!in_array($settings['default_payment_mode'], $enabledModes, true)) $settings['default_payment_mode'] = $enabledModes[0] ?? 'Cash';
-    if ($settings['require_customer_name']) $settings['show_customer_name'] = 1;
-    if ($settings['require_customer_phone']) $settings['show_customer_phone'] = 1;
-    if ($settings['require_billed_by_staff']) $settings['show_billed_by_staff'] = 1;
-    if ($settings['require_sold_by_staff']) $settings['show_sold_by_staff'] = 1;
+    foreach (['', 'exchange_'] as $prefix) {
+        $priceKey = $prefix . 'price_basis';
+        $defaultModeKey = $prefix . 'default_payment_mode';
+        $cashKey = $prefix . 'payment_cash';
+        $upiKey = $prefix . 'payment_upi';
+        $cardKey = $prefix . 'payment_card';
+        if (!in_array($settings[$priceKey], ['mrp', 'sale_rate'], true)) $settings[$priceKey] = 'mrp';
+        if (!in_array($settings[$defaultModeKey], ['Cash', 'Card', 'UPI'], true)) $settings[$defaultModeKey] = 'Cash';
+        if (!$settings[$cashKey] && !$settings[$cardKey] && !$settings[$upiKey]) $settings[$cashKey] = 1;
+        $enabledModes = [];
+        if ($settings[$cashKey]) $enabledModes[] = 'Cash';
+        if ($settings[$upiKey]) $enabledModes[] = 'UPI';
+        if ($settings[$cardKey]) $enabledModes[] = 'Card';
+        if (!in_array($settings[$defaultModeKey], $enabledModes, true)) $settings[$defaultModeKey] = $enabledModes[0] ?? 'Cash';
+        foreach (['customer_name','customer_phone','billed_by_staff','sold_by_staff'] as $field) {
+            if (!empty($settings[$prefix . 'require_' . $field])) $settings[$prefix . 'show_' . $field] = 1;
+        }
+    }
 
     $json = json_encode($settings, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     if (!is_string($json)) return false;
