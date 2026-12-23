@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/includes/bootstrap.php';
 $user=bk_require_login(); $uid=(int)$user['id']; $db=bk_db();
 require_once __DIR__ . '/includes/subscriptions.php'; bk_subscription_schema($db);
-$db->query("ALTER TABLE bk_businesses ADD COLUMN IF NOT EXISTS require_customer_name TINYINT(1) NOT NULL DEFAULT 0");
+$customerReqCol=$db->query("SHOW COLUMNS FROM bk_businesses LIKE 'require_customer_name'");if($customerReqCol&&$customerReqCol->num_rows===0)$db->query("ALTER TABLE bk_businesses ADD COLUMN require_customer_name TINYINT(1) NOT NULL DEFAULT 0");
 $error=''; $notice=isset($_GET['saved'])?'Business details saved successfully.':(isset($_GET['deleted'])?'Business deleted successfully.':''); $editId=(int)($_GET['edit']??0); $editing=null;
 if($_SERVER['REQUEST_METHOD']==='POST'){
  if(!bk_verify_csrf()){http_response_code(419);exit('Session expired. Refresh and try again.');}
