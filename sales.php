@@ -310,7 +310,7 @@ body{display:flex;flex-direction:column}
 </head><body>
 <header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span>Sales Invoice</span><span style="margin-left:auto"><?=bk_e($user['name']??'Account')?></span></header>
 <?php require __DIR__.'/includes/main-nav.php'; ?>
-<main class="page"><section class="panel" style="padding:12px 16px"><form method="get" class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));align-items:end"><div class="field"><label>Sales Business</label><select name="business_id" onchange="this.form.submit()"><?php foreach($businesses as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$businessId?'selected':'')?>><?=bk_e($b['business_name'])?></option><?php endforeach;?></select></div><div class="field"><label>Sales Branch</label><select name="branch_id" onchange="this.form.submit()"><?php foreach($branches as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$branchId?'selected':'')?>><?=bk_e($b['branch_name'])?></option><?php endforeach;?></select></div><div style="font-weight:bold;color:#176b4b;padding:9px 0">Billing location selected above</div></form></section><div class="head"><div><h1>Sales Invoice</h1><div style="color:#7b887f;margin-top:5px">Create customer bill and update stock automatically</div></div><button class="btn" type="button" onclick="document.getElementById('saleForm').classList.toggle('hidden')"><i class="bi bi-plus-lg"></i> New Sales Invoice</button></div>
+<main class="page"><section class="panel" style="padding:12px 16px"><form method="get" class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));align-items:end"><div class="field"><label>Sales Business</label><select name="business_id" onchange="this.form.submit()"><?php foreach($businesses as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$businessId?'selected':'')?>><?=bk_e($b['business_name'])?></option><?php endforeach;?></select></div><div class="field"><label>Sales Branch</label><select name="branch_id" onchange="this.form.submit()"><?php foreach($branches as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$branchId?'selected':'')?>><?=bk_e($b['branch_name'])?></option><?php endforeach;?></select></div><div style="font-weight:bold;color:#176b4b;padding:9px 0">Billing location selected above</div></form></section><div class="head"><div><h1>Sales POS</h1><div style="color:#7b887f;margin-top:5px">Retail billing · Barcode / Product Search · Live Stock</div></div><button class="btn" type="button" onclick="document.getElementById('saleForm').classList.toggle('hidden')"><i class="bi bi-plus-lg"></i> New Sales Invoice</button></div>
 <?php if($error):?><div class="msg err"><?=bk_e($error)?></div><?php endif;?><?php if($notice):?><div class="msg"><?=bk_e($notice)?></div><?php endif;?>
 <section id="saleForm" class="pos-shell">
 <form method="post" id="invoiceForm">
@@ -318,15 +318,25 @@ body{display:flex;flex-direction:column}
 <input type="hidden" name="business_id" value="<?=$businessId?>">
 <input type="hidden" name="branch_id" value="<?=$branchId?>">
 <div class="pos-topline"><div><strong>ACTIVE BILLING LOCATION</strong><span><?=bk_e(($businesses[array_search($businessId,array_column($businesses,'id'))]['business_name']??'').' → '.($branches[array_search($branchId,array_column($branches,'id'))]['branch_name']??'No branch'))?></span></div><div class="field"><label>Invoice Date (Today)</label><input type="date" name="invoice_date" value="<?=date('Y-m-d')?>" readonly aria-readonly="true" tabindex="-1" required></div></div>
-<div class="pos-grid"><aside class="pos-bill"><div class="pos-title" style="display:flex;align-items:center;justify-content:space-between"><span><i class="bi bi-receipt"></i> Current Bill</span><button type="button" class="btn light" id="clearCart" style="padding:4px 8px;font-size:10px">Clear Bill</button></div><div class="field compact-scan"><label>Search Product Details</label><input id="barcodeScan" type="search" autocomplete="off" placeholder="Name, Size, Color, SKU, Barcode, Brand, HSN…" aria-controls="productSearchResults"><div id="productSearchResults" class="product-search-results" role="listbox"></div></div><div class="customer-entry"><div class="field customer-autocomplete"><label>Customer Name</label><input name="customer_name" id="customerName" placeholder="Walk-in Customer" autocomplete="off"><div id="customerNameResults" class="customer-results"></div></div><div class="field customer-autocomplete"><label>Mobile Number</label><input name="customer_phone" id="customerPhone" inputmode="numeric" placeholder="Customer mobile" autocomplete="off"><div id="customerPhoneResults" class="customer-results"></div></div></div>
+<div class="pos-grid"><aside class="pos-bill"><div class="pos-title" style="display:flex;align-items:center;justify-content:space-between"><span><i class="bi bi-receipt"></i> Current Bill</span><button type="button" class="btn light" id="clearCart" style="padding:4px 8px;font-size:10px">Clear Bill</button></div><div class="pos-entry-row"><div class="field compact-scan"><label>Search Product Details</label><input id="barcodeScan" type="search" autocomplete="off" placeholder="Name, Size, Color, SKU, Barcode, Brand, HSN…" aria-controls="productSearchResults"><div id="productSearchResults" class="product-search-results" role="listbox"></div></div><div class="customer-entry"><div class="field customer-autocomplete"><label>Customer Name</label><input name="customer_name" id="customerName" placeholder="Walk-in Customer" autocomplete="off"><div id="customerNameResults" class="customer-results"></div></div><div class="field customer-autocomplete"><label>Mobile Number</label><input name="customer_phone" id="customerPhone" inputmode="numeric" placeholder="Customer mobile" autocomplete="off"><div id="customerPhoneResults" class="customer-results"></div></div></div>
 <div class="payment-mode-field"><label>Payment Mode</label><div class="payment-methods">
 <label class="payment-option"><input type="radio" name="payment_mode" value="Cash" checked><span><i class="bi bi-cash-coin"></i> Cash</span></label>
 <label class="payment-option"><input type="radio" name="payment_mode" value="Card"><span><i class="bi bi-credit-card"></i> Card</span></label>
 <label class="payment-option"><input type="radio" name="payment_mode" value="UPI"><span><i class="bi bi-qr-code"></i> UPI</span></label>
-</div></div><div class="bill-items"><table class="bill-table"><thead><tr><th>Product</th><th>Qty</th><th>MRP</th><th>Disc %</th><th>Total</th><th>Action</th></tr></thead><tbody id="saleRows"></tbody></table><div id="emptyBill">Select products to add them to this bill.</div></div>
+</div></div></div><div class="bill-items"><table class="bill-table"><thead><tr><th>Product</th><th>Qty</th><th>MRP</th><th>Disc %</th><th>Total</th><th>Action</th></tr></thead><tbody id="saleRows"></tbody></table><div id="emptyBill">Select products to add them to this bill.</div></div>
 <div class="bill-summary"><div><span>Subtotal</span><strong id="sub">0.00</strong></div><div><span>Item Discount</span><strong id="discountTotal">₹0.00</strong></div><div><span>Bill Discount (₹)</span><input id="billDiscount" name="bill_discount" type="number" min="0" step="0.01" value="0" style="width:105px;height:25px;border:1px solid #cfd9d0;border-radius:4px;padding:3px;text-align:right"></div><div><span>GST (auto)</span><strong id="tax">0.00</strong></div><div class="grand"><b>Grand Total</b><b id="grand">₹0.00</b></div></div>
 <div class="field" style="margin-top:8px"><label>Notes</label><input name="notes" placeholder="Optional notes"></div>
 <button class="btn save-bill" type="submit"><i class="bi bi-check2-circle"></i> Save Sales Invoice</button>
+</aside>
+<aside class="pos-shortcuts" aria-label="POS quick actions">
+ <button type="button" class="pos-shortcut" onclick="document.getElementById('barcodeScan').focus()"><i class="bi bi-upc-scan"></i><span>Product<br>Search</span><kbd>F2</kbd></button>
+ <button type="button" class="pos-shortcut" onclick="document.getElementById('customerName').focus()"><i class="bi bi-person"></i><span>Customer</span><kbd>F4</kbd></button>
+ <button type="button" class="pos-shortcut" onclick="document.querySelector('input[name=payment_mode][value=Cash]').click()"><i class="bi bi-cash-coin"></i><span>Cash</span></button>
+ <button type="button" class="pos-shortcut" onclick="document.querySelector('input[name=payment_mode][value=Card]').click()"><i class="bi bi-credit-card"></i><span>Card</span></button>
+ <button type="button" class="pos-shortcut" onclick="document.querySelector('input[name=payment_mode][value=UPI]').click()"><i class="bi bi-qr-code"></i><span>UPI</span></button>
+ <button type="button" class="pos-shortcut danger" onclick="document.getElementById('clearCart').click()"><i class="bi bi-trash3"></i><span>Clear Bill</span></button>
+ <button type="button" class="pos-shortcut save" onclick="document.getElementById('invoiceForm').requestSubmit()"><i class="bi bi-check2-circle"></i><span>Save Bill</span><kbd>F8</kbd></button>
+ <a class="pos-shortcut exit" href="/dashboard.php"><i class="bi bi-box-arrow-left"></i><span>Exit</span></a>
 </aside></div></form></section>
 <section class="panel"><h3 style="margin:0 0 12px;font-size:14px">Sales Invoices</h3><div class="tablewrap"><table style="min-width:700px"><thead><tr><th>Invoice No.</th><th>Date</th><th>Business</th><th>Branch</th><th>Customer</th><th>Mobile</th><th>Payment</th><th>Subtotal</th><th>GST</th><th>Total</th></tr></thead><tbody><?php foreach($sales as $s):?><tr><td><?=bk_e($s['invoice_no'])?></td><td><?=bk_e($s['invoice_date'])?></td><td><?=bk_e($s['business_name'])?></td><td><?=bk_e($s['branch_name'])?></td><td><?=bk_e($s['customer_name']?:'Walk-in Customer')?></td><td><?=bk_e($s['customer_phone'])?></td><td><?=bk_e($s['payment_mode']??'Cash')?></td><td><?=number_format((float)$s['subtotal'],2)?></td><td><?=number_format((float)$s['tax_total'],2)?></td><td><b><?=number_format((float)$s['grand_total'],2)?></b></td></tr><?php endforeach;?><?php if(!$sales):?><tr><td colspan="10" style="text-align:center;color:#89958c;padding:22px">No sales invoices yet.</td></tr><?php endif;?></tbody></table></div></section></main>
 <script>
@@ -388,4 +398,71 @@ restoreCart();
 
 <style>
 .bill-table{table-layout:fixed!important;width:100%!important}.bill-table th:nth-child(2),.bill-table td:nth-child(2){width:62px!important}.bill-table th:nth-child(3),.bill-table td:nth-child(3){width:84px!important}.bill-table th:nth-child(4),.bill-table td:nth-child(4){width:66px!important}.bill-table th:nth-child(5),.bill-table td:nth-child(5){width:88px!important;text-align:right!important;white-space:nowrap!important}.bill-table th:nth-child(6),.bill-table td:nth-child(6){width:38px!important;text-align:center!important}.bill-table td input[name$="[qty]"]{width:48px!important;min-width:0!important}.bill-table td input[name$="[discount_percent]"]{width:52px!important;min-width:0!important}.bill-table td input.rate-input{width:76px!important;min-width:0!important}.bill-table .line-total{font-size:11px!important;font-weight:700!important}@media(max-width:650px){.bill-table{table-layout:auto!important}.bill-table tbody tr{grid-template-columns:minmax(0,1fr) 58px 76px 58px 80px 38px!important}.bill-table tbody td:nth-child(5){text-align:right!important}.bill-table tbody td:nth-child(6){align-items:center!important}.bill-table tbody td input[name$="[qty]"],.bill-table tbody td input[name$="[discount_percent]"],.bill-table tbody td input.rate-input{width:100%!important}}
+
+/* Desktop Sale POS: classic billing-table layout with a compact right action rail */
+@media screen and (min-width:651px){
+ html,body{height:100%!important;min-height:0!important;overflow:hidden!important}
+ body{display:flex!important;flex-direction:column!important}
+ .page{height:calc(100vh - 97px)!important;min-height:0!important;max-height:none!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;gap:6px!important;padding:7px 10px!important}
+ .page>.panel:first-child{flex:0 0 auto!important;margin:0!important;padding:6px 10px!important}
+ .head{flex:0 0 auto!important;min-height:32px!important;margin:0!important}
+ .head h1{font-size:17px!important}
+ .pos-shell{flex:1 1 auto!important;min-height:0!important;height:auto!important;overflow:hidden!important;display:flex!important;padding:6px!important;margin:0!important;border:1px solid #a9c7df!important;border-radius:4px!important;background:#dcecf8!important}
+ .pos-shell>form{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;height:100%!important;overflow:hidden!important}
+ .pos-topline{flex:0 0 auto!important;min-height:38px!important;height:38px!important;padding:4px 9px!important;margin:0 0 5px!important;border-radius:3px!important;background:#f8fcff!important;border-color:#a9c4dc!important}
+ .pos-topline>div:first-child{gap:2px!important}
+ .pos-topline strong{font-size:9px!important}
+ .pos-topline span{font-size:12px!important}
+ .pos-topline .field{width:145px!important}
+ .pos-grid{display:grid!important;grid-template-columns:minmax(0,1fr) 82px!important;gap:6px!important;flex:1 1 0!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important}
+ .pos-bill{display:flex!important;flex-direction:column!important;min-width:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;overflow:hidden!important;padding:7px!important;border:1px solid #a9c4dc!important;border-radius:3px!important;background:#fff!important}
+ .pos-title{min-height:25px!important;padding:0 0 5px!important;margin:0 0 6px!important;font-size:12px!important;color:#1c4265!important}
+ .pos-entry-row{display:grid!important;grid-template-columns:minmax(210px,1.2fr) minmax(230px,1.35fr) minmax(170px,.85fr)!important;align-items:end!important;gap:8px!important;flex:0 0 auto!important;margin-bottom:6px!important}
+ .compact-scan{position:relative!important;z-index:30!important;max-width:none!important;margin:0!important}
+ .compact-scan input{height:31px!important;min-height:31px!important;padding:5px 8px!important}
+ .customer-entry{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;margin:0!important}
+ .customer-entry .field input{height:31px!important;min-height:31px!important}
+ .payment-mode-field{margin:0!important;min-width:0!important}
+ .payment-mode-field>label{font-size:9px!important;margin-bottom:3px!important}
+ .payment-methods{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important}
+ .payment-option span{min-width:0!important;min-height:31px!important;padding:4px 5px!important;font-size:10px!important;white-space:nowrap!important}
+ .bill-items{flex:1 1 0!important;min-height:100px!important;max-height:none!important;margin:0!important;overflow:auto!important;border:1px solid #b7c9d8!important;border-radius:2px!important}
+ .bill-table{width:100%!important;min-width:680px!important;table-layout:fixed!important;border-collapse:collapse!important}
+ .bill-table th{position:sticky;top:0;z-index:2;background:#dcecf8!important;color:#244969!important;font-size:10px!important;font-weight:700!important}
+ .bill-table th,.bill-table td{padding:5px 6px!important;border:1px solid #d4e0e9!important;font-size:10px!important}
+ .bill-table tbody tr:nth-child(even){background:#f7fbfe!important}
+ .bill-table tbody tr:hover{background:#edf6fc!important}
+ .bill-table td:first-child{min-width:0!important}
+ .bill-table td input{height:27px!important;min-height:27px!important;padding:3px 5px!important;font-size:10px!important}
+ .bill-table td .rate-input{width:100%!important}
+ .bill-summary{display:grid!important;grid-template-columns:repeat(4,minmax(90px,1fr)) minmax(175px,1.2fr)!important;gap:6px!important;align-items:stretch!important;margin:6px 0 0!important;padding:0!important;line-height:1.3!important;font-size:10px!important}
+ .bill-summary>div{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:5px!important;padding:5px 7px!important;border:1px solid #d5e0e8!important;border-radius:3px!important;background:#f8fbfd!important;min-width:0!important}
+ .bill-summary .grand{margin:0!important;padding:5px 8px!important;background:#e4f1fb!important;border:1px solid #8fb4d1!important;color:#174a70!important;font-size:14px!important;white-space:nowrap!important}
+ .bill-summary #billDiscount{width:75px!important;height:25px!important}
+ .pos-bill>.field[style*="margin-top:8px"]{max-width:48%!important;margin:5px 0 0!important}
+ .pos-bill>.field[style*="margin-top:8px"] input{height:28px!important;min-height:28px!important}
+ .pos-bill>.save-bill{display:none!important}
+ .pos-shortcuts{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:5px!important;min-width:0!important;padding:5px!important;background:#c5def1!important;border:1px solid #91b9d8!important;border-radius:3px!important}
+ .pos-shortcut{display:flex!important;flex:1 1 0!important;min-height:42px!important;min-width:0!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;padding:4px 2px!important;border:1px solid #9db6ca!important;border-radius:3px!important;background:linear-gradient(#fff,#e8f2fa)!important;color:#274a68!important;text-align:center!important;text-decoration:none!important;font:700 9px Arial,sans-serif!important;cursor:pointer!important}
+ .pos-shortcut i{font-size:15px!important;line-height:1!important}
+ .pos-shortcut span{font-size:9px!important;line-height:1.1!important}
+ .pos-shortcut kbd{font:8px Arial,sans-serif!important;color:#627b90!important;background:transparent!important;border:0!important;padding:0!important}
+ .pos-shortcut.danger{color:#9c3333!important;background:linear-gradient(#fff,#f9e8e8)!important;border-color:#d8aaaa!important}
+ .pos-shortcut.save{color:#fff!important;background:linear-gradient(#2789bd,#17618f)!important;border-color:#12557f!important}
+ .pos-shortcut.save kbd{color:#e5f4ff!important}
+ .pos-shortcut.exit{color:#465b6d!important;background:linear-gradient(#fff,#e2eaf0)!important}
+ .pos-shortcuts .pos-shortcut:hover{filter:brightness(.97)!important}
+ .page>section.panel:last-child{display:none!important}
+}
+@media screen and (max-width:1050px) and (min-width:651px){
+ .pos-entry-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+ .pos-entry-row .payment-mode-field{grid-column:1/-1!important}
+ .payment-methods{display:flex!important}
+ .payment-option span{min-width:75px!important}
+ .bill-summary{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media screen and (max-width:650px){
+ .pos-entry-row{display:block!important}
+ .pos-shortcuts{display:none!important}
+}
 </style>
