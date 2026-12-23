@@ -229,10 +229,17 @@ if($saleId){
     $q->bind_param('iiii',$saleId,$uid,$businessId,$branchId);$q->execute();$chosen=$q->get_result()->fetch_assoc();$q->close();
     if($chosen){
         $q=$db->prepare("SELECT si.*,pi.brand AS brand,
+          COALESCE(bst.staff_name,'Owner / Admin') AS billed_by_staff_name,
+          COALESCE(sst.staff_name,'Owner / Admin') AS sold_by_staff_name,
           si.qty-COALESCE((SELECT SUM(sri.qty) FROM bk_sale_return_items sri WHERE sri.sale_item_id=si.id),0)
           -COALESCE((SELECT SUM(eri.qty) FROM bk_sale_exchange_return_items eri JOIN bk_sale_exchanges ex ON ex.id=eri.exchange_id WHERE eri.sale_item_id=si.id AND ex.user_id=? AND ex.business_id=? AND ex.branch_id=?),0) AS remaining
-          FROM bk_sale_items si LEFT JOIN bk_purchase_items pi ON pi.id=si.purchase_item_id WHERE si.sale_id=? ORDER BY si.id");
-        $q->bind_param('iiii',$uid,$businessId,$branchId,$saleId);$q->execute();$r=$q->get_result();while($x=$r->fetch_assoc())$sold[]=$x;$q->close();
+          FROM bk_sale_items si
+          LEFT JOIN bk_purchase_items pi ON pi.id=si.purchase_item_id
+          LEFT JOIN bk_sales sh ON sh.id=si.sale_id AND sh.user_id=? AND sh.business_id=? AND sh.branch_id=?
+          LEFT JOIN bk_staff bst ON bst.id=sh.billed_by_staff_id AND bst.user_id=sh.user_id AND bst.business_id=sh.business_id AND bst.branch_id=sh.branch_id
+          LEFT JOIN bk_staff sst ON sst.id=si.sold_by_staff_id AND sst.user_id=? AND sst.business_id=? AND sst.branch_id=?
+          WHERE si.sale_id=? ORDER BY si.id");
+        $q->bind_param('iiiiiiiii',$uid,$businessId,$branchId,$uid,$businessId,$branchId,$uid,$businessId,$branchId,$saleId);$q->execute();$r=$q->get_result();while($x=$r->fetch_assoc())$sold[]=$x;$q->close();
     }else{$saleId=0;}
 }
 $sales=[];$q=$db->prepare('SELECT id,invoice_no,invoice_date,customer_name,customer_phone,grand_total FROM bk_sales WHERE user_id=? AND business_id=? AND branch_id=? ORDER BY id DESC LIMIT 300');
@@ -373,12 +380,12 @@ tbody tr:hover{background:#f8fbf8}
 <?php if($showBilledByStaff):?><div class="field" style="max-width:360px;margin:8px 0 12px"><label>Billed By (Staff)<?=$requireBilledByStaff?' *':''?></label><select name="billed_by_staff_id" <?=$requireBilledByStaff?'required':''?> style="width:100%;height:34px;border:1px solid #cfd9d0;border-radius:4px;padding:5px"><?php if($requireBilledByStaff):?><option value="">Select staff</option><?php else:?><option value="0" <?=((int)($_POST['billed_by_staff_id']??0)===0?'selected':'')?>>Owner / Admin</option><?php endif;?><?php foreach($activeStaff as $staff):?><option value="<?=(int)$staff['id']?>" <?=((int)($_POST['billed_by_staff_id']??0)===(int)$staff['id']?'selected':'')?>><?=bk_e($staff['staff_name'])?></option><?php endforeach;?></select></div><?php else:?><input type="hidden" name="billed_by_staff_id" value="0"><?php endif;?>
 <section class="panel exchange-column"><h3 class="section-title">Products Returned by Customer</h3>
 <div class="field search" style="margin-bottom:8px"><label>Search Original Items</label><input type="search" id="returnSearch" placeholder="Product name / SKU / barcode"></div>
-<div class="tablewrap"><table id="returnTable"><thead><tr><th>Product</th><th>Brand</th><th>SKU</th><th>Sold Qty</th><th>Previously Returned</th><th>Available Qty</th><th>Original Rate</th><th>Item Disc %</th><th>Total Disc ₹</th><th>Return Qty</th><th>Return Value</th></tr></thead><tbody>
+<div class="tablewrap"><table id="returnTable"><thead><tr><th>Product</th><th>Brand</th><th>SKU</th><th>Billed By</th><th>Sold By</th><th>Sold Qty</th><th>Previously Returned</th><th>Available Qty</th><th>Original Rate</th><th>Item Disc %</th><th>Total Disc ₹</th><th>Return Qty</th><th>Return Value</th></tr></thead><tbody>
 <?php foreach($sold as $it):$already=max(0,(float)$it['qty']-(float)$it['remaining']);$unit=(float)$it['qty']>0?(float)$it['line_total']/(float)$it['qty']:0;?>
 <tr data-search="<?=bk_e(strtolower($it['product_name'].' '.($it['brand']??'').' '.($it['sku']??'').' '.($it['barcode']??'')))?>" data-unit-total="<?=number_format($unit,6,'.','')?>">
-<td><b><?=bk_e($it['product_name'])?></b><div class="muted"><?=bk_e($it['barcode']??'')?></div></td><td><?=bk_e($it['brand']??'')?:'—'?></td><td><?=bk_e($it['sku']??'')?></td><td><?=number_format((float)$it['qty'],0)?></td><td><?=number_format($already,0)?></td><td><?=number_format((float)$it['remaining'],0)?></td><td>₹<?=number_format((float)$it['sale_rate'],2)?></td><td><?=number_format((float)($it['discount_percent']??0),2)?>%</td><td>₹<?=number_format(max(0,((float)$it['qty']*(float)$it['sale_rate'])-(float)$it['line_total']),2)?></td>
+<td><b><?=bk_e($it['product_name'])?></b><div class="muted"><?=bk_e($it['barcode']??'')?></div></td><td><?=bk_e($it['brand']??'')?:'—'?></td><td><?=bk_e($it['sku']??'')?></td><td><?=bk_e($it['billed_by_staff_name']??'Owner / Admin')?></td><td><?=bk_e($it['sold_by_staff_name']??'Owner / Admin')?></td><td><?=number_format((float)$it['qty'],0)?></td><td><?=number_format($already,0)?></td><td><?=number_format((float)$it['remaining'],0)?></td><td>₹<?=number_format((float)$it['sale_rate'],2)?></td><td><?=number_format((float)($it['discount_percent']??0),2)?>%</td><td>₹<?=number_format(max(0,((float)$it['qty']*(float)$it['sale_rate'])-(float)$it['line_total']),2)?></td>
 <td><input class="qty-input return-qty" type="number" name="return_qty[<?=(int)$it['id']?>]" min="0" max="<?=max(0,(float)$it['remaining'])?>" step="1" value="0" <?=((float)$it['remaining']<=0?'disabled':'')?>></td><td class="return-line">₹0.00</td></tr>
-<?php endforeach;?><?php if(!$sold):?><tr><td colspan="11">No items found in this invoice.</td></tr><?php endif;?></tbody></table></div></section><section class="panel replacement-pos pos-shell">
+<?php endforeach;?><?php if(!$sold):?><tr><td colspan="13">No items found in this invoice.</td></tr><?php endif;?></tbody></table></div></section><section class="panel replacement-pos pos-shell">
  <div class="pos-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span><i class="bi bi-bag-plus"></i> Replacement Products POS</span><?php if($showClearBill):?><button type="button" class="btn alt" id="clearExchange" style="padding:5px 8px;font-size:10px">Clear Bill</button><?php endif;?></div>
  <div class="field compact-scan">
   <label>Search Product Details</label>
