@@ -153,3 +153,6 @@ button,.btn,a{touch-action:manipulation}
 
 /* Product Master: keep filtered rows hidden even after mobile-card layout rules */
 @media(max-width:760px){html body table#productTable.bk-mobile-cards tbody tr[hidden],html body table#productTable.bk-mobile-cards tbody tr.bk-search-hidden,html body table#productTable.bk-mobile-cards tbody tr.bk-card-hidden{display:none!important;visibility:hidden!important}}
+
+/* All mobile-card tables: honour rows hidden by live search and filters. */
+@media(max-width:760px){html body table.bk-mobile-cards tbody tr[hidden],html body table.bk-mobile-cards tbody tr.bk-search-hidden{display:none!important;visibility:hidden!important}}
