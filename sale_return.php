@@ -436,7 +436,7 @@ tbody tr:hover{background:#f8fbf8}
  const scanner=document.getElementById('barcodeScan'),resultsBox=document.getElementById('productSearchResults');
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const exchangeStaff=<?=json_encode($activeStaff,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)?>;
- const SHOW_SOLD_BY_STAFF=<?=$showSoldByStaff?'true':'false'?>,REQUIRE_SOLD_BY_STAFF=<?=$requireSoldByStaff?'true':'false'?>;
+ const SHOW_SOLD_BY_STAFF=<?=$showSoldByStaff?'true':'false'?>,REQUIRE_SOLD_BY_STAFF=<?=$requireSoldByStaff?'true':'false'?>,REQUIRE_BILLED_BY_STAFF=<?=$requireBilledByStaff?'true':'false'?>;
  const SHOW_PRODUCT_META=<?=$showProductMeta?'true':'false'?>,SHOW_STOCK_IN_SEARCH=<?=$showStockInSearch?'true':'false'?>;
  const fields=['product_name','sku','barcode','hsn','category','brand','color','size','unit','description','tags','rack_location','fabric','pattern','fit_type','gender','season','design_no'];
  function matches(){const terms=scanner.value.trim().toLowerCase().split(/\\s+/).filter(Boolean);if(!terms.length)return [];return availableProducts.filter(p=>{const hay=fields.map(k=>String(p[k]??'')).join(' ').toLowerCase();return terms.every(t=>hay.includes(t));}).slice(0,30);}
@@ -471,7 +471,7 @@ tbody tr:hover{background:#f8fbf8}
   document.getElementById('replacementRows').innerHTML='';
   const billDiscount=document.getElementById('replacementBillDiscount');if(billDiscount)billDiscount.value='0';
   const scannerField=document.getElementById('barcodeScan');if(scannerField)scannerField.value='';
-  const billed=document.querySelector('[name="billed_by_staff_id"]');if(billed)billed.value=REQUIRE_SOLD_BY_STAFF?'':'0';
+  const billed=document.querySelector('[name="billed_by_staff_id"]');if(billed)billed.value=REQUIRE_BILLED_BY_STAFF?'':'0';
   updateEmpty();calculate();
  });
  resultsBox.addEventListener('click',e=>{const btn=e.target.closest('[data-product-id]');if(!btn)return;const p=availableProducts.find(x=>Number(x.id)===Number(btn.dataset.productId));if(p)addProduct(p);scanner.value='';resultsBox.style.display='none';resultsBox.innerHTML='';scanner.focus();});
