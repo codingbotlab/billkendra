@@ -17,6 +17,8 @@ try {
     $user = bk_require_login();
     $uid = (int)$user['id'];
     $db = bk_db();
+    require_once __DIR__ . '/includes/sale-exchange.php';
+    bk_sale_exchange_ensure_schema($db);
 } catch (Throwable $startupError) {
     error_log('BillKendra Sales POS startup failure: ' . $startupError->getMessage() . ' in ' . $startupError->getFile() . ':' . $startupError->getLine());
     if (!headers_sent()) http_response_code(500);
