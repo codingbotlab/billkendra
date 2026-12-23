@@ -51,6 +51,9 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
 .bk-main-nav .is-active{color:var(--bk-primary,#176b4b)!important;background:color-mix(in srgb,var(--bk-primary,#176b4b) 9%,var(--bk-surface,#fff));font-weight:750}
 .bk-main-nav .bk-nav-parent.is-active{background:color-mix(in srgb,var(--bk-primary,#176b4b) 8%,var(--bk-surface,#fff))}
 .bk-main-nav .bk-menu-divider{height:1px;background:#e7ede8;margin:4px 6px}
+.bk-main-nav .bk-mobile-install-app{display:none;width:100%;align-items:center;gap:7px;min-height:38px;padding:8px 11px;border:0;border-radius:4px;background:transparent;color:inherit;text-align:left;font:600 12px var(--bk-font,system-ui,Arial);cursor:pointer}
+.bk-main-nav .bk-mobile-install-app:hover{background:color-mix(in srgb,var(--bk-accent,#2f9b72) 10%,var(--bk-surface,#fff));color:var(--bk-primary,#176b4b)}
+
 .bk-main-nav .bk-nav-sale-shortcut{margin-left:auto;background:var(--bk-primary,#176b4b);color:#fff!important;font-weight:750;border-radius:4px;min-height:34px;align-self:center;padding:0 15px}
 .bk-main-nav .bk-nav-sale-shortcut:hover{filter:brightness(.93);background:var(--bk-primary,#176b4b);color:#fff!important}
 @media(max-width:760px){.bk-main-nav .bk-nav-sale-shortcut{margin:5px 0 0;align-self:stretch;justify-content:flex-start;min-height:42px}}
@@ -63,6 +66,7 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
  .bk-main-nav .bk-submenu{display:none;position:static;min-width:0;width:auto;margin:0 0 5px 12px;padding:4px 8px;border:0;border-left:2px solid var(--bk-accent,#2f9b72);border-radius:0;box-shadow:none}
  .bk-main-nav .bk-nav-group.bk-sub-open>.bk-submenu{display:block}
  .bk-main-nav .bk-submenu a{white-space:normal;min-height:38px}
+ .bk-main-nav .bk-mobile-install-app{display:flex}
 }
 </style>
 <button type="button" class="bk-nav-toggle" aria-expanded="false" aria-controls="bk-main-nav"><i class="bi bi-list"></i> Menu</button>
@@ -149,6 +153,7 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
   <?php if($bkNavCanPage('expense-categories.php')):?><a class="<?=$bkNavActive('expense-categories.php')?>" href="/expense-categories.php<?=$bkNavContext?>"><i class="bi bi-tags"></i> Expense Categories</a><?php endif;?>
   <?php if(!bk_is_staff_session()):?><a class="<?=$bkNavActive('subscription.php')?>" href="/subscription.php"><i class="bi bi-credit-card"></i> Plan &amp; Billing</a><?php endif;?>
   <?php if(!bk_is_staff_session()):?><a class="<?=$bkNavActive('devices.php')?>" href="/devices.php"><i class="bi bi-pc-display"></i> Manage Devices</a><?php endif;?>
+  <button type="button" id="bk-install-app" class="bk-mobile-install-app" aria-label="Install BillKendra app"><i class="bi bi-download"></i> Install App</button>
  </div></div><?php endif;?>
 
 
