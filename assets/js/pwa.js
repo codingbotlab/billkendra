@@ -13,19 +13,15 @@ function isInstalled(){
   try{standalone=!!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);}catch(e){}
   return standalone || navigator.standalone===true || String(document.referrer||'').indexOf('android-app://')===0;
 }
-function hideButton(){
-  button=button||document.getElementById('bk-install-app');
-  if(button){button.hidden=true;button.style.display='none';button.setAttribute('aria-hidden','true');}
-}
-function addButton(){
+function getButton(){button=document.getElementById('bk-install-app');return button;}
+function hideButton(){button=getButton();if(button){button.hidden=true;button.style.display='none';button.setAttribute('aria-hidden','true');}}
+function showButton(){button=getButton();if(button&&!isInstalled()){button.hidden=false;button.style.display='';button.removeAttribute('aria-hidden');}}
+function bindButton(){
+  button=getButton();
+  if(!button)return;
   if(isInstalled()){hideButton();return;}
-  if(document.getElementById('bk-install-app'))return;
-  var host=document.querySelector('.navcta')||document.querySelector('.links')||document.querySelector('.top')||document.querySelector('header');
-  if(!host)return;
-  button=document.createElement('button');
-  button.id='bk-install-app';button.type='button';button.textContent='Install App';
-  button.setAttribute('aria-label','Install BillKendra app');
-  button.style.cssText='border:1px solid #176b4b;background:#176b4b;color:#fff;border-radius:8px;padding:10px 13px;font-weight:750;cursor:pointer;font:inherit;';
+  if(button.dataset.pwaBound)return;
+  button.dataset.pwaBound='1';
   button.addEventListener('click',async function(){
     if(isInstalled()){hideButton();return;}
     if(promptEvent){
@@ -36,15 +32,13 @@ function addButton(){
       alert('Browser menu खोलें और “Install app” या “Add to Home screen” चुनें।');
     }
   });
-  host.appendChild(button);
-  if(isInstalled())hideButton();
 }
 window.addEventListener('beforeinstallprompt',function(e){
   if(isInstalled()){e.preventDefault();hideButton();return;}
-  e.preventDefault();promptEvent=e;addButton();
+  e.preventDefault();promptEvent=e;showButton();
 });
 window.addEventListener('appinstalled',function(){promptEvent=null;hideButton();});
-function syncInstallVisibility(){if(isInstalled())hideButton();else if(!button||!button.isConnected)addButton();}
+function syncInstallVisibility(){bindButton();if(isInstalled())hideButton();else showButton();}
 if(window.matchMedia){
   try{
     var displayMode=window.matchMedia('(display-mode: standalone)');
@@ -54,6 +48,6 @@ if(window.matchMedia){
 }
 window.addEventListener('pageshow',syncInstallVisibility);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)syncInstallVisibility();});
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addButton,{once:true});
-else addButton();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',syncInstallVisibility,{once:true});
+else syncInstallVisibility();
 })();
