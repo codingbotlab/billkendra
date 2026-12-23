@@ -1,7 +1,28 @@
 <?php
 declare(strict_types=1);
-require_once __DIR__ . '/includes/bootstrap.php';
-$user=bk_require_login();$uid=(int)$user['id'];$db=bk_db();
+
+// Temporary, page-local fatal handler so Sales POS failures are visible even
+// when Hostinger does not expose PHP error logs.
+register_shutdown_function(static function (): void {
+    $last = error_get_last();
+    if (!$last || !in_array($last['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) return;
+    if (!headers_sent()) http_response_code(500);
+    echo '<div style="margin:24px;padding:16px;border:1px solid #e4b8b8;background:#fff5f5;color:#7f1d1d;font:14px Arial,sans-serif">';
+    echo '<strong>Sales POS error:</strong> ' . htmlspecialchars((string)$last['message'], ENT_QUOTES, 'UTF-8');
+    echo ' <small>(' . htmlspecialchars(basename((string)$last['file']), ENT_QUOTES, 'UTF-8') . ':' . (int)$last['line'] . ')</small></div>';
+});
+
+try {
+    require_once __DIR__ . '/includes/bootstrap.php';
+    $user = bk_require_login();
+    $uid = (int)$user['id'];
+    $db = bk_db();
+} catch (Throwable $startupError) {
+    error_log('BillKendra Sales POS startup failure: ' . $startupError->getMessage() . ' in ' . $startupError->getFile() . ':' . $startupError->getLine());
+    if (!headers_sent()) http_response_code(500);
+    echo 'Sales POS startup error: ' . htmlspecialchars($startupError->getMessage(), ENT_QUOTES, 'UTF-8') . ' (' . htmlspecialchars(basename($startupError->getFile()), ENT_QUOTES, 'UTF-8') . ':' . (int)$startupError->getLine() . ')';
+    exit;
+}
 $businesses=[];$branches=[];$activeStaff=[];$activeStaffMap=[];$customers=[];$products=[];$sales=[];$requireCustomerName=false;$error='';$notice='';$businessId=(int)($_GET['business_id']??$_SESSION['bk_business_id']??0);$branchId=(int)($_GET['branch_id']??$_SESSION['bk_branch_id']??0);
 try {
 require_once __DIR__ . '/includes/subscriptions.php'; bk_subscription_schema($db);
