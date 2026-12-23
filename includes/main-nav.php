@@ -28,7 +28,7 @@ elseif ($bkNavPage === 'expenses.php') $bkNavGroup='register';
 elseif ($bkNavPage === 'expense-categories.php') $bkNavGroup='settings';
 elseif ($bkNavPage === 'reports.php' && in_array($bkNavReportType,['parties','customer-ledger','supplier-ledger','daybook'],true)) $bkNavGroup='ledgers';
 elseif ($bkNavPage === 'staff.php' || $bkNavPage === 'staff_management.php') $bkNavGroup='staff';
-elseif ($bkNavPage === 'support.php' || $bkNavPage === 'user-manual.php' || $bkNavPage === 'about.php') $bkNavGroup='help';
+elseif (in_array($bkNavPage,['support.php','help-assistant.php','new-ticket.php','my-requests.php','feedback.php','user-manual.php','about.php'],true)) $bkNavGroup='help';
 elseif ($bkNavPage === 'reports.php') $bkNavGroup='reports';
 elseif ($bkNavPage === 'user-manual.php' || $bkNavPage === 'about.php') $bkNavGroup='help';
 elseif ($bkNavPage === 'themes.php' || $bkNavPage === 'print-settings.php' || $bkNavPage === 'pos-settings.php' || $bkNavPage === 'subscription.php' || $bkNavPage === 'devices.php') $bkNavGroup='settings';
