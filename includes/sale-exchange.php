@@ -24,6 +24,8 @@ function bk_sale_exchange_ensure_schema(mysqli $db): void {
         replacement_tax_total DECIMAL(14,2) NOT NULL DEFAULT 0,
         replacement_total DECIMAL(14,2) NOT NULL DEFAULT 0,
         difference_amount DECIMAL(14,2) NOT NULL DEFAULT 0,
+        replacement_discount_total DECIMAL(14,2) NOT NULL DEFAULT 0,
+        replacement_bill_discount DECIMAL(14,2) NOT NULL DEFAULT 0,
         settlement_type VARCHAR(30) NOT NULL DEFAULT 'even',
         settlement_mode VARCHAR(30) DEFAULT NULL,
         refund_amount DECIMAL(14,2) NOT NULL DEFAULT 0,
@@ -34,6 +36,9 @@ function bk_sale_exchange_ensure_schema(mysqli $db): void {
         INDEX idx_sale_exchange_scope(user_id,business_id,branch_id,exchange_date),
         INDEX idx_sale_exchange_sale(sale_id)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+    $db->query("ALTER TABLE bk_sale_exchanges ADD COLUMN IF NOT EXISTS replacement_discount_total DECIMAL(14,2) NOT NULL DEFAULT 0");
+    $db->query("ALTER TABLE bk_sale_exchanges ADD COLUMN IF NOT EXISTS replacement_bill_discount DECIMAL(14,2) NOT NULL DEFAULT 0");
 
     $db->query("CREATE TABLE IF NOT EXISTS bk_sale_exchange_return_items (
         id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -63,6 +68,7 @@ function bk_sale_exchange_ensure_schema(mysqli $db): void {
         sale_rate DECIMAL(14,2) NOT NULL DEFAULT 0,
         gst_percent DECIMAL(5,2) NOT NULL DEFAULT 0,
         line_total DECIMAL(14,2) NOT NULL DEFAULT 0,
+        discount_percent DECIMAL(5,2) NOT NULL DEFAULT 0,
         INDEX idx_exchange_new_header(exchange_id),
         INDEX idx_exchange_new_purchase_item(purchase_item_id)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
