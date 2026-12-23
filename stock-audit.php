@@ -16,7 +16,7 @@ $db->query("CREATE TABLE IF NOT EXISTS bk_stock_audit_items (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 $brands=[];if($branchId){$q=$db->prepare("SELECT DISTINCT TRIM(i.brand) brand FROM bk_purchase_items i JOIN bk_purchases p ON p.id=i.purchase_id WHERE p.user_id=? AND p.business_id=? AND p.branch_id=? AND TRIM(COALESCE(i.brand,''))<>'' ORDER BY brand");$q->bind_param('iii',$uid,$businessId,$branchId);$q->execute();$rs=$q->get_result();while($r=$rs->fetch_assoc())$brands[]=$r['brand'];$q->close();}
 $brand=trim((string)($_REQUEST['brand']??''));if($brand!==''&&!in_array($brand,$brands,true))$brand='';
-$invoices=[];if($branchId&&$brand!==''){$q=$db->prepare("SELECT p.id,p.invoice_no,p.our_invoice_no,p.invoice_date,s.supplier_name,COUNT(i.id) item_count,SUM(i.qty) total_qty FROM bk_purchases p JOIN bk_purchase_items i ON i.purchase_id=p.id LEFT JOIN bk_suppliers s ON s.id=p.supplier_id WHERE p.user_id=? AND p.business_id=? AND p.branch_id=? AND i.brand=? GROUP BY p.id ORDER BY p.invoice_date DESC,p.id DESC");$q->bind_param('iiis',$uid,$businessId,$branchId,$brand);$q->execute();$rs=$q->get_result();while($r=$rs->fetch_assoc())$invoices[]=$r;$q->close();}
+$invoices=[];if($branchId&&$brand!==''){$q=$db->prepare("SELECT p.id,p.invoice_no,p.our_invoice_no,p.invoice_date,s.supplier_name,COUNT(i.id) item_count,SUM(i.qty) total_qty FROM bk_purchases p JOIN bk_purchase_items i ON i.purchase_id=p.id LEFT JOIN bk_suppliers s ON s.id=p.supplier_id WHERE p.user_id=? AND p.business_id=? AND p.branch_id=? AND i.brand=? GROUP BY p.id,p.invoice_no,p.our_invoice_no,p.invoice_date,s.supplier_name ORDER BY p.invoice_date DESC,p.id DESC");$q->bind_param('iiis',$uid,$businessId,$branchId,$brand);$q->execute();$rs=$q->get_result();while($r=$rs->fetch_assoc())$invoices[]=$r;$q->close();}
 $invoiceId=(int)($_REQUEST['invoice_id']??0);$invoice=null;foreach($invoices as $r)if((int)$r['id']===$invoiceId)$invoice=$r;if(!$invoice)$invoiceId=0;
 $error='';$notice='';
 if($_SERVER['REQUEST_METHOD']==='POST'){
@@ -35,16 +35,16 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   elseif($action==='scan'){
    $code=trim((string)($_POST['barcode']??''));if($code==='')$error='Barcode scan karein.';
    else{$q=$db->prepare("SELECT id FROM bk_stock_audit_items WHERE audit_id=? AND barcode=? AND barcode<>'' LIMIT 2");$q->bind_param('is',$auditId,$code);$q->execute();$found=$q->get_result()->fetch_all(MYSQLI_ASSOC);$q->close();
-    if(count($found)===1){$id=(int)$found[0]['id'];$u=$db->prepare('UPDATE bk_stock_audit_items SET scanned_qty=scanned_qty+1 WHERE id=? AND audit_id=?');$u->bind_param('ii',$id,$auditId);$u->execute();$u->close();$notice='Barcode scanned.';}
+    if(count($found)===1){$id=(int)$found[0]['id'];$u=$db->prepare('UPDATE bk_stock_audit_items SET scanned_qty=scanned_qty+1 WHERE id=? AND audit_id=?');$u->bind_param('ii',$id,$auditId);$u->execute();$u->close();bk_redirect('/stock-audit.php?business_id='.$businessId.'&branch_id='.$branchId.'&brand='.rawurlencode($brand).'&invoice_id='.$invoiceId.'&audit_id='.$auditId.'&scanned=1');}
     elseif(count($found)>1)$error='Is barcode ke multiple products hain. Is item ki quantity manual enter karein.';
     else $error='Ye barcode selected invoice mein nahi mila.';
    }
   }elseif($action==='manual'){
-   $lineId=(int)($_POST['line_id']??0);$qty=max(0,(float)($_POST['scanned_qty']??0));$u=$db->prepare('UPDATE bk_stock_audit_items SET scanned_qty=? WHERE id=? AND audit_id=?');$u->bind_param('dii',$qty,$lineId,$auditId);$u->execute();$changed=$u->affected_rows;$u->close();$notice='Count updated.';
+   $lineId=(int)($_POST['line_id']??0);$qty=max(0,(float)($_POST['scanned_qty']??0));$u=$db->prepare('UPDATE bk_stock_audit_items SET scanned_qty=? WHERE id=? AND audit_id=?');$u->bind_param('dii',$qty,$lineId,$auditId);$u->execute();$changed=$u->affected_rows;$u->close();bk_redirect('/stock-audit.php?business_id='.$businessId.'&branch_id='.$branchId.'&brand='.rawurlencode($brand).'&invoice_id='.$invoiceId.'&audit_id='.$auditId.'&updated=1');
   }else{$u=$db->prepare("UPDATE bk_stock_audits SET status='completed',completed_at=NOW() WHERE id=? AND user_id=? AND status='in_progress'");$u->bind_param('ii',$auditId,$uid);$u->execute();$u->close();bk_redirect('/stock-audit.php?business_id='.$businessId.'&branch_id='.$branchId.'&brand='.rawurlencode($brand).'&invoice_id='.$invoiceId.'&audit_id='.$auditId.'&done=1');}
  }
 }
-if(isset($_GET['done']))$notice='Stock verification saved.';
+if(isset($_GET['done']))$notice='Stock verification saved.';elseif(isset($_GET['scanned']))$notice='Barcode scanned.';elseif(isset($_GET['updated']))$notice='Count updated.';
 $auditId=(int)($_GET['audit_id']??($_POST['audit_id']??0));$audit=null;$lines=[];
 if($auditId){$q=$db->prepare('SELECT * FROM bk_stock_audits WHERE id=? AND user_id=? AND business_id=? AND branch_id=? AND purchase_id=? LIMIT 1');$q->bind_param('iiiii',$auditId,$uid,$businessId,$branchId,$invoiceId);$q->execute();$audit=$q->get_result()->fetch_assoc();$q->close();if($audit){$q=$db->prepare('SELECT * FROM bk_stock_audit_items WHERE audit_id=? ORDER BY product_name,color,size,id');$q->bind_param('i',$auditId);$q->execute();$rs=$q->get_result();while($r=$rs->fetch_assoc())$lines[]=$r;$q->close();}}
 $expected=0.0;$scanned=0.0;$matched=0;$short=0;$extra=0;foreach($lines as $l){$expected+=(float)$l['expected_qty'];$scanned+=(float)$l['scanned_qty'];if((float)$l['scanned_qty']==(float)$l['expected_qty'])$matched++;elseif((float)$l['scanned_qty']<(float)$l['expected_qty'])$short++;else $extra++;}
