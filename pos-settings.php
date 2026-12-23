@@ -56,7 +56,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 $groups = [
   'show' => [
     'title' => 'Show / Hide POS Fields',
-    'description' => 'Choose which sections and fields appear on the Sales POS screen.',
+    'description' => 'Choose which sections and fields appear on Sales POS and the Replacement Products POS in Sale Exchange.',
     'items' => [
       'show_location_selector' => ['Business / Branch selector', 'Allow switching business and branch from the POS screen.'],
       'show_active_location' => ['Active business / branch name', 'Show the selected billing location above the bill.'],
@@ -76,7 +76,7 @@ $groups = [
   ],
   'manage' => [
     'title' => 'Billing & Staff Management',
-    'description' => 'Set required fields and control which billing functions are available.',
+    'description' => 'Set required fields and control the billing functions available on Sales POS and Sale Exchange.',
     'items' => [
       'require_customer_name' => ['Customer Name Required', 'Do not allow saving an invoice without a customer name.'],
       'require_customer_phone' => ['Mobile Number Required', 'Do not allow saving an invoice without a mobile number.'],
@@ -88,7 +88,7 @@ $groups = [
   ],
   'payment' => [
     'title' => 'Payment & Price Management',
-    'description' => 'Choose the rate used for billing and the payment methods available at POS.',
+    'description' => 'Choose the rate used for billing and payment methods available on Sales POS and Sale Exchange.',
     'items' => [
       'payment_cash' => ['Cash', 'Allow Cash as a payment method.'],
       'payment_upi' => ['UPI', 'Allow UPI as a payment method.'],
@@ -218,7 +218,7 @@ body{margin:0;background:var(--bk-page,#f3f6f3);color:var(--bk-text,#243129);fon
 <header class="top"><a href="/dashboard.php"><b>B</b>illKendra</a><span>Settings / POS Settings</span><span style="margin-left:auto;font-size:12px"><?=bk_e($user['name']??'Account')?></span></header>
 <?php require __DIR__ . '/includes/main-nav.php'; ?>
 <main class="wrap">
-  <div class="heading"><div><h1>POS Settings</h1><div class="muted">Show / hide the POS screen fields and manage billing rules for each business.</div></div></div>
+  <div class="heading"><div><h1>POS Settings</h1><div class="muted">Show / hide fields and manage billing rules for both Sales POS and Sale Exchange for each business.</div></div></div>
   <?php if($notice):?><div class="alert"><?=bk_e($notice)?></div><?php endif;?>
   <?php if($error):?><div class="alert error"><?=bk_e($error)?></div><?php endif;?>
   <section class="panel">
