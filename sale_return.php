@@ -435,6 +435,9 @@ tbody tr:hover{background:#f8fbf8}
  const availableProducts=<?=json_encode($availableProducts,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)?>;
  const scanner=document.getElementById('barcodeScan'),resultsBox=document.getElementById('productSearchResults');
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const exchangeStaff=<?=json_encode($activeStaff,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)?>;
+ const SHOW_SOLD_BY_STAFF=<?=$showSoldByStaff?'true':'false'?>,REQUIRE_SOLD_BY_STAFF=<?=$requireSoldByStaff?'true':'false'?>;
+ const SHOW_PRODUCT_META=<?=$showProductMeta?'true':'false'?>,SHOW_STOCK_IN_SEARCH=<?=$showStockInSearch?'true':'false'?>;
  const fields=['product_name','sku','barcode','hsn','category','brand','color','size','unit','description','tags','rack_location','fabric','pattern','fit_type','gender','season','design_no'];
  function matches(){const terms=scanner.value.trim().toLowerCase().split(/\\s+/).filter(Boolean);if(!terms.length)return [];return availableProducts.filter(p=>{const hay=fields.map(k=>String(p[k]??'')).join(' ').toLowerCase();return terms.every(t=>hay.includes(t));}).slice(0,30);}
  function addProduct(p){
@@ -442,7 +445,12 @@ tbody tr:hover{background:#f8fbf8}
   if(row){const q=row.querySelector('.new-qty'),n=(Number(q.value)||0)+1;if(n>Math.floor(Number(p.stock)||0)){alert('Available stock is only '+Number(p.stock)+' for this product.');return;}q.value=n;}
   else{
    const tr=document.createElement('tr');tr.dataset.pid=p.id;tr.dataset.rate=p.exchange_rate;tr.dataset.gst=p.gst_percent;
-   tr.innerHTML='<td><input type="hidden" name="new_qty['+Number(p.id)+']" value="1" class="new-qty" max="'+Math.floor(Number(p.stock))+'"><b>'+esc(p.product_name)+'</b><small style="display:block;color:#7c897f">'+esc([p.color,p.size,p.sku].filter(Boolean).join(' · '))+'</small></td><td>'+esc(p.brand||'—')+'</td><td>'+Number(p.stock)+'</td><td>₹'+Number(p.exchange_rate).toFixed(2)+'</td><?php if($allowItemDiscount):?><td><input type="number" class="new-discount" name="new_discount['+Number(p.id)+']" min="0" max="100" step="0.01" value="0" style="width:62px"></td><td class="new-discount-amount">₹0.00</td><?php endif;?><td>'+Number(p.gst_percent).toFixed(2)+'%</td><td><input type="number" class="qty-visible" min="1" max="'+Math.floor(Number(p.stock))+'" step="1" value="1"></td><td class="new-line">₹'+Number(p.exchange_rate).toFixed(2)+'</td><td><button type="button" class="remove">×</button></td>';
+   const pid=Number(p.id);
+   const soldOptions=(REQUIRE_SOLD_BY_STAFF?'<option value="">Select staff</option>':'<option value="0">Owner / Admin</option>')+exchangeStaff.map(s=>'<option value="'+Number(s.id)+'">'+esc(s.staff_name)+'</option>').join('');
+   const soldByCell=SHOW_SOLD_BY_STAFF?'<td><select class="new-sold-by" name="new_sold_by_staff_id['+pid+']" '+(REQUIRE_SOLD_BY_STAFF?'required':'')+' style="width:100%;min-width:82px;padding:5px;border:1px solid #d6dfd7;border-radius:4px;font-size:10px">'+soldOptions+'</select></td>':'';
+   const soldByHidden=SHOW_SOLD_BY_STAFF?'':'<input type="hidden" name="new_sold_by_staff_id['+pid+']" value="0">';
+   const metaHtml=SHOW_PRODUCT_META?'<small style="display:block;color:#7c897f">'+esc([p.color,p.size,p.sku].filter(Boolean).join(' · '))+'</small>':'';
+   tr.innerHTML='<td>'+soldByHidden+'<input type="hidden" name="new_qty['+pid+']" value="1" class="new-qty" max="'+Math.floor(Number(p.stock))+'"><b>'+esc(p.product_name)+'</b>'+metaHtml+'</td><td>'+esc(p.brand||'—')+'</td><td>'+Number(p.stock)+'</td><td>₹'+Number(p.exchange_rate).toFixed(2)+'</td><?php if($allowItemDiscount):?><td><input type="number" class="new-discount" name="new_discount['+pid+']" min="0" max="100" step="0.01" value="0" style="width:62px"></td><td class="new-discount-amount">₹0.00</td><?php endif;?><td>'+Number(p.gst_percent).toFixed(2)+'%</td><td><input type="number" class="qty-visible" min="1" max="'+Math.floor(Number(p.stock))+'" step="1" value="1"></td>'+soldByCell+'<td class="new-line">₹'+Number(p.exchange_rate).toFixed(2)+'</td><td><button type="button" class="remove">×</button></td>';
    const hidden=tr.querySelector('.new-qty'),qty=tr.querySelector('.qty-visible');
    qty.addEventListener('input',()=>{hidden.value=Math.max(1,Math.min(Number(qty.max)||1,Math.round(Number(qty.value)||1)));qty.value=hidden.value;calculate();});
    tr.querySelector('.new-discount')?.addEventListener('input',calculate);
@@ -453,11 +461,19 @@ tbody tr:hover{background:#f8fbf8}
  }
  function updateEmpty(){const empty=document.getElementById('emptyReplacement');if(empty)empty.style.display=document.querySelectorAll('#replacementRows tr').length?'none':'block';}
  function showMatches(){const list=matches();if(!scanner.value.trim()){resultsBox.innerHTML='';resultsBox.style.display='none';return;}
-  resultsBox.innerHTML=list.map(p=>'<button type="button" class="product-search-result" data-product-id="'+Number(p.id)+'"><strong>'+esc(p.product_name)+'</strong><span>'+esc([p.color,p.size,p.sku,p.barcode,p.brand,p.hsn].filter(Boolean).join(' · '))+'</span><b>Stock '+Number(p.stock)+' · ₹'+Number(p.exchange_rate).toFixed(2)+'</b></button>').join('')||'<div class="product-search-empty">No matching product found.</div>';
+  resultsBox.innerHTML=list.map(p=>'<button type="button" class="product-search-result" data-product-id="'+Number(p.id)+'"><strong>'+esc(p.product_name)+'</strong><span>'+esc([p.color,p.size,p.sku,p.barcode,p.brand,p.hsn].filter(Boolean).join(' · '))+'</span><b>'+(SHOW_STOCK_IN_SEARCH?'Stock '+Number(p.stock)+' · ':'')+'₹'+Number(p.exchange_rate).toFixed(2)+'</b></button>').join('')||'<div class="product-search-empty">No matching product found.</div>';
   resultsBox.style.display='block';
  }
  scanner.addEventListener('input',showMatches);
  document.getElementById('replacementBillDiscount')?.addEventListener('input',calculate);
+ document.getElementById('clearExchange')?.addEventListener('click',()=>{
+  document.querySelectorAll('#returnTable .return-qty').forEach(input=>{if(!input.disabled)input.value=0;});
+  document.getElementById('replacementRows').innerHTML='';
+  const billDiscount=document.getElementById('replacementBillDiscount');if(billDiscount)billDiscount.value='0';
+  const scannerField=document.getElementById('barcodeScan');if(scannerField)scannerField.value='';
+  const billed=document.querySelector('[name="billed_by_staff_id"]');if(billed)billed.value=REQUIRE_SOLD_BY_STAFF?'':'0';
+  updateEmpty();calculate();
+ });
  resultsBox.addEventListener('click',e=>{const btn=e.target.closest('[data-product-id]');if(!btn)return;const p=availableProducts.find(x=>Number(x.id)===Number(btn.dataset.productId));if(p)addProduct(p);scanner.value='';resultsBox.style.display='none';resultsBox.innerHTML='';scanner.focus();});
  scanner.addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const list=matches();if(!list.length){alert('No matching product found.');return;}const exact=list.find(p=>fields.some(k=>String(p[k]??'').toLowerCase()===scanner.value.trim().toLowerCase()));if(exact||list.length===1){addProduct(exact||list[0]);scanner.value='';resultsBox.style.display='none';resultsBox.innerHTML='';}else showMatches();});
  document.addEventListener('click',e=>{if(!e.target.closest('.compact-scan'))resultsBox.style.display='none';});
