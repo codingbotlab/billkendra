@@ -36,7 +36,15 @@ $branchId=(int)($_REQUEST['branch_id']??$_SESSION['bk_branch_id']??($branches[0]
 $valid=array_column($branches,'branch_name','id');if(!isset($valid[$branchId]))$branchId=(int)($branches[0]['id']??0);
 $_SESSION['bk_business_id']=$businessId;$_SESSION['bk_branch_id']=$branchId;
 require_once __DIR__.'/includes/pos-settings.php';
-$posSettings=bk_pos_settings_load($db,$uid,$businessId);
+$savedPosSettings=bk_pos_settings_load($db,$uid,$businessId);
+// Use the independent Exchange POS profile; keep the same internal field names below.
+$posSettings=$savedPosSettings;
+foreach (bk_pos_settings_defaults() as $settingKey=>$settingDefault) {
+    if (strpos($settingKey,'exchange_')===0) {
+        $baseKey=substr($settingKey,9);
+        $posSettings[$baseKey]=$savedPosSettings[$settingKey]??($savedPosSettings[$baseKey]??$settingDefault);
+    }
+}
 $priceBasis=(string)($posSettings['price_basis']??'mrp');
 $requireCustomerName=!empty($posSettings['require_customer_name']);
 $requireCustomerPhone=!empty($posSettings['require_customer_phone']);
@@ -343,7 +351,7 @@ tbody tr:hover{background:#f8fbf8}
 <header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a></header>
 <?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap">
-<div class="head"><div><h1>Sale Exchange</h1><?php if($showActiveLocation):?><div class="muted"><?=bk_e($businessName)?> · <?=bk_e($branchName)?></div><?php endif;?><div class="muted">Return old products and issue replacement products on a separate exchange bill.</div></div><div style="display:flex;gap:7px;flex-wrap:wrap"><a class="btn alt" href="/pos-settings.php?business_id=<?=$businessId?>&amp;branch_id=<?=$branchId?>"><i class="bi bi-gear"></i> POS Settings</a><a class="btn alt" href="/sale_exchanges.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-journal-text"></i> Exchange Register</a><a class="btn alt" href="/sale_invoices.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Sale Invoices</a></div></div>
+<div class="head"><div><h1>Sale Exchange</h1><?php if($showActiveLocation):?><div class="muted"><?=bk_e($businessName)?> · <?=bk_e($branchName)?></div><?php endif;?><div class="muted">Return old products and issue replacement products on a separate exchange bill.</div></div><div style="display:flex;gap:7px;flex-wrap:wrap"><a class="btn alt" href="/pos-settings.php?business_id=<?=$businessId?>&amp;branch_id=<?=$branchId?>&amp;profile=exchange"><i class="bi bi-gear"></i> POS Settings</a><a class="btn alt" href="/sale_exchanges.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-journal-text"></i> Exchange Register</a><a class="btn alt" href="/sale_invoices.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Sale Invoices</a></div></div>
 <?php if($showLocationSelector):?><section class="panel"><form method="get" class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));align-items:end"><div class="field"><label>Business</label><select name="business_id" onchange="this.form.submit()"><?php foreach($businesses as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$businessId?'selected':'')?>><?=bk_e($b['business_name'])?></option><?php endforeach;?></select></div><div class="field"><label>Branch</label><select name="branch_id" onchange="this.form.submit()"><?php foreach($branches as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$branchId?'selected':'')?>><?=bk_e($b['branch_name'])?></option><?php endforeach;?></select></div></form></section><?php endif;?>
 <?php if($error):?><div class="msg"><?=bk_e($error)?></div><?php endif;?>
 <?php if(!$chosen):?>
