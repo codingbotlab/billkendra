@@ -34,7 +34,7 @@ $settings = bk_pos_settings_load($db, $uid, $businessId);
 $booleanKeys = [
     'show_location_selector','show_active_location','show_invoice_date','show_customer_name','show_customer_phone',
     'show_billed_by_staff','show_sold_by_staff','show_payment_mode','show_item_discount','show_bill_discount',
-    'show_notes','show_clear_bill','show_product_meta','require_customer_name','require_customer_phone',
+    'show_notes','show_clear_bill','show_product_meta','show_stock_in_search','require_customer_name','require_customer_phone',
     'require_billed_by_staff','require_sold_by_staff','enable_item_discount','enable_bill_discount',
     'payment_cash','payment_card','payment_upi'
 ];
@@ -71,6 +71,7 @@ $groups = [
       'show_notes' => ['Invoice Notes', 'Show the optional notes field.'],
       'show_clear_bill' => ['Clear Bill button', 'Show the button that clears the current unsaved bill.'],
       'show_product_meta' => ['Product Color / Size', 'Show color and size details below product names in the bill.'],
+      'show_stock_in_search' => ['Stock in Product Search', 'Show available stock quantity with matching products.'],
     ],
   ],
   'manage' => [
