@@ -1,7 +1,14 @@
 <?php
 declare(strict_types=1);
-require_once __DIR__ . '/includes/bootstrap.php';
-$user=bk_require_login();$uid=(int)$user['id'];$db=bk_db();
+try {
+ require_once __DIR__ . '/includes/bootstrap.php';
+ $user=bk_require_login();$uid=(int)$user['id'];$db=bk_db();
+} catch (Throwable $bootstrapError) {
+ error_log('BillKendra Sales POS bootstrap/auth failure: '.$bootstrapError->getMessage().' in '.$bootstrapError->getFile().':'.$bootstrapError->getLine());
+ http_response_code(500);
+ echo 'Sales POS startup error: '.htmlspecialchars($bootstrapError->getMessage(),ENT_QUOTES,'UTF-8').' ('.htmlspecialchars(basename($bootstrapError->getFile()),ENT_QUOTES,'UTF-8').':'.(int)$bootstrapError->getLine().')';
+ exit;
+}
 $businesses=[];$branches=[];$activeStaff=[];$activeStaffMap=[];$customers=[];$products=[];$sales=[];$requireCustomerName=false;$error='';$notice='';$businessId=(int)($_GET['business_id']??$_SESSION['bk_business_id']??0);$branchId=(int)($_GET['branch_id']??$_SESSION['bk_branch_id']??0);
 try {
 require_once __DIR__ . '/includes/subscriptions.php'; bk_subscription_schema($db);
