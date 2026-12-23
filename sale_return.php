@@ -174,7 +174,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         $settlementType='even';$settlementMode='';$refundAmount=0.0;$creditAmount=0.0;
         if(!$error&&$difference>0.009){
             $settlementType='collect';
-            $settlementMode=(string)($_POST['payment_mode']??'Cash');
+            $settlementMode=$showPaymentMode?(string)($_POST['payment_mode']??$defaultPaymentMode):$defaultPaymentMode;
             if(!in_array($settlementMode,$allowedPaymentModes,true))$error='Select a valid payment mode for the additional amount.';
         }elseif(!$error&&$difference< -0.009){
             $settlementMode=(string)($_POST['refund_method']??'cash_refund');
@@ -185,16 +185,16 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
 
         if(!$error){
             $exchangeNo='BK-EX-'.date('Y').'-'.strtoupper(bin2hex(random_bytes(3)));
-            $exchangeDateValue=$exchangeDate;$originalInvoice=(string)$sale['invoice_no'];$customerName=(string)($sale['customer_name']??'');$customerPhone=(string)($sale['customer_phone']??'');
+            $exchangeDateValue=$exchangeDate;$originalInvoice=(string)$sale['invoice_no'];$customerName=(string)$exchangeCustomerName;$customerPhone=(string)$exchangeCustomerPhone;
             $returnSubtotal=round($returnSubtotal,2);$returnTax=round($returnTax,2);$returnTotal=round($returnTotal,2);
             $newSubtotal=round($newSubtotal,2);$newTax=round($newTax,2);$newTotal=round($newTotal,2);$replacementDiscountTotal=round($newItemDiscountTotal+$replacementBillDiscount,2);
             $difference=round($difference,2);$reasonValue=$reason;
             $q=$db->prepare("INSERT INTO bk_sale_exchanges
-              (user_id,business_id,branch_id,sale_id,exchange_no,exchange_date,original_invoice_no,customer_name,customer_phone,
+              (user_id,business_id,branch_id,billed_by_staff_id,sale_id,exchange_no,exchange_date,original_invoice_no,customer_name,customer_phone,
                return_subtotal,return_tax_total,return_total,replacement_subtotal,replacement_tax_total,replacement_total,
                difference_amount,settlement_type,settlement_mode,refund_amount,credit_amount,reason,replacement_discount_total,replacement_bill_discount)
-              VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
-            $q->bind_param('iiiisssssdddddddssddsdd',$uid,$businessId,$branchId,$saleId,$exchangeNo,$exchangeDateValue,$originalInvoice,$customerName,$customerPhone,
+              VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
+            $q->bind_param('iiiiisssssdddddddssddsdd',$uid,$businessId,$branchId,$billedByStaffId,$saleId,$exchangeNo,$exchangeDateValue,$originalInvoice,$customerName,$customerPhone,
                 $returnSubtotal,$returnTax,$returnTotal,$newSubtotal,$newTax,$newTotal,$difference,$settlementType,$settlementMode,$refundAmount,$creditAmount,$reasonValue,$replacementDiscountTotal,$replacementBillDiscount);
             if(!$q->execute())throw new RuntimeException($q->error);$exchangeId=(int)$q->insert_id;$q->close();
 
@@ -202,8 +202,8 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
             foreach($returnLines as $line){$it=$line['row'];$saleItemId=(int)$it['id'];$purchaseItemId=(int)$it['purchase_item_id'];$productName=(string)$it['product_name'];$sku=(string)($it['sku']??'');$barcode=(string)($it['barcode']??'');$brand=(string)($it['brand']??'');$qty=$line['qty'];$rate=(float)$it['sale_rate'];$gst=(float)$it['gst_percent'];$amount=$line['line_total'];$discountPercent=$line['discount_percent'];$discountAmount=$line['discount_amount'];$iq->bind_param('iiissssdddddd',$exchangeId,$saleItemId,$purchaseItemId,$productName,$sku,$barcode,$brand,$qty,$rate,$gst,$amount,$discountPercent,$discountAmount);if(!$iq->execute())throw new RuntimeException($iq->error);}
             $iq->close();
 
-            $nq=$db->prepare('INSERT INTO bk_sale_exchange_new_items(exchange_id,purchase_item_id,product_name,sku,barcode,brand,qty,sale_rate,gst_percent,line_total,discount_percent,item_discount_amount,bill_discount_share) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)');
-            foreach($newLines as $line){$it=$line['row'];$purchaseItemId=(int)$it['id'];$productName=(string)$it['product_name'];$sku=(string)($it['sku']??'');$barcode=(string)($it['barcode']??'');$brand=(string)($it['brand']??'');$qty=$line['qty'];$rate=$line['rate'];$gst=(float)$it['gst_percent'];$amount=$line['line_total'];$discountPercent=$line['discount_percent'];$itemDiscountAmount=$line['item_discount'];$billDiscountShare=$line['bill_discount_share'];$nq->bind_param('iissssddddddd',$exchangeId,$purchaseItemId,$productName,$sku,$barcode,$brand,$qty,$rate,$gst,$amount,$discountPercent,$itemDiscountAmount,$billDiscountShare);if(!$nq->execute())throw new RuntimeException($nq->error);}
+            $nq=$db->prepare('INSERT INTO bk_sale_exchange_new_items(exchange_id,purchase_item_id,sold_by_staff_id,product_name,sku,barcode,brand,qty,sale_rate,gst_percent,line_total,discount_percent,item_discount_amount,bill_discount_share) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
+            foreach($newLines as $line){$it=$line['row'];$purchaseItemId=(int)$it['id'];$soldByStaffId=(int)$line['sold_by_staff_id'];$productName=(string)$it['product_name'];$sku=(string)($it['sku']??'');$barcode=(string)($it['barcode']??'');$brand=(string)($it['brand']??'');$qty=$line['qty'];$rate=$line['rate'];$gst=(float)$it['gst_percent'];$amount=$line['line_total'];$discountPercent=$line['discount_percent'];$itemDiscountAmount=$line['item_discount'];$billDiscountShare=$line['bill_discount_share'];$nq->bind_param('iiissssddddddd',$exchangeId,$purchaseItemId,$soldByStaffId,$productName,$sku,$barcode,$brand,$qty,$rate,$gst,$amount,$discountPercent,$itemDiscountAmount,$billDiscountShare);if(!$nq->execute())throw new RuntimeException($nq->error);}
             $nq->close();
             $db->commit();
             bk_redirect('/sale_exchange_invoice.php?id='.$exchangeId.'&business_id='.$businessId.'&branch_id='.$branchId);
