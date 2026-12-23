@@ -78,6 +78,11 @@ function bk_pos_settings_load(mysqli $db, int $userId, int $businessId): array {
     }
     if (!in_array($settings['price_basis'], ['mrp', 'sale_rate'], true)) $settings['price_basis'] = 'mrp';
     if (!in_array($settings['default_payment_mode'], ['Cash', 'Card', 'UPI'], true)) $settings['default_payment_mode'] = 'Cash';
+    $enabledModes = [];
+    if ($settings['payment_cash']) $enabledModes[] = 'Cash';
+    if ($settings['payment_upi']) $enabledModes[] = 'UPI';
+    if ($settings['payment_card']) $enabledModes[] = 'Card';
+    if (!in_array($settings['default_payment_mode'], $enabledModes, true)) $settings['default_payment_mode'] = $enabledModes[0] ?? 'Cash';
     if (!$settings['payment_cash'] && !$settings['payment_card'] && !$settings['payment_upi']) $settings['payment_cash'] = 1;
     if ($settings['require_customer_name']) $settings['show_customer_name'] = 1;
     if ($settings['require_customer_phone']) $settings['show_customer_phone'] = 1;
