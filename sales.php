@@ -515,6 +515,20 @@ restoreCart();
  .bill-summary{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
 @media screen and (max-width:650px){
+ /* Final override: later desktop table rules must not force a 720px table on phones. */
+ #saleForm .pos-bill .bill-items{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;overflow-x:hidden!important;overflow-y:visible!important}
+ #saleForm .pos-bill .bill-items .bill-table{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important}
+ #saleForm .pos-bill .bill-items .bill-table thead{display:none!important}
+ #saleForm .pos-bill .bill-items .bill-table tbody{display:block!important;width:100%!important;min-width:0!important}
+ #saleForm .pos-bill .bill-items .bill-table tbody tr{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px 10px!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0 0 10px!important;padding:12px!important;border:1px solid #dfe8e0!important;border-radius:7px!important;background:#fff!important;box-sizing:border-box!important}
+ #saleForm .pos-bill .bill-items .bill-table tbody td{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important;grid-column:auto!important;width:100%!important;min-width:0!important;max-width:100%!important;padding:0!important;border:0!important;white-space:normal!important;overflow-wrap:anywhere!important;box-sizing:border-box!important}
+ #saleForm .pos-bill .bill-items .bill-table tbody td:first-child{grid-column:1/-1!important}
+ #saleForm .pos-bill .bill-items .bill-table tbody td:before{display:block!important;position:static!important;margin:0 0 5px!important}
+ #saleForm .pos-bill .bill-items .bill-table tbody td input{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+ #saleForm .pos-bill .bill-items .bill-table tbody td:last-child{align-items:flex-start!important}
+ #saleForm .pos-bill .bill-items .bill-table tbody td .remove{width:42px!important;min-width:42px!important;max-width:42px!important}
+}
+@media screen and (max-width:650px){
  .pos-entry-row{display:block!important}
  .pos-footer-row{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important}
  .pos-notes{max-width:none!important;width:100%!important;margin:0!important}
