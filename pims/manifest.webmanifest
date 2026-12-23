@@ -1,0 +1,32 @@
+{
+    "id":  "./",
+    "name":  "PIMS Irrigation Records",
+    "short_name":  "PIMS",
+    "description":  "Private irrigation records, land plots, canals, outlets and GIS map",
+    "start_url":  "./",
+    "scope":  "./",
+    "display":  "standalone",
+    "orientation":  "any",
+    "background_color":  "#eff4f6",
+    "theme_color":  "#155c70",
+    "icons":  [
+                  {
+                      "purpose":  "any",
+                      "type":  "image/png",
+                      "sizes":  "192x192",
+                      "src":  "./pims-icon-192.png"
+                  },
+                  {
+                      "purpose":  "any",
+                      "type":  "image/png",
+                      "sizes":  "512x512",
+                      "src":  "./pims-icon-512.png"
+                  },
+                  {
+                      "purpose":  "maskable",
+                      "type":  "image/png",
+                      "sizes":  "512x512",
+                      "src":  "./pims-icon-512.png"
+                  }
+              ]
+}

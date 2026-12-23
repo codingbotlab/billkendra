@@ -1,0 +1,554 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/includes/bootstrap.php';
+$user=bk_require_login();$uid=(int)$user['id'];$db=bk_db();
+require_once __DIR__ . '/includes/subscriptions.php'; bk_subscription_schema($db);
+$businesses=[];$q=$db->prepare('SELECT id,business_name,business_type FROM bk_businesses WHERE user_id=? ORDER BY business_name');$q->bind_param('i',$uid);$q->execute();$rr=$q->get_result();while($x=$rr->fetch_assoc())$businesses[]=$x;$q->close();
+if(!$businesses)bk_redirect('/businesses.php?add=1');
+$businessId=(int)($_POST['business_id']??$_GET['business_id']??$_SESSION['bk_business_id']??$businesses[0]['id']);$validBusiness=false;foreach($businesses as $x)if((int)$x['id']===$businessId)$validBusiness=true;if(!$validBusiness)$businessId=(int)$businesses[0]['id'];
+$businessType='';foreach($businesses as $bx)if((int)$bx['id']===$businessId)$businessType=(string)($bx['business_type']??'');
+$extraFields=[];$bt=strtolower($businessType);
+$db->query("CREATE TABLE IF NOT EXISTS bk_product_profiles (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ user_id BIGINT UNSIGNED NOT NULL,business_id BIGINT UNSIGNED NOT NULL,branch_id BIGINT UNSIGNED NOT NULL,
+ product_key CHAR(64) NOT NULL,description TEXT DEFAULT NULL,image_url VARCHAR(1000) DEFAULT NULL,tags VARCHAR(500) DEFAULT NULL,
+ minimum_stock DECIMAL(14,3) NOT NULL DEFAULT 0,reorder_level DECIMAL(14,3) NOT NULL DEFAULT 0,opening_stock DECIMAL(14,3) NOT NULL DEFAULT 0,rack_location VARCHAR(120) DEFAULT NULL,
+ fabric VARCHAR(120) DEFAULT NULL,pattern VARCHAR(120) DEFAULT NULL,fit_type VARCHAR(100) DEFAULT NULL,gender VARCHAR(50) DEFAULT NULL,season VARCHAR(80) DEFAULT NULL,design_no VARCHAR(100) DEFAULT NULL,
+ wholesale_rate DECIMAL(14,2) NOT NULL DEFAULT 0,discount_percent DECIMAL(6,2) NOT NULL DEFAULT 0,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at DATETIME DEFAULT NULL,
+ UNIQUE KEY uq_product_profile_scope(user_id,business_id,branch_id,product_key),
+ INDEX idx_product_profile_branch(user_id,business_id,branch_id)
+ ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+if(str_contains($bt,'food')||str_contains($bt,'restaurant')||str_contains($bt,'grocery')||str_contains($bt,'medical')||str_contains($bt,'pharmacy'))$extraFields=[['batch_no','Batch No.'],['mfg_date','Mfg. Date'],['expiry_date','Expiry Date']];
+elseif(str_contains($bt,'electrical')||str_contains($bt,'electronics')||str_contains($bt,'mobile')||str_contains($bt,'computer'))$extraFields=[['model_no','Model No.'],['serial_no','Serial No.'],['warranty_months','Warranty (Months)']];
+elseif(str_contains($bt,'hardware')||str_contains($bt,'manufacturing'))$extraFields=[['model_no','Model / Part No.'],['batch_no','Batch No.'],['warranty_months','Warranty (Months)']];
+else $extraFields=[['batch_no','Batch / Lot No.']];
+$branches=[];$q=$db->prepare('SELECT id,branch_name FROM bk_branches WHERE user_id=? AND business_id=? ORDER BY branch_name');$q->bind_param('ii',$uid,$businessId);$q->execute();$rr=$q->get_result();while($x=$rr->fetch_assoc())$branches[]=$x;$q->close();
+$branchId=(int)($_POST['branch_id']??$_GET['branch_id']??$_SESSION['bk_branch_id']??($branches[0]['id']??0));$validBranch=false;foreach($branches as $x)if((int)$x['id']===$branchId)$validBranch=true;if(!$validBranch)$branchId=(int)($branches[0]['id']??0);
+$suppliers=[];if($branchId){$q=$db->prepare('SELECT id,supplier_name FROM bk_suppliers WHERE user_id=? AND business_id=? AND branch_id=? ORDER BY supplier_name');$q->bind_param('iii',$uid,$businessId,$branchId);$q->execute();$rr=$q->get_result();while($x=$rr->fetch_assoc())$suppliers[]=$x;$q->close();}
+$error='';$notice='';$show=isset($_GET['add'])||$_SERVER['REQUEST_METHOD']==='POST';
+if($_SERVER['REQUEST_METHOD']==='POST'){
+ if(!bk_verify_csrf()){http_response_code(419);exit('Session expired. Refresh and try again.');}
+ $supplierId=(int)($_POST['supplier_id']??0);$invoiceNo=trim((string)($_POST['supplier_invoice_no']??''));$invoiceDate=(string)($_POST['supplier_invoice_date']??date('Y-m-d'));$ourInvoiceDate=date('Y-m-d');$notes=trim((string)($_POST['notes']??''));
+ $supplierValid=false;foreach($suppliers as $s)if((int)$s['id']===$supplierId)$supplierValid=true;
+ $items=$_POST['items']??[];$clean=[];$subtotal=0.0;$taxTotal=0.0;
+ if(!$branchId)$error='Selected Business has no Branch.';
+ elseif(!$supplierValid)$error='Select a Supplier for this Business and Branch.';
+ elseif($invoiceNo==='')$error='Invoice number is required.';
+ elseif(!preg_match('/^\d{4}-\d{2}-\d{2}$/',$invoiceDate))$error='Select a valid invoice date.';
+ elseif(!is_array($items))$error='Invalid purchase items.';
+ else{
+  foreach($items as $it){
+   if(!is_array($it))continue;
+   $name=trim((string)($it['product_name']??''));if($name==='')continue;
+   $qty=max(0,(float)($it['qty']??0));$rate=max(0,(float)($it['purchase_rate']??0));$gst=max(0,min(100,(float)($it['gst_percent']??0)));
+   if($qty<=0){$error='Quantity must be greater than zero for '.$name.'.';break;}
+   $base=$qty*$rate;$tax=$base*$gst/100;$line=$base+$tax;$subtotal+=$base;$taxTotal+=$tax;
+   $extra=[];foreach(['batch_no','mfg_date','expiry_date','model_no','serial_no','warranty_months'] as $ek){$ev=trim((string)($it[$ek]??''));if($ev!=='')$extra[$ek]=$ev;}
+   $clean[]=['extra_details'=>json_encode($extra,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES),'product_name'=>$name,'sku'=>trim((string)($it['sku']??'')),'barcode'=>trim((string)($it['barcode']??'')),'hsn'=>trim((string)($it['hsn']??'')),'category'=>trim((string)($it['category']??'')),'brand'=>trim((string)($it['brand']??'')),'color'=>trim((string)($it['color']??'')),'size'=>trim((string)($it['size']??'')),'unit'=>trim((string)($it['unit']??'Pcs')),'qty'=>$qty,'purchase_rate'=>$rate,'sale_rate'=>max(0,(float)($it['sale_rate']??0)),'mrp'=>max(0,(float)($it['mrp']??0)),'gst_percent'=>$gst,'line_total'=>$line,'description'=>trim((string)($it['description']??'')),'image_url'=>trim((string)($it['image_url']??'')),'tags'=>trim((string)($it['tags']??'')),'minimum_stock'=>max(0,(float)($it['minimum_stock']??0)),'reorder_level'=>max(0,(float)($it['reorder_level']??0)),'opening_stock'=>max(0,(float)($it['opening_stock']??0)),'rack_location'=>trim((string)($it['rack_location']??'')),'fabric'=>trim((string)($it['fabric']??'')),'pattern'=>trim((string)($it['pattern']??'')),'fit_type'=>trim((string)($it['fit_type']??'')),'gender'=>trim((string)($it['gender']??'')),'season'=>trim((string)($it['season']??'')),'design_no'=>trim((string)($it['design_no']??'')),'wholesale_rate'=>max(0,(float)($it['wholesale_rate']??0)),'discount_percent'=>max(0,min(100,(float)($it['discount_percent']??0)))];
+  }
+  if(!$error&&!$clean)$error='Add at least one product row.';
+  if(!$error&&$clean){
+   $productLimit=bk_subscription_limit_status($db,$uid,'products');
+   if($productLimit['limit']>0){
+    $newKeys=[];$findProfile=$db->prepare("SELECT id FROM bk_product_profiles WHERE user_id=? AND business_id=? AND branch_id=? AND product_key=? LIMIT 1");
+    if($findProfile){
+     foreach($clean as $productRow){
+      $identity=$productRow['sku']!==''?'sku:'.strtolower($productRow['sku']):($productRow['barcode']!==''?'barcode:'.strtolower($productRow['barcode']):'name:'.strtolower($productRow['product_name']));
+      $productKey=hash('sha256',$identity.'|color:'.strtolower($productRow['color']).'|size:'.strtolower($productRow['size']));
+      $findProfile->bind_param('iiis',$uid,$businessId,$branchId,$productKey);$findProfile->execute();$foundProfile=$findProfile->get_result()->fetch_assoc();
+      if(!$foundProfile)$newKeys[$productKey]=true;
+     }
+     $findProfile->close();
+     if($productLimit['used']+count($newKeys)>$productLimit['limit']) $error='Your '.$productLimit['plan'].' plan allows '.$productLimit['limit'].' product variants. This purchase would exceed the limit. Upgrade your plan to add more unique products.';
+    }else $error='Could not verify the product limit. Please retry.';
+   }
+  }
+ }
+ if(!$error){
+  $db->begin_transaction();
+  try{
+   $grand=$subtotal+$taxTotal;
+   $q=$db->prepare('INSERT INTO bk_purchases (user_id,business_id,branch_id,supplier_id,invoice_no,invoice_date,subtotal,tax_total,grand_total,notes) VALUES (?,?,?,?,?,?,?,?,?,?)');
+   $q->bind_param('iiiissddds',$uid,$businessId,$branchId,$supplierId,$invoiceNo,$invoiceDate,$subtotal,$taxTotal,$grand,$notes);
+   // invoice_date is a string; use explicit types for the values below.
+   if(!$q->execute())throw new RuntimeException('Purchase header could not be saved: '.$q->error);
+   $purchaseId=(int)$q->insert_id;$q->close();
+   $ourInvoiceNo='BK-PUR-'.date('Y').'-'.str_pad((string)$purchaseId,6,'0',STR_PAD_LEFT);
+   $uq=$db->prepare('UPDATE bk_purchases SET our_invoice_no=?,our_invoice_date=? WHERE id=? AND user_id=?');
+   $uq->bind_param('ssii',$ourInvoiceNo,$ourInvoiceDate,$purchaseId,$uid);
+   if(!$uq->execute())throw new RuntimeException('BillKendra invoice number could not be saved: '.$uq->error);
+   $uq->close();
+   $iq=$db->prepare('INSERT INTO bk_purchase_items (purchase_id,product_name,sku,barcode,hsn,category,brand,color,size,unit,qty,purchase_rate,sale_rate,mrp,gst_percent,extra_details,line_total) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
+   foreach($clean as $it){$iq->bind_param('isssssssssdddddsd',$purchaseId,$it['product_name'],$it['sku'],$it['barcode'],$it['hsn'],$it['category'],$it['brand'],$it['color'],$it['size'],$it['unit'],$it['qty'],$it['purchase_rate'],$it['sale_rate'],$it['mrp'],$it['gst_percent'],$it['extra_details'],$it['line_total']);if(!$iq->execute())throw new RuntimeException('Product row could not be saved: '.$iq->error);}
+   $iq->close();
+   $pq=$db->prepare('INSERT INTO bk_product_profiles (user_id,business_id,branch_id,product_key,description,image_url,tags,minimum_stock,reorder_level,opening_stock,rack_location,fabric,pattern,fit_type,gender,season,design_no,wholesale_rate,discount_percent,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,NOW()) ON DUPLICATE KEY UPDATE description=IF(VALUES(description)<>"",VALUES(description),description),image_url=IF(VALUES(image_url)<>"",VALUES(image_url),image_url),tags=IF(VALUES(tags)<>"",VALUES(tags),tags),minimum_stock=IF(VALUES(minimum_stock)>0,VALUES(minimum_stock),minimum_stock),reorder_level=IF(VALUES(reorder_level)>0,VALUES(reorder_level),reorder_level),opening_stock=IF(VALUES(opening_stock)>0,VALUES(opening_stock),opening_stock),rack_location=IF(VALUES(rack_location)<>"",VALUES(rack_location),rack_location),fabric=IF(VALUES(fabric)<>"",VALUES(fabric),fabric),pattern=IF(VALUES(pattern)<>"",VALUES(pattern),pattern),fit_type=IF(VALUES(fit_type)<>"",VALUES(fit_type),fit_type),gender=IF(VALUES(gender)<>"",VALUES(gender),gender),season=IF(VALUES(season)<>"",VALUES(season),season),design_no=IF(VALUES(design_no)<>"",VALUES(design_no),design_no),wholesale_rate=IF(VALUES(wholesale_rate)>0,VALUES(wholesale_rate),wholesale_rate),discount_percent=IF(VALUES(discount_percent)>0,VALUES(discount_percent),discount_percent),updated_at=NOW()');
+   foreach($clean as $it){
+    $identity=$it['sku']!==''?'sku:'.strtolower($it['sku']):($it['barcode']!==''?'barcode:'.strtolower($it['barcode']):'name:'.strtolower($it['product_name']));
+    $productKey=hash('sha256',$identity.'|color:'.strtolower($it['color']).'|size:'.strtolower($it['size']));
+    $pq->bind_param('iiissssdddsssssssdd',$uid,$businessId,$branchId,$productKey,$it['description'],$it['image_url'],$it['tags'],$it['minimum_stock'],$it['reorder_level'],$it['opening_stock'],$it['rack_location'],$it['fabric'],$it['pattern'],$it['fit_type'],$it['gender'],$it['season'],$it['design_no'],$it['wholesale_rate'],$it['discount_percent']);
+    if(!$pq->execute())throw new RuntimeException('Product details could not be saved: '.$pq->error);
+   }
+   $pq->close();$db->commit();$_SESSION['bk_business_id']=$businessId;$_SESSION['bk_branch_id']=$branchId;bk_redirect('/purchase.php?business_id='.$businessId.'&branch_id='.$branchId.'&saved=1');
+  }catch(Throwable $e){$db->rollback();$error=$e->getMessage();}
+ }
+}
+if(isset($_GET['saved']))$notice='Purchase saved successfully.';
+$businessName='';foreach($businesses as $x)if((int)$x['id']===$businessId)$businessName=$x['business_name'];$branchName='';foreach($branches as $x)if((int)$x['id']===$branchId)$branchName=$x['branch_name'];
+$rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_no,p.our_invoice_date,p.grand_total,s.supplier_name FROM bk_purchases p JOIN bk_suppliers s ON s.id=p.supplier_id WHERE p.user_id=? AND p.business_id=? AND p.branch_id=? ORDER BY p.invoice_date DESC,p.id DESC');$q->bind_param('iii',$uid,$businessId,$branchId);$q->execute();$rr=$q->get_result();while($x=$rr->fetch_assoc())$rows[]=$x;$q->close();
+?><!doctype html><html lang="en"><head><?php require_once __DIR__.'/includes/theme-runtime.php'; ?><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Purchase | BillKendra</title><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"><style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f3;color:#243129;font:13px Inter,system-ui,Arial}.top{height:58px;background:#172b25;color:#fff;display:flex;align-items:center;padding:0 22px}.logo{font-size:19px;font-weight:800;color:#fff;text-decoration:none}.logo b{color:#b7e47d}.right{margin-left:auto;color:#fff;text-decoration:none}.nav{min-height:43px;background:#fff;border-bottom:1px solid #e3e9e4;display:flex;flex-wrap:wrap;padding:0 20px;gap:3px}.nav a{display:flex;align-items:center;min-height:43px;padding:0 13px;color:#536158;text-decoration:none;font-weight:600;white-space:nowrap}.nav a.active{color:#176b4b;border-bottom:2px solid #176b4b}.wrap{width:100%;padding:22px}.purchase-full{position:fixed;z-index:20;left:0;right:0;top:101px;bottom:0;overflow:auto;padding:12px 16px 18px;background:#f3f6f3}.purchase-full .head{margin-bottom:8px}.purchase-form-panel{min-height:calc(100vh - 165px);width:100%;margin:0;padding:12px}.purchase-form-panel #purchaseForm{width:100%}.purchase-form-panel .tablewrap{width:100%}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.head h1{font-size:21px;margin:0 0 5px}.muted{font-size:11px;color:#7d8981}.btn{display:inline-block;border:0;border-radius:5px;padding:10px 14px;font-size:11px;font-weight:700;text-decoration:none;cursor:pointer}.primary{background:#176b4b;color:white}.secondary{background:#edf2ed;color:#526057}.panel{background:#fff;border:1px solid #e1e8e2;border-radius:8px;padding:16px;margin-bottom:14px}.alert{padding:10px 12px;background:#edf7ed;color:#286443;border-radius:5px;margin-bottom:12px}.err{background:#fff1ef;color:#a33e35}.filters{display:grid;grid-template-columns:repeat(3,minmax(200px,320px));gap:12px}.field label{display:block;font-size:11px;font-weight:700;margin:0 0 6px;color:#526057}.field input,.field select,.field textarea{width:100%;border:1px solid #dce4dd;border-radius:5px;padding:10px;font:12px Arial;background:white}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:1000px}th,td{padding:9px 8px;border-bottom:1px solid #edf1ed;text-align:left;font-size:11px}th{background:#f7faf7;color:#718078;white-space:nowrap}.empty{text-align:center;padding:30px;color:#87938a}.formhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.grid{display:grid;grid-template-columns:repeat(4,minmax(120px,1fr));gap:7px}.items{width:100%;min-width:0;table-layout:fixed}.items th{font-size:9px;padding:4px 2px;white-space:normal;line-height:1.15;overflow-wrap:anywhere}.items td{padding:2px;min-width:0}.items input,.items select{width:100%;min-width:0!important;max-width:100%;padding:4px 2px!important;border:1px solid #dce4dd;border-radius:3px;font-size:9px!important;height:25px}.items .name{min-width:0!important}.items td.gstAmount,.items td.amount,.items td.profit{font-size:9px;white-space:nowrap}.tablewrap{overflow-x:hidden}.panel{padding:11px;margin-bottom:9px}.wrap{padding:14px}.formhead{margin-bottom:8px}.sum{gap:12px;padding:8px 2px;font-size:11px}.field input,.field select,.field textarea{padding:7px;font-size:11px}.grid .field label{margin-bottom:3px;font-size:10px}.sum{display:flex;justify-content:flex-end;gap:24px;padding:14px 4px;font-weight:700}.purchase-sticky-summary{position:sticky;top:0;z-index:15;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:7px 10px;margin:0 0 9px;background:#f3f8f3;border:1px solid #dce8dd;border-radius:7px;box-shadow:0 2px 7px #152b1b12}.purchase-sticky-summary .sum{justify-content:flex-start;flex-wrap:wrap;gap:10px 20px;padding:4px 0;margin:0}.purchase-sticky-summary .sum{gap:8px 14px}.purchase-sticky-summary .sum span:first-child{color:#176b4b}.purchase-sticky-summary .sum span{white-space:nowrap}.purchase-sticky-summary button{white-space:nowrap}@media(max-width:760px){.purchase-sticky-summary{top:0;gap:7px;padding:8px;align-items:stretch}.purchase-sticky-summary .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;font-size:10px}.purchase-sticky-summary .sum span{white-space:normal}.purchase-sticky-summary .sum b{display:block;font-size:12px}.purchase-sticky-summary button{width:100%;min-height:42px}}.actions{display:flex;gap:8px;align-items:center}.settings-backdrop{position:fixed;inset:0;background:rgba(15,28,21,.42);z-index:1000;opacity:0;visibility:hidden;transition:.22s}.settings-backdrop.open{opacity:1;visibility:visible}.settings-drawer{position:fixed;z-index:1001;right:0;top:0;height:100vh;width:min(390px,92vw);background:#fff;box-shadow:-8px 0 28px rgba(0,0,0,.16);transform:translateX(105%);transition:transform .25s ease;display:flex;flex-direction:column}.settings-drawer.open{transform:translateX(0)}.settings-head{padding:18px;border-bottom:1px solid #e5ebe6;display:flex;align-items:center;justify-content:space-between}.settings-body{padding:16px;overflow:auto;flex:1}.settings-list{display:grid;grid-template-columns:1fr 1fr;gap:13px 10px}.settings-list label{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:#405047;cursor:pointer}.settings-list input{accent-color:#176b4b;margin:1px 0 0}.settings-foot{padding:14px 16px;border-top:1px solid #e5ebe6;display:flex;gap:8px;justify-content:flex-end}@media(max-width:700px){.purchase-full{top:101px;padding:8px}.purchase-form-panel{min-height:calc(100vh - 145px)}.wrap{padding:13px}.grid{grid-template-columns:1fr 1fr}.filters{grid-template-columns:1fr}.head{align-items:flex-start;flex-direction:column}.nav{padding:0 6px}.nav a{padding:0 9px}}
+
+.nav .menu-group{position:relative;display:flex;align-items:stretch}.nav .menu-parent{display:flex;align-items:center;gap:7px}.nav .menu-parent .bi-chevron-down{font-size:10px;margin-left:2px}.nav .submenu{display:none;position:absolute;z-index:100;top:100%;left:0;min-width:175px;background:#fff;border:1px solid #e3e9e4;border-radius:0 0 6px 6px;box-shadow:0 8px 20px #14251b20;padding:5px}.nav .menu-group:hover .submenu,.nav .menu-group:focus-within .submenu{display:block}.nav .submenu a{display:flex;align-items:center;gap:9px;padding:10px 12px;white-space:nowrap;border-radius:4px}.nav .submenu a:hover{background:#eef5ef;color:#176b4b}
+
+/* Shared BillKendra navigation: match dashboard menu on every module page */
+.nav{min-height:43px;height:auto;background:#fff;border-bottom:1px solid #e3e9e4;display:flex;align-items:stretch;align-content:flex-start;flex-wrap:wrap;padding:0 20px;gap:3px;overflow:visible;white-space:normal}
+.nav>a,.nav>.menu-group>.menu-parent{display:flex;align-items:center;gap:8px;min-height:43px;flex:0 0 auto;padding:0 15px;color:#536158;text-decoration:none;font-weight:600;border-bottom:2px solid transparent;white-space:nowrap}
+.nav>a:hover,.nav>.menu-group>.menu-parent:hover{color:#176b4b;background:#f8fbf8}
+.nav .menu-group{position:relative;display:flex;align-items:stretch}
+.nav .menu-parent{cursor:pointer}
+.nav .menu-parent .bi-chevron-down{font-size:10px;margin-left:2px}
+.nav .submenu{display:none;position:absolute;z-index:100;top:100%;left:0;min-width:190px;background:#fff;border:1px solid #e3e9e4;border-radius:0 0 6px 6px;box-shadow:0 8px 20px #14251b20;padding:5px}
+.nav .menu-group:hover .submenu,.nav .menu-group:focus-within .submenu{display:block}
+.nav .submenu a{display:flex;align-items:center;gap:9px;min-height:0;padding:10px 12px;color:#536158;font-size:12px;font-weight:600;border:0;border-radius:4px;white-space:nowrap;text-decoration:none}
+.nav .submenu a:hover{background:#eef5ef;color:#176b4b}
+.nav .submenu a.active{color:#176b4b;background:#f2f7f2;border:0}
+ /* Purchase list filters and mobile card filtering */
+.purchase-list-filters{display:grid;grid-template-columns:repeat(3,minmax(200px,320px));gap:12px;width:100%}
+#purchaseInvoiceTable tbody tr[hidden]{display:none!important}
+@media(max-width:760px){.purchase-list-filters{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important;gap:10px!important}.purchase-list-filters .field{display:block!important;width:100%!important;min-width:0!important}.purchase-list-filters select{display:block!important;width:100%!important;min-height:43px!important}}
+ .invoice-search-wrap{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin-bottom:14px}.invoice-search-wrap .field input{height:38px} .invoice-search-wrap .btn{min-height:38px}@media(max-width:600px){.invoice-search-wrap{align-items:stretch}.invoice-search-wrap .field{width:100%!important}.invoice-search-wrap .btn{width:100%}}\n
+.export-menu [hidden]{display:none!important}
+.purchase-export-option{display:flex;align-items:center;gap:9px;width:100%;padding:10px 12px;border:0;border-radius:5px;background:#fff;color:#34463a;text-align:left;font:600 12px Arial;cursor:pointer}
+.purchase-export-option:hover{background:#eef5ef;color:#176b4b}
+@media(max-width:600px){.invoice-search-wrap .export-menu{width:100%}.invoice-search-wrap .export-menu>button{width:100%;min-height:43px}.invoice-search-wrap #purchaseExportOptions{width:100%}}
+
+.row-export-options[hidden]{display:none!important}
+.row-export-options .purchase-export-option{display:flex;align-items:center;gap:8px;width:100%;padding:9px 11px;border:0;border-radius:5px;background:#fff;color:#34463a;text-align:left;font:600 12px Arial;cursor:pointer}
+.row-export-options .purchase-export-option:hover{background:#eef5ef;color:#176b4b}
+@media(max-width:760px){#purchaseInvoiceTable td:last-child .row-export{width:100%}#purchaseInvoiceTable td:last-child .row-export-toggle{width:100%;min-height:40px}}
+
+/* Purchase list action buttons */
+#purchaseInvoiceTable td .btn{display:flex;align-items:center;justify-content:center;gap:6px;background:#198754!important;color:#fff!important;border:1px solid #198754!important;text-decoration:none!important}
+#purchaseInvoiceTable td .btn:hover,#purchaseInvoiceTable td .btn:focus{background:#146c43!important;color:#fff!important;border-color:#146c43!important}
+@media(max-width:760px){
+ #purchaseInvoiceTable td:nth-last-child(2) .btn,
+ #purchaseInvoiceTable td:last-child .row-export,
+ #purchaseInvoiceTable td:last-child .row-export-toggle{display:flex!important;width:100%!important;min-height:44px!important;align-items:center!important;justify-content:center!important}
+ #purchaseInvoiceTable td:last-child .row-export{display:block!important}
+ #purchaseInvoiceTable td:last-child .row-export-toggle{width:100%!important}
+}
+
+
+/* Mobile purchase action cards: put the label above its full-width button */
+@media(max-width:760px){
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:stretch!important;gap:7px!important;
+ }
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2)::before,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child::before{
+  display:block!important;width:100%!important;white-space:normal!important;
+ }
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2)>.btn,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child>.row-export,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child .row-export-toggle{
+  width:100%!important;max-width:none!important;min-width:0!important;
+ }
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2)>.row-export{display:block!important}
+}
+
+/* Full-width purchase actions on every screen size */
+#purchaseInvoiceTable td:nth-last-child(2)>.btn,
+#purchaseInvoiceTable td:last-child>.row-export,
+#purchaseInvoiceTable td:last-child .row-export-toggle{
+ width:100%!important;max-width:none!important;min-height:44px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box!important
+}
+#purchaseInvoiceTable td:nth-last-child(2)>.row-export{display:block!important}
+#purchaseInvoiceTable td:nth-last-child(2) .row-export-options{width:100%;min-width:0}
+#purchaseInvoiceTable td:nth-last-child(2) .purchase-export-option{width:100%}
+</style><style>
+/* Separate Excel and CSV export buttons */
+#purchaseInvoiceTable td .purchase-export-button{width:100%;min-height:44px;white-space:normal}
+@media(max-width:760px){
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(4),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(3),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child{
+  display:flex!important;flex:0 0 50%!important;width:50%!important;max-width:50%!important;
+  min-width:0!important;justify-content:center!important;padding:7px 4px!important;border:0!important
+ }
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(4):before,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(3):before,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2):before,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child:before{display:none!important;content:none!important}
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(4)>.btn,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(3)>.purchase-export-button,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2)>.purchase-export-button,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child>.print-purchase-invoice{
+  width:100%!important;max-width:100%!important;min-width:0!important;min-height:44px!important;
+  padding:6px 3px!important;font-size:10px!important;white-space:normal!important;overflow-wrap:anywhere!important
+ }
+}
+</style><style>
+/* Three compact purchase actions on mobile */
+@media(max-width:760px){
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(3),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child{
+  display:flex!important;flex:0 0 33.333%!important;width:33.333%!important;max-width:33.333%!important;
+  min-width:0!important;justify-content:center!important;padding:8px 3px!important;border:0!important
+ }
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(3):before,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2):before,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child:before{display:none!important;content:none!important}
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(3)>.btn,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2) .row-export-toggle,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child>.print-purchase-invoice{
+  display:flex!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:44px!important;
+  align-items:center!important;justify-content:center!important;padding:6px 3px!important;font-size:10px!important;
+  white-space:normal!important;overflow-wrap:anywhere!important
+ }
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2)>.row-export{display:block!important;width:100%!important}
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2) .row-export-options{right:0!important;left:auto!important;width:100%!important}
+}
+</style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
+<style>
+/* Purchase list: stable mobile invoice cards and two equal action buttons */
+@media(max-width:760px){
+ #purchaseInvoiceTable.bk-mobile-cards{display:block!important;width:100%!important;min-width:0!important;border-collapse:separate!important}
+ #purchaseInvoiceTable.bk-mobile-cards thead{display:none!important}
+ #purchaseInvoiceTable.bk-mobile-cards tbody{display:block!important;width:100%!important}
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card{
+  display:flex!important;flex-flow:row wrap!important;align-items:stretch!important;
+  width:100%!important;box-sizing:border-box!important;margin:0 0 12px!important;
+  padding:10px!important;border:1px solid #dce6dd!important;border-radius:9px!important;
+  background:#fff!important;overflow:visible!important
+ }
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td{
+  display:flex!important;flex:0 0 100%!important;align-items:center!important;
+  justify-content:space-between!important;gap:10px!important;min-width:0!important;
+  width:100%!important;box-sizing:border-box!important;padding:8px 2px!important;
+  border:0!important;border-bottom:1px solid #edf1ed!important;
+  white-space:normal!important;text-align:left!important;font-size:12px!important
+ }
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:before{
+  display:block!important;flex:0 0 38%!important;min-width:0!important;
+  color:#596b5e!important;font-size:11px!important;font-weight:700!important;
+  line-height:1.25!important;white-space:normal!important
+ }
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child{
+  display:flex!important;flex:0 0 50%!important;width:50%!important;
+  min-width:0!important;max-width:50%!important;justify-content:center!important;
+  padding:9px 4px 2px!important;border:0!important
+ }
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2):before,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child:before{display:none!important;content:none!important}
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2)>.btn,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child>.row-export,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child .row-export-toggle{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;min-height:44px!important;
+  height:auto!important;box-sizing:border-box!important;margin:0!important;padding:7px 4px!important;
+  border-radius:6px!important;font-size:11px!important;font-weight:700!important;
+  line-height:1.2!important;text-align:center!important;white-space:normal!important;
+  overflow-wrap:anywhere!important;background:#198754!important;color:#fff!important;
+  border:1px solid #198754!important
+ }
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child>.row-export{display:block!important}
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2) .row-export-options{
+  right:0!important;left:auto!important;min-width:100%!important;width:100%!important
+ }
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2) .purchase-export-option{
+  display:flex!important;width:100%!important;min-height:40px!important;
+  color:#34463a!important;background:#fff!important;border:0!important
+ }
+}
+
+/* Keep the open download menu above and outside the mobile table clipping area */
+@media(max-width:760px){
+ main.wrap:not(.purchase-full){overflow:visible!important}
+ main.wrap:not(.purchase-full) .panel,
+ main.wrap:not(.purchase-full) .tablewrap{overflow:visible!important}
+ #purchaseInvoiceTable.bk-mobile-cards{overflow:visible!important}
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card{overflow:visible!important}
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card:has(.row-export-options:not([hidden])){
+  position:relative!important;z-index:100!important
+ }
+ #purchaseInvoiceTable .row-export{position:relative!important;z-index:101!important}
+ #purchaseInvoiceTable .row-export-options{
+  position:absolute!important;top:calc(100% + 5px)!important;right:0!important;
+  left:auto!important;z-index:9999!important;max-height:none!important;
+  overflow:visible!important;min-width:145px!important;width:max(100%,145px)!important;
+  background:#fff!important;border:1px solid #dce4dd!important;border-radius:7px!important;
+  box-shadow:0 8px 22px #172b2520!important
+ }
+}
+</style>
+<style>
+/* Purchase action buttons: Excel, CSV and Print stay separate */
+#purchaseInvoiceTable td .purchase-export-button{display:flex!important;width:100%!important;min-height:44px!important;align-items:center!important;justify-content:center!important;white-space:normal!important}
+@media(max-width:760px){
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(4),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(3),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child{
+  display:flex!important;flex:0 0 50%!important;width:50%!important;max-width:50%!important;min-width:0!important;
+  justify-content:center!important;padding:7px 4px!important;border:0!important
+ }
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(4):before,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(3):before,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2):before,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child:before{display:none!important;content:none!important}
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(4)>.btn,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(3)>.purchase-export-button,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2)>.purchase-export-button,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child>.print-purchase-invoice{
+  display:flex!important;width:100%!important;max-width:100%!important;min-width:0!important;min-height:44px!important;
+  align-items:center!important;justify-content:center!important;padding:6px 3px!important;font-size:10px!important;
+  white-space:normal!important;overflow-wrap:anywhere!important
+ }
+}
+</style><style>
+/* Compact purchase action buttons */
+#purchaseInvoiceTable td .btn,
+#purchaseInvoiceTable td .purchase-export-button{
+ min-height:32px!important;padding:5px 7px!important;gap:4px!important;
+ font-size:10px!important;line-height:1.15!important;border-radius:5px!important;
+ white-space:normal!important
+}
+#purchaseInvoiceTable td .btn i,
+#purchaseInvoiceTable td .purchase-export-button i{font-size:11px!important}
+@media(max-width:760px){
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(4),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(3),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child{
+  padding:5px 3px!important
+ }
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(4)>.btn,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(3)>.purchase-export-button,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2)>.purchase-export-button,
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child>.print-purchase-invoice{
+  min-height:30px!important;padding:4px 3px!important;font-size:9px!important;
+  line-height:1.1!important;border-radius:4px!important
+ }
+}
+</style></head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?>
+<main class="wrap <?=$show?'purchase-full':''?>"><div class="head"><div><h1><?=$show?'Add Purchase Invoice':'Purchase'?></h1><div class="muted"><?=bk_e($businessName)?> / <?=bk_e($branchName)?> · <?=bk_e($businessType?:'General Business')?><?= $show?'':' · '.count($rows).' purchase invoices' ?></div></div><div class="actions"><?php if($show):?><button type="button" class="btn secondary" id="openPurchaseSettings"><i class="bi bi-gear"></i> Settings</button><a class="btn secondary" href="/purchase.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Close</a><?php else:?><button type="button" class="btn secondary" id="openPurchaseSettings"><i class="bi bi-gear"></i> Settings</button><a class="btn primary" href="/purchase.php?add=1&business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-plus-lg"></i> Add Purchase</a><?php endif;?></div></div>
+<?php if($notice):?><div class="alert"><?=bk_e($notice)?></div><?php endif;?><?php if($error):?><div class="alert err"><?=bk_e($error)?></div><?php endif;?>
+<?php if(!$show):?><section class="panel"><form method="get" class="filters purchase-list-filters"><div class="field"><label>Business</label><select name="business_id" onchange="this.form.submit()"><?php foreach($businesses as $x):?><option value="<?=(int)$x['id']?>" <?=((int)$x['id']===$businessId?'selected':'')?>><?=bk_e($x['business_name'])?></option><?php endforeach;?></select></div><div class="field"><label>Branch</label><select name="branch_id" onchange="this.form.submit()"><?php foreach($branches as $x):?><option value="<?=(int)$x['id']?>" <?=((int)$x['id']===$branchId?'selected':'')?>><?=bk_e($x['branch_name'])?></option><?php endforeach;?></select></div> <div class="field" >
+  <label for="purchaseSupplierFilter">Supplier Name</label>
+  <select id="purchaseSupplierFilter"><option value="">All Suppliers</option><?php $supplierNames=array_values(array_unique(array_map(fn($r)=>(string)$r['supplier_name'],$rows)));sort($supplierNames,SORT_NATURAL|SORT_FLAG_CASE);foreach($supplierNames as $sn):?><option value="<?=bk_e(mb_strtolower($sn,'UTF-8'))?>"><?=bk_e($sn)?></option><?php endforeach;?></select>
+ </div>
+</form></section>
+<section class="panel">
+<div class="invoice-search-wrap">
+ <div class="field" style="width:min(100%,360px)">
+  <label for="purchaseInvoiceSearch">Search Invoice</label>
+  <input type="search" id="purchaseInvoiceSearch" list="purchaseInvoiceOptions" placeholder="Type invoice number..." autocomplete="off">
+  <datalist id="purchaseInvoiceOptions"><?php foreach($rows as $r):?><option value="<?=bk_e((string)($r['our_invoice_no']??''))?>"><?php endforeach;?><?php foreach($rows as $r):?><option value="<?=bk_e((string)$r['invoice_no'])?>"><?php endforeach;?></datalist>
+ </div>
+ <button type="button" class="btn secondary" id="clearPurchaseInvoiceSearch">Clear Search</button>
+</div>
+<?php if(!$rows):?><div class="empty">No purchase entries found for this Branch.</div><?php else:?><div class="tablewrap"><table id="purchaseInvoiceTable"><thead><tr><th>Our Invoice Date</th><th>Our Invoice No.</th><th>Supplier Invoice Date</th><th>Supplier Invoice No.</th><th>Supplier</th><th>Purchase Amount</th><th>Products</th><th>Export Excel</th><th>Export CSV</th><th>Print Invoice</th></tr></thead><tbody><?php foreach($rows as $r):?><tr data-purchase-id="<?=(int)$r['id']?>" data-invoice-search="<?=bk_e(strtolower(implode(' ',[(string)($r['our_invoice_no']??''),(string)$r['invoice_no'],(string)$r['supplier_name']])))?>"><td><?=bk_e(date('d-m-Y',strtotime($r['our_invoice_date']?:$r['invoice_date'])))?></td><td><strong><?=bk_e($r['our_invoice_no']??'')?></strong></td><td><?=bk_e(date('d-m-Y',strtotime($r['invoice_date'])))?></td><td><?=bk_e($r['invoice_no'])?></td><td><?=bk_e($r['supplier_name'])?></td><td>₹<?=number_format((float)$r['grand_total'],2)?></td><td><a class="btn secondary" href="/products.php?business_id=<?=$businessId?>&amp;branch_id=<?=$branchId?>&amp;invoice_id=<?=(int)$r['id']?>"><i class="bi bi-eye"></i> View Products</a></td><td><button type="button" class="btn secondary purchase-export-button" data-format="excel"><i class="bi bi-file-earmark-excel"></i> Export Excel</button></td><td><button type="button" class="btn secondary purchase-export-button" data-format="csv"><i class="bi bi-filetype-csv"></i> Export CSV</button></td><td><a class="btn secondary print-purchase-invoice" target="_blank" href="/purchase_invoice.php?purchase_id=<?=(int)$r['id']?>&amp;format=print&amp;autoprint=1"><i class="bi bi-printer"></i> Print Invoice</a></td></tr><?php endforeach;?></tbody></table><div class="empty" id="purchaseInvoiceNoMatch" style="display:none">No matching invoice found.</div></div><?php endif;?>
+</section>
+<script>
+(function(){
+ const input=document.getElementById('purchaseInvoiceSearch');
+ const supplier=document.getElementById('purchaseSupplierFilter');
+ const clear=document.getElementById('clearPurchaseInvoiceSearch');
+ const table=document.getElementById('purchaseInvoiceTable');
+ if(!input||!table)return;
+ const rows=Array.from(table.querySelectorAll('tbody tr[data-invoice-search]'));
+ const noMatch=document.getElementById('purchaseInvoiceNoMatch');
+ const normalize=value=>String(value||'').toLocaleLowerCase().trim().replace(/\\s+/g,' ');
+ function filterInvoices(){
+  const term=normalize(input.value);
+  const supplierName=normalize(supplier&&supplier.value);
+  let visible=0;
+  rows.forEach(row=>{
+   const cells=row.cells;
+   const invoiceText=normalize([cells[1]&&cells[1].textContent,cells[3]&&cells[3].textContent].join(' '));
+   const supplierText=normalize(cells[4]&&cells[4].textContent);
+   const match=(!term||invoiceText.includes(term))&&(!supplierName||supplierText===supplierName);
+   if(match){row.hidden=false;row.style.removeProperty('display');}
+   else{row.hidden=true;row.style.setProperty('display','none','important');}
+   if(match)visible++;
+  });
+  if(noMatch)noMatch.style.display=visible?'none':'block';
+ }
+ ['input','change','keyup','search'].forEach(eventName=>input.addEventListener(eventName,filterInvoices));
+ if(supplier)supplier.addEventListener('change',filterInvoices);
+ if(clear)clear.addEventListener('click',()=>{input.value='';if(supplier)supplier.value='';filterInvoices();input.focus();});
+ filterInvoices();
+})();
+</script>
+<script>
+(function(){
+ const table=document.getElementById('purchaseInvoiceTable');if(!table)return;
+ table.querySelectorAll('tbody tr[data-invoice-search]').forEach(row=>{
+  row.querySelectorAll('.purchase-export-button').forEach(button=>{
+   button.addEventListener('click',()=>{
+    const id=Number(row.dataset.purchaseId||0);
+    const format=button.dataset.format;
+    if(!id||!['excel','csv'].includes(format)){alert('Invoice record not found.');return;}
+    window.location.href='/purchase_invoice.php?purchase_id='+encodeURIComponent(id)+'&format='+encodeURIComponent(format);
+   });
+  });
+ });
+})();</script>
+<?php endif;?></main>
+<div class="settings-backdrop" id="settingsBackdrop"></div><aside class="settings-drawer" id="settingsDrawer" aria-hidden="true"><div class="settings-head"><div><strong>Purchase Settings</strong><div class="muted">Choose the columns shown in the purchase form</div></div><button type="button" class="btn secondary" id="closePurchaseSettings" aria-label="Close">×</button></div><div class="settings-body"><div class="settings-list" id="columnChooser"></div></div><div class="settings-foot"><button type="button" class="btn secondary" id="cancelPurchaseSettings">Cancel</button><button type="button" class="btn primary" id="savePurchaseSettings">Save Settings</button></div></aside>
+<script>
+(function(){
+ const columnChooser=document.getElementById('columnChooser');
+ const columnStyle=document.createElement('style');document.head.appendChild(columnStyle);
+ const columnStorageKey='bkPurchaseColumnsV2_user<?=$uid?>_business<?=$businessId?>';
+ const columnLabels=['Product Name *','SKU','Barcode','HSN','Category','Brand','Color','Size','Unit','Qty','Purchase Rate (before GST)','Sale Rate','GST %','MRP',...<?=json_encode(array_map(fn($f)=>$f[1],$extraFields))?>,'Description','Image URL','Tags','Minimum Stock','Reorder Level','Opening Stock','Rack / Shelf','Fabric','Pattern','Fit','Gender','Season','Design No.','Wholesale Rate','Discount %','GST Amount (Auto)','Net Amount (Auto)','Est. Profit (Auto)','Remove'];
+ let savedColumns=(()=>{try{return JSON.parse(localStorage.getItem(columnStorageKey)||'null');}catch(e){return null;}})();
+ window.bkPurchaseSavedColumns=savedColumns;window.bkPurchaseColumnLabels=columnLabels;
+ let draftColumns=Array.isArray(savedColumns)?savedColumns.slice():columnLabels.map((_,i)=>i);
+ columnLabels.forEach((label,index)=>{
+  const wrap=document.createElement('label');const tick=document.createElement('input');tick.type='checkbox';tick.checked=draftColumns.includes(index);tick.dataset.column=String(index);
+  wrap.appendChild(tick);wrap.appendChild(document.createTextNode(label));columnChooser.appendChild(wrap);
+ });
+ const drawer=document.getElementById('settingsDrawer'),backdrop=document.getElementById('settingsBackdrop');
+ function openSettings(){draftColumns=Array.isArray(savedColumns)?savedColumns.slice():columnLabels.map((_,i)=>i);columnChooser.querySelectorAll('input').forEach(x=>x.checked=draftColumns.includes(Number(x.dataset.column)));drawer.classList.add('open');backdrop.classList.add('open');drawer.setAttribute('aria-hidden','false');}
+ function closeSettings(){drawer.classList.remove('open');backdrop.classList.remove('open');drawer.setAttribute('aria-hidden','true');}
+ document.getElementById('openPurchaseSettings').addEventListener('click',openSettings);
+ document.getElementById('closePurchaseSettings').addEventListener('click',closeSettings);
+ document.getElementById('cancelPurchaseSettings').addEventListener('click',closeSettings);
+ backdrop.addEventListener('click',closeSettings);
+ document.getElementById('savePurchaseSettings').addEventListener('click',()=>{
+  const visible=Array.from(columnChooser.querySelectorAll('input')).filter(x=>x.checked).map(x=>Number(x.dataset.column));
+  if(!visible.length){alert('At least one column must remain visible.');return;}
+  try{localStorage.setItem(columnStorageKey,JSON.stringify(visible));}catch(e){alert('Settings could not be saved in this browser.');return;}
+  savedColumns=visible.slice();window.bkPurchaseSavedColumns=savedColumns;draftColumns=visible;applyColumnVisibility();closeSettings();
+ });
+ function applyColumnVisibility(){
+  const hidden=columnLabels.map((_,i)=>i).filter(i=>!draftColumns.includes(i)).map(i=>i+1);
+  columnStyle.textContent=hidden.map(n=>'.items th:nth-child('+n+'),.items td:nth-child('+n+'){display:none!important}').join('');
+ }
+ applyColumnVisibility();
+
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+(function(){
+ const body=document.getElementById('itemRows');if(!body)return;let idx=0;
+ const extraFields=<?=json_encode(array_map(fn($f)=>$f[0],$extraFields))?>;
+ const fields=[['product_name','text',''],['sku','text',''],['barcode','text',''],['hsn','text',''],['category','text',''],['brand','text',''],['color','text',''],['size','text',''],['unit','selectUnit','Pcs'],['qty','number','1'],['purchase_rate','number','0'],['sale_rate','number','0'],['gst_percent','select','0'],['mrp','number','0'],...extraFields.map(k=>[k,'text','']),['description','text',''],['image_url','url',''],['tags','text',''],['minimum_stock','number','0'],['reorder_level','number','0'],['opening_stock','number','0'],['rack_location','text',''],['fabric','text',''],['pattern','text',''],['fit_type','text',''],['gender','text',''],['season','text',''],['design_no','text',''],['wholesale_rate','number','0'],['discount_percent','number','0']];
+ const gstRates=['0','0.25','3','5','12','18','28','40'];
+ const unitOptions=['Pcs','Kg','Gram','Litre','ML','Meter','CM','Box','Packet','Bottle','Pair','Set','Dozen','Roll','Bag','Ton','Sq.Ft.','Hour','Day','Service'];
+ function addRow(values=[]){
+  const n=idx++;const tr=document.createElement('tr');let html='';
+  fields.forEach((f,i)=>{const val=values[i]!==undefined&&values[i]!==''?String(values[i]):f[2];if(f[1]==='selectUnit'){let opts=unitOptions.map(u=>'<option value="'+u+'" '+(u===val?'selected':'')+'>'+u+'</option>').join('');html+='<td><select name="items['+n+']['+f[0]+']" style="min-width:90px;padding:7px;border:1px solid #dce4dd;border-radius:4px">'+opts+'</select></td>';}else if(f[1]==='select'){let opts=gstRates.map(rate=>'<option value="'+rate+'" '+(rate===val?'selected':'')+'>'+rate+'%</option>').join('');if(!gstRates.includes(val))opts+='<option value="'+escapeAttr(val)+'" selected>'+escapeAttr(val)+'%</option>';html+='<td style="min-width:115px"><select class="gst-select" name="items['+n+']['+f[0]+']" style="display:block;width:105px;min-width:105px;height:32px;padding:5px 7px;border:1px solid #bfcfc2;border-radius:4px;background:#fff;color:#243129;font:12px Arial;appearance:auto">'+opts+'</select></td>';}else{const step=f[0]==='qty'?'1':(['purchase_rate','sale_rate','mrp'].includes(f[0])?'0.01':null);html+='<td><input '+(f[0]==='product_name'?'class="name"':'')+' type="'+f[1]+'" name="items['+n+']['+f[0]+']" value="'+escapeAttr(val)+'" '+(step?'step="'+step+'"':'')+' '+(f[1]==='number'?'min="0"':'')+' '+(f[0]==='product_name'?'required':'')+'></td>';}});
+  html+='<td class="gstAmount">0.00</td><td class="amount">0.00</td><td class="profit">0.00</td><td><button type="button" class="btn secondary remove">×</button></td>';tr.innerHTML=html;body.appendChild(tr);
+  tr.querySelectorAll('input,select').forEach(x=>x.addEventListener('input',calc));tr.querySelectorAll('select').forEach(x=>x.addEventListener('change',calc));tr.querySelector('.remove').addEventListener('click',()=>{tr.remove();calc();});calc();
+ }
+ function escapeAttr(v){return v.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+ function calc(){let sub=0,tax=0,qtyTotal=0;body.querySelectorAll('tr').forEach(tr=>{const q=Number(tr.querySelector('[name$="[qty]"]').value)||0,r=Number(tr.querySelector('[name$="[purchase_rate]"]').value)||0,g=Number(tr.querySelector('[name$="[gst_percent]"]').value)||0,sale=Number(tr.querySelector('[name$="[sale_rate]"]').value)||0;qtyTotal+=q;const b=q*r,t=b*g/100;sub+=b;tax+=t;tr.querySelector('.gstAmount').textContent=t.toFixed(2);tr.querySelector('.amount').textContent=(b+t).toFixed(2);tr.querySelector('.profit').textContent=((sale-r)*q).toFixed(2);});document.getElementById('qtyTotal').textContent=qtyTotal.toLocaleString('en-IN',{maximumFractionDigits:2});document.getElementById('subTotal').textContent=sub.toFixed(2);document.getElementById('taxTotal').textContent=tax.toFixed(2);document.getElementById('grandTotal').textContent=(sub+tax).toFixed(2);}
+ document.getElementById('addRow').addEventListener('click',()=>addRow());
+ const bulkBox=document.getElementById('bulkBox'),bulkData=document.getElementById('bulkData');
+ document.getElementById('bulkToggle').addEventListener('click',()=>{const picker=document.getElementById('csvFile');if(picker)picker.click();});
+ document.getElementById('cancelBulk').addEventListener('click',()=>{bulkBox.style.display='none';bulkData.value='';});
+ function parseDelimited(source){
+  const first=(source.split(/\r?\n/,1)[0]||'');const delimiter=first.includes('\t')?'\t':(first.includes(';')&&!first.includes(',')?';':',');
+  const rows=[];let row=[],cell='',quoted=false;
+  for(let i=0;i<source.length;i++){const ch=source[i];if(ch==='"'){if(quoted&&source[i+1]==='"'){cell+='"';i++;}else quoted=!quoted;}else if(ch===delimiter&&!quoted){row.push(cell.trim());cell='';}else if((ch==='\n'||ch==='\r')&&!quoted){if(ch==='\r'&&source[i+1]==='\n')i++;row.push(cell.trim());if(row.some(v=>v!==''))rows.push(row);row=[];cell='';}else cell+=ch;}
+  row.push(cell.trim());if(row.some(v=>v!==''))rows.push(row);return rows;
+ }
+ function importRows(source){
+  const rows=parseDelimited(source);if(!rows.length){alert('Excel rows ya CSV file select karein.');return;}
+  const saved=window.bkPurchaseSavedColumns;const labels=window.bkPurchaseColumnLabels||[];const visible=(Array.isArray(saved)?saved:labels.map((_,i)=>i)).filter(i=>i<fields.length).sort((a,b)=>a-b);
+  const norm=s=>String(s??'').toLowerCase().replace(/[.*()₹%]/g,' ').replace(/[^a-z0-9]+/g,' ').trim().replace(/\\s+/g,' ');
+  const aliases={
+   product_name:['product name','product name type','product type','product','item name','item','description of goods','particulars','name'],
+   sku:['sku','product sku','item code','product code','code'],barcode:['barcode','bar code','ean','upc'],
+   hsn:['hsn','hsn code','hsn sac','hsn sac code'],category:['category','product category'],brand:['brand','manufacturer'],
+   color:['color','colour'],size:['size','product size'],unit:['unit','uom','unit of measure'],
+   qty:['qty','quantity','pieces','pcs'],purchase_rate:['purchase rate before gst','purchase rate','purchase price','cost price','rate','basic rate'],
+   sale_rate:['sale rate','selling rate','selling price'],gst_percent:['gst','gst percent','gst percentage','gst rate','tax percent','tax rate'],
+   mrp:['mrp','maximum retail price'],batch_no:['batch no','batch number','lot no','lot number'],
+   mfg_date:['mfg date','manufacturing date'],expiry_date:['expiry date','exp date'],model_no:['model no','model number','model part no'],
+   serial_no:['serial no','serial number'],warranty_months:['warranty months','warranty'],description:['description','product description','item description','details'],
+   image_url:['image url','photo url'],tags:['tags','keywords'],minimum_stock:['minimum stock','min stock'],
+   reorder_level:['reorder level','reorder qty'],opening_stock:['opening stock'],rack_location:['rack shelf','rack location','shelf'],
+   fabric:['fabric','material'],pattern:['pattern','print'],fit_type:['fit','fit type'],gender:['gender'],season:['season'],
+   design_no:['design no','design number'],wholesale_rate:['wholesale rate','wholesale price'],
+   discount_percent:['discount','discount percent','discount percentage']
+  };
+  const headerAliases={};Object.keys(aliases).forEach(key=>aliases[key].forEach(a=>headerAliases[norm(a)]=key));
+  let headerIndex=-1,headerMap={};
+  for(let ri=0;ri<Math.min(rows.length,100);ri++){
+   const candidate={};rows[ri].forEach((cell,ci)=>{const key=headerAliases[norm(cell)];if(key)candidate[key]=ci;});
+   if(candidate.product_name!==undefined||candidate.sku!==undefined){
+    if(candidate.barcode!==undefined||candidate.hsn!==undefined||candidate.category!==undefined){headerIndex=ri;headerMap=candidate;break;}
+   }
+  }
+  if(headerIndex<0&&!visible.includes(0)){alert('Settings me Product Name column visible karke Save Settings karein.');return;}
+  // Remove the untouched starter row before adding imported products; it is only a blank form placeholder.
+  body.querySelectorAll('tr').forEach(tr=>{const name=tr.querySelector('[name$="[product_name]"]');if(name&&!name.value.trim()){const hasEnteredData=Array.from(tr.querySelectorAll('input')).some(el=>el!==name&&String(el.value)!==String(el.defaultValue||''));if(!hasEnteredData)tr.remove();}});
+  let added=0,skipped=0;
+  rows.forEach((cols,rowIndex)=>{
+   if(rowIndex<=headerIndex)return;
+   const vals=fields.map(f=>f[2]);
+   if(headerIndex>=0){fields.forEach((f,fi)=>{const ci=headerMap[f[0]];if(ci!==undefined&&cols[ci]!==undefined)vals[fi]=String(cols[ci]).trim();});}
+   else{visible.forEach((fieldIndex,position)=>{if(cols[position]!==undefined)vals[fieldIndex]=String(cols[position]).trim();});}
+   if(!String(vals[0]||'').trim()){skipped++;return;}
+   // Excel currency and percentage cells may contain symbols, grouping commas and % signs.
+   // HTML number inputs reject those strings, so normalize numeric fields before creating rows.
+   const numericFields=new Set(['qty','purchase_rate','sale_rate','gst_percent','mrp','minimum_stock','reorder_level','opening_stock','wholesale_rate','discount_percent']);
+   fields.forEach((f,fi)=>{if(!numericFields.has(f[0]))return;const raw=String(vals[fi]??'').trim();if(raw==='')return;const cleaned=raw.replace(/[₹$€£,\\s]/g,'').replace(/%/g,'');const number=Number(cleaned);if(Number.isFinite(number))vals[fi]=String(number);});
+   addRow(vals);added++;
+  });
+  if(added){bulkData.value='';const file=document.getElementById('csvFile');if(file)file.value='';bulkBox.style.display='none';alert(added+' product rows imported'+(skipped?' ('+skipped+' blank rows skipped)':'')+'.');}
+  else alert('Valid product rows nahi mili. File me Product Name ya Product SKU ka header aur product data rows honi chahiye.');
+ }
+ document.getElementById('importBulk').addEventListener('click',()=>importRows(bulkData.value));
+ const csvFile=document.getElementById('csvFile');
+ if(csvFile)csvFile.addEventListener('change',()=>{const file=csvFile.files&&csvFile.files[0];if(!file)return;const ext=(file.name.split('.').pop()||'').toLowerCase();const reader=new FileReader();if(ext==='xls'||ext==='xlsx'){reader.onload=()=>{try{if(!window.XLSX){alert('Excel reader load nahi hua. Internet connection check karke page reload karein.');return;}const bytes=new Uint8Array(reader.result);const workbook=window.XLSX.read(bytes,{type:'array'});const firstSheet=workbook.SheetNames[0];if(!firstSheet){alert('Excel file me worksheet nahi mili.');return;}const csv=window.XLSX.utils.sheet_to_csv(workbook.Sheets[firstSheet]);importRows(csv);}catch(e){alert('Excel file read nahi ho saki. Valid .xls ya .xlsx file select karein.');}};reader.onerror=()=>alert('Excel file read nahi ho saki.');reader.readAsArrayBuffer(file);}else{reader.onload=()=>importRows(String(reader.result||''));reader.onerror=()=>alert('CSV file read nahi ho saki.');reader.readAsText(file);}});
+ addRow();
+})();
+</script><script src="/includes/analytics.js" defer></script>  <script src="/assets/js/mobile-nav.js?v=1" defer></script>
+  <script src="/assets/js/mobile-cards.js?v=2" defer></script>
+<style>
+/* Make all four purchase action buttons identical */
+#purchaseInvoiceTable td:nth-last-child(4)>.btn,
+#purchaseInvoiceTable td:nth-last-child(3)>.purchase-export-button,
+#purchaseInvoiceTable td:nth-last-child(2)>.purchase-export-button,
+#purchaseInvoiceTable td:last-child>.print-purchase-invoice{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;min-width:0!important;max-width:100%!important;
+ height:32px!important;min-height:32px!important;max-height:32px!important;
+ box-sizing:border-box!important;padding:4px 5px!important;margin:0!important;
+ font-size:10px!important;line-height:1!important;font-weight:600!important;
+ gap:4px!important;border-radius:4px!important;white-space:nowrap!important
+}
+#purchaseInvoiceTable td:nth-last-child(4)>.btn i,
+#purchaseInvoiceTable td:nth-last-child(3)>.purchase-export-button i,
+#purchaseInvoiceTable td:nth-last-child(2)>.purchase-export-button i,
+#purchaseInvoiceTable td:last-child>.print-purchase-invoice i{font-size:11px!important}
+@media(max-width:760px){
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(4),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(3),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child{
+  display:flex!important;flex:0 0 50%!important;width:50%!important;max-width:50%!important;
+  min-width:0!important;padding:4px!important;box-sizing:border-box!important
+ }
+ #purchaseInvoiceTable td:nth-last-child(4)>.btn,
+ #purchaseInvoiceTable td:nth-last-child(3)>.purchase-export-button,
+ #purchaseInvoiceTable td:nth-last-child(2)>.purchase-export-button,
+ #purchaseInvoiceTable td:last-child>.print-purchase-invoice{
+  height:30px!important;min-height:30px!important;max-height:30px!important;
+  font-size:9px!important;padding:3px 2px!important
+ }
+}
+</style></body></html>

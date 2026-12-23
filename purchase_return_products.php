@@ -1,0 +1,94 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/includes/bootstrap.php';
+$user=bk_require_login();$uid=(int)$user['id'];$db=bk_db();
+$businesses=[];$q=$db->prepare('SELECT id,business_name FROM bk_businesses WHERE user_id=? ORDER BY business_name');$q->bind_param('i',$uid);$q->execute();$r=$q->get_result();while($x=$r->fetch_assoc())$businesses[]=$x;$q->close();if(!$businesses)bk_redirect('/businesses.php?add=1');
+$businessId=(int)($_GET['business_id']??$_SESSION['bk_business_id']??$businesses[0]['id']);$valid=false;foreach($businesses as $b)if((int)$b['id']===$businessId)$valid=true;if(!$valid)$businessId=(int)$businesses[0]['id'];
+$branches=[];$q=$db->prepare('SELECT id,branch_name FROM bk_branches WHERE user_id=? AND business_id=? ORDER BY branch_name');$q->bind_param('ii',$uid,$businessId);$q->execute();$r=$q->get_result();while($x=$r->fetch_assoc())$branches[]=$x;$q->close();
+$branchId=(int)($_GET['branch_id']??$_SESSION['bk_branch_id']??($branches[0]['id']??0));$valid=false;foreach($branches as $b)if((int)$b['id']===$branchId)$valid=true;if(!$valid)$branchId=(int)($branches[0]['id']??0);$_SESSION['bk_business_id']=$businessId;$_SESSION['bk_branch_id']=$branchId;
+$search=trim((string)($_GET['q']??''));
+$returnId=(int)($_GET['return_id']??0);$selectedReturn=null;
+if($returnId>0){$rq=$db->prepare('SELECT r.id,r.return_no,r.return_date,r.reason,r.notes,r.subtotal,r.tax_total,r.grand_total,r.supplier_id,p.invoice_no,s.supplier_name FROM bk_purchase_returns r JOIN bk_purchases p ON p.id=r.purchase_id JOIN bk_suppliers s ON s.id=r.supplier_id WHERE r.id=? AND r.user_id=? AND r.business_id=? AND r.branch_id=?');$rq->bind_param('iiii',$returnId,$uid,$businessId,$branchId);$rq->execute();$selectedReturn=$rq->get_result()->fetch_assoc();$rq->close();if(!$selectedReturn)$returnId=0;}
+$supplierId=(int)($_GET['supplier_id']??($selectedReturn?(int)$selectedReturn['supplier_id']:0));$suppliers=[];$sq=$db->prepare('SELECT id,supplier_name FROM bk_suppliers WHERE user_id=? AND business_id=? AND branch_id=? ORDER BY supplier_name');$sq->bind_param('iii',$uid,$businessId,$branchId);$sq->execute();$sr=$sq->get_result();while($sx=$sr->fetch_assoc())$suppliers[]=$sx;$sq->close();
+$sql="SELECT r.return_no,r.return_date,r.reason,r.notes,ri.product_name,ri.sku,ri.qty,ri.purchase_rate,ri.gst_percent,ri.line_total,pi.barcode,pi.hsn,pi.color,pi.size,pi.unit,p.invoice_no,s.supplier_name FROM bk_purchase_return_items ri JOIN bk_purchase_returns r ON r.id=ri.return_id JOIN bk_purchases p ON p.id=r.purchase_id JOIN bk_suppliers s ON s.id=r.supplier_id LEFT JOIN bk_purchase_items pi ON pi.id=ri.purchase_item_id WHERE r.user_id=? AND r.business_id=? AND r.branch_id=?";
+$types='iii';$args=[$uid,$businessId,$branchId];
+if($returnId>0){$sql.=' AND ri.return_id=?';$types.='i';$args[]=$returnId;}
+if($supplierId>0){$sql.=' AND r.supplier_id=?';$types.='i';$args[]=$supplierId;}
+if($search!==''){$sql.=' AND (ri.product_name LIKE ? OR ri.sku LIKE ? OR pi.barcode LIKE ? OR s.supplier_name LIKE ? OR p.invoice_no LIKE ? OR r.return_no LIKE ?)';$types.='ssssss';$like='%'.$search.'%';array_push($args,$like,$like,$like,$like,$like,$like);}
+$sql.=' ORDER BY r.return_date DESC,r.id DESC,ri.id DESC';
+$q=$db->prepare($sql);$bindArgs=[$types];foreach($args as $k=>&$value){$bindArgs[]=&$value;}unset($value);call_user_func_array([$q,'bind_param'],$bindArgs);$q->execute();$rs=$q->get_result();$items=[];$totalQty=0.0;$totalAmount=0.0;while($x=$rs->fetch_assoc()){$items[]=$x;$totalQty+=(float)$x['qty'];$totalAmount+=(float)$x['line_total'];}$q->close();
+$businessName='';foreach($businesses as $b)if((int)$b['id']===$businessId)$businessName=$b['business_name'];$branchName='';foreach($branches as $b)if((int)$b['id']===$branchId)$branchName=$b['branch_name'];
+?><!doctype html><html lang="en"><head><?php require_once __DIR__.'/includes/theme-runtime.php'; ?><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Purchase Return Products | BillKendra</title><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"><style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f3;color:#243129;font:13px Arial}.top{height:58px;background:#172b25;color:#fff;display:flex;align-items:center;padding:0 22px}.logo{font-size:19px;font-weight:800;color:#fff;text-decoration:none}.logo b{color:#b7e47d}.right{margin-left:auto;color:#fff;text-decoration:none}.nav{min-height:43px;background:#fff;border-bottom:1px solid #e3e9e4;display:flex;flex-wrap:wrap;padding:0 20px;gap:3px}.nav a{display:flex;align-items:center;min-height:43px;padding:0 12px;color:#536158;text-decoration:none;font-weight:600;white-space:nowrap}.nav a.active{color:#176b4b;border-bottom:2px solid #176b4b}.wrap{width:100%;padding:18px}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.head h1{font-size:21px;margin:0 0 5px}.muted{font-size:11px;color:#7d8981}.panel{background:#fff;border:1px solid #e1e8e2;border-radius:7px;padding:13px;margin-bottom:12px}.filters{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.field label{display:block;font-size:10px;font-weight:700;margin-bottom:5px;color:#526057}.field input,.field select{height:34px;border:1px solid #dce4dd;border-radius:4px;padding:6px 8px;font-size:11px;min-width:145px}.btn{display:inline-block;border:0;border-radius:5px;padding:9px 13px;font-size:11px;font-weight:700;text-decoration:none;cursor:pointer}.primary{background:#176b4b;color:#fff}.secondary{background:#edf2ed;color:#526057}.stats{display:flex;gap:25px;flex-wrap:wrap;margin-bottom:12px;color:#68766d;font-size:11px}.stats strong{display:block;color:#243129;font-size:17px;margin-top:4px}.tablewrap{overflow:auto;max-height:calc(100vh - 300px);border:1px solid #e5ebe6;border-radius:5px}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{padding:8px;border-bottom:1px solid #edf1ed;text-align:left;font-size:11px}th{background:#f6f9f6;position:sticky;top:0;z-index:1}.num{text-align:right;font-variant-numeric:tabular-nums}.empty{text-align:center;padding:35px;color:#87938a}@media(max-width:760px){.wrap{padding:10px}.head{align-items:flex-start;flex-direction:column}.nav{padding:0 6px}.nav a{padding:0 8px}}
+
+.nav .menu-group{position:relative;display:flex;align-items:stretch}.nav .menu-parent{display:flex;align-items:center;gap:7px}.nav .menu-parent .bi-chevron-down{font-size:10px;margin-left:2px}.nav .submenu{display:none;position:absolute;z-index:100;top:100%;left:0;min-width:175px;background:#fff;border:1px solid #e3e9e4;border-radius:0 0 6px 6px;box-shadow:0 8px 20px #14251b20;padding:5px}.nav .menu-group:hover .submenu,.nav .menu-group:focus-within .submenu{display:block}.nav .submenu a{display:flex;align-items:center;gap:9px;padding:10px 12px;white-space:nowrap;border-radius:4px}.nav .submenu a:hover{background:#eef5ef;color:#176b4b}
+
+/* Shared BillKendra navigation: match dashboard menu on every module page */
+.nav{min-height:43px;height:auto;background:#fff;border-bottom:1px solid #e3e9e4;display:flex;align-items:stretch;align-content:flex-start;flex-wrap:wrap;padding:0 20px;gap:3px;overflow:visible;white-space:normal}
+.nav>a,.nav>.menu-group>.menu-parent{display:flex;align-items:center;gap:8px;min-height:43px;flex:0 0 auto;padding:0 15px;color:#536158;text-decoration:none;font-weight:600;border-bottom:2px solid transparent;white-space:nowrap}
+.nav>a:hover,.nav>.menu-group>.menu-parent:hover{color:#176b4b;background:#f8fbf8}
+.nav .menu-group{position:relative;display:flex;align-items:stretch}
+.nav .menu-parent{cursor:pointer}
+.nav .menu-parent .bi-chevron-down{font-size:10px;margin-left:2px}
+.nav .submenu{display:none;position:absolute;z-index:100;top:100%;left:0;min-width:190px;background:#fff;border:1px solid #e3e9e4;border-radius:0 0 6px 6px;box-shadow:0 8px 20px #14251b20;padding:5px}
+.nav .menu-group:hover .submenu,.nav .menu-group:focus-within .submenu{display:block}
+.nav .submenu a{display:flex;align-items:center;gap:9px;min-height:0;padding:10px 12px;color:#536158;font-size:12px;font-weight:600;border:0;border-radius:4px;white-space:nowrap;text-decoration:none}
+.nav .submenu a:hover{background:#eef5ef;color:#176b4b}
+.nav .submenu a.active{color:#176b4b;background:#f2f7f2;border:0}
+</style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
+<style>
+/* Purchase Return Products: responsive search layout */
+.panel form.filters{display:grid;grid-template-columns:minmax(150px,1fr) minmax(150px,1fr) minmax(180px,1fr) minmax(260px,2fr) auto auto;align-items:end;gap:10px}
+.panel form.filters .field{min-width:0}
+.panel form.filters .field input,.panel form.filters .field select{width:100%;min-width:0;max-width:100%;height:40px;font-size:13px}
+.panel form.filters .search-field{min-width:0}
+.panel form.filters .search-submit,.panel form.filters>a{height:40px;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+#returnedProductsTable tbody tr[hidden]{display:none!important}
+@media(min-width:761px) and (max-width:1100px){
+ .panel form.filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .panel form.filters .search-field{grid-column:span 2}
+}
+@media(max-width:760px){
+ .panel form.filters{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:9px!important}
+ .panel form.filters .field,.panel form.filters .search-field{width:100%;min-width:0}
+ .panel form.filters .field input,.panel form.filters .field select{width:100%!important;min-height:43px!important}
+ .panel form.filters .search-submit,.panel form.filters>a{width:100%;min-height:43px;height:auto}
+}
+</style></head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><?=bk_e($user['name']??'Account')?> · <a href="/logout.php" style="color:#fff">Logout</a></span></header>
+<?php require __DIR__.'/includes/main-nav.php'; ?>
+<main class="wrap"><div class="head"><div><h1><?= $selectedReturn ? "Returned Products — ".bk_e($selectedReturn['return_no']) : "Purchase Return Product" ?></h1><div class="muted"><?=bk_e($businessName)?> / <?=bk_e($branchName)?> · Returned product-wise register</div></div><div style="display:flex;gap:7px;flex-wrap:wrap"><?php if($returnId>0):?><a class="btn secondary" href="/purchase_return_products.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">All Returned Products</a><?php endif;?><a class="btn primary" href="/purchase_return.php?add=1&business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-upc-scan"></i> New Return</a></div></div>
+<section class="panel"><form class="filters" method="get"><?php if($returnId>0):?><input type="hidden" name="return_id" value="<?=$returnId?>"><?php endif;?><div class="field"><label>Business</label><select name="business_id" onchange="this.form.submit()"><?php foreach($businesses as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$businessId?'selected':'')?>><?=bk_e($b['business_name'])?></option><?php endforeach;?></select></div><div class="field"><label>Branch</label><select name="branch_id" onchange="this.form.submit()"><?php foreach($branches as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$branchId?'selected':'')?>><?=bk_e($b['branch_name'])?></option><?php endforeach;?></select></div><div class="field"><label>Supplier</label><select name="supplier_id" onchange="this.form.submit()"><option value="0">All Suppliers</option><?php foreach($suppliers as $s):?><option value="<?=(int)$s['id']?>" <?=((int)$s['id']===$supplierId?'selected':'')?>><?=bk_e($s['supplier_name'])?></option><?php endforeach;?></select></div><?php if($selectedReturn):?><div class="field"><label>Return No.</label><input type="text" value="<?=bk_e($selectedReturn['return_no'])?>" readonly></div><?php endif;?><div class="field search-field"><label for="returnProductSearch">Search Returned Products</label><input id="returnProductSearch" type="search" name="q" value="<?=bk_e($search)?>" placeholder="Product, SKU, barcode, supplier, Return No."></div><button class="btn primary search-submit" type="submit"><i class="bi bi-search"></i> Search</button><a class="btn secondary" href="/purchase_return_products.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Reset</a></form></section>
+<?php if($selectedReturn):?><section class="panel"><div class="stats"><span>Return No.<strong><?=bk_e($selectedReturn['return_no'])?></strong></span><span>Return Date<strong><?=bk_e($selectedReturn['return_date'])?></strong></span><span>Supplier<strong><?=bk_e($selectedReturn['supplier_name'])?></strong></span><span>Purchase Invoice<strong><?=bk_e($selectedReturn['invoice_no'])?></strong></span><span>Return Total<strong>₹<?=number_format((float)$selectedReturn['grand_total'],2)?></strong></span></div><?php if($selectedReturn['reason']||$selectedReturn['notes']):?><div class="muted">Reason: <?=bk_e($selectedReturn['reason']??'—')?> · Notes: <?=bk_e($selectedReturn['notes']??'—')?></div><?php endif;?></section><?php endif;?>
+<section class="panel"><div class="stats"><span>Returned Product Lines<strong><?=count($items)?></strong></span><span>Total Returned Qty<strong><?=number_format($totalQty,3)?></strong></span><span>Total Return Value<strong>₹<?=number_format($totalAmount,2)?></strong></span></div><div class="tablewrap"><table id="returnedProductsTable"><thead><tr><th>Return Date</th><th>Return No.</th><th>Product</th><th>SKU</th><th>Barcode</th><th>HSN</th><th>Color</th><th>Size</th><th>Unit</th><th>Supplier</th><th>Purchase Invoice</th><th>Return Qty</th><th>Purchase Rate</th><th>GST %</th><th>Return Amount</th><th>Reason</th></tr></thead><tbody><?php if(!$items):?><tr><td colspan="16" class="empty">No returned products found for this business and branch.</td></tr><?php else:foreach($items as $it):?><tr><td><?=bk_e($it['return_date'])?></td><td><?=bk_e($it['return_no'])?></td><td><strong><?=bk_e($it['product_name'])?></strong></td><td><?=bk_e($it['sku'])?></td><td><?=bk_e($it['barcode']??'')?></td><td><?=bk_e($it['hsn']??'')?></td><td><?=bk_e($it['color']??'')?></td><td><?=bk_e($it['size']??'')?></td><td><?=bk_e($it['unit']??'')?></td><td><?=bk_e($it['supplier_name'])?></td><td><?=bk_e($it['invoice_no'])?></td><td class="num"><?=number_format((float)$it['qty'],3)?></td><td class="num">₹<?=number_format((float)$it['purchase_rate'],2)?></td><td class="num"><?=number_format((float)$it['gst_percent'],2)?></td><td class="num">₹<?=number_format((float)$it['line_total'],2)?></td><td><?=bk_e($it['reason']??'')?></td></tr><?php endforeach;endif;?></tbody></table></div></section></main><script src="/includes/analytics.js" defer></script>  <script src="/assets/js/mobile-cards.js?v=1" defer></script>
+
+<script>
+(function(){
+ const input=document.getElementById('returnProductSearch');
+ const table=document.getElementById('returnedProductsTable');
+ if(!input||!table||!table.tBodies.length)return;
+ const rows=Array.from(table.tBodies[0].rows).filter(row=>!row.querySelector('.empty'));
+ let emptyRow=null;
+ function applySearch(){
+   const term=String(input.value||'').toLocaleLowerCase().trim().replace(/\\s+/g,' ');
+   let visible=0;
+   rows.forEach(row=>{
+     const text=String(row.textContent||'').toLocaleLowerCase().replace(/\\s+/g,' ');
+     const show=!term||text.includes(term);
+     row.hidden=!show;
+     row.classList.toggle('bk-return-search-hidden',!show);
+     if(show)visible++;
+   });
+   if(!emptyRow){
+     emptyRow=document.createElement('tr');
+     emptyRow.innerHTML='<td colspan="16" class="empty">No matching returned products found.</td>';
+     table.tBodies[0].appendChild(emptyRow);
+   }
+   emptyRow.hidden=visible!==0;
+ }
+ input.addEventListener('input',applySearch);
+ input.addEventListener('search',applySearch);
+ input.addEventListener('change',applySearch);
+ applySearch();
+})();
+</script>
+</body></html>

@@ -1,0 +1,233 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/includes/bootstrap.php';
+
+$user = bk_require_login();
+$uid = (int)$user['id'];
+require_once __DIR__ . '/includes/subscriptions.php';
+require_once __DIR__ . '/includes/support.php';
+bk_subscription_schema(bk_db());
+bk_support_schema(bk_db());
+$currentSubscription=bk_subscription_current(bk_db(),$uid);
+$currentPlanName=(string)($currentSubscription['plan_name']??'Free');
+$currentPlanDescription=(string)($currentSubscription['plan_description']??'');
+$currentPlanMonthlyPrice=(int)($currentSubscription['monthly_price_paise']??0);
+$planLimitText=static fn($value)=>((int)$value===0?'Unlimited':number_format((int)$value));
+$currentPlanFeatures=json_decode((string)($currentSubscription['features_json']??'[]'),true);
+if(!is_array($currentPlanFeatures))$currentPlanFeatures=[];
+
+$stmt = bk_db()->prepare('SELECT * FROM bk_businesses WHERE user_id=? ORDER BY id');
+$stmt->bind_param('i', $uid); $stmt->execute(); $businessRows=$stmt->get_result(); $businesses=[];
+while($row=$businessRows->fetch_assoc()) $businesses[]=$row;
+$stmt->close();
+if (bk_is_staff_session() && !bk_staff_is_admin()) {
+    $allowedBusinessId=(int)($_SESSION['staff_session']['business_id']??0);
+    $businesses=array_values(array_filter($businesses,static fn(array $row): bool => (int)$row['id']===$allowedBusinessId));
+}
+if (!$businesses) bk_redirect('/onboarding.php');
+if (is_array($_SESSION['bk_pending_checkout'] ?? null)) {
+    $pending=$_SESSION['bk_pending_checkout'];unset($_SESSION['bk_pending_checkout']);
+    $pendingPlan=(string)($pending['plan']??'pro');$pendingPeriod=(string)($pending['period']??'monthly');
+    if(preg_match('/^[a-z0-9_-]{2,30}$/',$pendingPlan) && in_array($pendingPeriod,['monthly','half_yearly','yearly'],true))
+        bk_redirect('/checkout.php?plan='.rawurlencode($pendingPlan).'&period='.rawurlencode($pendingPeriod));
+}
+$businessId=(int)($_GET['business_id']??$_SESSION['bk_business_id']??$businesses[0]['id']);
+$business=null; foreach($businesses as $row){if((int)$row['id']===$businessId){$business=$row;break;}}
+if(!$business){$business=$businesses[0];$businessId=(int)$business['id'];}
+$_SESSION['bk_business_id']=$businessId;
+$branchStmt=bk_db()->prepare('SELECT id,branch_name FROM bk_branches WHERE user_id=? AND business_id=? ORDER BY id');
+$branchStmt->bind_param('ii',$uid,$businessId);$branchStmt->execute();$branchRows=$branchStmt->get_result();$branches=[];
+while($row=$branchRows->fetch_assoc())$branches[]=$row;$branchStmt->close();
+if (bk_is_staff_session() && !bk_staff_is_admin()) {
+    $allowedBranchId=(int)($_SESSION['staff_session']['branch_id']??0);
+    $branches=array_values(array_filter($branches,static fn(array $row): bool => (int)$row['id']===$allowedBranchId));
+}
+$branchId=(int)($_GET['branch_id']??$_SESSION['bk_branch_id']??($branches[0]['id']??0));
+$branchValid=false;foreach($branches as $row){if((int)$row['id']===$branchId){$branchValid=true;break;}}
+if(!$branchValid)$branchId=(int)($branches[0]['id']??0);
+$_SESSION['bk_branch_id']=$branchId;
+$branchName='';foreach($branches as $row){if((int)$row['id']===$branchId)$branchName=$row['branch_name'];}
+
+$name = trim((string)($user['name'] ?? ''));
+$businessName = (string)($business['business_name'] ?? 'My Business');
+$initials = strtoupper(substr($name !== '' ? $name : 'B', 0, 1));
+$today = date('d M Y');
+$db = bk_db();
+$scope = [$uid, $businessId, $branchId];
+$hasTable = static function(string $table) use ($db): bool {
+    $safe = $db->real_escape_string($table);
+    $r = $db->query("SHOW TABLES LIKE '{$safe}'");
+    return $r instanceof mysqli_result && $r->num_rows > 0;
+};
+$runScalar = static function(string $sql, string $types, array $params) use ($db): float {
+    $st = $db->prepare($sql);
+    if (!$st) return 0;
+    if ($types !== '') $st->bind_param($types, ...$params);
+    if (!$st->execute()) { $st->close(); return 0; }
+    $row = $st->get_result()->fetch_row();
+    $st->close();
+    return (float)($row[0] ?? 0);
+};
+$todaySales = $hasTable('bk_sales') ? $runScalar('SELECT COALESCE(SUM(grand_total),0) FROM bk_sales WHERE user_id=? AND business_id=? AND branch_id=? AND invoice_date=CURDATE()', 'iii', $scope) : 0;
+$todayPurchase = $hasTable('bk_purchases') ? $runScalar('SELECT COALESCE(SUM(grand_total),0) FROM bk_purchases WHERE user_id=? AND business_id=? AND branch_id=? AND invoice_date=CURDATE()', 'iii', $scope) : 0;
+$monthSales = $hasTable('bk_sales') ? $runScalar('SELECT COALESCE(SUM(grand_total),0) FROM bk_sales WHERE user_id=? AND business_id=? AND branch_id=? AND invoice_date>=DATE_FORMAT(CURDATE(),"%Y-%m-01") AND invoice_date<=CURDATE()', 'iii', $scope) : 0;
+$monthPurchase = $hasTable('bk_purchases') ? $runScalar('SELECT COALESCE(SUM(grand_total),0) FROM bk_purchases WHERE user_id=? AND business_id=? AND branch_id=? AND invoice_date>=DATE_FORMAT(CURDATE(),"%Y-%m-01") AND invoice_date<=CURDATE()', 'iii', $scope) : 0;
+$salesBillsToday = $hasTable('bk_sales') ? (int)$runScalar('SELECT COUNT(*) FROM bk_sales WHERE user_id=? AND business_id=? AND branch_id=? AND invoice_date=CURDATE()', 'iii', $scope) : 0;
+$purchaseBillsToday = $hasTable('bk_purchases') ? (int)$runScalar('SELECT COUNT(*) FROM bk_purchases WHERE user_id=? AND business_id=? AND branch_id=? AND invoice_date=CURDATE()', 'iii', $scope) : 0;
+$customerCount = 0;
+if ($hasTable('bk_customers') && $hasTable('bk_sales')) {
+    $customerCount = (int)$runScalar("SELECT COUNT(*) FROM (SELECT LOWER(TRIM(customer_name)) customer_key,COALESCE(TRIM(phone),'') phone_key FROM bk_customers WHERE user_id=? AND business_id=? AND branch_id=? UNION SELECT LOWER(TRIM(customer_name)),COALESCE(TRIM(customer_phone),'') FROM bk_sales WHERE user_id=? AND business_id=? AND branch_id=? AND COALESCE(customer_name,'')<>'') customers_union", 'iiiiii', [$uid,$businessId,$branchId,$uid,$businessId,$branchId]);
+} elseif ($hasTable('bk_customers')) {
+    $customerCount = (int)$runScalar('SELECT COUNT(*) FROM bk_customers WHERE user_id=? AND business_id=? AND branch_id=?', 'iii', $scope);
+} elseif ($hasTable('bk_sales')) {
+    $customerCount = (int)$runScalar("SELECT COUNT(*) FROM (SELECT DISTINCT LOWER(TRIM(customer_name)),COALESCE(TRIM(customer_phone),'') FROM bk_sales WHERE user_id=? AND business_id=? AND branch_id=? AND COALESCE(customer_name,'')<>'') pos_customers", 'iii', $scope);
+}
+$productCount = $hasTable('bk_purchase_items') && $hasTable('bk_purchases') ? (int)$runScalar('SELECT COUNT(DISTINCT CONCAT(LOWER(TRIM(i.product_name)), "|", COALESCE(i.sku,""))) FROM bk_purchase_items i JOIN bk_purchases p ON p.id=i.purchase_id WHERE p.user_id=? AND p.business_id=? AND p.branch_id=?', 'iii', $scope) : 0;
+$recent = [];
+if ($hasTable('bk_sales')) {
+    $st = $db->prepare("SELECT invoice_no AS ref_no, invoice_date AS entry_date, COALESCE(NULLIF(customer_name,''),'Cash Customer') AS party, grand_total AS amount, 'Sale' AS entry_type FROM bk_sales WHERE user_id=? AND business_id=? AND branch_id=? ORDER BY invoice_date DESC,id DESC LIMIT 8");
+    if ($st) { $st->bind_param('iii', ...$scope); if ($st->execute()) { $rr=$st->get_result(); while($x=$rr->fetch_assoc()) $recent[]=$x; } $st->close(); }
+}
+if ($hasTable('bk_purchases')) {
+    $st = $db->prepare("SELECT p.invoice_no AS ref_no,p.invoice_date AS entry_date,s.supplier_name AS party,p.grand_total AS amount,'Purchase' AS entry_type FROM bk_purchases p LEFT JOIN bk_suppliers s ON s.id=p.supplier_id WHERE p.user_id=? AND p.business_id=? AND p.branch_id=? ORDER BY p.invoice_date DESC,p.id DESC LIMIT 8");
+    if ($st) { $st->bind_param('iii', ...$scope); if ($st->execute()) { $rr=$st->get_result(); while($x=$rr->fetch_assoc()) $recent[]=$x; } $st->close(); }
+}
+usort($recent, static fn($a,$b) => strcmp((string)$b['entry_date'], (string)$a['entry_date']));
+$recent = array_slice($recent, 0, 8);
+$weekSales = array_fill(0, 7, 0.0);
+if ($hasTable('bk_sales')) {
+    $st = $db->prepare('SELECT invoice_date,COALESCE(SUM(grand_total),0) total FROM bk_sales WHERE user_id=? AND business_id=? AND branch_id=? AND invoice_date>=DATE_SUB(CURDATE(),INTERVAL 6 DAY) AND invoice_date<=CURDATE() GROUP BY invoice_date');
+    if ($st) { $st->bind_param('iii', ...$scope); if ($st->execute()) { $rr=$st->get_result(); while($x=$rr->fetch_assoc()) { $idx=(int)((strtotime($x['invoice_date'])-strtotime(date('Y-m-d',strtotime('-6 days'))))/86400); if($idx>=0&&$idx<7)$weekSales[$idx]=(float)$x['total']; } } $st->close(); }
+}
+$weekMax = max($weekSales) ?: 1;
+$monthSalesBills = $hasTable('bk_sales') ? (int)$runScalar('SELECT COUNT(*) FROM bk_sales WHERE user_id=? AND business_id=? AND branch_id=? AND invoice_date>=DATE_FORMAT(CURDATE(),"%Y-%m-01") AND invoice_date<=CURDATE()', 'iii', $scope) : 0;
+$monthPurchaseBills = $hasTable('bk_purchases') ? (int)$runScalar('SELECT COUNT(*) FROM bk_purchases WHERE user_id=? AND business_id=? AND branch_id=? AND invoice_date>=DATE_FORMAT(CURDATE(),"%Y-%m-01") AND invoice_date<=CURDATE()', 'iii', $scope) : 0;
+$yesterdaySales = $hasTable('bk_sales') ? $runScalar('SELECT COALESCE(SUM(grand_total),0) FROM bk_sales WHERE user_id=? AND business_id=? AND branch_id=? AND invoice_date=DATE_SUB(CURDATE(),INTERVAL 1 DAY)', 'iii', $scope) : 0;
+$todayVsYesterday = $yesterdaySales > 0 ? (($todaySales - $yesterdaySales) / $yesterdaySales) * 100 : null;
+$monthSalesPurchaseGap = $monthSales - $monthPurchase;
+
+$weekSalesTotal = array_sum($weekSales);
+$averageBillToday = $salesBillsToday > 0 ? $todaySales / $salesBillsToday : 0;
+$weekSalesDays = count(array_filter($weekSales, static fn($v): bool => $v > 0));
+?>
+<!doctype html>
+<html lang="en">
+<head><?php require_once __DIR__.'/includes/theme-runtime.php'; ?>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard | BillKendra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>
+:root{--navy:#172b25;--green:#176b4b;--green2:#eaf4ed;--ink:#202b25;--muted:#78847d;--line:#e3e9e4;--bg:#f3f6f3;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:13px Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:inherit;text-decoration:none}.appbar{height:58px;background:var(--navy);color:#fff;display:flex;align-items:center;padding:0 22px;gap:26px;box-shadow:0 2px 7px #12251d22}
+.logo{font-size:19px;font-weight:800;letter-spacing:-.6px;white-space:nowrap}.logo b{color:#b7e47d}.company{font-size:12px;color:#d5e1d9;border-left:1px solid #ffffff2b;padding-left:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.switcher{display:flex;gap:6px;align-items:center}.switcher select{max-width:170px;background:#243b32;color:#fff;border:1px solid #587064;border-radius:4px;padding:6px;font-size:11px}
+.bar-right{margin-left:auto;display:flex;align-items:center;gap:17px}.date{color:#d5e1d9;font-size:12px}.user-menu{display:flex;align-items:center;gap:9px;color:#fff;font-weight:600}.avatar{width:30px;height:30px;border-radius:50%;background:#d5edbd;color:#254b35;display:grid;place-items:center;font-weight:800}
+.menubar{min-height:43px;height:auto;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:stretch;align-content:flex-start;flex-wrap:wrap;padding:0 20px;gap:3px;overflow:visible;white-space:normal}.menu{min-height:43px;flex:0 0 auto}
+.menu{display:flex;align-items:center;gap:8px;padding:0 15px;color:#536158;font-weight:600;border-bottom:2px solid transparent}.menu i{font-size:14px}.menu.active{color:var(--green);border-bottom-color:var(--green);background:#f8fbf8}.menu.disabled{color:#a4ada7;cursor:default}
+.menu-group{position:relative;display:flex;align-items:stretch}.menu-parent{cursor:pointer}.menu-parent .bi-chevron-down{font-size:10px;margin-left:2px}.submenu{display:none;position:absolute;z-index:50;top:100%;left:0;min-width:175px;background:#fff;border:1px solid var(--line);border-radius:0 0 6px 6px;box-shadow:0 8px 20px #14251b20;padding:5px}.menu-group:hover .submenu,.menu-group:focus-within .submenu{display:block}.submenu a{display:flex;align-items:center;gap:9px;padding:10px 12px;color:#536158;font-size:12px;font-weight:600;border-radius:4px;white-space:nowrap}.submenu a:hover{background:#eef5ef;color:var(--green)}
+.page{width:100%;max-width:none;margin:0;padding:25px 28px 38px}.heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:21px}.heading h1{font-size:25px;letter-spacing:-.8px;margin:5px 0 6px;font-weight:800}.eyebrow{font-size:9px;letter-spacing:1.4px;font-weight:800;color:var(--green);display:flex;align-items:center;gap:6px}.heading-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.branch-chip{display:flex;align-items:center;gap:7px;background:#eaf4ed;color:#236344;border:1px solid #d6e8d9;border-radius:6px;padding:9px 12px;font-size:11px;font-weight:700}.sub{color:var(--muted);font-size:12px}.period{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:9px 12px;color:#526057;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:11px}.stat{position:relative;background:#fff;border:1px solid var(--line);border-radius:7px;padding:14px 13px;min-height:106px;box-shadow:0 2px 8px #19332608;transition:transform .15s ease,box-shadow .15s ease}.stat:hover{transform:translateY(-2px);box-shadow:0 7px 18px #19332612}.stat-sales{border-left:3px solid #268354}.stat-purchase{border-left:3px solid #d49a42}.stat-top{display:flex;align-items:center;justify-content:space-between;color:#718078;font-size:11px;font-weight:600}.stat-icon{width:29px;height:29px;border-radius:7px;background:#eef5ef;color:var(--green);display:grid;place-items:center;font-size:15px}.stat-value{font-size:22px;font-weight:800;letter-spacing:-.6px;margin-top:12px}.stat-note{font-size:10px;color:#9aa49d;margin-top:3px}
+.content-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,.85fr);gap:14px;margin-top:14px}.panel{background:#fff;border:1px solid var(--line);border-radius:7px;padding:16px;box-shadow:0 2px 8px #19332607}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.panel h2{font-size:13px;margin:0;font-weight:800}.panel-sub{font-size:11px;color:var(--muted);margin-top:4px}.soft-link{color:var(--green);font-size:11px;font-weight:700}
+.week-chart{height:190px;display:flex;align-items:stretch;gap:12px;padding:10px 8px 0;border-bottom:1px solid #edf1ed}.week-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px}.week-value{height:15px;font-size:9px;color:#7c8980;white-space:nowrap}.week-track{height:130px;width:min(34px,70%);background:#f1f5f1;border-radius:5px 5px 0 0;display:flex;align-items:flex-end;overflow:hidden}.week-bar{width:100%;min-height:3px;background:#36845c;border-radius:5px 5px 0 0}.week-day{font-size:10px;color:#78847d;padding-bottom:8px}.chart-foot{font-size:10px;color:#98a39b;margin-top:9px}.recent-table{width:100%;border-collapse:collapse;font-size:11px}.recent-table th{text-align:left;color:#859188;font-weight:700;background:#fafcf9;padding:9px 7px;white-space:nowrap}.recent-table td{padding:10px 7px;border-top:1px solid #edf1ed;white-space:nowrap}.tx-type{font-size:10px;font-weight:700;padding:4px 7px;border-radius:4px}.tx-type.sale{background:#eaf5ed;color:#23734a}.tx-type.purchase{background:#fff4e6;color:#a7651b}.tablewrap{width:100%;overflow:auto}.pulse-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:13px}.pulse-strip>div{background:#f7faf7;border:1px solid #e8eee8;border-radius:6px;padding:9px 10px;min-width:0}.pulse-strip span{display:block;color:#849087;font-size:10px;margin-bottom:5px}.pulse-strip strong{display:block;color:#263b2e;font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}..chart-empty{height:190px;border:1px dashed #dbe4dc;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#87938b;gap:7px}.chart-empty i{font-size:25px;color:#9bb7a2}.chart-empty strong{color:#536158;font-size:12px}.chart-empty span{font-size:11px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.action{border:1px solid var(--line);border-radius:7px;padding:12px 10px;display:flex;align-items:center;gap:9px;color:#59675e;background:#fff}.action .ico{width:30px;height:30px;border-radius:6px;background:#edf5ee;color:var(--green);display:grid;place-items:center;font-size:15px}.action strong{display:block;font-size:11px;color:#34443a}.action small{font-size:10px;color:#929d95}.action:hover{border-color:#9fc4a9;background:#fbfefb;transform:translateY(-1px)}.action{transition:.15s ease}
+
+.business-pulse{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:7px;padding:16px;box-shadow:0 2px 8px #19332607}.pulse-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}.pulse-title h2{font-size:14px;margin:6px 0 3px}.pulse-title p{font-size:11px;color:var(--muted);margin:0}.pulse-live{font-size:10px;color:#42805a;background:#edf6ef;border-radius:20px;padding:6px 9px;white-space:nowrap}.pulse-live i{font-size:7px;margin-right:4px}.pulse-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}.pulse-metric{min-width:0;padding:12px;border:1px solid #e8eee8;background:#fbfcfb;border-radius:6px}.pulse-metric span{display:block;font-size:10px;color:#78847d;min-height:26px}.pulse-metric strong{display:block;font-size:17px;font-weight:800;color:#263b2e;overflow-wrap:anywhere;margin:5px 0}.pulse-metric small{display:block;font-size:9px;color:#929d95;line-height:1.4}.pulse-metric .positive{color:#24754a}.pulse-metric .negative{color:#b45c45}
+.bottom-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.85fr);gap:14px;margin-top:14px}.empty-row{padding:19px 4px;text-align:center;color:#929d95;font-size:11px;border-top:1px solid #eef1ed}
+.setup{margin-top:14px;background:#f4f9f3;border:1px solid #dcebdc;border-radius:8px;padding:14px 16px;display:flex;align-items:center;gap:12px}.setup i{font-size:20px;color:var(--green)}.setup strong{font-size:12px}.setup span{display:block;color:#718078;font-size:11px;margin-top:3px}
+.footer{padding:19px 2px;color:#98a39b;font-size:10px;display:flex;justify-content:space-between}
+@media(max-width:1250px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}\n@media(max-width:1000px){.pulse-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.content-grid,.bottom-grid{grid-template-columns:1fr}.company{display:none}}
+@media(max-width:560px){.pulse-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.pulse-title{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.appbar{height:auto;min-height:58px;padding:9px 13px;gap:10px;flex-wrap:wrap}.switcher{order:3;width:100%;padding-bottom:2px}.switcher select{flex:1;min-width:0;max-width:none}.bar-right{margin-left:auto}.heading{flex-direction:column}.heading-meta{width:100%}.branch-chip{flex:1}.bar-right{gap:9px}.date{display:none}.page{padding:19px 13px}.heading{align-items:flex-start}.heading h1{font-size:19px}.period{font-size:10px;padding:8px}.stats{gap:8px}.stat{padding:12px;min-height:96px}.stat-top{font-size:10px}.stat-note{font-size:9px}.stat-value{font-size:19px}.bottom-grid{grid-template-columns:1fr}.menubar{padding:0 7px}.menu{padding:0 11px;min-height:40px}.panel{padding:13px}.recent-table{min-width:560px}.pulse-strip{gap:5px}.pulse-strip>div{padding:8px 7px}.pulse-strip strong{font-size:11px}}
+</style>
+    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
+</head>
+<body>
+<header class="appbar">
+  <a class="logo" href="/dashboard.php"><b>B</b>illKendra</a>
+  <div class="company"><i class="bi bi-building"></i>&nbsp; <?=bk_e($businessName)?></div>
+  <form class="switcher" method="get"><label for="businessSelect" style="font-size:10px;color:#d5e1d9">Business</label><select id="businessSelect" name="business_id" aria-label="Select business" onchange="this.form.branch_id.value='';this.form.submit()"><?php foreach($businesses as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$businessId?'selected':'')?>><?=bk_e($b['business_name'])?></option><?php endforeach;?></select><label for="branchSelect" style="font-size:10px;color:#d5e1d9">Branch</label><select id="branchSelect" name="branch_id" aria-label="Select branch" onchange="this.form.submit()"><?php foreach($branches as $br):?><option value="<?=(int)$br['id']?>" <?=((int)$br['id']===$branchId?'selected':'')?>><?=bk_e($br['branch_name'])?></option><?php endforeach;?></select></form>
+  <div class="bar-right">
+    <span class="date"><i class="bi bi-calendar3"></i>&nbsp; <?=bk_e($today)?></span>
+    <a class="user-menu" href="/logout.php" title="Logout"><span class="avatar"><?=bk_e($initials)?></span><span><?=bk_e($name ?: 'Account')?></span><i class="bi bi-box-arrow-right"></i></a>
+  </div>
+</header>
+<?php require __DIR__.'/includes/main-nav.php'; ?>
+<?php if ((string)($currentSubscription['plan_code'] ?? 'free') === 'free'): ?><script src="/assets/js/seasonal-offers.js?v=4" defer></script><?php endif; ?>
+<main class="page">
+  <div class="heading">
+    <div><div class="eyebrow"><i class="bi bi-speedometer2"></i> BUSINESS OVERVIEW</div><h1>Good <?=((int)date('G')<12?'morning':((int)date('G')<17?'afternoon':'evening'))?>, <?=bk_e($name ?: 'there')?>!</h1><div class="sub">Your daily operations, sales and purchase activity at a glance.</div></div>
+    <div class="heading-meta"><span class="period"><i class="bi bi-calendar3"></i> <?=bk_e($today)?></span><span class="branch-chip"><i class="bi bi-geo-alt"></i> <?=bk_e($branchName ?: 'No branch selected')?></span></div>
+  </div>
+
+  <section class="stats" aria-label="Business summary">
+    <div class="stat stat-sales"><div class="stat-top"><span>Today's Sales</span><span class="stat-icon"><i class="bi bi-graph-up-arrow"></i></span></div><div class="stat-value">₹<?=number_format($todaySales,2)?></div><div class="stat-note">This month: ₹<?=number_format($monthSales,2)?></div></div>
+    <div class="stat stat-purchase"><div class="stat-top"><span>Today's Purchase</span><span class="stat-icon"><i class="bi bi-cart3"></i></span></div><div class="stat-value">₹<?=number_format($todayPurchase,2)?></div><div class="stat-note">This month: ₹<?=number_format($monthPurchase,2)?></div></div>
+    <div class="stat"><div class="stat-top"><span>Total Customers</span><span class="stat-icon"><i class="bi bi-people"></i></span></div><div class="stat-value"><?=number_format($customerCount)?></div><div class="stat-note">Selected branch</div></div>
+    <div class="stat"><div class="stat-top"><span>Purchase Products</span><span class="stat-icon"><i class="bi bi-box-seam"></i></span></div><div class="stat-value"><?=number_format($productCount)?></div><div class="stat-note">Distinct product variants</div></div>
+    <div class="stat"><div class="stat-top"><span>Sales Bills Today</span><span class="stat-icon"><i class="bi bi-receipt"></i></span></div><div class="stat-value"><?=number_format($salesBillsToday)?></div><div class="stat-note">Invoices created today</div></div>
+    <div class="stat"><div class="stat-top"><span>Purchase Bills Today</span><span class="stat-icon"><i class="bi bi-file-earmark-plus"></i></span></div><div class="stat-value"><?=number_format($purchaseBillsToday)?></div><div class="stat-note">Invoices recorded today</div></div>
+  </section>
+
+  <div class="content-grid">
+    <section class="panel">
+      <div class="panel-head"><div><h2>Sales Overview</h2><div class="panel-sub">Daily business performance</div></div><span class="soft-link">This week</span></div>
+      <div class="week-chart"><?php foreach($weekSales as $i=>$amount): $day=date('D',strtotime('-'.(6-$i).' days')); ?><div class="week-col"><div class="week-value"><?= $amount>0?'₹'.number_format($amount,0):' ' ?></div><div class="week-track"><div class="week-bar" style="height:<?=max(3,(int)round(($amount/$weekMax)*100))?>%"></div></div><div class="week-day"><?=bk_e($day)?></div></div><?php endforeach; ?></div><div class="chart-foot">Last 7 days · <?=bk_e($businessName)?> / <?=bk_e($branchName ?: 'All branches')?></div>
+      <div class="pulse-strip"><div><span>7-day sales</span><strong>₹<?=number_format($weekSalesTotal,2)?></strong></div><div><span>Average bill today</span><strong>₹<?=number_format($averageBillToday,2)?></strong></div><div><span>Active sales days</span><strong><?=$weekSalesDays?> / 7</strong></div></div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><div><h2>Quick Actions</h2><div class="panel-sub">Common tasks in your workspace</div></div></div>
+      <div class="actions">
+        <a class="action" href="/sales.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><span class="ico"><i class="bi bi-calculator"></i></span><span><strong>Sale POS</strong><small>Create customer bill</small></span></a>
+        <a class="action" href="/sale_return.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><span class="ico"><i class="bi bi-arrow-left-right"></i></span><span><strong>Exchange POS</strong><small>Return and exchange</small></span></a>
+        <a class="action" href="/purchase.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>&add=1"><span class="ico"><i class="bi bi-cart-plus"></i></span><span><strong>New Purchase</strong><small>Record supplier invoice</small></span></a>
+        <a class="action" href="/sale_invoices.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><span class="ico"><i class="bi bi-journal-text"></i></span><span><strong>Sale Register</strong><small>Find and view bills</small></span></a>
+        <a class="action" href="/products.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><span class="ico"><i class="bi bi-box-seam"></i></span><span><strong>Products & Stock</strong><small>View product catalogue</small></span></a>
+        <a class="action" href="/customers.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><span class="ico"><i class="bi bi-people"></i></span><span><strong>Customers</strong><small>Manage customer details</small></span></a>
+      </div>
+    </section>
+  </div>
+
+  
+  <section class="business-pulse">
+    <div class="pulse-title"><div><span class="eyebrow"><i class="bi bi-lightning-charge"></i> BUSINESS PULSE</span><h2>More insights for this branch</h2><p>Useful month-to-date and daily comparisons.</p></div><span class="pulse-live"><i class="bi bi-circle-fill"></i> Live from records</span></div>
+    <div class="pulse-metrics">
+      <div class="pulse-metric"><span>Sales bills this month</span><strong><?=number_format($monthSalesBills)?></strong><small>Invoices raised this month</small></div>
+      <div class="pulse-metric"><span>Purchase bills this month</span><strong><?=number_format($monthPurchaseBills)?></strong><small>Supplier invoices recorded</small></div>
+      <div class="pulse-metric"><span>Yesterday's sales</span><strong>₹<?=number_format($yesterdaySales,2)?></strong><small>Previous calendar day</small></div>
+      <div class="pulse-metric"><span>Today's sales vs yesterday</span><strong class="<?=($todayVsYesterday===null?'':($todayVsYesterday>=0?'positive':'negative'))?>"><?=$todayVsYesterday===null?'—':(($todayVsYesterday>=0?'+':'').number_format($todayVsYesterday,1).'%')?></strong><small><?=$todayVsYesterday===null?'No sales recorded yesterday':'Change in gross sales value'?></small></div>
+      <div class="pulse-metric"><span>Month sales − purchases</span><strong class="<?=($monthSalesPurchaseGap>=0?'positive':'negative')?>">₹<?=number_format($monthSalesPurchaseGap,2)?></strong><small>Not profit; excludes other costs and adjustments</small></div>
+    </div>
+  </section>
+<div class="bottom-grid">
+    <section class="panel"><div class="panel-head"><div><h2>Recent Transactions</h2><div class="panel-sub">Latest sales and purchase entries</div></div></div><?php if(!$recent):?><div class="empty-row">No transactions found for this branch.</div><?php else:?><div class="tablewrap"><table class="recent-table"><thead><tr><th>Type</th><th>Invoice</th><th>Date</th><th>Party</th><th style="text-align:right">Amount</th></tr></thead><tbody><?php foreach($recent as $tx):?><tr><td><span class="tx-type <?=($tx['entry_type']==='Sale'?'sale':'purchase')?>"><?=bk_e($tx['entry_type'])?></span></td><td><?=bk_e($tx['ref_no'])?></td><td><?=bk_e(date('d M Y',strtotime($tx['entry_date'])))?></td><td><?=bk_e($tx['party'])?></td><td style="text-align:right;font-weight:700">₹<?=number_format((float)$tx['amount'],2)?></td></tr><?php endforeach;?></tbody></table></div><?php endif;?></section>
+    <section class="panel"><div class="panel-head"><div><h2>Business Profile</h2><div class="panel-sub">Your registered business details</div></div><a class="soft-link" href="/subscription.php"><?=bk_e($currentPlanName)?> plan · Manage</a></div>
+      <div style="font-size:12px;font-weight:700"><?=bk_e($businessName)?></div>
+      <div class="panel-sub"><?=bk_e($business['business_type'] ?: 'Business type not added')?> · <?=bk_e($business['phone'] ?: 'Phone not added')?></div>
+      <div class="panel-sub" style="margin-top:7px"><i class="bi bi-envelope"></i> <?=bk_e($business['email'] ?: 'Email not added')?></div>
+      <div class="panel-sub" style="margin-top:5px"><i class="bi bi-geo-alt"></i> <?=bk_e($business['address'] ?: 'Business address not added')?></div>
+      <div style="border-top:1px solid #e8eee8;margin-top:13px;padding-top:12px">
+        <div style="font-size:12px;font-weight:800;margin-bottom:4px"><?=bk_e($currentPlanName)?> Plan details</div>
+        <?php if($currentPlanDescription!==''):?><div class="panel-sub"><?=bk_e($currentPlanDescription)?></div><?php endif;?><div class="panel-sub" style="margin-top:4px">Monthly base price: <strong>₹<?=number_format($currentPlanMonthlyPrice/100,2)?></strong><?= $currentPlanMonthlyPrice===0?' · Free forever':'' ?></div>
+        <div class="panel-sub" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:7px 14px">
+          <span>Products: <strong><?=bk_e($planLimitText($currentSubscription['max_products']??0))?></strong></span>
+          <span>Staff: <strong><?=bk_e($planLimitText($currentSubscription['max_staff']??0))?></strong></span>
+          <span>Branches: <strong><?=bk_e($planLimitText($currentSubscription['max_branches']??0))?></strong></span>
+          <span>Devices: <strong><?=bk_e($planLimitText($currentSubscription['max_devices']??1))?></strong></span>
+          <span>Invoices / month: <strong><?=bk_e($planLimitText($currentSubscription['monthly_invoices']??0))?></strong></span>
+        </div>
+        <?php if($currentPlanFeatures):?><div class="panel-sub" style="margin-top:8px"><strong>Included:</strong> <?=bk_e(implode(' · ',array_slice(array_map('strval',$currentPlanFeatures),0,3)))?><?=count($currentPlanFeatures)>3?' · more':''?></div><?php endif;?>
+        <a class="soft-link" style="display:inline-block;margin-top:8px" href="/subscription.php">View complete plan details</a>
+      </div>
+    </section>
+  </div>
+  <div class="setup"><i class="bi bi-check-circle"></i><div><strong>Dashboard is connected to your records</strong><span>Summary and recent entries update for the selected business and branch.</span></div></div>
+  <footer class="footer"><span>© <?=date('Y')?> BillKendra</span><span>Business management workspace · <?=bk_e($currentPlanName)?> plan</span></footer>
+</main>
+<script src="/includes/analytics.js" defer></script>
+  <script src="/assets/js/mobile-nav.js?v=1" defer></script>
+  <script src="/assets/js/mobile-cards.js?v=1" defer></script>
+</body>
+</html>
