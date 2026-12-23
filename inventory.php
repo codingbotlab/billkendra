@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/includes/bootstrap.php';
 $user=bk_require_login();$uid=(int)$user['id'];$db=bk_db();
+require_once __DIR__.'/includes/sale-exchange.php';bk_sale_exchange_ensure_schema($db);
 
 /* Ensure full compatible sales schema exists even on a first visit to Inventory. */
 $db->query("CREATE TABLE IF NOT EXISTS bk_sales (
