@@ -48,6 +48,7 @@ function bk_sale_exchange_ensure_schema(mysqli $db): void {
         product_name VARCHAR(180) NOT NULL,
         sku VARCHAR(100) DEFAULT NULL,
         barcode VARCHAR(100) DEFAULT NULL,
+        brand VARCHAR(160) DEFAULT NULL,
         qty DECIMAL(14,3) NOT NULL DEFAULT 0,
         sale_rate DECIMAL(14,2) NOT NULL DEFAULT 0,
         gst_percent DECIMAL(5,2) NOT NULL DEFAULT 0,
@@ -64,13 +65,20 @@ function bk_sale_exchange_ensure_schema(mysqli $db): void {
         product_name VARCHAR(180) NOT NULL,
         sku VARCHAR(100) DEFAULT NULL,
         barcode VARCHAR(100) DEFAULT NULL,
+        brand VARCHAR(160) DEFAULT NULL,
         qty DECIMAL(14,3) NOT NULL DEFAULT 0,
         sale_rate DECIMAL(14,2) NOT NULL DEFAULT 0,
         gst_percent DECIMAL(5,2) NOT NULL DEFAULT 0,
         line_total DECIMAL(14,2) NOT NULL DEFAULT 0,
         discount_percent DECIMAL(5,2) NOT NULL DEFAULT 0,
+        item_discount_amount DECIMAL(14,2) NOT NULL DEFAULT 0,
+        bill_discount_share DECIMAL(14,2) NOT NULL DEFAULT 0,
         INDEX idx_exchange_new_header(exchange_id),
         INDEX idx_exchange_new_purchase_item(purchase_item_id)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $db->query("ALTER TABLE bk_sale_exchange_return_items ADD COLUMN IF NOT EXISTS brand VARCHAR(160) DEFAULT NULL AFTER barcode");
+    $db->query("ALTER TABLE bk_sale_exchange_new_items ADD COLUMN IF NOT EXISTS brand VARCHAR(160) DEFAULT NULL AFTER barcode");
     $db->query("ALTER TABLE bk_sale_exchange_new_items ADD COLUMN IF NOT EXISTS discount_percent DECIMAL(5,2) NOT NULL DEFAULT 0");
+    $db->query("ALTER TABLE bk_sale_exchange_new_items ADD COLUMN IF NOT EXISTS item_discount_amount DECIMAL(14,2) NOT NULL DEFAULT 0");
+    $db->query("ALTER TABLE bk_sale_exchange_new_items ADD COLUMN IF NOT EXISTS bill_discount_share DECIMAL(14,2) NOT NULL DEFAULT 0");
 }
