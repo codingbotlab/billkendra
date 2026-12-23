@@ -325,15 +325,15 @@ body{display:flex;flex-direction:column}
  body{display:block!important}
  .top,.nav,.page,.page>*{position:relative!important;float:none!important;transform:none!important}
  .page{display:block!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding:12px 10px 28px!important}
- .page>.panel:first-child,.page>.head,.page>.msg,.page>#saleForm{display:block!important;position:relative!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;margin:0 0 12px!important;clear:both!important}
+ .page>.panel:first-child,.page>.head,.page>.msg,.page>#invoiceForm{display:block!important;position:relative!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;margin:0 0 12px!important;clear:both!important}
  .page>.panel:first-child{padding:12px!important}
  .page>.panel:first-child form.grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;width:100%!important}
  .page>.panel:first-child form.grid>*{width:100%!important;min-width:0!important}
  .head{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;padding:0!important}
  .head>div{flex:1 1 170px!important;min-width:0!important}.head>.btn{flex:0 0 auto!important;max-width:100%;white-space:normal!important}
- #saleForm{padding:8px!important;background:#e9efeb!important}
- #saleForm>form{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}
- #saleForm>form>*{position:relative!important;inset:auto!important;float:none!important;transform:none!important;flex:0 0 auto!important;width:100%!important;min-width:0!important;max-width:100%!important}
+ #invoiceForm{padding:8px!important;background:#e9efeb!important}
+ #invoiceForm>form{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}
+ #invoiceForm>form>*{position:relative!important;inset:auto!important;float:none!important;transform:none!important;flex:0 0 auto!important;width:100%!important;min-width:0!important;max-width:100%!important}
  .pos-topline{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;padding:12px!important;margin:0!important;height:auto!important;min-height:0!important}
  .pos-topline>div:first-child{display:flex!important;flex-direction:column!important;gap:5px!important;min-width:0!important;overflow-wrap:anywhere}
  .pos-topline .field{width:100%!important;margin:0!important}
@@ -378,16 +378,16 @@ body{display:flex;flex-direction:column}
 }
 
 /* Sales POS: white remove/action icon */
-#saleForm .bill-table td button.remove,
-#saleForm .bill-table td button.remove:hover,
-#saleForm .bill-table td button.remove:focus {
+#invoiceForm .bill-table td button.remove,
+#invoiceForm .bill-table td button.remove:hover,
+#invoiceForm .bill-table td button.remove:focus {
   color:#fff!important;
   -webkit-text-fill-color:#fff!important;
   background:#176b4b!important;
   border-color:#176b4b!important;
 }
-#saleForm .bill-table td button.remove svg,
-#saleForm .bill-table td button.remove i {
+#invoiceForm .bill-table td button.remove svg,
+#invoiceForm .bill-table td button.remove i {
   color:#fff!important;
   fill:#fff!important;
   stroke:#fff!important;
@@ -641,17 +641,17 @@ restoreCart();
 }
 @media screen and (max-width:650px){
  /* Final override: later desktop table rules must not force a 720px table on phones. */
- #saleForm .pos-bill .bill-items{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;overflow-x:hidden!important;overflow-y:visible!important}
- #saleForm .pos-bill .bill-items .bill-table{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important}
- #saleForm .pos-bill .bill-items .bill-table thead{display:none!important}
- #saleForm .pos-bill .bill-items .bill-table tbody{display:block!important;width:100%!important;min-width:0!important}
- #saleForm .pos-bill .bill-items .bill-table tbody tr{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px 10px!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0 0 10px!important;padding:12px!important;border:1px solid #dfe8e0!important;border-radius:7px!important;background:#fff!important;box-sizing:border-box!important}
- #saleForm .pos-bill .bill-items .bill-table tbody td{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important;grid-column:auto!important;width:100%!important;min-width:0!important;max-width:100%!important;padding:0!important;border:0!important;white-space:normal!important;overflow-wrap:anywhere!important;box-sizing:border-box!important}
- #saleForm .pos-bill .bill-items .bill-table tbody td:first-child{grid-column:1/-1!important}
- #saleForm .pos-bill .bill-items .bill-table tbody td:before{display:block!important;position:static!important;margin:0 0 5px!important}
- #saleForm .pos-bill .bill-items .bill-table tbody td input{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
- #saleForm .pos-bill .bill-items .bill-table tbody td:last-child{align-items:flex-start!important}
- #saleForm .pos-bill .bill-items .bill-table tbody td .remove{width:42px!important;min-width:42px!important;max-width:42px!important}
+ #invoiceForm .pos-bill .bill-items{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;overflow-x:hidden!important;overflow-y:visible!important}
+ #invoiceForm .pos-bill .bill-items .bill-table{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important}
+ #invoiceForm .pos-bill .bill-items .bill-table thead{display:none!important}
+ #invoiceForm .pos-bill .bill-items .bill-table tbody{display:block!important;width:100%!important;min-width:0!important}
+ #invoiceForm .pos-bill .bill-items .bill-table tbody tr{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px 10px!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0 0 10px!important;padding:12px!important;border:1px solid #dfe8e0!important;border-radius:7px!important;background:#fff!important;box-sizing:border-box!important}
+ #invoiceForm .pos-bill .bill-items .bill-table tbody td{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important;grid-column:auto!important;width:100%!important;min-width:0!important;max-width:100%!important;padding:0!important;border:0!important;white-space:normal!important;overflow-wrap:anywhere!important;box-sizing:border-box!important}
+ #invoiceForm .pos-bill .bill-items .bill-table tbody td:first-child{grid-column:1/-1!important}
+ #invoiceForm .pos-bill .bill-items .bill-table tbody td:before{display:block!important;position:static!important;margin:0 0 5px!important}
+ #invoiceForm .pos-bill .bill-items .bill-table tbody td input{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+ #invoiceForm .pos-bill .bill-items .bill-table tbody td:last-child{align-items:flex-start!important}
+ #invoiceForm .pos-bill .bill-items .bill-table tbody td .remove{width:42px!important;min-width:42px!important;max-width:42px!important}
 }
 @media screen and (max-width:650px){
  .pos-entry-row{display:block!important}
@@ -708,31 +708,31 @@ restoreCart();
 
 /* Sold By is its own column immediately before the row Action column */
 @media screen and (min-width:651px){
-  #saleForm .bill-table th.sold-by-column,
-  #saleForm .bill-table td[data-label="Sold By"]{
+  #invoiceForm .bill-table th.sold-by-column,
+  #invoiceForm .bill-table td[data-label="Sold By"]{
     width:150px!important;min-width:120px!important;text-align:left!important;
   }
-  #saleForm .bill-table th.action-column,
-  #saleForm .bill-table td[data-label="Action"]{
+  #invoiceForm .bill-table th.action-column,
+  #invoiceForm .bill-table td[data-label="Action"]{
     width:44px!important;min-width:44px!important;text-align:center!important;
   }
-  #saleForm .bill-table td[data-label="Sold By"] select{
+  #invoiceForm .bill-table td[data-label="Sold By"] select{
     display:block;width:100%!important;min-width:0!important;max-width:180px!important;
     height:30px!important;padding:4px 6px!important;border:1px solid #d8e2da!important;
     border-radius:5px!important;background:#fff!important;color:#34483b!important;font-size:10px!important;
   }
 }
 @media screen and (max-width:650px){
-  #saleForm .bill-table tbody td[data-label="Sold By"]{
+  #invoiceForm .bill-table tbody td[data-label="Sold By"]{
     grid-column:1/-1!important;width:100%!important;align-items:stretch!important;
   }
-  #saleForm .bill-table tbody td[data-label="Sold By"] select{
+  #invoiceForm .bill-table tbody td[data-label="Sold By"] select{
     display:block;width:100%!important;max-width:none!important;min-width:0!important;
     height:40px!important;min-height:40px!important;padding:7px 9px!important;
     border:1px solid #d8e2da!important;border-radius:6px!important;background:#fff!important;
     color:#34483b!important;font-size:13px!important;
   }
-  #saleForm .bill-table tbody td[data-label="Action"]{
+  #invoiceForm .bill-table tbody td[data-label="Action"]{
     grid-column:1/-1!important;align-items:flex-end!important;
   }
 }
