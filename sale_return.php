@@ -151,8 +151,8 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
             $q=$db->prepare("INSERT INTO bk_sale_exchanges
               (user_id,business_id,branch_id,sale_id,exchange_no,exchange_date,original_invoice_no,customer_name,customer_phone,
                return_subtotal,return_tax_total,return_total,replacement_subtotal,replacement_tax_total,replacement_total,
-               difference_amount,settlement_type,settlement_mode,refund_amount,credit_amount,reason)
-              VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
+               difference_amount,settlement_type,settlement_mode,refund_amount,credit_amount,reason,replacement_discount_total,replacement_bill_discount)
+              VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
             $q->bind_param('iiiisssssdddddddssddsdd',$uid,$businessId,$branchId,$saleId,$exchangeNo,$exchangeDateValue,$originalInvoice,$customerName,$customerPhone,
                 $returnSubtotal,$returnTax,$returnTotal,$newSubtotal,$newTax,$newTotal,$difference,$settlementType,$settlementMode,$refundAmount,$creditAmount,$reasonValue,$replacementDiscountTotal,$replacementBillDiscount);
             if(!$q->execute())throw new RuntimeException($q->error);$exchangeId=(int)$q->insert_id;$q->close();
