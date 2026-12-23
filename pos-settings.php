@@ -8,7 +8,7 @@ if (function_exists('bk_staff_force_scope')) bk_staff_force_scope();
 require_once __DIR__ . '/includes/pos-settings.php';
 
 $error = '';
-$notice = isset($_GET['saved']) ? 'POS settings saved successfully.' : '';
+$notice = isset($_GET['saved']) ? (($_POST['settings_profile'] ?? $_GET['profile'] ?? 'sales') === 'exchange' ? 'Exchange POS settings saved successfully.' : 'Sales POS settings saved successfully.') : '';
 $branchId = (int)($_GET['branch_id'] ?? $_SESSION['bk_branch_id'] ?? 0);
 $businesses = [];
 $q = $db->prepare('SELECT id,business_name FROM bk_businesses WHERE user_id=? ORDER BY business_name');
@@ -30,6 +30,10 @@ $_SESSION['bk_business_id'] = $businessId;
 $activeBusiness = null;
 foreach ($businesses as $row) if ((int)$row['id'] === $businessId) { $activeBusiness = $row; break; }
 $settings = bk_pos_settings_load($db, $uid, $businessId);
+$profile = (string)($_POST['settings_profile'] ?? $_GET['profile'] ?? 'sales');
+if (!in_array($profile, ['sales', 'exchange'], true)) $profile = 'sales';
+$prefix = $profile === 'exchange' ? 'exchange_' : '';
+$profileTitle = $profile === 'exchange' ? 'Exchange POS' : 'Sales POS';
 
 $booleanKeys = [
     'show_location_selector','show_active_location','show_invoice_date','show_customer_name','show_customer_phone',
@@ -42,11 +46,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     if (!bk_staff_can('settings', 'edit')) { http_response_code(403); exit('You do not have permission to change POS settings.'); }
     if (!bk_verify_csrf()) { http_response_code(419); exit('Session expired. Refresh and try again.'); }
     $next = $settings;
-    foreach ($booleanKeys as $key) $next[$key] = isset($_POST[$key]) ? 1 : 0;
-    $next['price_basis'] = (string)($_POST['price_basis'] ?? 'mrp');
-    $next['default_payment_mode'] = (string)($_POST['default_payment_mode'] ?? 'Cash');
+    foreach ($booleanKeys as $key) {
+        $storageKey = $prefix . $key;
+        $next[$storageKey] = isset($_POST[$storageKey]) ? 1 : 0;
+    }
+    $next[$prefix . 'price_basis'] = (string)($_POST[$prefix . 'price_basis'] ?? 'mrp');
+    $next[$prefix . 'default_payment_mode'] = (string)($_POST[$prefix . 'default_payment_mode'] ?? 'Cash');
     if (bk_pos_settings_save($db, $uid, $businessId, $next)) {
-        header('Location: /pos-settings.php?business_id='.$businessId.($branchId>0?'&branch_id='.$branchId:'').'&saved=1', true, 303);
+        header('Location: /pos-settings.php?business_id='.$businessId.($branchId>0?'&branch_id='.$branchId:'').'&profile='.$profile.'&saved=1', true, 303);
         exit;
     }
     $error = 'POS settings could not be saved. Please try again.';
@@ -56,7 +63,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 $groups = [
   'show' => [
     'title' => 'Show / Hide POS Fields',
-    'description' => 'Choose which sections and fields appear on Sales POS and the Replacement Products POS in Sale Exchange.',
+    'description' => 'Choose which sections and fields appear on the '.$profileTitle.' screen.',
     'items' => [
       'show_location_selector' => ['Business / Branch selector', 'Allow switching business and branch from the POS screen.'],
       'show_active_location' => ['Active business / branch name', 'Show the selected billing location above the bill.'],
@@ -76,7 +83,7 @@ $groups = [
   ],
   'manage' => [
     'title' => 'Billing & Staff Management',
-    'description' => 'Set required fields and control the billing functions available on Sales POS and Sale Exchange.',
+    'description' => 'Set required fields and control the billing functions available on the '.$profileTitle.' screen.',
     'items' => [
       'require_customer_name' => ['Customer Name Required', 'Do not allow saving an invoice without a customer name.'],
       'require_customer_phone' => ['Mobile Number Required', 'Do not allow saving an invoice without a mobile number.'],
@@ -88,7 +95,7 @@ $groups = [
   ],
   'payment' => [
     'title' => 'Payment & Price Management',
-    'description' => 'Choose the rate used for billing and payment methods available on Sales POS and Sale Exchange.',
+    'description' => 'Choose the rate used for billing and payment methods available on the '.$profileTitle.' screen.',
     'items' => [
       'payment_cash' => ['Cash', 'Allow Cash as a payment method.'],
       'payment_upi' => ['UPI', 'Allow UPI as a payment method.'],
@@ -212,13 +219,23 @@ body{margin:0;background:var(--bk-page,#f3f6f3);color:var(--bk-text,#243129);fon
   .actions{position:static!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
   .actions .btn{width:100%!important;min-height:45px!important}
 }
+
+.settings-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.settings-tabs a{display:inline-flex;align-items:center;gap:7px;padding:10px 15px;border:1px solid #dce6df;border-radius:7px;background:#fff;color:#405448;text-decoration:none;font-size:12px;font-weight:800}
+.settings-tabs a.active{background:#176b4b;border-color:#176b4b;color:#fff;box-shadow:0 3px 8px rgba(25,135,84,.16)}
+.settings-tabs a:hover{border-color:#91b99c}
+@media(max-width:700px){.settings-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}.settings-tabs a{justify-content:center;padding:10px 7px;font-size:11px;text-align:center}}
 </style>
 </head>
 <body>
 <header class="top"><a href="/dashboard.php"><b>B</b>illKendra</a><span>Settings / POS Settings</span><span style="margin-left:auto;font-size:12px"><?=bk_e($user['name']??'Account')?></span></header>
 <?php require __DIR__ . '/includes/main-nav.php'; ?>
 <main class="wrap">
-  <div class="heading"><div><h1>POS Settings</h1><div class="muted">Show / hide fields and manage billing rules for both Sales POS and Sale Exchange for each business.</div></div></div>
+  <div class="heading"><div><h1>POS Settings</h1><div class="muted">Configure Sales POS and Exchange POS independently for each business.</div></div></div>
+  <nav class="settings-tabs" aria-label="POS settings sections">
+    <a class="<?=$profile==='sales'?'active':''?>" href="/pos-settings.php?business_id=<?=$businessId?><?=($branchId>0?'&branch_id='.$branchId:'')?>&profile=sales"><i class="bi bi-receipt"></i> Sales POS Settings</a>
+    <a class="<?=$profile==='exchange'?'active':''?>" href="/pos-settings.php?business_id=<?=$businessId?><?=($branchId>0?'&branch_id='.$branchId:'')?>&profile=exchange"><i class="bi bi-arrow-left-right"></i> Exchange POS Settings</a>
+  </nav>
   <?php if($notice):?><div class="alert"><?=bk_e($notice)?></div><?php endif;?>
   <?php if($error):?><div class="alert error"><?=bk_e($error)?></div><?php endif;?>
   <section class="panel">
@@ -233,13 +250,14 @@ body{margin:0;background:var(--bk-page,#f3f6f3);color:var(--bk-text,#243129);fon
   <form method="post">
     <input type="hidden" name="csrf_token" value="<?=bk_e($csrf)?>">
     <input type="hidden" name="business_id" value="<?=$businessId?>">
+    <input type="hidden" name="settings_profile" value="<?=bk_e($profile)?>">
     <?php foreach($groups as $groupKey=>$group):?>
       <section class="panel">
         <div class="panel-head"><div><h2><?=bk_e($group['title'])?></h2><div class="muted"><?=bk_e($group['description'])?></div></div></div>
         <div class="setting-grid">
           <?php foreach($group['items'] as $key=>$item):?>
-            <?php $checked=!empty($settings[$key]); $forced=($key==='show_customer_name'&&$settings['require_customer_name'])||($key==='show_customer_phone'&&$settings['require_customer_phone'])||($key==='show_billed_by_staff'&&$settings['require_billed_by_staff'])||($key==='show_sold_by_staff'&&$settings['require_sold_by_staff']);?>
-            <div class="setting-row"><div class="setting-copy"><strong><?=bk_e($item[0])?></strong><p><?=bk_e($item[1])?></p></div><label class="switch" aria-label="<?=bk_e($item[0])?>"><input type="checkbox" name="<?=$key?>" value="1" <?=$checked?'checked':''?> <?=$forced?'disabled':''?>><span class="switch-ui"></span></label><?php if($forced):?><input type="hidden" name="<?=$key?>" value="1"><?php endif;?></div>
+            <?php $storageKey=$prefix.$key; $checked=!empty($settings[$storageKey]); $forced=($key==='show_customer_name'&&!empty($settings[$prefix.'require_customer_name']))||($key==='show_customer_phone'&&!empty($settings[$prefix.'require_customer_phone']))||($key==='show_billed_by_staff'&&!empty($settings[$prefix.'require_billed_by_staff']))||($key==='show_sold_by_staff'&&!empty($settings[$prefix.'require_sold_by_staff']));?>
+            <div class="setting-row"><div class="setting-copy"><strong><?=bk_e($item[0])?></strong><p><?=bk_e($item[1])?></p></div><label class="switch" aria-label="<?=bk_e($item[0])?>"><input type="checkbox" name="<?=$storageKey?>" value="1" <?=$checked?'checked':''?> <?=$forced?'disabled':''?>><span class="switch-ui"></span></label><?php if($forced):?><input type="hidden" name="<?=$storageKey?>" value="1"><?php endif;?></div>
           <?php endforeach;?>
         </div>
       </section>
@@ -247,12 +265,12 @@ body{margin:0;background:var(--bk-page,#f3f6f3);color:var(--bk-text,#243129);fon
     <section class="panel">
       <div class="panel-head"><div><h2>Rate & Default Payment</h2><div class="muted">Control how the bill calculates its selling rate and which payment option is selected first.</div></div></div>
       <div class="select-grid">
-        <div class="field"><label for="priceBasis">Selling Price</label><select id="priceBasis" name="price_basis"><option value="mrp" <?=$settings['price_basis']==='mrp'?'selected':''?>>MRP</option><option value="sale_rate" <?=$settings['price_basis']==='sale_rate'?'selected':''?>>Sale Rate</option></select></div>
-        <div class="field"><label for="defaultPayment">Default Payment Mode</label><select id="defaultPayment" name="default_payment_mode"><?php foreach(['Cash','UPI','Card'] as $mode):?><option value="<?=$mode?>" <?=$settings['default_payment_mode']===$mode?'selected':''?>><?=$mode?></option><?php endforeach;?></select></div>
+        <div class="field"><label for="priceBasis">Selling Price</label><select id="priceBasis" name="<?=$prefix?>price_basis"><option value="mrp" <?=$settings[$prefix.'price_basis']==='mrp'?'selected':''?>>MRP</option><option value="sale_rate" <?=$settings[$prefix.'price_basis']==='sale_rate'?'selected':''?>>Sale Rate</option></select></div>
+        <div class="field"><label for="defaultPayment">Default Payment Mode</label><select id="defaultPayment" name="<?=$prefix?>default_payment_mode"><?php foreach(['Cash','UPI','Card'] as $mode):?><option value="<?=$mode?>" <?=$settings[$prefix.'default_payment_mode']===$mode?'selected':''?>><?=$mode?></option><?php endforeach;?></select></div>
       </div>
       <div class="hint">Product Search is kept available because it is the way to add products to the current bill. Core totals and stock validation are also always active.</div>
     </section>
-    <div class="actions"><button class="btn" type="submit"><i class="bi bi-check2-circle"></i> Save POS Settings</button></div>
+    <div class="actions"><button class="btn" type="submit"><i class="bi bi-check2-circle"></i> Save <?=$profileTitle?> Settings</button></div>
   </form>
 </main>
 <script src="/includes/analytics.js" defer></script>
