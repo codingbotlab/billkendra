@@ -135,6 +135,7 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
  <?php $settingsPages=['themes.php','print-settings.php','subscription.php','devices.php'];if($bkNavGroupHas($settingsPages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='settings'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-gear"></i> Settings <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <?php if($bkNavCanPage('themes.php')):?><a class="<?=$bkNavActive('themes.php')?>" href="/themes.php"><i class="bi bi-palette"></i> Themes &amp; Appearance</a><?php endif;?>
+  <?php if($bkNavCanPage('businesses.php')):?><a href="/businesses.php"><i class="bi bi-person-check"></i> Sales Preferences</a><?php endif;?>
   <?php if($bkNavCanPage('print-settings.php')):?><a class="<?=$bkNavActive('print-settings.php')?>" href="/print-settings.php"><i class="bi bi-printer"></i> Print Settings</a><?php endif;?>
   <?php if(!bk_is_staff_session()):?><a class="<?=$bkNavActive('subscription.php')?>" href="/subscription.php"><i class="bi bi-credit-card"></i> Plan &amp; Billing</a><?php endif;?>
   <?php if(!bk_is_staff_session()):?><a class="<?=$bkNavActive('devices.php')?>" href="/devices.php"><i class="bi bi-pc-display"></i> Manage Devices</a><?php endif;?>
