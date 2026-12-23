@@ -354,7 +354,7 @@ tbody tr:hover{background:#f8fbf8}
    const info=document.createElement('div'),title=document.createElement('b');title.textContent=name;info.appendChild(title);
    const qtyWrap=document.createElement('div');qtyWrap.className='selected-qty';qtyWrap.append('Qty');
    const input=document.createElement('input');input.type='number';input.min='0';input.max=qty.dataset.max;input.step='1';input.value=qty.value;
-   input.addEventListener('input',()=>{qty.value=Math.max(0,Math.min(Number(input.max)||0,Number(input.value)||0));calculate();});
+   input.addEventListener('change',()=>{qty.value=Math.max(0,Math.min(Number(input.max)||0,Number(input.value)||0));calculate();});
    qtyWrap.appendChild(input);info.appendChild(qtyWrap);
    const actions=document.createElement('div'),amount=document.createElement('strong');amount.textContent=money((Number(qty.value)||0)*rate);
    const remove=document.createElement('button');remove.type='button';remove.className='remove-selected';remove.textContent='Remove';remove.addEventListener('click',()=>{qty.value=0;calculate();});
@@ -378,17 +378,6 @@ tbody tr:hover{background:#f8fbf8}
   const add=()=>{const q=row.querySelector('.new-qty');if(!q)return;const n=Number(q.value)||0,max=Number(q.dataset.max)||0;if(n<max){q.value=n+1;calculate();}};
   row.addEventListener('click',e=>{if(e.target.closest('button'))return;add();});
   const btn=row.querySelector('.add-replacement');if(btn)btn.addEventListener('click',e=>{e.stopPropagation();add();});
- });
- // Clicking a replacement product row selects one unit; clicking its quantity field keeps normal editing.
- document.querySelectorAll('#newTable tbody tr[data-search]').forEach(row=>{
-  row.addEventListener('click',e=>{
-   if(e.target.closest('input,button,a,select,label'))return;
-   const qty=row.querySelector('.new-qty');
-   if(!qty||qty.disabled)return;
-   const current=Math.max(0,Number(qty.value)||0),max=Number(qty.max)||0;
-   if(current<max){qty.value=current+1;qty.dispatchEvent(new Event('input',{bubbles:true}));}
-  });
-  row.style.cursor='pointer';
  });
  form.addEventListener('submit',e=>{const x=calculate();if(!x.returnCount){e.preventDefault();alert('Select at least one returned product.');return;}if(!x.newCount){e.preventDefault();alert('Select at least one replacement product.');return;}});
  calculate();
