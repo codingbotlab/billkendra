@@ -52,13 +52,15 @@ $items=[];$profiles=[];
 if($branchId){
  $q=$db->prepare('SELECT product_key,minimum_stock,reorder_level,opening_stock,rack_location FROM bk_product_profiles WHERE user_id=? AND business_id=? AND branch_id=?');$q->bind_param('iii',$uid,$businessId,$branchId);$q->execute();$rs=$q->get_result();while($x=$rs->fetch_assoc())$profiles[$x['product_key']]=$x;$q->close();
  $sql="SELECT i.*,p.invoice_no,p.invoice_date,
-   i.qty-COALESCE(pr.qty,0)-COALESCE(si.qty,0)+COALESCE(sr.qty,0) current_stock
+   i.qty-COALESCE(pr.qty,0)-COALESCE(si.qty,0)+COALESCE(sr.qty,0)+COALESCE(er.qty,0)-COALESCE(en.qty,0) current_stock
    FROM bk_purchase_items i JOIN bk_purchases p ON p.id=i.purchase_id
    LEFT JOIN (SELECT purchase_item_id,SUM(qty) qty FROM bk_purchase_return_items GROUP BY purchase_item_id) pr ON pr.purchase_item_id=i.id
    LEFT JOIN (SELECT purchase_item_id,SUM(qty) qty FROM bk_sale_items GROUP BY purchase_item_id) si ON si.purchase_item_id=i.id
    LEFT JOIN (SELECT purchase_item_id,SUM(qty) qty FROM bk_sale_return_items GROUP BY purchase_item_id) sr ON sr.purchase_item_id=i.id
+   LEFT JOIN (SELECT eri.purchase_item_id,SUM(eri.qty) qty FROM bk_sale_exchange_return_items eri JOIN bk_sale_exchanges ex ON ex.id=eri.exchange_id WHERE ex.user_id=? AND ex.business_id=? AND ex.branch_id=? GROUP BY eri.purchase_item_id) er ON er.purchase_item_id=i.id
+   LEFT JOIN (SELECT eni.purchase_item_id,SUM(eni.qty) qty FROM bk_sale_exchange_new_items eni JOIN bk_sale_exchanges exn ON exn.id=eni.exchange_id WHERE exn.user_id=? AND exn.business_id=? AND exn.branch_id=? GROUP BY eni.purchase_item_id) en ON en.purchase_item_id=i.id
    WHERE p.user_id=? AND p.business_id=? AND p.branch_id=? ORDER BY i.product_name,i.color,i.size,p.invoice_date";
- $q=$db->prepare($sql);$q->bind_param('iii',$uid,$businessId,$branchId);$q->execute();$rs=$q->get_result();$grouped=[];
+ $q=$db->prepare($sql);$q->bind_param('iiiiiiiii',$uid,$businessId,$branchId,$uid,$businessId,$branchId,$uid,$businessId,$branchId);$q->execute();$rs=$q->get_result();$grouped=[];
  while($x=$rs->fetch_assoc()){
   $sku=(string)($x['sku']??'');$barcode=(string)($x['barcode']??'');
   $identity=$sku!==''?'sku:'.strtolower($sku):($barcode!==''?'barcode:'.strtolower($barcode):'name:'.strtolower((string)$x['product_name']));
@@ -80,7 +82,9 @@ if($view==='ledger'&&$branchId){
   ["SELECT p.invoice_date entry_date,'Purchase' movement,p.invoice_no reference_no,i.product_name,i.sku,i.color,i.size,i.qty in_qty,0 out_qty,i.purchase_rate rate FROM bk_purchase_items i JOIN bk_purchases p ON p.id=i.purchase_id WHERE p.user_id=? AND p.business_id=? AND p.branch_id=? AND p.invoice_date BETWEEN ? AND ?",'purchase'],
   ["SELECT r.return_date entry_date,'Purchase Return' movement,r.return_no reference_no,i.product_name,i.sku,'' color,'' size,0 in_qty,i.qty out_qty,i.purchase_rate rate FROM bk_purchase_return_items i JOIN bk_purchase_returns r ON r.id=i.return_id WHERE r.user_id=? AND r.business_id=? AND r.branch_id=? AND r.return_date BETWEEN ? AND ?",'purchase-return'],
   ["SELECT s.invoice_date entry_date,'Sale' movement,s.invoice_no reference_no,i.product_name,i.sku,'' color,'' size,0 in_qty,i.qty out_qty,i.sale_rate rate FROM bk_sale_items i JOIN bk_sales s ON s.id=i.sale_id WHERE s.user_id=? AND s.business_id=? AND s.branch_id=? AND s.invoice_date BETWEEN ? AND ?",'sale'],
-  ["SELECT r.return_date entry_date,'Sale Return' movement,r.return_no reference_no,i.product_name,'' sku,'' color,'' size,i.qty in_qty,0 out_qty,i.sale_rate rate FROM bk_sale_return_items i JOIN bk_sale_returns r ON r.id=i.return_id WHERE r.user_id=? AND r.business_id=? AND r.branch_id=? AND r.return_date BETWEEN ? AND ?",'sale-return']
+  ["SELECT r.return_date entry_date,'Sale Return' movement,r.return_no reference_no,i.product_name,'' sku,'' color,'' size,i.qty in_qty,0 out_qty,i.sale_rate rate FROM bk_sale_return_items i JOIN bk_sale_returns r ON r.id=i.return_id WHERE r.user_id=? AND r.business_id=? AND r.branch_id=? AND r.return_date BETWEEN ? AND ?",'sale-return'],
+  ["SELECT ex.exchange_date entry_date,'Exchange Return' movement,ex.exchange_no reference_no,i.product_name,i.sku,'' color,'' size,i.qty in_qty,0 out_qty,i.sale_rate rate FROM bk_sale_exchange_return_items i JOIN bk_sale_exchanges ex ON ex.id=i.exchange_id WHERE ex.user_id=? AND ex.business_id=? AND ex.branch_id=? AND ex.exchange_date BETWEEN ? AND ?",'exchange-return'],
+  ["SELECT ex.exchange_date entry_date,'Exchange Given' movement,ex.exchange_no reference_no,i.product_name,i.sku,'' color,'' size,0 in_qty,i.qty out_qty,i.sale_rate rate FROM bk_sale_exchange_new_items i JOIN bk_sale_exchanges ex ON ex.id=i.exchange_id WHERE ex.user_id=? AND ex.business_id=? AND ex.branch_id=? AND ex.exchange_date BETWEEN ? AND ?",'exchange-given']
  ];
  foreach($queries as [$sql,$label]){$q=$db->prepare($sql);$q->bind_param('iiiss',$uid,$businessId,$branchId,$from,$to);$q->execute();$rs=$q->get_result();while($x=$rs->fetch_assoc()){$x['movement']==='Purchase'||$x['movement']==='Sale Return'?$ledger[]=$x:$ledger[]=$x;}$q->close();}
  usort($ledger,static fn($a,$b)=>strcmp((string)$b['entry_date'],(string)$a['entry_date'])?:strcmp((string)$b['reference_no'],(string)$a['reference_no']));
