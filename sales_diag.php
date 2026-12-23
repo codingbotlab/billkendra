@@ -31,4 +31,16 @@ try {
     echo htmlspecialchars(get_class($e) . ': ' . $e->getMessage(), ENT_QUOTES, 'UTF-8');
     echo "\nFILE: " . htmlspecialchars($e->getFile(), ENT_QUOTES, 'UTF-8');
     echo "\nLINE: " . (int)$e->getLine() . '</pre>';
+    $sourcePath = $e->getFile();
+    $sourceLines = @file($sourcePath);
+    if (is_array($sourceLines)) {
+        $from = max(1, (int)$e->getLine() - 5);
+        $to = min(count($sourceLines), (int)$e->getLine() + 5);
+        echo '<pre style="white-space:pre-wrap;background:#f4f7fb;color:#182334;padding:16px">';
+        echo "Actual server source around the error:\n";
+        for ($n = $from; $n <= $to; $n++) {
+            echo str_pad((string)$n, 4, ' ', STR_PAD_LEFT) . ' ' . htmlspecialchars(rtrim($sourceLines[$n - 1]), ENT_QUOTES, 'UTF-8') . "\n";
+        }
+        echo '</pre>';
+    }
 }
