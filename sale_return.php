@@ -89,6 +89,14 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
             $q=$db->prepare('SELECT * FROM bk_sales WHERE id=? AND user_id=? AND business_id=? AND branch_id=? FOR UPDATE');
             $q->bind_param('iiii',$saleId,$uid,$businessId,$branchId);$q->execute();$sale=$q->get_result()->fetch_assoc();$q->close();
             if(!$sale)$error='Select a valid original sale invoice.';
+            else{
+                $exchangeCustomerName=$showCustomerName?$customerNameInput:trim((string)($sale['customer_name']??''));
+                $exchangeCustomerPhone=$showCustomerPhone?$customerPhoneInput:trim((string)($sale['customer_phone']??''));
+                if($requireCustomerName&&$exchangeCustomerName==='')$error='Customer Name is required for this exchange.';
+                elseif($requireCustomerPhone&&$exchangeCustomerPhone==='')$error='Mobile Number is required for this exchange.';
+                elseif($requireBilledByStaff&&$billedByStaffId<1)$error='Please select the staff member who processed this exchange.';
+                elseif($billedByStaffId>0&&!isset($activeStaffMap[$billedByStaffId]))$error='Selected Billed By staff is not active in this branch.';
+            }
         }
 
         $soldMap=[];
