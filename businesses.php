@@ -25,7 +25,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    }
   }
  } else {
- $id=(int)($_POST['id']??0); $name=trim((string)($_POST['business_name']??'')); $type=trim((string)($_POST['business_type']??'')); $phone=trim((string)($_POST['phone']??'')); $email=trim((string)($_POST['email']??'')); $gstin=strtoupper(trim((string)($_POST['gstin']??''))); $address=trim((string)($_POST['address']??'')); $requireCustomerName=isset($_POST['require_customer_name'])?1:0;
+ $id=(int)($_POST['id']??0); $name=trim((string)($_POST['business_name']??'')); $type=trim((string)($_POST['business_type']??'')); $phone=trim((string)($_POST['phone']??'')); $email=trim((string)($_POST['email']??'')); $gstin=strtoupper(trim((string)($_POST['gstin']??''))); $address=trim((string)($_POST['address']??''));
  if($name==='') $error='Business name is required.';
  elseif($email!==''&&!filter_var($email,FILTER_VALIDATE_EMAIL)) $error='Enter a valid email address.';
  elseif($gstin!==''&&!preg_match('/^[0-9A-Z]{15}$/',$gstin)) $error='GSTIN must contain 15 letters/numbers.';
