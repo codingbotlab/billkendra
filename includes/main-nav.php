@@ -131,12 +131,7 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
   <a class="<?=$bkNavActive('reports.php','type','gst')?>" href="/reports.php?type=gst&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-file-earmark-spreadsheet"></i> GST Summary</a>
  </div></div><?php endif;?>
 
- <?php $helpPages=['user-manual.php','about.php','support.php'];if($bkNavGroupHas($helpPages)):?>
- <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='help'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-question-circle"></i> Help <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
-  <?php if($bkNavCanPage('support.php')):?><a class="bk-support-menu-link <?=$bkNavActive('support.php')?>" href="/support.php"><i class="bi bi-headset"></i> Help &amp; Support / Feedback <?php if(isset($bkSupportUnreadCount)&&(int)$bkSupportUnreadCount>0):?><span class="bk-support-unread"><?= (int)$bkSupportUnreadCount ?></span><?php endif;?></a><?php endif;?>
-  <?php if($bkNavCanPage('user-manual.php')):?><a class="<?=$bkNavActive('user-manual.php')?>" href="/user-manual.php"><i class="bi bi-book"></i> User Manual</a><?php endif;?>
-  <?php if($bkNavCanPage('about.php')):?><a class="<?=$bkNavActive('about.php')?>" href="/about.php"><i class="bi bi-info-circle"></i> About BillKendra</a><?php endif;?>
- </div></div><?php endif;?>
+
 
  <?php $settingsPages=['themes.php','print-settings.php','pos-settings.php','subscription.php','devices.php'];if($bkNavGroupHas($settingsPages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='settings'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-gear"></i> Settings <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
@@ -145,6 +140,14 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
   <?php if($bkNavCanPage('pos-settings.php')):?><a class="<?=$bkNavActive('pos-settings.php')?>" href="/pos-settings.php<?=$bkNavContext?>"><i class="bi bi-receipt"></i> POS Settings</a><?php endif;?>
   <?php if(!bk_is_staff_session()):?><a class="<?=$bkNavActive('subscription.php')?>" href="/subscription.php"><i class="bi bi-credit-card"></i> Plan &amp; Billing</a><?php endif;?>
   <?php if(!bk_is_staff_session()):?><a class="<?=$bkNavActive('devices.php')?>" href="/devices.php"><i class="bi bi-pc-display"></i> Manage Devices</a><?php endif;?>
+ </div></div><?php endif;?>
+
+
+ <?php $helpPages=['user-manual.php','about.php','support.php'];if($bkNavGroupHas($helpPages)):?>
+ <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='help'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-question-circle"></i> Help <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
+  <?php if($bkNavCanPage('support.php')):?><a class="bk-support-menu-link <?=$bkNavActive('support.php')?>" href="/support.php"><i class="bi bi-headset"></i> Help &amp; Support / Feedback <?php if(isset($bkSupportUnreadCount)&&(int)$bkSupportUnreadCount>0):?><span class="bk-support-unread"><?= (int)$bkSupportUnreadCount ?></span><?php endif;?></a><?php endif;?>
+  <?php if($bkNavCanPage('user-manual.php')):?><a class="<?=$bkNavActive('user-manual.php')?>" href="/user-manual.php"><i class="bi bi-book"></i> User Manual</a><?php endif;?>
+  <?php if($bkNavCanPage('about.php')):?><a class="<?=$bkNavActive('about.php')?>" href="/about.php"><i class="bi bi-info-circle"></i> About BillKendra</a><?php endif;?>
  </div></div><?php endif;?>
 <?php if(bk_is_super_admin()):?><a class="bk-nav-link<?=$bkNavPage==='index.php' && str_contains((string)($_SERVER['REQUEST_URI']??''),'/admin/')?' is-active':''?>" href="/admin/"><i class="bi bi-shield-lock"></i> Super Admin</a><?php endif;?>
 </nav>
