@@ -17,6 +17,7 @@ function bk_pos_settings_defaults(): array {
         'show_notes' => 1,
         'show_clear_bill' => 1,
         'show_product_meta' => 1,
+        'show_stock_in_search' => 1,
         'require_customer_name' => 0,
         'require_customer_phone' => 0,
         'require_billed_by_staff' => 0,
@@ -99,6 +100,11 @@ function bk_pos_settings_save(mysqli $db, int $userId, int $businessId, array $s
     if (!in_array($settings['price_basis'], ['mrp', 'sale_rate'], true)) $settings['price_basis'] = 'mrp';
     if (!in_array($settings['default_payment_mode'], ['Cash', 'Card', 'UPI'], true)) $settings['default_payment_mode'] = 'Cash';
     if (!$settings['payment_cash'] && !$settings['payment_card'] && !$settings['payment_upi']) $settings['payment_cash'] = 1;
+    $enabledModes = [];
+    if ($settings['payment_cash']) $enabledModes[] = 'Cash';
+    if ($settings['payment_upi']) $enabledModes[] = 'UPI';
+    if ($settings['payment_card']) $enabledModes[] = 'Card';
+    if (!in_array($settings['default_payment_mode'], $enabledModes, true)) $settings['default_payment_mode'] = $enabledModes[0] ?? 'Cash';
     if ($settings['require_customer_name']) $settings['show_customer_name'] = 1;
     if ($settings['require_customer_phone']) $settings['show_customer_phone'] = 1;
     if ($settings['require_billed_by_staff']) $settings['show_billed_by_staff'] = 1;
