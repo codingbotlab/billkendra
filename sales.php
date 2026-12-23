@@ -385,6 +385,19 @@ restoreCart();
 .product-search-result span{font-size:11px;color:#68766d;overflow-wrap:anywhere}
 .product-search-result b{font-size:11px;color:#176b4b}
 .product-search-empty{padding:12px;color:#7b887f}
+
+/* Mobile bill rows: keep all six fields inside each product card without overlap. */
+@media screen and (max-width:650px){
+ .bill-items{width:100%!important;max-width:100%!important;overflow-x:hidden!important;overflow-y:visible!important}
+ .bill-table{display:table!important;width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important}
+ .bill-table tbody tr{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px 10px!important;width:100%!important;min-width:0!important;max-width:100%!important;padding:12px!important;margin:0 0 10px!important}
+ .bill-table tbody td{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important;width:100%!important;min-width:0!important;max-width:100%!important;overflow-wrap:anywhere!important}
+ .bill-table tbody td:first-child{grid-column:1/-1!important}
+ .bill-table tbody td:nth-child(2),.bill-table tbody td:nth-child(3),.bill-table tbody td:nth-child(4),.bill-table tbody td:nth-child(5),.bill-table tbody td:nth-child(6){grid-column:auto!important;text-align:left!important}
+ .bill-table tbody td input[name$="[qty]"],.bill-table tbody td input[name$="[discount_percent]"],.bill-table tbody td input.rate-input{width:100%!important;max-width:100%!important;min-width:0!important}
+ .bill-table tbody td:last-child{align-items:flex-start!important}
+}
+
 </style>
 
 <style>
