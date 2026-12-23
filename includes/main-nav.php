@@ -151,6 +151,21 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
  </div></div><?php endif;?>
 <?php if(bk_is_super_admin()):?><a class="bk-nav-link<?=$bkNavPage==='index.php' && str_contains((string)($_SERVER['REQUEST_URI']??''),'/admin/')?' is-active':''?>" href="/admin/"><i class="bi bi-shield-lock"></i> Super Admin</a><?php endif;?>
 </nav>
+
+<style id="bk-pos-shortcuts-css">
+.bk-pos-shortcuts{position:fixed;right:0;top:42%;z-index:95;display:flex;flex-direction:column;gap:5px;padding:6px 5px 6px 7px;background:var(--bk-surface,#fff);border:1px solid #dce7df;border-right:0;border-radius:8px 0 0 8px;box-shadow:0 3px 14px #14251b20}
+.bk-pos-shortcuts a{display:flex;align-items:center;gap:7px;min-width:42px;padding:9px 10px;border-radius:5px;background:var(--bk-primary,#176b4b);color:#fff!important;text-decoration:none;font:700 12px var(--bk-font,system-ui,Arial);white-space:nowrap}
+.bk-pos-shortcuts a:hover{filter:brightness(.93)}
+.bk-pos-shortcuts a i{font-size:15px}
+@media(max-width:760px){.bk-pos-shortcuts{top:auto;right:8px;bottom:16px;border:0;border-radius:8px;padding:5px;box-shadow:0 3px 16px #14251b35}.bk-pos-shortcuts a{min-width:0;padding:10px 12px}.bk-pos-shortcuts a span{display:none}.bk-pos-shortcuts a i{font-size:19px}}
+</style>
+<?php if($bkNavCanPage('sales.php') || $bkNavCanPage('sale_return.php')):?>
+<div class="bk-pos-shortcuts" aria-label="POS shortcuts">
+ <?php if($bkNavCanPage('sales.php')):?><a href="/sales.php<?=$bkNavContext?>" title="Sale POS"><i class="bi bi-calculator"></i><span>Sale POS</span></a><?php endif;?>
+ <?php if($bkNavCanPage('sale_return.php')):?><a href="/sale_return.php<?=$bkNavContext?>" title="Exchange POS"><i class="bi bi-arrow-left-right"></i><span>Exchange POS</span></a><?php endif;?>
+</div>
+<?php endif;?>
+
 <style>.bk-support-unread{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 5px;border-radius:20px;background:#c33e35;color:#fff;font:800 10px system-ui,Arial}</style>
 <script>
 (function(){
