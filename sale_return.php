@@ -386,7 +386,7 @@ tbody tr:hover{background:#f8fbf8}
  </div>
 </section>
 
-<div class="bill-summary exchange-bill-summary"><div><span>Subtotal</span><strong id="replacementSubtotal">₹0.00</strong></div><div><span>Discount</span><strong id="replacementDiscountTotal">-₹0.00</strong></div><?php if($allowBillDiscount):?><div><span>Bill Discount (₹)</span><input id="replacementBillDiscount" name="replacement_bill_discount" type="number" min="0" step="0.01" value="0" style="width:105px;height:28px;border:1px solid #cfd9d0;border-radius:4px;padding:3px;text-align:right"></div><?php else:?><input type="hidden" id="replacementBillDiscount" name="replacement_bill_discount" value="0"><?php endif;?><div><span>GST (auto)</span><strong id="replacementTax">₹0.00</strong></div><div class="grand"><b>Replacement Grand Total</b><b id="replacementGrand">₹0.00</b></div></div>
+<div class="bill-summary exchange-bill-summary"><div><span>Subtotal</span><strong id="replacementSubtotal">₹0.00</strong></div><div style="<?=$allowItemDiscount||$allowBillDiscount?'':'display:none'?>"><span>Discount</span><strong id="replacementDiscountTotal">-₹0.00</strong></div><?php if($allowBillDiscount):?><div><span>Bill Discount (₹)</span><input id="replacementBillDiscount" name="replacement_bill_discount" type="number" min="0" step="0.01" value="0" style="width:105px;height:28px;border:1px solid #cfd9d0;border-radius:4px;padding:3px;text-align:right"></div><?php else:?><input type="hidden" id="replacementBillDiscount" name="replacement_bill_discount" value="0"><?php endif;?><div><span>GST (auto)</span><strong id="replacementTax">₹0.00</strong></div><div class="grand"><b>Replacement Grand Total</b><b id="replacementGrand">₹0.00</b></div></div>
 <div class="total-strip">
  <div><span>Returned Product Value</span><strong id="returnTotal">₹0.00</strong></div>
  <div><span>Replacement Product Value</span><strong id="newTotal">₹0.00</strong></div>
@@ -394,7 +394,7 @@ tbody tr:hover{background:#f8fbf8}
 </div>
 <div class="settlement" id="collectBox">
  <b>Additional Amount to Collect</b>
- <div class="grid" style="margin-top:8px"><div class="field"><label>Payment Mode</label><select name="payment_mode"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank</option></select></div><div class="field"><label>Amount to Collect</label><input id="collectAmount" readonly value="₹0.00"></div></div>
+ <div class="grid" style="margin-top:8px"><?php if($showPaymentMode):?><div class="field"><label>Payment Mode</label><select name="payment_mode"><?php foreach($allowedPaymentModes as $mode):?><option value="<?=bk_e($mode)?>" <?=$mode===$defaultPaymentMode?'selected':''?>><?=bk_e($mode)?></option><?php endforeach;?></select></div><?php else:?><input type="hidden" name="payment_mode" value="<?=bk_e($defaultPaymentMode)?>"><?php endif;?><div class="field"><label>Amount to Collect</label><input id="collectAmount" readonly value="₹0.00"></div></div>
 </div>
 <div class="settlement hide" id="refundBox">
  <b>Amount to Settle with Customer</b>
