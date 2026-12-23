@@ -325,19 +325,10 @@ body{display:flex;flex-direction:column}
 <label class="payment-option"><input type="radio" name="payment_mode" value="UPI"><span><i class="bi bi-qr-code"></i> UPI</span></label>
 </div></div></div><div class="bill-items"><table class="bill-table"><thead><tr><th>Product</th><th>Qty</th><th>MRP</th><th>Disc %</th><th>Total</th><th>Action</th></tr></thead><tbody id="saleRows"></tbody></table><div id="emptyBill">Select products to add them to this bill.</div></div>
 <div class="bill-summary"><div><span>Subtotal</span><strong id="sub">0.00</strong></div><div><span>Item Discount</span><strong id="discountTotal">₹0.00</strong></div><div><span>Bill Discount (₹)</span><input id="billDiscount" name="bill_discount" type="number" min="0" step="0.01" value="0" style="width:105px;height:25px;border:1px solid #cfd9d0;border-radius:4px;padding:3px;text-align:right"></div><div><span>GST (auto)</span><strong id="tax">0.00</strong></div><div class="grand"><b>Grand Total</b><b id="grand">₹0.00</b></div></div>
-<div class="field" style="margin-top:8px"><label>Notes</label><input name="notes" placeholder="Optional notes"></div>
-<button class="btn save-bill" type="submit"><i class="bi bi-check2-circle"></i> Save Sales Invoice</button>
+<div class="pos-footer-row"><div class="field pos-notes"><label>Notes</label><input name="notes" placeholder="Optional notes"></div>
+<button class="btn save-bill" type="submit"><i class="bi bi-check2-circle"></i> Save Sales Invoice</button></div>
 </aside>
-<aside class="pos-shortcuts" aria-label="POS quick actions">
- <button type="button" class="pos-shortcut" onclick="document.getElementById('barcodeScan').focus()"><i class="bi bi-upc-scan"></i><span>Product<br>Search</span><kbd>F2</kbd></button>
- <button type="button" class="pos-shortcut" onclick="document.getElementById('customerName').focus()"><i class="bi bi-person"></i><span>Customer</span><kbd>F4</kbd></button>
- <button type="button" class="pos-shortcut" onclick="document.querySelector('input[name=payment_mode][value=Cash]').click()"><i class="bi bi-cash-coin"></i><span>Cash</span></button>
- <button type="button" class="pos-shortcut" onclick="document.querySelector('input[name=payment_mode][value=Card]').click()"><i class="bi bi-credit-card"></i><span>Card</span></button>
- <button type="button" class="pos-shortcut" onclick="document.querySelector('input[name=payment_mode][value=UPI]').click()"><i class="bi bi-qr-code"></i><span>UPI</span></button>
- <button type="button" class="pos-shortcut danger" onclick="document.getElementById('clearCart').click()"><i class="bi bi-trash3"></i><span>Clear Bill</span></button>
- <button type="button" class="pos-shortcut save" onclick="document.getElementById('invoiceForm').requestSubmit()"><i class="bi bi-check2-circle"></i><span>Save Bill</span><kbd>F8</kbd></button>
- <a class="pos-shortcut exit" href="/dashboard.php"><i class="bi bi-box-arrow-left"></i><span>Exit</span></a>
-</aside></div></form></section>
+</div></form></section>
 <section class="panel"><h3 style="margin:0 0 12px;font-size:14px">Sales Invoices</h3><div class="tablewrap"><table style="min-width:700px"><thead><tr><th>Invoice No.</th><th>Date</th><th>Business</th><th>Branch</th><th>Customer</th><th>Mobile</th><th>Payment</th><th>Subtotal</th><th>GST</th><th>Total</th></tr></thead><tbody><?php foreach($sales as $s):?><tr><td><?=bk_e($s['invoice_no'])?></td><td><?=bk_e($s['invoice_date'])?></td><td><?=bk_e($s['business_name'])?></td><td><?=bk_e($s['branch_name'])?></td><td><?=bk_e($s['customer_name']?:'Walk-in Customer')?></td><td><?=bk_e($s['customer_phone'])?></td><td><?=bk_e($s['payment_mode']??'Cash')?></td><td><?=number_format((float)$s['subtotal'],2)?></td><td><?=number_format((float)$s['tax_total'],2)?></td><td><b><?=number_format((float)$s['grand_total'],2)?></b></td></tr><?php endforeach;?><?php if(!$sales):?><tr><td colspan="10" style="text-align:center;color:#89958c;padding:22px">No sales invoices yet.</td></tr><?php endif;?></tbody></table></div></section></main>
 <script>
 const customerMaster=<?=json_encode($customers,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)?>;const products=<?=json_encode($products,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)?>;let rowNo=0,restoringCart=false;const cartKey='bkSalesCart_u<?=$uid?>_b<?=$businessId?>_br<?=$branchId?>';
@@ -374,11 +365,6 @@ function restoreCart(){<?php if($notice):?>try{localStorage.removeItem(cartKey);
 formSaveListeners();
 function formSaveListeners(){document.getElementById("invoiceForm").addEventListener("change",saveCart);}
 restoreCart();
-document.addEventListener('keydown',function(e){
- if(e.key==='F2'){e.preventDefault();document.getElementById('barcodeScan')?.focus();}
- else if(e.key==='F4'){e.preventDefault();document.getElementById('customerName')?.focus();}
- else if(e.key==='F8'){e.preventDefault();document.getElementById('invoiceForm')?.requestSubmit();}
-});
 </script><script src="/includes/analytics.js" defer></script>  <script src="/assets/js/mobile-nav.js?v=1" defer></script>
   <script src="/assets/js/mobile-cards.js?v=1" defer></script>
 </body></html>
@@ -448,16 +434,6 @@ document.addEventListener('keydown',function(e){
  .pos-bill>.field[style*="margin-top:8px"]{max-width:48%!important;margin:5px 0 0!important}
  .pos-bill>.field[style*="margin-top:8px"] input{height:28px!important;min-height:28px!important}
  .pos-bill>.save-bill{display:none!important}
- .pos-shortcuts{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:5px!important;min-width:0!important;padding:5px!important;background:#c5def1!important;border:1px solid #91b9d8!important;border-radius:3px!important}
- .pos-shortcut{display:flex!important;flex:1 1 0!important;min-height:42px!important;min-width:0!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;padding:4px 2px!important;border:1px solid #9db6ca!important;border-radius:3px!important;background:linear-gradient(#fff,#e8f2fa)!important;color:#274a68!important;text-align:center!important;text-decoration:none!important;font:700 9px Arial,sans-serif!important;cursor:pointer!important}
- .pos-shortcut i{font-size:15px!important;line-height:1!important}
- .pos-shortcut span{font-size:9px!important;line-height:1.1!important}
- .pos-shortcut kbd{font:8px Arial,sans-serif!important;color:#627b90!important;background:transparent!important;border:0!important;padding:0!important}
- .pos-shortcut.danger{color:#9c3333!important;background:linear-gradient(#fff,#f9e8e8)!important;border-color:#d8aaaa!important}
- .pos-shortcut.save{color:#fff!important;background:linear-gradient(#2789bd,#17618f)!important;border-color:#12557f!important}
- .pos-shortcut.save kbd{color:#e5f4ff!important}
- .pos-shortcut.exit{color:#465b6d!important;background:linear-gradient(#fff,#e2eaf0)!important}
- .pos-shortcuts .pos-shortcut:hover{filter:brightness(.97)!important}
  .page>section.panel:last-child{display:none!important}
 }
 @media screen and (max-width:1050px) and (min-width:651px){
@@ -467,15 +443,68 @@ document.addEventListener('keydown',function(e){
  .payment-option span{min-width:75px!important}
  .bill-summary{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
+@media screen and (max-width:650px){.pos-entry-row{display:block!important}}
+
+/* Sales POS clean full-width billing workspace */
+@media screen and (min-width:651px){
+ .page{padding:10px 14px!important;gap:8px!important}
+ .page>.panel:first-child{background:#fff!important;border:1px solid #dce6df!important;border-radius:8px!important;padding:8px 12px!important;box-shadow:0 2px 8px rgba(25,55,39,.04)!important}
+ .page>.panel:first-child form.grid{align-items:end!important}
+ .page>.panel:first-child .field label{font-size:10px!important;color:#66766c!important}
+ .page>.panel:first-child .field select{height:34px!important;border:1px solid #d4dfd7!important;border-radius:6px!important;background:#fbfdfb!important}
+ .head{padding:2px 2px 4px!important}
+ .head h1{font-size:20px!important;letter-spacing:-.3px!important;color:#203a2c!important}
+ .pos-shell{background:#edf4ef!important;border:1px solid #d9e6dc!important;border-radius:10px!important;padding:9px!important;box-shadow:0 3px 12px rgba(23,57,38,.06)!important}
+ .pos-topline{height:auto!important;min-height:48px!important;padding:7px 12px!important;border:1px solid #dce8df!important;border-radius:7px!important;background:linear-gradient(90deg,#f8fcf9,#fff)!important}
+ .pos-topline strong{font-size:9px!important;letter-spacing:.8px!important;color:#728278!important}
+ .pos-topline span{font-size:13px!important;color:#176b4b!important}
+ .pos-topline .field{width:165px!important}
+ .pos-topline .field input{height:31px!important;border-radius:6px!important}
+ .pos-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;gap:0!important;min-width:0!important;min-height:0!important;width:100%!important;height:100%!important}
+ .pos-bill{grid-column:1!important;grid-row:1!important;width:100%!important;min-width:0!important;max-width:none!important;height:100%!important;padding:12px!important;border:1px solid #dce7df!important;border-radius:8px!important;background:#fff!important;box-shadow:0 1px 4px rgba(23,57,38,.035)!important}
+ .pos-title{min-height:30px!important;padding:0 0 8px!important;margin:0 0 9px!important;border-bottom:1px solid #e9efea!important;color:#253d30!important;font-size:13px!important}
+ .pos-title .btn{min-height:29px!important;padding:5px 10px!important;border-radius:6px!important;font-size:10px!important}
+ .pos-entry-row{grid-template-columns:minmax(240px,1.3fr) minmax(300px,1.5fr) minmax(220px,.9fr)!important;gap:12px!important;margin-bottom:10px!important;align-items:end!important}
+ .compact-scan input,.customer-entry .field input{height:37px!important;min-height:37px!important;padding:7px 10px!important;border:1px solid #d8e2da!important;border-radius:6px!important;background:#fcfefc!important;font-size:12px!important}
+ .compact-scan input:focus,.customer-entry .field input:focus{border-color:#5a9b74!important;box-shadow:0 0 0 3px rgba(47,155,114,.12)!important;outline:0!important}
+ .pos-entry-row .field label,.payment-mode-field>label{font-size:10px!important;font-weight:700!important;color:#607166!important;margin-bottom:5px!important}
+ .customer-entry{gap:8px!important}
+ .payment-mode-field{padding:0!important}
+ .payment-methods{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important}
+ .payment-option span{height:37px!important;min-height:37px!important;min-width:0!important;padding:6px 7px!important;border:1px solid #d8e2da!important;border-radius:6px!important;background:#fff!important;color:#53645a!important;font-size:11px!important}
+ .payment-option input:checked+span{background:#eaf5ed!important;border-color:#198754!important;color:#176b4b!important;box-shadow:inset 0 0 0 1px #198754!important}
+ .bill-items{flex:1 1 0!important;min-height:100px!important;margin:0!important;border:1px solid #dce7df!important;border-radius:7px!important;overflow:auto!important}
+ .bill-table{min-width:720px!important;border-collapse:separate!important;border-spacing:0!important}
+ .bill-table th{padding:9px 10px!important;background:#eff6f1!important;color:#405c49!important;border:0!important;border-bottom:1px solid #dce8df!important;font-size:10px!important;text-transform:uppercase!important;letter-spacing:.35px!important}
+ .bill-table td{padding:7px 9px!important;border:0!important;border-bottom:1px solid #edf2ee!important;font-size:11px!important;color:#34483b!important}
+ .bill-table tbody tr:nth-child(even){background:#fbfdfb!important}
+ .bill-table tbody tr:hover{background:#f2f8f3!important}
+ .bill-table td input{height:31px!important;min-height:31px!important;padding:5px 7px!important;border:1px solid #dce6de!important;border-radius:5px!important;background:#fff!important;font-size:11px!important}
+ #emptyBill{padding:27px 10px!important;color:#8b9a8f!important;font-size:11px!important}
+ .bill-summary{grid-template-columns:repeat(4,minmax(110px,1fr)) minmax(200px,1.25fr)!important;gap:8px!important;margin:9px 0 0!important;font-size:11px!important}
+ .bill-summary>div{padding:8px 10px!important;border:1px solid #e1eae3!important;border-radius:7px!important;background:#f9fcfa!important}
+ .bill-summary>div span{color:#637268!important}
+ .bill-summary .grand{padding:8px 12px!important;background:#edf7ef!important;border:1px solid #c9e1ce!important;color:#176b4b!important;font-size:16px!important}
+ .bill-summary #billDiscount{height:29px!important;border:1px solid #d6e2d8!important;border-radius:5px!important}
+ .pos-footer-row{display:flex!important;align-items:end!important;gap:12px!important;margin-top:9px!important}
+ .pos-notes{flex:1 1 auto!important;max-width:none!important;margin:0!important}
+ .pos-notes input{height:34px!important;min-height:34px!important;border:1px solid #d8e2da!important;border-radius:6px!important;padding:7px 10px!important}
+ .pos-notes label{font-size:10px!important;color:#65766b!important}
+ .pos-bill>.save-bill{display:inline-flex!important;flex:0 0 210px!important;width:210px!important;height:40px!important;min-height:40px!important;align-items:center!important;justify-content:center!important;gap:7px!important;margin:0!important;border:0!important;border-radius:7px!important;background:linear-gradient(135deg,#198754,#176b4b)!important;color:#fff!important;font-size:12px!important;font-weight:700!important;box-shadow:0 3px 8px rgba(25,135,84,.18)!important}
+ .pos-bill>.save-bill:hover{filter:brightness(.96)!important}
+ .page>section.panel:last-child{display:none!important}
+}
+@media screen and (min-width:651px) and (max-width:1050px){
+ .pos-entry-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+ .pos-entry-row .payment-mode-field{grid-column:1/-1!important}
+ .payment-methods{display:flex!important}
+ .payment-option span{min-width:80px!important}
+ .bill-summary{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
 @media screen and (max-width:650px){
  .pos-entry-row{display:block!important}
- .pos-shortcuts{display:none!important}
-}
-/* Fix action rail placement: keep it beside the bill, not below it */
-@media screen and (min-width:651px){
- .pos-grid{display:grid!important;grid-template-columns:minmax(0,1fr) 88px!important;grid-template-rows:minmax(0,1fr)!important;align-items:stretch!important}
- .pos-grid>.pos-bill{grid-column:1!important;grid-row:1!important;width:auto!important;max-width:none!important;min-width:0!important}
- .pos-grid>.pos-shortcuts{grid-column:2!important;grid-row:1!important;width:88px!important;max-width:88px!important;min-width:88px!important;height:100%!important;min-height:0!important;max-height:100%!important}
- .pos-grid>.pos-shortcuts>.pos-shortcut{width:100%!important;max-width:100%!important;min-width:0!important;flex:1 1 0!important}
+ .pos-footer-row{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important}
+ .pos-notes{max-width:none!important;width:100%!important;margin:0!important}
+ .pos-bill>.save-bill{display:flex!important;width:100%!important;min-height:46px!important;align-items:center!important;justify-content:center!important;border-radius:7px!important}
 }
 </style>
