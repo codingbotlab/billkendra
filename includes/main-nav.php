@@ -21,7 +21,7 @@ $bkNavReportType = (string)($_GET['type'] ?? 'sales');
 $bkNavGroup = '';
 if ($bkNavPage === 'businesses.php' || $bkNavPage === 'branches.php' || $bkNavPage === 'suppliers.php' || $bkNavPage === 'customers.php') $bkNavGroup='masters';
 elseif ($bkNavPage === 'purchase.php' || $bkNavPage === 'purchase_return.php' || $bkNavPage === 'purchase_return_products.php') $bkNavGroup='purchase';
-elseif ($bkNavPage === 'sales.php' || $bkNavPage === 'sale_invoices.php' || $bkNavPage === 'sale_return.php') $bkNavGroup='sales';
+elseif ($bkNavPage === 'sales.php' || $bkNavPage === 'sale_invoices.php' || $bkNavPage === 'sale_return.php' || $bkNavPage === 'sale_exchanges.php' || $bkNavPage === 'sale_exchange_invoice.php') $bkNavGroup='sales';
 elseif ($bkNavPage === 'products.php' || $bkNavPage === 'inventory.php') $bkNavGroup='inventory';
 elseif ($bkNavPage === 'expenses.php' || $bkNavPage === 'expense-categories.php') $bkNavGroup='accounts';
 elseif ($bkNavPage === 'staff.php' || $bkNavPage === 'staff_management.php') $bkNavGroup='staff';
@@ -80,11 +80,12 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
   <?php if($bkNavCanPage('purchase_return_products.php')):?><a class="<?=$bkNavActive('purchase_return_products.php')?>" href="/purchase_return_products.php<?=$bkNavContext?>"><i class="bi bi-box-arrow-up-right"></i> Purchase Return Products</a><?php endif;?>
  </div></div><?php endif;?>
 
- <?php $salesPages=['sales.php','sale_invoices.php','sale_return.php'];if($bkNavGroupHas($salesPages)):?>
+ <?php $salesPages=['sales.php','sale_invoices.php','sale_return.php','sale_exchanges.php','sale_exchange_invoice.php'];if($bkNavGroupHas($salesPages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='sales'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-receipt-cutoff"></i> Sales <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <?php if($bkNavCanPage('sales.php')):?><a class="<?=$bkNavActive('sales.php')?>" href="/sales.php<?=$bkNavContext?>"><i class="bi bi-calculator"></i> Sale POS</a><?php endif;?>
   <?php if($bkNavCanPage('sale_invoices.php')):?><a class="<?=$bkNavActive('sale_invoices.php')?>" href="/sale_invoices.php<?=$bkNavContext?>"><i class="bi bi-journal-text"></i> Sale Invoice Register</a><?php endif;?>
-  <?php if($bkNavCanPage('sale_return.php')):?><a class="<?=$bkNavActive('sale_return.php')?>" href="/sale_return.php<?=$bkNavContext?>"><i class="bi bi-arrow-return-left"></i> Sale Return</a><?php endif;?>
+  <?php if($bkNavCanPage('sale_return.php')):?><a class="<?=$bkNavActive('sale_return.php')?>" href="/sale_return.php<?=$bkNavContext?>"><i class="bi bi-arrow-left-right"></i> Sale Exchange</a><?php endif;?>
+  <?php if($bkNavCanPage('sale_exchanges.php')):?><a class="<?=$bkNavActive('sale_exchanges.php')?>" href="/sale_exchanges.php<?=$bkNavContext?>"><i class="bi bi-journal-check"></i> Sale Exchange Register</a><?php endif;?>
  </div></div><?php endif;?>
 
  <?php $inventoryPages=['products.php','inventory.php'];if($bkNavGroupHas($inventoryPages)):?>
