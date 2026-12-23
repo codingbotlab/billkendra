@@ -205,7 +205,59 @@ $businessName=(string)($owned[$businessId]??'');$branchName=(string)($valid[$bra
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f6f3;color:#243129;font:13px Arial}.top{height:54px;background:#172b25;color:#fff;padding:0 20px;display:flex;align-items:center}.logo{font-size:19px;color:#fff;font-weight:bold;text-decoration:none}.logo b{color:#b7e47d}.wrap{padding:18px;max-width:1500px;margin:auto}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.head h1{margin:0;font-size:21px}.muted{font-size:11px;color:#78847d}.panel{background:#fff;border:1px solid #e1e8e2;border-radius:7px;padding:15px;margin-bottom:14px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;background:#176b4b;color:#fff!important;text-decoration:none;border:0;border-radius:4px;cursor:pointer;font-weight:bold;font-size:12px}.btn.alt{background:#65746a;color:#fff!important}.field label{display:block;font-size:11px;font-weight:bold;margin-bottom:5px}.field input,.field select{width:100%;min-width:0;padding:9px;border:1px solid #d6dfd7;border-radius:4px;background:#fff;color:#243129}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tablewrap{overflow:auto;width:100%}table{border-collapse:collapse;width:100%;min-width:650px}th,td{text-align:left;padding:9px;border-bottom:1px solid #e8eee9;font-size:11px;vertical-align:middle}th{background:#f4f8f4;white-space:nowrap}.qty-input{width:82px;padding:7px;border:1px solid #ccd8cf;border-radius:4px}.msg{padding:10px 12px;border-radius:5px;background:#fff0ee;color:#a33;margin-bottom:12px}.info{padding:10px 12px;background:#edf7ed;border-radius:5px;margin-bottom:12px}.section-title{font-size:14px;margin:0 0 10px}.total-strip{display:flex;flex-wrap:wrap;gap:18px;padding:12px;background:#f5f8f5;border:1px solid #e2eae3;border-radius:5px;margin:12px 0}.total-strip span{display:block;color:#6f7e73;font-size:11px}.total-strip strong{display:block;font-size:16px;margin-top:3px}.settlement{padding:12px;border:1px solid #dce6de;border-radius:5px;background:#fbfdfb}.hide{display:none!important}.search{max-width:360px}@media(max-width:720px){.wrap{padding:10px}.grid{grid-template-columns:1fr}.panel{padding:11px}.total-strip{gap:12px}.head h1{font-size:18px}.qty-input{width:72px}}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f2;color:#23342b;font:13px Inter,Arial,sans-serif}
+.top{height:54px;background:#172b25;color:#fff;padding:0 20px;display:flex;align-items:center}
+.logo{font-size:19px;color:#fff;font-weight:800;text-decoration:none}.logo b{color:#b7e47d}
+.wrap{width:100%;max-width:1600px;margin:0 auto;padding:14px 18px 24px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.head h1{margin:0;font-size:21px;font-weight:800;letter-spacing:-.3px}
+.muted{font-size:11px;color:#78847d}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:6px 11px;background:#198754;color:#fff!important;text-decoration:none;border:0;border-radius:5px;cursor:pointer;font-weight:700;font-size:11px;white-space:nowrap}
+.btn:hover{background:#146c43;color:#fff!important}.btn.alt{background:#64756b;color:#fff!important}.btn.alt:hover{background:#4d5e54}
+.head>div:last-child{display:flex;gap:7px;flex-wrap:wrap}
+.panel{background:#fff;border:1px solid #dfe7e1;border-radius:8px;padding:13px;margin-bottom:12px;box-shadow:0 2px 8px rgba(25,50,34,.035)}
+.info{padding:10px 12px;background:#edf7ef;border:1px solid #d6eadb;border-radius:6px;margin-bottom:11px;line-height:1.6;font-size:11px}
+.msg{padding:10px 12px;border-radius:6px;background:#fff0ee;color:#a33;margin-bottom:12px}
+.field label{display:block;font-size:11px;font-weight:750;margin-bottom:5px;color:#526057}
+.field input,.field select{width:100%;min-width:0;height:35px;padding:7px 9px;border:1px solid #d5dfd7;border-radius:5px;background:#fff;color:#243129;font:12px inherit}
+.field input:focus,.field select:focus{outline:0;border-color:#4a9569;box-shadow:0 0 0 3px #19875418}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.section-title{font-size:13px;font-weight:800;margin:0 0 9px;color:#244333}
+.exchange-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:13px}
+.exchange-column{min-width:0;border:1px solid #e0e8e2;border-radius:7px;padding:11px;background:#fcfdfc}
+.exchange-column .section-title{display:flex;align-items:center;gap:7px;min-height:24px}
+.exchange-column .section-title:before{content:"";width:4px;height:17px;border-radius:4px;background:#198754}
+.exchange-column .search{margin-bottom:8px}
+.search{max-width:none}
+.search input{height:37px;padding-left:34px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%2379877e' viewBox='0 0 16 16'%3E%3Cpath d='M11 6.5a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0m-.82 4.39a5.5 5.5 0 1 1 .71-.71l3.47 3.47-.71.71z'/%3E%3C/svg%3E") no-repeat 11px center}
+.tablewrap{overflow:auto;width:100%;border:1px solid #e7ede8;border-radius:6px;background:#fff}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #e9efea;font-size:10.5px;vertical-align:middle}
+th{background:#f1f6f2;color:#526257;font-size:10px;font-weight:800;white-space:nowrap;position:sticky;top:0;z-index:1}
+tbody tr:hover{background:#f8fbf8}
+.qty-input{width:66px;max-width:100%;height:30px;padding:5px 6px;border:1px solid #cbd8ce;border-radius:4px;text-align:center;font-weight:700;color:#203a2c}
+.qty-input:focus{outline:0;border-color:#198754;box-shadow:0 0 0 2px #1987541a}
+.total-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px;background:#f3f7f4;border:1px solid #e0e9e2;border-radius:6px;margin:12px 0}
+.total-strip>div{padding:5px 9px;border-right:1px solid #dfe8e1}.total-strip>div:last-child{border:0}
+.total-strip span{display:block;color:#6f7e73;font-size:10px}.total-strip strong{display:block;font-size:17px;margin-top:3px;color:#203a2c}
+.settlement{padding:11px;border:1px solid #dce6de;border-radius:6px;background:#fbfdfb}
+.settlement b{font-size:12px;color:#244333}
+.hide{display:none!important}
+#exchangeForm>.grid{padding:10px;background:#f7faf7;border:1px solid #e6ede7;border-radius:6px}
+#exchangeForm>div[style*="display:flex"]{padding-top:2px}
+#invoiceList{min-width:700px}
+#invoiceList .btn{min-height:28px;padding:5px 9px}
+@media(max-width:900px){.exchange-columns{grid-template-columns:1fr}.exchange-column{padding:9px}}
+@media(max-width:650px){
+ .wrap{padding:10px 8px 18px}.head h1{font-size:19px}.head>div:last-child{width:100%}.head>div:last-child .btn{flex:1}
+ .panel{padding:9px;border-radius:7px}.grid{grid-template-columns:1fr}
+ .exchange-columns{grid-template-columns:minmax(0,1fr);gap:9px}
+ .exchange-column{padding:8px}.tablewrap{overflow-x:auto}
+ .total-strip{grid-template-columns:1fr;gap:0}.total-strip>div{border-right:0;border-bottom:1px solid #dfe8e1;padding:8px}.total-strip>div:last-child{border-bottom:0}
+ .total-strip strong{font-size:16px}
+ #exchangeForm>div[style*="display:flex"] .btn{flex:1}
+}
 </style></head><body>
 <header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a></header>
 <?php require __DIR__.'/includes/main-nav.php'; ?>
@@ -226,22 +278,20 @@ $businessName=(string)($owned[$businessId]??'');$branchName=(string)($valid[$bra
  <div class="field"><label>Exchange Date *</label><input type="date" name="exchange_date" value="<?=bk_e(date('Y-m-d'))?>" required></div>
  <div class="field" style="grid-column:span 2"><label>Reason / Notes</label><input name="reason" maxlength="255" placeholder="Reason for exchange (optional)"></div>
 </div>
-<h3 class="section-title" style="margin-top:16px">1. Products Returned by Customer</h3>
+<div class="exchange-columns"><section class="exchange-column"><h3 class="section-title">Products Returned by Customer</h3>
 <div class="field search" style="margin-bottom:8px"><label>Search Original Items</label><input type="search" id="returnSearch" placeholder="Product name / SKU / barcode"></div>
 <div class="tablewrap"><table id="returnTable"><thead><tr><th>Product</th><th>SKU</th><th>Sold Qty</th><th>Previously Returned</th><th>Available Qty</th><th>Original Rate</th><th>Return Qty</th><th>Return Value</th></tr></thead><tbody>
 <?php foreach($sold as $it):$already=max(0,(float)$it['qty']-(float)$it['remaining']);$unit=(float)$it['qty']>0?(float)$it['line_total']/(float)$it['qty']:0;?>
 <tr data-search="<?=bk_e(strtolower($it['product_name'].' '.($it['sku']??'').' '.($it['barcode']??'')))?>" data-unit-total="<?=number_format($unit,6,'.','')?>">
 <td><b><?=bk_e($it['product_name'])?></b><div class="muted"><?=bk_e($it['barcode']??'')?></div></td><td><?=bk_e($it['sku']??'')?></td><td><?=number_format((float)$it['qty'],0)?></td><td><?=number_format($already,0)?></td><td><?=number_format((float)$it['remaining'],0)?></td><td>₹<?=number_format((float)$it['sale_rate'],2)?></td>
 <td><input class="qty-input return-qty" type="number" name="return_qty[<?=(int)$it['id']?>]" min="0" max="<?=max(0,(float)$it['remaining'])?>" step="1" value="0" <?=((float)$it['remaining']<=0?'disabled':'')?>></td><td class="return-line">₹0.00</td></tr>
-<?php endforeach;?><?php if(!$sold):?><tr><td colspan="8">No items found in this invoice.</td></tr><?php endif;?></tbody></table></div>
-
-<h3 class="section-title" style="margin-top:18px">2. Replacement Products Given to Customer</h3>
+<?php endforeach;?><?php if(!$sold):?><tr><td colspan="8">No items found in this invoice.</td></tr><?php endif;?></tbody></table></div></section><section class="exchange-column"><h3 class="section-title">Replacement Products Given to Customer</h3>
 <div class="field search" style="margin-bottom:8px"><label>Search Available Products</label><input type="search" id="newSearch" placeholder="Product name / SKU / barcode / size"></div>
 <div class="tablewrap"><table id="newTable"><thead><tr><th>Replacement Product</th><th>SKU / Barcode</th><th>Available Stock</th><th>Sale Rate</th><th>GST</th><th>Give Qty</th><th>Replacement Value</th></tr></thead><tbody>
 <?php foreach($availableProducts as $p):?><tr data-search="<?=bk_e(strtolower($p['product_name'].' '.($p['sku']??'').' '.($p['barcode']??'').' '.($p['color']??'').' '.($p['size']??'')))?>" data-rate="<?=number_format((float)$p['exchange_rate'],6,'.','')?>">
 <td><b><?=bk_e($p['product_name'])?></b><div class="muted"><?=bk_e(trim(($p['color']??'').' '.($p['size']??'')))?></div></td><td><?=bk_e($p['sku']??'')?> <div class="muted"><?=bk_e($p['barcode']??'')?></div></td><td><?=number_format((float)$p['stock'],0)?></td><td>₹<?=number_format((float)$p['exchange_rate'],2)?></td><td><?=number_format((float)$p['gst_percent'],2)?>%</td>
 <td><input class="qty-input new-qty" type="number" name="new_qty[<?=(int)$p['id']?>]" min="0" max="<?=max(0,(float)$p['stock'])?>" step="1" value="0" <?=((float)$p['stock']<=0?'disabled':'')?>></td><td class="new-line">₹0.00</td></tr>
-<?php endforeach;?><?php if(!$availableProducts):?><tr><td colspan="7">No replacement stock available in this branch.</td></tr><?php endif;?></tbody></table></div>
+<?php endforeach;?><?php if(!$availableProducts):?><tr><td colspan="7">No replacement stock available in this branch.</td></tr><?php endif;?></tbody></table></div></section></div>
 
 <div class="total-strip">
  <div><span>Returned Product Value</span><strong id="returnTotal">₹0.00</strong></div>
