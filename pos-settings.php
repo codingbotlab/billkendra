@@ -137,6 +137,81 @@ body{margin:0;background:var(--bk-page,#f3f6f3);color:var(--bk-text,#243129);fon
 .alert{padding:10px 12px;border-radius:5px;background:#edf7ed;color:#286443;margin-bottom:12px}.alert.error{background:#fff1ef;color:#a33e35}
 .hint{font-size:10px;color:#7c897f;margin-top:7px}
 @media(max-width:700px){.wrap{padding:12px}.panel{padding:13px}.setting-grid,.select-grid{grid-template-columns:1fr}.business-select{display:block}.business-select .field{margin-bottom:10px}.actions{position:static}.actions .btn{width:100%}.setting-row{padding:11px}}
+
+
+/* POS Settings visual refresh */
+.wrap{max-width:1460px!important;padding:20px 22px 30px!important}
+.heading{padding:3px 2px 5px!important;margin-bottom:14px!important}
+.heading h1{font-size:24px!important;letter-spacing:-.45px!important;color:#203a2c!important}
+.heading .muted{font-size:12px!important;line-height:1.5!important}
+.panel{
+  border:1px solid #dce6df!important;border-radius:10px!important;
+  padding:18px!important;margin-bottom:15px!important;
+  box-shadow:0 2px 10px rgba(22,54,35,.045)!important;
+}
+.panel-head{align-items:center!important;margin-bottom:14px!important;padding-bottom:10px!important;border-bottom:1px solid #edf2ee!important}
+.panel-head h2{font-size:15px!important;color:#244333!important;letter-spacing:-.1px!important}
+.panel-head .muted{font-size:11px!important;line-height:1.5!important}
+.business-select{max-width:620px!important;margin-bottom:10px!important}
+.field label{font-size:11px!important;color:#52675a!important}
+.field select{
+  height:40px!important;border:1px solid #d5e0d7!important;border-radius:7px!important;
+  background:#fbfdfb!important;font:13px var(--bk-font,Inter,system-ui,Arial)!important;
+}
+.field select:focus{
+  outline:0!important;border-color:#4b9568!important;
+  box-shadow:0 0 0 3px rgba(47,155,114,.12)!important;
+}
+.setting-grid{gap:10px!important}
+.setting-row{
+  min-height:76px!important;padding:13px 14px!important;
+  border:1px solid #e3ebe5!important;border-radius:8px!important;
+  background:linear-gradient(180deg,#fff,#fbfdfb)!important;
+  transition:border-color .15s ease,box-shadow .15s ease,transform .15s ease!important;
+}
+.setting-row:hover{
+  border-color:#bcd5c3!important;box-shadow:0 3px 10px rgba(22,54,35,.06)!important;
+}
+.setting-copy strong{font-size:12px!important;color:#2b4033!important}
+.setting-copy p{font-size:10.5px!important;line-height:1.5!important;color:#718078!important}
+.switch-ui{width:46px!important;height:26px!important;background:#c7d2ca!important}
+.switch-ui:after{width:20px!important;height:20px!important;left:3px!important;top:3px!important}
+.switch input:checked+.switch-ui{background:#198754!important}
+.switch input:checked+.switch-ui:after{transform:translateX(20px)!important}
+.select-grid{gap:14px!important;max-width:760px!important}
+.actions{
+  position:sticky!important;bottom:10px!important;padding:10px!important;
+  margin:16px 0 0!important;border:1px solid #dce6df!important;border-radius:9px!important;
+  background:rgba(255,255,255,.96)!important;
+  box-shadow:0 5px 18px rgba(20,45,30,.10)!important;
+}
+.btn{
+  min-height:40px!important;padding:10px 17px!important;border-radius:7px!important;
+  background:linear-gradient(135deg,#198754,#176b4b)!important;color:#fff!important;
+  font-size:12px!important;box-shadow:0 3px 8px rgba(25,135,84,.17)!important;
+}
+.btn:hover{background:#10583c!important;color:#fff!important}
+.alert{border:1px solid #cfe4d3!important;border-radius:7px!important;font-size:12px!important}
+.alert.error{border-color:#efcbc5!important}
+.hint{font-size:11px!important;line-height:1.5!important}
+@media(max-width:700px){
+  .wrap{padding:13px 10px 24px!important}
+  .heading{margin-bottom:11px!important}
+  .heading h1{font-size:21px!important}
+  .panel{padding:13px!important;border-radius:8px!important;margin-bottom:11px!important}
+  .panel-head{align-items:flex-start!important}
+  .setting-grid,.select-grid{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+  .setting-row{min-height:70px!important;padding:11px!important;gap:10px!important}
+  .setting-copy{padding-right:3px!important}
+  .setting-copy p{font-size:10px!important}
+  .switch-ui{width:44px!important;height:25px!important}
+  .switch-ui:after{width:19px!important;height:19px!important}
+  .switch input:checked+.switch-ui:after{transform:translateX(19px)!important}
+  .business-select{max-width:none!important}
+  .business-select .field{margin-bottom:9px!important}
+  .actions{position:static!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+  .actions .btn{width:100%!important;min-height:45px!important}
+}
 </style>
 </head>
 <body>
