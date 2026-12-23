@@ -316,9 +316,9 @@ tbody tr:hover{background:#f8fbf8}
 (()=> {
  const money=n=>'₹'+(Number(n)||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
  const returnSearch=document.getElementById('returnSearch'),newSearch=document.getElementById('newSearch');
- function filter(input,table){if(!input||!table)return;input.addEventListener('input',()=>{const term=input.value.trim().toLowerCase();table.querySelectorAll('tbody tr[data-search]').forEach(row=>row.hidden=!row.dataset.search.includes(term));});}
+ function filter(input,table,hideUntilSearch=false){if(!input||!table)return;const apply=()=>{const term=input.value.trim().toLowerCase();table.querySelectorAll('tbody tr[data-search]').forEach(row=>row.hidden=(hideUntilSearch&&!term)||!row.dataset.search.includes(term));};input.addEventListener('input',apply);apply();}
  filter(document.getElementById('invoiceSearch'),document.getElementById('invoiceList'));
- filter(returnSearch,document.getElementById('returnTable'));filter(newSearch,document.getElementById('newTable'));
+ filter(returnSearch,document.getElementById('returnTable'));filter(newSearch,document.getElementById('newTable'),true);
  const form=document.getElementById('exchangeForm');if(!form)return;
  const collectBox=document.getElementById('collectBox'),refundBox=document.getElementById('refundBox'),evenBox=document.getElementById('evenBox');
  function calculate(){
