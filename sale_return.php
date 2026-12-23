@@ -206,6 +206,25 @@ $businessName=(string)($owned[$businessId]??'');$branchName=(string)($valid[$bra
 <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 <style>
 *{box-sizing:border-box}
+/* Exchange replacement POS follows the same search-and-cart layout as Sales POS */
+.replacement-pos{display:flex;flex-direction:column;gap:8px;min-width:0}
+.replacement-pos .pos-title{font-size:13px;font-weight:800;padding:3px 0 9px;border-bottom:1px solid #e7ece8;color:#263a2f}
+.compact-scan{position:relative;z-index:30;max-width:520px;margin:0!important;overflow:visible!important}
+.compact-scan input{width:100%;height:37px;padding:7px 10px;border:1px solid #d8e2da;border-radius:6px;background:#fcfefc;font-size:12px}
+.product-search-results{display:none;position:absolute;top:100%;left:0;right:0;max-height:280px;overflow:auto;background:#fff;border:1px solid #cfd9d0;border-radius:5px;box-shadow:0 8px 22px rgba(0,0,0,.14);z-index:9999}
+.product-search-result{display:flex;width:100%;flex-direction:column;gap:3px;text-align:left;padding:9px 11px;background:#fff;border:0;border-bottom:1px solid #edf1ed;cursor:pointer;color:#243129}
+.product-search-result:hover,.product-search-result:focus{background:#eef7f0;outline:0}
+.product-search-result span{font-size:11px;color:#68766d}.product-search-result b{font-size:11px;color:#176b4b}
+.product-search-empty{padding:12px;color:#7b887f}
+.replacement-pos .bill-items{max-height:330px;overflow:auto;border:1px solid #dce7df;border-radius:7px}
+.replacement-pos .bill-table{width:100%;min-width:650px;border-collapse:collapse;table-layout:fixed}
+.replacement-pos .bill-table th{position:sticky;top:0;background:#eff6f1;color:#405c49;font-size:10px;text-transform:uppercase}
+.replacement-pos .bill-table th,.replacement-pos .bill-table td{padding:7px 9px;border-bottom:1px solid #edf2ee;font-size:11px;text-align:left}
+.replacement-pos .bill-table td input{height:30px;width:65px;padding:5px;border:1px solid #dce6de;border-radius:5px}
+.replacement-pos .bill-table .remove{background:#dc3545;color:#fff;border:0;border-radius:4px;padding:4px 9px;cursor:pointer}
+#emptyReplacement{text-align:center;color:#8b9a8f;padding:24px 10px;font-size:11px}
+@media(max-width:650px){.compact-scan{max-width:none}.replacement-pos .bill-items{max-height:340px}.replacement-pos .bill-table{min-width:620px}}
+
 #newTable tbody tr[hidden],#returnTable tbody tr[hidden],#invoiceList tbody tr[hidden]{display:none!important}
 .replacement-pos-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,.9fr);gap:12px;align-items:start}
 .replacement-search-pane,.selected-replacement-pane{min-width:0;border:1px solid #e1e9e2;border-radius:7px;padding:10px;background:#fff}
@@ -301,13 +320,21 @@ tbody tr:hover{background:#f8fbf8}
 <tr data-search="<?=bk_e(strtolower($it['product_name'].' '.($it['sku']??'').' '.($it['barcode']??'')))?>" data-unit-total="<?=number_format($unit,6,'.','')?>">
 <td><b><?=bk_e($it['product_name'])?></b><div class="muted"><?=bk_e($it['barcode']??'')?></div></td><td><?=bk_e($it['sku']??'')?></td><td><?=number_format((float)$it['qty'],0)?></td><td><?=number_format($already,0)?></td><td><?=number_format((float)$it['remaining'],0)?></td><td>₹<?=number_format((float)$it['sale_rate'],2)?></td>
 <td><input class="qty-input return-qty" type="number" name="return_qty[<?=(int)$it['id']?>]" min="0" max="<?=max(0,(float)$it['remaining'])?>" step="1" value="0" <?=((float)$it['remaining']<=0?'disabled':'')?>></td><td class="return-line">₹0.00</td></tr>
-<?php endforeach;?><?php if(!$sold):?><tr><td colspan="8">No items found in this invoice.</td></tr><?php endif;?></tbody></table></div></section><section class="panel replacement-pos"><h3 class="section-title">Replacement Products Given to Customer</h3><div class="replacement-pos-grid"><div class="replacement-search-pane">
-<div class="field search" style="margin-bottom:8px"><label>Search Available Products</label><input type="search" id="newSearch" placeholder="Product name / SKU / barcode / size"></div>
-<div class="tablewrap"><table id="newTable"><thead><tr><th>Replacement Product</th><th>SKU / Barcode</th><th>Available Stock</th><th>Sale Rate</th><th>GST</th><th>Select</th></tr></thead><tbody>
-<?php foreach($availableProducts as $p):?><tr data-search="<?=bk_e(strtolower($p['product_name'].' '.($p['sku']??'').' '.($p['barcode']??'').' '.($p['color']??'').' '.($p['size']??'')))?>" data-rate="<?=number_format((float)$p['exchange_rate'],6,'.','')?>">
-<td><b><?=bk_e($p['product_name'])?></b><div class="muted"><?=bk_e(trim(($p['color']??'').' '.($p['size']??'')))?></div></td><td><?=bk_e($p['sku']??'')?> <div class="muted"><?=bk_e($p['barcode']??'')?></div></td><td><?=number_format((float)$p['stock'],0)?></td><td>₹<?=number_format((float)$p['exchange_rate'],2)?></td><td><?=number_format((float)$p['gst_percent'],2)?>%</td>
-<td><button type="button" class="btn add-replacement" <?=((float)$p['stock']<=0?'disabled':'')?>>Add</button><input class="new-qty" type="hidden" name="new_qty[<?=(int)$p['id']?>]" value="0" data-max="<?=max(0,(float)$p['stock'])?>"></td></tr>
-<?php endforeach;?><?php if(!$availableProducts):?><tr><td colspan="7">No replacement stock available in this branch.</td></tr><?php endif;?></tbody></table></div></div><aside class="selected-replacement-pane" id="selectedReplacementPanel"><h3 class="section-title">Selected Products</h3><div id="selectedReplacementList" class="muted">No products selected.</div></aside></div></section>
+<?php endforeach;?><?php if(!$sold):?><tr><td colspan="8">No items found in this invoice.</td></tr><?php endif;?></tbody></table></div></section><section class="panel replacement-pos pos-shell">
+ <div class="pos-title"><i class="bi bi-bag-plus"></i> Replacement Products POS</div>
+ <div class="field compact-scan">
+  <label>Search Product Details</label>
+  <input id="barcodeScan" type="search" autocomplete="off" placeholder="Name, Size, Color, SKU, Barcode, Brand, HSN…" aria-controls="productSearchResults">
+  <div id="productSearchResults" class="product-search-results" role="listbox"></div>
+ </div>
+ <div class="bill-items">
+  <table class="bill-table" id="newTable">
+   <thead><tr><th>Product</th><th>Available Stock</th><th>Sale Rate</th><th>GST</th><th>Qty</th><th>Total</th><th>Action</th></tr></thead>
+   <tbody id="replacementRows"></tbody>
+  </table>
+  <div id="emptyReplacement">Search and select products to add them to the exchange bill.</div>
+ </div>
+</section>
 
 <div class="total-strip">
  <div><span>Returned Product Value</span><strong id="returnTotal">₹0.00</strong></div>
@@ -338,33 +365,10 @@ tbody tr:hover{background:#f8fbf8}
  const form=document.getElementById('exchangeForm');if(!form)return;
  const collectBox=document.getElementById('collectBox'),refundBox=document.getElementById('refundBox'),evenBox=document.getElementById('evenBox');
 
- function renderSelectedProducts(){
-  const host=document.getElementById('selectedReplacementList');if(!host)return;
-  const chosen=Array.from(document.querySelectorAll('#newTable tbody tr[data-search]')).filter(row=>Number(row.querySelector('.new-qty')?.value||0)>0);
-  document.querySelectorAll('#newTable tbody tr[data-search]').forEach(row=>{
-   const q=row.querySelector('.new-qty'),selected=Number(q?.value||0)>0;
-   row.classList.toggle('bk-selected',selected);
-   const btn=row.querySelector('.add-replacement');if(btn)btn.textContent=selected?'Added':'Add';
-  });
-  if(!chosen.length){host.className='muted';host.textContent='No products selected.';return;}
-  host.className='';host.innerHTML='';
-  chosen.forEach(row=>{
-   const qty=row.querySelector('.new-qty'),name=row.cells[0]?.innerText.trim()||'Product',rate=Number(row.dataset.rate)||0;
-   const card=document.createElement('div');card.className='selected-item';
-   const info=document.createElement('div'),title=document.createElement('b');title.textContent=name;info.appendChild(title);
-   const qtyWrap=document.createElement('div');qtyWrap.className='selected-qty';qtyWrap.append('Qty');
-   const input=document.createElement('input');input.type='number';input.min='0';input.max=qty.dataset.max;input.step='1';input.value=qty.value;
-   input.addEventListener('change',()=>{qty.value=Math.max(0,Math.min(Number(input.max)||0,Number(input.value)||0));calculate();});
-   qtyWrap.appendChild(input);info.appendChild(qtyWrap);
-   const actions=document.createElement('div'),amount=document.createElement('strong');amount.textContent=money((Number(qty.value)||0)*rate);
-   const remove=document.createElement('button');remove.type='button';remove.className='remove-selected';remove.textContent='Remove';remove.addEventListener('click',()=>{qty.value=0;calculate();});
-   actions.append(amount,document.createElement('br'),remove);card.append(info,actions);host.appendChild(card);
-  });
- }
  function calculate(){
   let returned=0,replacement=0,returnCount=0,newCount=0;
   document.querySelectorAll('#returnTable .return-qty').forEach(input=>{const tr=input.closest('tr'),qty=Math.max(0,Number(input.value)||0),max=Number(input.max)||0; if(qty>max)input.value=max;const amount=Math.max(0,Number(input.value)||0)*(Number(tr.dataset.unitTotal)||0);tr.querySelector('.return-line').textContent=money(amount);returned+=amount;if(Number(input.value)>0)returnCount++;});
-  document.querySelectorAll('#newTable .new-qty').forEach(input=>{const tr=input.closest('tr'),max=Number(input.dataset.max)||0;if(Number(input.value)>max)input.value=max;const amount=Math.max(0,Number(input.value)||0)*(Number(tr.dataset.rate)||0);replacement+=amount;if(Number(input.value)>0)newCount++;});
+  document.querySelectorAll('#newTable .new-qty').forEach(input=>{const tr=input.closest('tr'),max=Number(input.max)||0;if(Number(input.value)>max)input.value=max;const amount=Math.max(0,Number(input.value)||0)*(Number(tr.dataset.rate)||0);const line=tr.querySelector('.new-line');if(line)line.textContent=money(amount);replacement+=amount;if(Number(input.value)>0)newCount++;});
   const diff=Math.round((replacement-returned)*100)/100;
   document.getElementById('returnTotal').textContent=money(returned);document.getElementById('newTotal').textContent=money(replacement);
   document.getElementById('differenceTotal').textContent=(diff>0?'+':diff<0?'-':'')+money(Math.abs(diff));
@@ -374,11 +378,33 @@ tbody tr:hover{background:#f8fbf8}
   return {returned,replacement,returnCount,newCount};
  }
  form.querySelectorAll('.return-qty').forEach(input=>input.addEventListener('input',calculate));
- document.querySelectorAll('#newTable tbody tr[data-search]').forEach(row=>{
-  const add=()=>{const q=row.querySelector('.new-qty');if(!q)return;const n=Number(q.value)||0,max=Number(q.dataset.max)||0;if(n<max){q.value=n+1;calculate();}};
-  row.addEventListener('click',e=>{if(e.target.closest('button'))return;add();});
-  const btn=row.querySelector('.add-replacement');if(btn)btn.addEventListener('click',e=>{e.stopPropagation();add();});
- });
+ const availableProducts=<?=json_encode($availableProducts,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)?>;
+ const scanner=document.getElementById('barcodeScan'),resultsBox=document.getElementById('productSearchResults');
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const fields=['product_name','sku','barcode','color','size','brand','hsn','category','unit'];
+ function matches(){const terms=scanner.value.trim().toLowerCase().split(/\\s+/).filter(Boolean);if(!terms.length)return [];return availableProducts.filter(p=>{const hay=fields.map(k=>String(p[k]??'')).join(' ').toLowerCase();return terms.every(t=>hay.includes(t));}).slice(0,30);}
+ function addProduct(p){
+  let row=Array.from(document.querySelectorAll('#replacementRows tr')).find(x=>x.dataset.pid===String(p.id));
+  if(row){const q=row.querySelector('.new-qty'),n=(Number(q.value)||0)+1;if(n>Math.floor(Number(p.stock)||0)){alert('Available stock is only '+Number(p.stock)+' for this product.');return;}q.value=n;}
+  else{
+   const tr=document.createElement('tr');tr.dataset.pid=p.id;tr.dataset.rate=p.exchange_rate;
+   tr.innerHTML='<td><input type="hidden" name="new_qty['+Number(p.id)+']" value="1" class="new-qty" max="'+Math.floor(Number(p.stock))+'"><b>'+esc(p.product_name)+'</b><small style="display:block;color:#7c897f">'+esc([p.color,p.size,p.sku].filter(Boolean).join(' · '))+'</small></td><td>'+Number(p.stock)+'</td><td>₹'+Number(p.exchange_rate).toFixed(2)+'</td><td>'+Number(p.gst_percent).toFixed(2)+'%</td><td><input type="number" class="qty-visible" min="1" max="'+Math.floor(Number(p.stock))+'" step="1" value="1"></td><td class="new-line">₹'+Number(p.exchange_rate).toFixed(2)+'</td><td><button type="button" class="remove">×</button></td>';
+   const hidden=tr.querySelector('.new-qty'),qty=tr.querySelector('.qty-visible');
+   qty.addEventListener('input',()=>{hidden.value=Math.max(1,Math.min(Number(qty.max)||1,Math.round(Number(qty.value)||1)));qty.value=hidden.value;calculate();});
+   tr.querySelector('.remove').addEventListener('click',()=>{tr.remove();updateEmpty();calculate();});
+   document.getElementById('replacementRows').appendChild(tr);
+  }
+  updateEmpty();calculate();
+ }
+ function updateEmpty(){const empty=document.getElementById('emptyReplacement');if(empty)empty.style.display=document.querySelectorAll('#replacementRows tr').length?'none':'block';}
+ function showMatches(){const list=matches();if(!scanner.value.trim()){resultsBox.innerHTML='';resultsBox.style.display='none';return;}
+  resultsBox.innerHTML=list.map(p=>'<button type="button" class="product-search-result" data-product-id="'+Number(p.id)+'"><strong>'+esc(p.product_name)+'</strong><span>'+esc([p.color,p.size,p.sku,p.barcode,p.brand,p.hsn].filter(Boolean).join(' · '))+'</span><b>Stock '+Number(p.stock)+' · ₹'+Number(p.exchange_rate).toFixed(2)+'</b></button>').join('')||'<div class="product-search-empty">No matching product found.</div>';
+  resultsBox.style.display='block';
+ }
+ scanner.addEventListener('input',showMatches);
+ resultsBox.addEventListener('click',e=>{const btn=e.target.closest('[data-product-id]');if(!btn)return;const p=availableProducts.find(x=>Number(x.id)===Number(btn.dataset.productId));if(p)addProduct(p);scanner.value='';resultsBox.style.display='none';resultsBox.innerHTML='';scanner.focus();});
+ scanner.addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const list=matches();if(!list.length){alert('No matching product found.');return;}const exact=list.find(p=>fields.some(k=>String(p[k]??'').toLowerCase()===scanner.value.trim().toLowerCase()));if(exact||list.length===1){addProduct(exact||list[0]);scanner.value='';resultsBox.style.display='none';resultsBox.innerHTML='';}else showMatches();});
+ document.addEventListener('click',e=>{if(!e.target.closest('.compact-scan'))resultsBox.style.display='none';});
  form.addEventListener('submit',e=>{const x=calculate();if(!x.returnCount){e.preventDefault();alert('Select at least one returned product.');return;}if(!x.newCount){e.preventDefault();alert('Select at least one replacement product.');return;}});
  calculate();
 })();
