@@ -21,7 +21,7 @@ $sales=[];$q=$db->prepare('SELECT id,invoice_no,invoice_date,customer_name FROM 
 .sale-return-invoice-filters .field input,.sale-return-invoice-filters .field select,
 .sale-return-history-filters .field input{width:100%;min-width:0!important;height:38px}
 .sale-return-history-filters{grid-template-columns:minmax(240px,2fr) minmax(145px,1fr) minmax(145px,1fr) auto}
-.sale-return-history-filters .btn{height:38px;padding:0 14px;white-space:nowrap}
+.sale-return-history-filters .btn{height:38px;padding:0 14px;white-space:nowrap;background:#176b4b!important;color:#fff!important}
 @media(max-width:700px){
  .sale-return-invoice-filters,.sale-return-history-filters{grid-template-columns:1fr!important;gap:9px!important}
  .sale-return-invoice-filters .field input,.sale-return-invoice-filters .field select,
