@@ -133,7 +133,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         }elseif(!$error&&$difference< -0.009){
             $settlementMode=(string)($_POST['refund_method']??'cash_refund');
             if($settlementMode==='cash_refund'){$settlementType='cash_refund';$refundAmount=abs($difference);}
-            elseif($settlementMode==='customer_credit'){$settlementType='customer_credit';$creditAmount=abs($difference);}
+            elseif($settlementMode==='customer_credit'){if(trim((string)($sale['customer_name']??''))==='')$error='Customer Credit requires a customer name on the original invoice.';else{$settlementType='customer_credit';$creditAmount=abs($difference);}}
             else $error='Select Cash Refund or Customer Credit for the balance amount.';
         }
 
@@ -254,7 +254,7 @@ $businessName=(string)($owned[$businessId]??'');$branchName=(string)($valid[$bra
 </div>
 <div class="settlement hide" id="refundBox">
  <b>Amount to Settle with Customer</b>
- <div class="grid" style="margin-top:8px"><div class="field"><label>Refund / Credit Method</label><select name="refund_method"><option value="cash_refund">Cash Refund</option><option value="customer_credit">Customer Credit</option></select></div><div class="field"><label>Amount</label><input id="refundAmount" readonly value="₹0.00"></div></div>
+ <div class="grid" style="margin-top:8px"><div class="field"><label>Refund / Credit Method</label><select name="refund_method"><option value="cash_refund">Cash Refund</option><?php if(trim((string)($chosen['customer_name']??''))!==''):?><option value="customer_credit">Customer Credit Note</option><?php endif;?></select></div><div class="field"><label>Amount</label><input id="refundAmount" readonly value="₹0.00"></div></div>
 </div>
 <div class="info hide" id="evenBox">Returned and replacement product values are equal. No additional payment or refund is required.</div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn" type="submit"><i class="bi bi-check2-circle"></i> Save Exchange &amp; Generate Bill</button><a class="btn alt" href="/sale_invoices.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Cancel</a></div>
