@@ -107,6 +107,9 @@ function bk_pos_settings_load(mysqli $db, int $userId, int $businessId): array {
                         $legacy->close();
                     }
                 }
+                // Also carry forward the legacy customer-name rule into Exchange POS.
+                $settings['exchange_require_customer_name'] = $settings['require_customer_name'];
+                if ($settings['exchange_require_customer_name']) $settings['exchange_show_customer_name'] = 1;
             }
         }
         $stmt->close();
