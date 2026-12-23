@@ -141,8 +141,7 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
  </div></div><?php endif;?>
 <?php if(bk_is_super_admin()):?><a class="bk-nav-link<?=$bkNavPage==='index.php' && str_contains((string)($_SERVER['REQUEST_URI']??''),'/admin/')?' is-active':''?>" href="/admin/"><i class="bi bi-shield-lock"></i> Super Admin</a><?php endif;?>
 </nav>
-<a class="bk-support-float" href="/support.php" aria-label="Open BillKendra Help and Support"><i class="bi bi-headset"></i><span>Help &amp; Feedback</span><?php if(isset($bkSupportUnreadCount)&&(int)$bkSupportUnreadCount>0):?><b class="bk-support-unread"><?= (int)$bkSupportUnreadCount ?></b><?php endif;?></a>
-<style>.bk-support-unread{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 5px;border-radius:20px;background:#c33e35;color:#fff;font:800 10px system-ui,Arial}.bk-support-float{position:fixed;right:18px;bottom:18px;z-index:9998;display:inline-flex;align-items:center;gap:8px;padding:12px 16px;border-radius:28px;background:#176b4b;color:#fff;text-decoration:none;font:750 12px system-ui,Arial;box-shadow:0 5px 20px #152d1d35}.bk-support-float:hover{background:#10583d;color:#fff}@media(max-width:520px){.bk-support-float{right:10px;bottom:10px;padding:11px 13px}.bk-support-float span{display:inline}}</style>
+<style>.bk-support-unread{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 5px;border-radius:20px;background:#c33e35;color:#fff;font:800 10px system-ui,Arial}</style>
 <script>
 (function(){
  const nav=document.getElementById('bk-main-nav');
@@ -173,7 +172,7 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
 <script>
 // Refresh unread support replies across BillKendra modules.
 (function(){
- const links=[...document.querySelectorAll('.bk-support-menu-link,.bk-support-float')];
+ const links=[...document.querySelectorAll('.bk-support-menu-link')];
  if(!links.length)return;
  async function refreshUnread(){
   try{
@@ -185,7 +184,7 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
     let badge=link.querySelector('.bk-support-unread');
     const count=Math.max(0,Number(data.unread)||0);
     if(count>0){
-     if(!badge){badge=document.createElement(link.classList.contains('bk-support-float')?'b':'span');badge.className='bk-support-unread';link.appendChild(badge);}
+     if(!badge){badge=document.createElement('span');badge.className='bk-support-unread';link.appendChild(badge);}
      badge.textContent=count>99?'99+':String(count);
     }else if(badge){badge.remove();}
    });
