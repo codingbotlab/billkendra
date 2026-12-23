@@ -404,6 +404,14 @@ document.addEventListener('keydown',function(e){
 <style>
 .bill-table{table-layout:fixed!important;width:100%!important}.bill-table th:nth-child(2),.bill-table td:nth-child(2){width:62px!important}.bill-table th:nth-child(3),.bill-table td:nth-child(3){width:84px!important}.bill-table th:nth-child(4),.bill-table td:nth-child(4){width:66px!important}.bill-table th:nth-child(5),.bill-table td:nth-child(5){width:88px!important;text-align:right!important;white-space:nowrap!important}.bill-table th:nth-child(6),.bill-table td:nth-child(6){width:38px!important;text-align:center!important}.bill-table td input[name$="[qty]"]{width:48px!important;min-width:0!important}.bill-table td input[name$="[discount_percent]"]{width:52px!important;min-width:0!important}.bill-table td input.rate-input{width:76px!important;min-width:0!important}.bill-table .line-total{font-size:11px!important;font-weight:700!important}@media(max-width:650px){.bill-table{table-layout:auto!important}.bill-table tbody tr{grid-template-columns:minmax(0,1fr) 58px 76px 58px 80px 38px!important}.bill-table tbody td:nth-child(5){text-align:right!important}.bill-table tbody td:nth-child(6){align-items:center!important}.bill-table tbody td input[name$="[qty]"],.bill-table tbody td input[name$="[discount_percent]"],.bill-table tbody td input.rate-input{width:100%!important}}
 
+
+/* Fix action rail placement: keep it beside the bill, not below it */
+@media screen and (min-width:651px){
+ .pos-grid{display:grid!important;grid-template-columns:minmax(0,1fr) 88px!important;grid-template-rows:minmax(0,1fr)!important;align-items:stretch!important}
+ .pos-grid>.pos-bill{grid-column:1!important;grid-row:1!important;width:auto!important;max-width:none!important;min-width:0!important}
+ .pos-grid>.pos-shortcuts{grid-column:2!important;grid-row:1!important;width:88px!important;max-width:88px!important;min-width:88px!important;height:100%!important;min-height:0!important;max-height:100%!important}
+ .pos-grid>.pos-shortcuts>.pos-shortcut{width:100%!important;max-width:100%!important;min-width:0!important;flex:1 1 0!important}
+}
 /* Desktop Sale POS: classic billing-table layout with a compact right action rail */
 @media screen and (min-width:651px){
  html,body{height:100%!important;min-height:0!important;overflow:hidden!important}
