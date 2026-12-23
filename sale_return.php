@@ -37,20 +37,49 @@ $valid=array_column($branches,'branch_name','id');if(!isset($valid[$branchId]))$
 $_SESSION['bk_business_id']=$businessId;$_SESSION['bk_branch_id']=$branchId;
 require_once __DIR__.'/includes/pos-settings.php';
 $posSettings=bk_pos_settings_load($db,$uid,$businessId);
-$priceBasis=(string)($posSettings['price_basis']??'sale_rate');
+$priceBasis=(string)($posSettings['price_basis']??'mrp');
+$requireCustomerName=!empty($posSettings['require_customer_name']);
+$requireCustomerPhone=!empty($posSettings['require_customer_phone']);
+$requireBilledByStaff=!empty($posSettings['require_billed_by_staff']);
+$requireSoldByStaff=!empty($posSettings['require_sold_by_staff']);
+$showCustomerName=!empty($posSettings['show_customer_name'])||$requireCustomerName;
+$showCustomerPhone=!empty($posSettings['show_customer_phone'])||$requireCustomerPhone;
+$showBilledByStaff=!empty($posSettings['show_billed_by_staff'])||$requireBilledByStaff;
+$showSoldByStaff=!empty($posSettings['show_sold_by_staff'])||$requireSoldByStaff;
+$showPaymentMode=!empty($posSettings['show_payment_mode']);
+$showInvoiceDate=!empty($posSettings['show_invoice_date']);
+$showActiveLocation=!empty($posSettings['show_active_location']);
+$showLocationSelector=!empty($posSettings['show_location_selector']);
+$showNotes=!empty($posSettings['show_notes']);
+$showClearBill=!empty($posSettings['show_clear_bill']);
+$showProductMeta=!empty($posSettings['show_product_meta']);
+$showStockInSearch=!empty($posSettings['show_stock_in_search']);
 $allowItemDiscount=(int)($posSettings['enable_item_discount']??0)===1&&(int)($posSettings['show_item_discount']??0)===1;
 $allowBillDiscount=(int)($posSettings['enable_bill_discount']??0)===1&&(int)($posSettings['show_bill_discount']??0)===1;
 $allowedPaymentModes=[];if(!empty($posSettings['payment_cash']))$allowedPaymentModes[]='Cash';if(!empty($posSettings['payment_upi']))$allowedPaymentModes[]='UPI';if(!empty($posSettings['payment_card']))$allowedPaymentModes[]='Card';if(!$allowedPaymentModes)$allowedPaymentModes=['Cash'];
+$defaultPaymentMode=in_array((string)($posSettings['default_payment_mode']??'Cash'),$allowedPaymentModes,true)?(string)$posSettings['default_payment_mode']:$allowedPaymentModes[0];
+$db->query("CREATE TABLE IF NOT EXISTS bk_staff (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,user_id BIGINT UNSIGNED NOT NULL,business_id BIGINT UNSIGNED NOT NULL,branch_id BIGINT UNSIGNED NOT NULL,
+ staff_name VARCHAR(180) NOT NULL,phone VARCHAR(25) DEFAULT NULL,email VARCHAR(190) DEFAULT NULL,designation VARCHAR(100) DEFAULT NULL,
+ salary DECIMAL(14,2) NOT NULL DEFAULT 0,joining_date DATE DEFAULT NULL,status ENUM('Active','Inactive') NOT NULL DEFAULT 'Active',
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at DATETIME DEFAULT NULL,
+ INDEX idx_staff_scope(user_id,business_id,branch_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+$activeStaff=[];$activeStaffMap=[];$sq=$db->prepare("SELECT id,staff_name FROM bk_staff WHERE user_id=? AND business_id=? AND branch_id=? AND status='Active' ORDER BY staff_name");if($sq){$sq->bind_param('iii',$uid,$businessId,$branchId);$sq->execute();$sr=$sq->get_result();while($staff=$sr->fetch_assoc()){$activeStaff[]=$staff;$activeStaffMap[(int)$staff['id']]=$staff['staff_name'];}$sq->close();}
 
 $error='';$saleId=(int)($_REQUEST['sale_id']??0);
 if($_SERVER['REQUEST_METHOD']==='POST'){
     if(!bk_verify_csrf()){http_response_code(419);exit('Session expired. Refresh and try again.');}
     $saleId=(int)($_POST['sale_id']??0);
-    $exchangeDate=(string)($_POST['exchange_date']??date('Y-m-d'));
-    $reason=trim((string)($_POST['reason']??''));
+    $exchangeDate=$showInvoiceDate?(string)($_POST['exchange_date']??date('Y-m-d')):date('Y-m-d');
+    $reason=$showNotes?trim((string)($_POST['reason']??'')):'';
+    $customerNameInput=trim((string)($_POST['customer_name']??''));
+    $customerPhoneInput=trim((string)($_POST['customer_phone']??''));
+    $billedByStaffId=$showBilledByStaff?(int)($_POST['billed_by_staff_id']??0):0;
+    $newSoldByInput=$_POST['new_sold_by_staff_id']??[];
     $returnInput=$_POST['return_qty']??[];$newInput=$_POST['new_qty']??[];$newDiscountInput=$_POST['new_discount']??[];$replacementBillDiscount=$allowBillDiscount?max(0,(float)($_POST['replacement_bill_discount']??0)):0;
     if(!preg_match('/^\d{4}-\d{2}-\d{2}$/',$exchangeDate))$error='Select a valid exchange date.';
-    elseif(!is_array($returnInput)||!is_array($newInput))$error='Invalid exchange items.';
+    elseif(!is_array($returnInput)||!is_array($newInput)||!is_array($newSoldByInput))$error='Invalid exchange items.';
     elseif(!$branchId)$error='Select a valid branch.';
 
     $db->begin_transaction();
