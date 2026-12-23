@@ -29,7 +29,7 @@ elseif ($bkNavPage === 'support.php' || $bkNavPage === 'user-manual.php' || $bkN
 elseif ($bkNavPage === 'reports.php' && in_array($bkNavReportType,['parties','customer-ledger','supplier-ledger','daybook'],true)) $bkNavGroup='accounts';
 elseif ($bkNavPage === 'reports.php') $bkNavGroup='reports';
 elseif ($bkNavPage === 'user-manual.php' || $bkNavPage === 'about.php') $bkNavGroup='help';
-elseif ($bkNavPage === 'themes.php' || $bkNavPage === 'print-settings.php' || $bkNavPage === 'subscription.php' || $bkNavPage === 'devices.php') $bkNavGroup='settings';
+elseif ($bkNavPage === 'themes.php' || $bkNavPage === 'print-settings.php' || $bkNavPage === 'pos-settings.php' || $bkNavPage === 'subscription.php' || $bkNavPage === 'devices.php') $bkNavGroup='settings';
 $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
     foreach ($pages as $page) if ($bkNavCanPage($page)) return true;
     return false;
@@ -132,10 +132,11 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
   <?php if($bkNavCanPage('about.php')):?><a class="<?=$bkNavActive('about.php')?>" href="/about.php"><i class="bi bi-info-circle"></i> About BillKendra</a><?php endif;?>
  </div></div><?php endif;?>
 
- <?php $settingsPages=['themes.php','print-settings.php','subscription.php','devices.php'];if($bkNavGroupHas($settingsPages)):?>
+ <?php $settingsPages=['themes.php','print-settings.php','pos-settings.php','subscription.php','devices.php'];if($bkNavGroupHas($settingsPages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='settings'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-gear"></i> Settings <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <?php if($bkNavCanPage('themes.php')):?><a class="<?=$bkNavActive('themes.php')?>" href="/themes.php"><i class="bi bi-palette"></i> Themes &amp; Appearance</a><?php endif;?>
   <?php if($bkNavCanPage('print-settings.php')):?><a class="<?=$bkNavActive('print-settings.php')?>" href="/print-settings.php"><i class="bi bi-printer"></i> Print Settings</a><?php endif;?>
+  <?php if($bkNavCanPage('pos-settings.php')):?><a class="<?=$bkNavActive('pos-settings.php')?>" href="/pos-settings.php<?=$bkNavContext?>"><i class="bi bi-receipt"></i> POS Settings</a><?php endif;?>
   <?php if(!bk_is_staff_session()):?><a class="<?=$bkNavActive('subscription.php')?>" href="/subscription.php"><i class="bi bi-credit-card"></i> Plan &amp; Billing</a><?php endif;?>
   <?php if(!bk_is_staff_session()):?><a class="<?=$bkNavActive('devices.php')?>" href="/devices.php"><i class="bi bi-pc-display"></i> Manage Devices</a><?php endif;?>
  </div></div><?php endif;?>
