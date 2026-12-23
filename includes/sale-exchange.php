@@ -11,6 +11,7 @@ function bk_sale_exchange_ensure_schema(mysqli $db): void {
         user_id BIGINT UNSIGNED NOT NULL,
         business_id BIGINT UNSIGNED NOT NULL,
         branch_id BIGINT UNSIGNED NOT NULL,
+        billed_by_staff_id BIGINT UNSIGNED DEFAULT NULL,
         sale_id BIGINT UNSIGNED NOT NULL,
         exchange_no VARCHAR(100) NOT NULL,
         exchange_date DATE NOT NULL,
@@ -39,12 +40,14 @@ function bk_sale_exchange_ensure_schema(mysqli $db): void {
 
     $db->query("ALTER TABLE bk_sale_exchanges ADD COLUMN IF NOT EXISTS replacement_discount_total DECIMAL(14,2) NOT NULL DEFAULT 0");
     $db->query("ALTER TABLE bk_sale_exchanges ADD COLUMN IF NOT EXISTS replacement_bill_discount DECIMAL(14,2) NOT NULL DEFAULT 0");
+    $db->query("ALTER TABLE bk_sale_exchanges ADD COLUMN IF NOT EXISTS billed_by_staff_id BIGINT UNSIGNED DEFAULT NULL");
 
     $db->query("CREATE TABLE IF NOT EXISTS bk_sale_exchange_return_items (
         id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
         exchange_id BIGINT UNSIGNED NOT NULL,
         sale_item_id BIGINT UNSIGNED NOT NULL,
         purchase_item_id BIGINT UNSIGNED NOT NULL,
+        sold_by_staff_id BIGINT UNSIGNED DEFAULT NULL,
         product_name VARCHAR(180) NOT NULL,
         sku VARCHAR(100) DEFAULT NULL,
         barcode VARCHAR(100) DEFAULT NULL,
@@ -85,4 +88,5 @@ function bk_sale_exchange_ensure_schema(mysqli $db): void {
     $db->query("ALTER TABLE bk_sale_exchange_new_items ADD COLUMN IF NOT EXISTS discount_percent DECIMAL(5,2) NOT NULL DEFAULT 0");
     $db->query("ALTER TABLE bk_sale_exchange_new_items ADD COLUMN IF NOT EXISTS item_discount_amount DECIMAL(14,2) NOT NULL DEFAULT 0");
     $db->query("ALTER TABLE bk_sale_exchange_new_items ADD COLUMN IF NOT EXISTS bill_discount_share DECIMAL(14,2) NOT NULL DEFAULT 0");
+    $db->query("ALTER TABLE bk_sale_exchange_new_items ADD COLUMN IF NOT EXISTS sold_by_staff_id BIGINT UNSIGNED DEFAULT NULL");
 }
