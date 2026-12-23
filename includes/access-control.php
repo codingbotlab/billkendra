@@ -70,7 +70,7 @@ function bk_module_for_page(string $page): string {
       'staff.php'=>'staff','staff_management.php'=>'staff',
       'purchase.php'=>'purchase','purchase_return.php'=>'purchase','purchase_return_products.php'=>'purchase',
       'products.php'=>'products','inventory.php'=>'inventory','reports.php'=>'reports',
-      'sales.php'=>'sale','sale_invoices.php'=>'sale','sale_return.php'=>'sale',
+      'sales.php'=>'sale','sale_invoices.php'=>'sale','sale_return.php'=>'sale','sale_exchanges.php'=>'sale','sale_exchange_invoice.php'=>'sale',
       'customers.php'=>'customers',
       'expenses.php'=>'expenses','expense-categories.php'=>'expenses',
       'themes.php'=>'settings','print-settings.php'=>'settings','pos-settings.php'=>'settings',
