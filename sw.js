@@ -1,6 +1,25 @@
 'use strict';
-const CACHE='billkendra-pwa-v4';
-const CORE=['/','/manifest.webmanifest','/assets/icons/billkendra-512.png'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==self.location.origin)return;if(u.pathname.endsWith('.php')||u.pathname.startsWith('/admin/'))return;if(r.mode==='navigate'){e.respondWith(fetch(r).catch(()=>caches.match('/')));return;}if(CORE.includes(u.pathname))e.respondWith(caches.match(r).then(c=>c||fetch(r)));});
+const CACHE='billkendra-pwa-v5';
+const CORE=['/manifest.webmanifest','/assets/icons/billkendra-512.png'];
+self.addEventListener('install',event=>{
+  event.waitUntil((async()=>{
+    const cache=await caches.open(CACHE);
+    await Promise.all(CORE.map(async url=>{
+      try{const response=await fetch(url,{cache:'reload'});if(response.ok)await cache.put(url,response);}catch(error){}
+    }));
+    await self.skipWaiting();
+  })());
+});
+self.addEventListener('activate',event=>{
+  event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('billkendra-pwa-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));
+});
+self.addEventListener('fetch',event=>{
+  const request=event.request,url=new URL(request.url);
+  if(request.method!=='GET'||url.origin!==self.location.origin)return;
+  if(url.pathname.endsWith('.php')||url.pathname.startsWith('/admin/'))return;
+  if(request.mode==='navigate'){
+    event.respondWith(fetch(request).catch(()=>caches.match('/')));
+    return;
+  }
+  if(CORE.includes(url.pathname))event.respondWith(caches.match(request).then(cached=>cached||fetch(request)));
+});
