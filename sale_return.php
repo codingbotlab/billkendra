@@ -156,9 +156,12 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
                     $available=(float)($prod['stock']??0)+($returnedByPid[$pid]??0);
                     if(!$prod||$qty>$available+0.0001){$error='Insufficient stock for '.($prod['product_name']??'selected product').'. Available: '.number_format(max(0,$available),3);break;}
                     $rate=$priceBasis==='mrp'?(float)$prod['mrp']:(float)$prod['sale_rate'];if($rate<=0)$rate=(float)($prod['sale_rate']?:$prod['mrp']);if($rate<=0){$error='Sale Rate / MRP is not set for '.$prod['product_name'].'.';break;}
+                    $soldByStaffId=$showSoldByStaff?(int)($newSoldByInput[$pid]??0):0;
+                    if($requireSoldByStaff&&$soldByStaffId<1){$error='Please select Sold By staff for every replacement product.';break;}
+                    if($soldByStaffId>0&&!isset($activeStaffMap[$soldByStaffId])){$error='Selected Sold By staff is not active in this branch.';break;}
                     $gst=max(0,(float)$prod['gst_percent']);$discountPercent=$allowItemDiscount?max(0,min(100,(float)($newDiscountInput[$pid]??0))):0;$gross=round($qty*$rate,2);$itemDiscount=round($gross*$discountPercent/100,2);$afterItemDiscount=max(0,$gross-$itemDiscount);
                     $newGrossSubtotal+=$gross;$newItemDiscountTotal+=$itemDiscount;
-                    $newLines[]=['row'=>$prod,'qty'=>$qty,'gross'=>$gross,'item_discount'=>$itemDiscount,'discount_percent'=>$discountPercent,'after_item_discount'=>$afterItemDiscount,'rate'=>$rate,'gst'=>$gst];
+                    $newLines[]=['row'=>$prod,'qty'=>$qty,'gross'=>$gross,'item_discount'=>$itemDiscount,'discount_percent'=>$discountPercent,'after_item_discount'=>$afterItemDiscount,'rate'=>$rate,'gst'=>$gst,'sold_by_staff_id'=>$soldByStaffId];
                 }
             }
         }
