@@ -239,7 +239,7 @@ if($saleId){
           LEFT JOIN bk_staff bst ON bst.id=sh.billed_by_staff_id AND bst.user_id=sh.user_id AND bst.business_id=sh.business_id AND bst.branch_id=sh.branch_id
           LEFT JOIN bk_staff sst ON sst.id=si.sold_by_staff_id AND sst.user_id=? AND sst.business_id=? AND sst.branch_id=?
           WHERE si.sale_id=? ORDER BY si.id");
-        $q->bind_param('iiiiiiiii',$uid,$businessId,$branchId,$uid,$businessId,$branchId,$uid,$businessId,$branchId,$saleId);$q->execute();$r=$q->get_result();while($x=$r->fetch_assoc())$sold[]=$x;$q->close();
+        $q->bind_param('iiiiiiiiii',$uid,$businessId,$branchId,$uid,$businessId,$branchId,$uid,$businessId,$branchId,$saleId);$q->execute();$r=$q->get_result();while($x=$r->fetch_assoc())$sold[]=$x;$q->close();
     }else{$saleId=0;}
 }
 $sales=[];$q=$db->prepare('SELECT id,invoice_no,invoice_date,customer_name,customer_phone,grand_total FROM bk_sales WHERE user_id=? AND business_id=? AND branch_id=? ORDER BY id DESC LIMIT 300');
