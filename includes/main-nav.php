@@ -154,9 +154,13 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
 
  <?php $helpPages=['user-manual.php','about.php','support.php'];if($bkNavGroupHas($helpPages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='help'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-question-circle"></i> Help <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
-  <?php if($bkNavCanPage('support.php')):?><a class="bk-support-menu-link <?=$bkNavActive('support.php')?>" href="/support.php"><i class="bi bi-headset"></i> Help &amp; Support / Feedback <?php if(isset($bkSupportUnreadCount)&&(int)$bkSupportUnreadCount>0):?><span class="bk-support-unread"><?= (int)$bkSupportUnreadCount ?></span><?php endif;?></a><?php endif;?>
+  <?php if($bkNavCanPage('support.php')):?>
+   <a class="bk-support-menu-link <?=$bkNavActive('support.php','tab','assistant')?>" href="/support.php?tab=assistant"><i class="bi bi-robot"></i> Help Assistant</a>
+   <a class="<?=$bkNavActive('support.php','tab','new-ticket')?>" href="/support.php?tab=new-ticket"><i class="bi bi-plus-circle"></i> New Ticket</a>
+   <a class="<?=$bkNavActive('support.php','tab','my-requests')?>" href="/support.php?tab=my-requests"><i class="bi bi-ticket-detailed"></i> My Requests <?php if(isset($bkSupportUnreadCount)&&(int)$bkSupportUnreadCount>0):?><span class="bk-support-unread"><?= (int)$bkSupportUnreadCount ?></span><?php endif;?></a>
+   <a class="<?=$bkNavActive('support.php','tab','feedback')?>" href="/support.php?tab=feedback"><i class="bi bi-chat-square-text"></i> Feedback</a>
+  <?php endif;?>
   <?php if($bkNavCanPage('user-manual.php')):?><a class="<?=$bkNavActive('user-manual.php')?>" href="/user-manual.php"><i class="bi bi-book"></i> User Manual</a><?php endif;?>
-  <?php if($bkNavCanPage('about.php')):?><a class="<?=$bkNavActive('about.php')?>" href="/about.php"><i class="bi bi-info-circle"></i> About BillKendra</a><?php endif;?>
  </div></div><?php endif;?>
 <?php if(bk_is_super_admin()):?><a class="bk-nav-link<?=$bkNavPage==='index.php' && str_contains((string)($_SERVER['REQUEST_URI']??''),'/admin/')?' is-active':''?>" href="/admin/"><i class="bi bi-shield-lock"></i> Super Admin</a><?php endif;?>
  <?php if($bkNavCanPage('sales.php')):?><a class="bk-nav-link bk-nav-sale-shortcut" href="/sales.php<?=$bkNavContext?>" title="Sale POS"><i class="bi bi-calculator"></i> Sale POS</a><?php endif;?>
