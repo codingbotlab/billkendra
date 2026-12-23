@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 if(!document.querySelector('link[rel=manifest]')){var ml=document.createElement('link');ml.rel='manifest';ml.href='/manifest.webmanifest';document.head.appendChild(ml);}
-if(!document.querySelector('link[rel=icon]')){var fi=document.createElement('link');fi.rel='icon';fi.type='image/svg+xml';fi.href='/assets/icons/billkendra.svg';document.head.appendChild(fi);}
+if(!document.querySelector('link[rel=icon]')){var fi=document.createElement('link');fi.rel='icon';fi.type='image/png';fi.href='/assets/icons/billkendra-512.png';document.head.appendChild(fi);}
 if(!document.querySelector('meta[name=theme-color]')){var tc=document.createElement('meta');tc.name='theme-color';tc.content='#102b25';document.head.appendChild(tc);}
 if(!document.querySelector('link[data-bk-responsive]')){var rs=document.createElement('link');rs.rel='stylesheet';rs.href='/assets/css/responsive.css?v=3';rs.setAttribute('data-bk-responsive','1');document.head.appendChild(rs);}
 if('serviceWorker' in navigator && window.isSecureContext){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(function(){});});}
