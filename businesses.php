@@ -3,6 +3,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/includes/bootstrap.php';
 $user=bk_require_login(); $uid=(int)$user['id']; $db=bk_db();
 require_once __DIR__ . '/includes/subscriptions.php'; bk_subscription_schema($db);
+$db->query("ALTER TABLE bk_businesses ADD COLUMN IF NOT EXISTS require_customer_name TINYINT(1) NOT NULL DEFAULT 0");
 $error=''; $notice=isset($_GET['saved'])?'Business details saved successfully.':(isset($_GET['deleted'])?'Business deleted successfully.':''); $editId=(int)($_GET['edit']??0); $editing=null;
 if($_SERVER['REQUEST_METHOD']==='POST'){
  if(!bk_verify_csrf()){http_response_code(419);exit('Session expired. Refresh and try again.');}
@@ -25,14 +26,14 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    }
   }
  } else {
- $id=(int)($_POST['id']??0); $name=trim((string)($_POST['business_name']??'')); $type=trim((string)($_POST['business_type']??'')); $phone=trim((string)($_POST['phone']??'')); $email=trim((string)($_POST['email']??'')); $gstin=strtoupper(trim((string)($_POST['gstin']??''))); $address=trim((string)($_POST['address']??''));
+ $id=(int)($_POST['id']??0); $name=trim((string)($_POST['business_name']??'')); $type=trim((string)($_POST['business_type']??'')); $phone=trim((string)($_POST['phone']??'')); $email=trim((string)($_POST['email']??'')); $gstin=strtoupper(trim((string)($_POST['gstin']??''))); $address=trim((string)($_POST['address']??'')); $requireCustomerName=isset($_POST['require_customer_name'])?1:0;
  if($name==='') $error='Business name is required.';
  elseif($email!==''&&!filter_var($email,FILTER_VALIDATE_EMAIL)) $error='Enter a valid email address.';
  elseif($gstin!==''&&!preg_match('/^[0-9A-Z]{15}$/',$gstin)) $error='GSTIN must contain 15 letters/numbers.';
  elseif($id===0 && !bk_subscription_limit_status($db,$uid,'branches')['allowed']) $error='Your current plan has reached its branch limit. Upgrade your plan before creating another business or branch.';
  else{
-  if($id>0){$s=$db->prepare('UPDATE bk_businesses SET business_name=?,business_type=?,phone=?,email=?,gstin=?,address=? WHERE id=? AND user_id=?');if(!$s){$error='Could not prepare business update.';}else{$s->bind_param('ssssssii',$name,$type,$phone,$email,$gstin,$address,$id,$uid);if($s->execute()){$notice='Business updated.';}else{$error='Could not update business. Please try again.';}$s->close();}}
-  else{$s=$db->prepare('INSERT INTO bk_businesses (user_id,business_name,business_type,phone,email,gstin,address) VALUES (?,?,?,?,?,?,?)');$s->bind_param('issssss',$uid,$name,$type,$phone,$email,$gstin,$address);if($s->execute()){$newId=(int)$db->insert_id;$s->close();$bn=$name.' - Main Branch';$br=$db->prepare('INSERT INTO bk_branches (user_id,business_id,branch_name,phone,email,gstin,address) VALUES (?,?,?,?,?,?,?)');$br->bind_param('issssss',$uid,$newId,$bn,$phone,$email,$gstin,$address);$br->execute();$br->close();$notice='Business and its main branch created.';}else{$s->close();$error='Could not create business.';}}
+  if($id>0){$s=$db->prepare('UPDATE bk_businesses SET business_name=?,business_type=?,phone=?,email=?,gstin=?,address=?,require_customer_name=? WHERE id=? AND user_id=?');if(!$s){$error='Could not prepare business update.';}else{$s->bind_param('ssssssiii',$name,$type,$phone,$email,$gstin,$address,$requireCustomerName,$id,$uid);if($s->execute()){$notice='Business updated.';}else{$error='Could not update business. Please try again.';}$s->close();}}
+  else{$s=$db->prepare('INSERT INTO bk_businesses (user_id,business_name,business_type,phone,email,gstin,address,require_customer_name) VALUES (?,?,?,?,?,?,?,?)');$s->bind_param('issssssi',$uid,$name,$type,$phone,$email,$gstin,$address,$requireCustomerName);if($s->execute()){$newId=(int)$db->insert_id;$s->close();$bn=$name.' - Main Branch';$br=$db->prepare('INSERT INTO bk_branches (user_id,business_id,branch_name,phone,email,gstin,address) VALUES (?,?,?,?,?,?,?)');$br->bind_param('issssss',$uid,$newId,$bn,$phone,$email,$gstin,$address);$br->execute();$br->close();$notice='Business and its main branch created.';}else{$s->close();$error='Could not create business.';}}
   if($error===''){header('Location: /businesses.php?saved=1',true,303);exit;}
  }
  }
@@ -69,6 +70,7 @@ $show=isset($_GET['add'])||$editId>0||($error!=='' && (string)($_POST['action']?
 <div class="field"><label>Email</label><input type="email" name="email" maxlength="190" value="<?=bk_e($editing['email']??$_POST['email']??'')?>"></div>
 <div class="field"><label>GSTIN</label><input name="gstin" maxlength="15" value="<?=bk_e($editing['gstin']??$_POST['gstin']??'')?>"></div>
 <div class="field span2"><label>Business Address</label><textarea name="address" maxlength="255"><?=bk_e($editing['address']??$_POST['address']??'')?></textarea></div>
+<div class="field span2"><label style="display:flex;align-items:center;gap:9px"><input type="checkbox" name="require_customer_name" value="1" style="width:16px;height:16px" <?=((int)($editing['require_customer_name']??$_POST['require_customer_name']??0)===1?'checked':'')?>><span>Sale POS में Customer Name अनिवार्य करें</span></label><div class="muted" style="margin-top:5px">ON करने पर बिल सेव करने से पहले ग्राहक का नाम भरना जरूरी होगा।</div></div>
 <div class="actions"><button class="btn primary" type="submit"><?= $editing?'Update Business':'Save Business'?></button><a class="btn secondary" href="/businesses.php">Cancel</a></div></div></form></section></div><?php endif;?>
 <script src="/includes/analytics.js" defer></script><script src="/assets/js/mobile-nav.js?v=1" defer></script><script src="/assets/js/mobile-cards.js?v=1" defer></script>
 
