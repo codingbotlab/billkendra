@@ -169,7 +169,7 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
   <?php if($bkNavCanPage('user-manual.php')):?><a class="<?=$bkNavActive('user-manual.php')?>" href="/user-manual.php"><i class="bi bi-book"></i> User Manual</a><?php endif;?>
   <?php if($bkNavCanPage('about.php')):?><a class="<?=$bkNavActive('about.php')?>" href="/about.php"><i class="bi bi-info-circle"></i> About BillKendra</a><?php endif;?>
  </div></div><?php endif;?>
- <div class="bk-nav-group bk-mobile-install-group"><a class="bk-nav-parent" href="#" aria-haspopup="true"><i class="bi bi-download"></i> Install App <i class="bi bi-chevron-down"></i></a><div class="bk-submenu"><button type="button" id="bk-install-app" class="bk-mobile-install-app" aria-label="Install BillKendra app"><i class="bi bi-download"></i> Install BillKendra App</button></div></div>
+ <div class="bk-nav-group bk-mobile-install-group"><a class="bk-nav-parent" href="#" aria-haspopup="true"><i class="bi bi-phone"></i> Mobile <i class="bi bi-chevron-down"></i></a><div class="bk-submenu"><button type="button" id="bk-install-app" class="bk-mobile-install-app" aria-label="Install BillKendra app"><i class="bi bi-download"></i> Install App</button></div></div>
 <?php if(bk_is_super_admin()):?><a class="bk-nav-link<?=$bkNavPage==='index.php' && str_contains((string)($_SERVER['REQUEST_URI']??''),'/admin/')?' is-active':''?>" href="/admin/"><i class="bi bi-shield-lock"></i> Super Admin</a><?php endif;?>
  <?php if($bkNavCanPage('sales.php')):?><a class="bk-nav-link bk-nav-sale-shortcut" href="/sales.php<?=$bkNavContext?>" title="Sale POS"><i class="bi bi-calculator"></i> Sale POS</a><?php endif;?>
 </nav>
