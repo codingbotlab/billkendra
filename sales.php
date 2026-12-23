@@ -392,6 +392,22 @@ body{display:flex;flex-direction:column}
   fill:#fff!important;
   stroke:#fff!important;
 }
+
+/* Mobile POS: make the billing workspace use the available screen height */
+@media screen and (max-width:650px){
+  html,body{min-height:100dvh!important;height:auto!important;overflow-x:hidden!important;overflow-y:auto!important}
+  .page{min-height:calc(100dvh - 105px)!important}
+  #invoiceForm{min-height:calc(100dvh - 185px)!important}
+  #invoiceForm>form{min-height:calc(100dvh - 205px)!important}
+  #invoiceForm .pos-shell{
+    display:block!important;width:100%!important;min-height:calc(100dvh - 205px)!important;
+    height:auto!important;box-sizing:border-box!important;overflow:visible!important;
+  }
+  #invoiceForm .pos-grid{min-height:calc(100dvh - 270px)!important}
+  #invoiceForm .pos-bill{min-height:55dvh!important}
+  #invoiceForm .bill-items{min-height:100px!important}
+}
+
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 <style>
 .payment-mode-field{margin:7px 0 5px}.payment-mode-field>label{display:block;font-size:10px;font-weight:700;color:#66736a;margin-bottom:5px}.payment-methods{display:flex;gap:6px;flex-wrap:wrap}.payment-option{position:relative;display:block;cursor:pointer}.payment-option input{position:absolute;opacity:0;pointer-events:none}.payment-option span{display:flex;align-items:center;justify-content:center;gap:6px;min-height:34px;min-width:78px;padding:7px 12px;border:1px solid #d4dfd6;border-radius:5px;background:#fff;color:#48564c;font-size:11px;font-weight:700}.payment-option input:checked+span{background:#eaf4ed;border-color:#176b4b;color:#176b4b;box-shadow:inset 0 0 0 1px #176b4b}.payment-option input:focus-visible+span{outline:2px solid #2f9b72;outline-offset:2px}.customer-entry{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:6px}.customer-autocomplete{position:relative;min-width:0}.customer-results{display:none;position:absolute;left:0;right:0;top:100%;z-index:10000;max-height:190px;overflow:auto;background:#fff;border:1px solid #cfd9d0;border-radius:4px;box-shadow:0 6px 18px #0002}.customer-option{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #edf1ed;background:#fff;padding:8px;cursor:pointer}.customer-option:hover,.customer-option:focus{background:#eef7f0}.customer-option strong,.customer-option small{display:block}.customer-option small{color:#68766d;margin-top:2px}@media(max-width:650px){.customer-entry{grid-template-columns:1fr}}
