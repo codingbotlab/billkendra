@@ -225,7 +225,7 @@ if($branchId){
 </style><link rel="stylesheet" href="/assets/css/responsive.css?v=3"></head><body>
 <header class="top"><a href="/dashboard.php">BillKendra · Reports</a><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header>
 <?php require __DIR__.'/includes/main-nav.php';?>
-<main class="wrap"><div class="head print-report-heading"><div><h1><?=bk_e($types[$type])?></h1><div class="muted"><?=bk_e($businessMap[$businessId]??'Business')?> / <?=bk_e($branchMap[$branchId]??'No Branch')?> · <?=number_format($count)?> records</div></div><div class="report-actions"><button class="btn" type="button" id="columnSettingsBtn"><i class="bi bi-sliders"></i>&nbsp; Settings</button><a class="btn" href="#" onclick="window.print();return false"><i class="bi bi-printer"></i>&nbsp; Print Report</a></div></div>
+<main class="wrap"><div class="head print-report-heading"><div><h1><?=bk_e($types[$type])?></h1><div class="muted"><?=bk_e($businessMap[$businessId]??'Business')?> / <?=bk_e($branchMap[$branchId]??'No Branch')?> · <?=number_format($count)?> records</div></div><div class="report-actions"><button class="btn" type="button" id="columnSettingsBtn"><i class="bi bi-sliders"></i>&nbsp; Settings</button><button class="btn" type="button" id="exportCsvBtn"><i class="bi bi-filetype-csv"></i>&nbsp; Export CSV</button><button class="btn" type="button" id="exportExcelBtn"><i class="bi bi-file-earmark-excel"></i>&nbsp; Export Excel</button><a class="btn" href="#" onclick="window.print();return false"><i class="bi bi-printer"></i>&nbsp; Print Report</a></div></div>
 
 <section class="panel"><form method="get" class="filters"><input type="hidden" name="type" value="<?=bk_e($type)?>"><div class="field"><label>Business</label><select name="business_id" onchange="this.form.submit()"><?php foreach($businesses as $b):?><option value="<?=$b['id']?>" <?=$businessId===(int)$b['id']?'selected':''?>><?=bk_e($b['business_name'])?></option><?php endforeach;?></select></div><div class="field"><label>Branch</label><select name="branch_id"><?php foreach($branches as $b):?><option value="<?=$b['id']?>" <?=$branchId===(int)$b['id']?'selected':''?>><?=bk_e($b['branch_name'])?></option><?php endforeach;?></select></div><div class="field"><label>From Date</label><input type="date" name="from" value="<?=bk_e($from)?>"></div><div class="field"><label>To Date</label><input type="date" name="to" value="<?=bk_e($to)?>"></div><div><button class="btn" type="submit">Apply Filters</button></div></form></section>
 <?php if($error):?><div class="error"><?=bk_e($error)?></div><?php endif;?>
@@ -241,6 +241,42 @@ if($branchId){
  const openBtn=document.getElementById('columnSettingsBtn');
  const modal=document.getElementById('columnSettingsModal');
  const list=document.getElementById('columnSettingsList');
+ function exportRows(){
+   if(!table)return [];
+   const rows=[];
+   const visibleCells=row=>Array.from(row.children).filter(cell=>getComputedStyle(cell).display!=='none');
+   const head=table.querySelector('thead tr:first-child');
+   if(head)rows.push(visibleCells(head).map(c=>(c.innerText||c.textContent||'').trim()));
+   table.querySelectorAll('tbody tr').forEach(row=>{
+     const cells=visibleCells(row);
+     if(cells.length)rows.push(cells.map(c=>(c.innerText||c.textContent||'').trim()));
+   });
+   table.querySelectorAll('tfoot tr').forEach(row=>{
+     const cells=visibleCells(row);
+     if(cells.length)rows.push(cells.map(c=>(c.innerText||c.textContent||'').trim()));
+   });
+   return rows;
+ }
+ function downloadFile(content,mime,filename){
+   const blob=new Blob([content],{type:mime});
+   const url=URL.createObjectURL(blob);
+   const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }
+ const baseName='<?=preg_replace('/[^A-Za-z0-9_-]+/','-',(string)$type)?>-report-<?=bk_e($from)?>-<?=bk_e($to)?>';
+ document.getElementById('exportCsvBtn')?.addEventListener('click',()=>{
+   const rows=exportRows();
+   if(!rows.length)return;
+   const csv='\\uFEFF'+rows.map(row=>row.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(',')).join('\\r\\n');
+   downloadFile(csv,'text/csv;charset=utf-8',baseName+'.csv');
+ });
+ document.getElementById('exportExcelBtn')?.addEventListener('click',()=>{
+   const rows=exportRows();
+   if(!rows.length)return;
+   const esc=value=>String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+   const html='<html><head><meta charset="UTF-8"></head><body><table>'+rows.map((row,i)=>'<tr>'+row.map(value=>'<'+(i===0?'th':'td')+'>'+esc(value)+'</'+(i===0?'th':'td')+'>').join('')+'</tr>').join('')+'</table></body></html>';
+   downloadFile('\\uFEFF'+html,'application/vnd.ms-excel;charset=utf-8',baseName+'.xls');
+ });
  if(!table||!openBtn||!modal||!list)return;
  const headers=Array.from(table.querySelectorAll('thead tr:first-child th'));
  const defaults=headers.map((th,i)=>({index:i,label:(th.textContent||'').trim()||('Column '+(i+1)),visible:true}));
