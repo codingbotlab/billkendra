@@ -20,14 +20,14 @@ $businessName='';foreach($businesses as $b)if((int)$b['id']===$businessId)$busin
 *{box-sizing:border-box}body{margin:0;background:#f3f6f3;color:#243129;font:13px Inter,system-ui,Arial}.top{height:58px;background:#172b25;color:#fff;display:flex;align-items:center;padding:0 22px}.logo{font-size:19px;font-weight:800;color:#fff;text-decoration:none}.logo b{color:#b7e47d}.right{margin-left:auto}.wrap{padding:18px}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.panel{background:#fff;border:1px solid #e1e8e2;border-radius:8px;padding:14px;margin:12px 0}.filters{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.field label{display:block;font-size:11px;font-weight:700;margin-bottom:5px}.field select,.field input{height:36px;border:1px solid #dce4dd;border-radius:5px;padding:6px 9px;min-width:180px}.btn{border:0;border-radius:5px;padding:9px 13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;gap:6px;align-items:center}.primary{background:#176b4b;color:#fff}.secondary{background:#edf2ed;color:#405047}.split-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,0.9fr);gap:14px;align-items:start}.split-list,.split-preview{min-width:0}.split-preview{position:sticky;top:12px}.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.preview-hint{font-size:11px;color:#77847b;margin-top:8px}.print-area{min-height:220px}.print-area .barcode-sheet{margin:0 auto 12px}.print-area .empty{padding:55px 12px}.item{border:1px solid #e1e8e2;border-radius:7px;padding:12px;display:flex;gap:10px;align-items:flex-start}.item input{margin-top:4px}.name{font-weight:750}.muted{color:#77847b;font-size:11px;margin-top:4px;overflow-wrap:anywhere}.empty{padding:28px;text-align:center;color:#77847b}.print-area{display:none}.print-area.is-visible{display:block}.barcode-sheet{display:grid;grid-template-columns:repeat(<?= (int)$barcodeSettings['columns'] ?>,<?= (float)$barcodeSettings['label_width'] ?>mm);grid-auto-rows:<?= (float)$barcodeSettings['label_height'] ?>mm;column-gap:<?= (float)$barcodeSettings['gap_x'] ?>mm;row-gap:<?= (float)$barcodeSettings['gap_y'] ?>mm;justify-content:start;align-content:start;break-after:page;page-break-after:always}.barcode-sheet:last-child{break-after:auto;page-break-after:auto}.barcode-label{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;padding:2mm;text-align:center;overflow:hidden;break-inside:avoid}.barcode-name{font-size:11px;font-weight:700;margin-top:5px;overflow-wrap:anywhere}.barcode-price{font-size:12px;font-weight:800;margin-top:4px}.barcode-svg{width:95%!important;height:<?= (float)$barcodeSettings['barcode_height'] ?>px!important;max-width:100%;margin-top:2px}.barcode-caption{font-size:9px;letter-spacing:.4px;margin-top:1px}@media(max-width:900px){.split-workspace{grid-template-columns:1fr}.split-preview{position:static}}@media(max-width:760px){.wrap{padding:10px}.filters>*{width:100%}.field select,.field input{width:100%}}@media print{@page{size:<?= bk_e($barcodeSettings['paper']) ?>;margin:<?= (float)$barcodeSettings['margin_top'] ?>mm <?= (float)$barcodeSettings['margin_side'] ?>mm}body{background:#fff!important}body *{visibility:hidden!important}#printArea,#printArea *{visibility:visible!important}#printArea{display:block!important;position:absolute!important;left:0!important;top:0!important;width:100%!important;border:0!important;padding:0!important;margin:0!important}.barcode-sheet{display:grid!important;grid-template-columns:repeat(<?= (int)$barcodeSettings['columns'] ?>,<?= (float)$barcodeSettings['label_width'] ?>mm)!important;grid-auto-rows:<?= (float)$barcodeSettings['label_height'] ?>mm!important;column-gap:<?= (float)$barcodeSettings['gap_x'] ?>mm!important;row-gap:<?= (float)$barcodeSettings['gap_y'] ?>mm!important;break-after:page!important;page-break-after:always!important}.barcode-label{margin:0!important;border:0!important}.barcode-label{display:inline-flex!important;border:1px dashed #bbb!important;margin:3px!important;break-inside:avoid!important;page-break-inside:avoid!important}}
 </style></head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><?=bk_e($businessName)?> · <?=bk_e($branchName)?></span></header><?php require __DIR__.'/includes/main-nav.php';?>
 <main class="wrap"><div class="head"><div><h1>Barcode Print</h1><div class="muted">Selected products ko saved Barcode Print Sheet layout mein print karein. CODE128 only.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn secondary" href="/barcode-settings.php?business_id=<?=$businessId?>"><i class="bi bi-gear"></i> Barcode Setting</a><a class="btn secondary" href="/products.php?business_id=<?=$businessId?>&amp;branch_id=<?=$branchId?>"><i class="bi bi-arrow-left"></i> Product Master</a></div></div>
-<section class="panel no-print"><form class="filters" method="get"><div class="field"><label>Business</label><select name="business_id" onchange="this.form.submit()"><?php foreach($businesses as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$businessId?'selected':'')?>><?=bk_e($b['business_name'])?></option><?php endforeach;?></select></div><div class="field"><label>Branch</label><select name="branch_id" onchange="this.form.submit()"><?php foreach($branches as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$branchId?'selected':'')?>><?=bk_e($b['branch_name'])?></option><?php endforeach;?></select></div><div class="field"><label>Supplier</label><select name="supplier_id" onchange="this.form.submit()"><option value="0">All Suppliers</option><?php foreach($suppliers as $sp):?><option value="<?=(int)$sp['id']?>" <?=((int)$sp['id']===$supplierId?'selected':'')?>><?=bk_e($sp['supplier_name'])?></option><?php endforeach;?></select></div><div class="field"><label>Purchase Invoice</label><select name="purchase_id" onchange="this.form.submit()"><option value="0">All Invoices</option><?php foreach($invoices as $inv):?><option value="<?=(int)$inv['id']?>" <?=((int)$inv['id']===$purchaseId?'selected':'')?>><?=bk_e($inv['invoice_no'])?> · <?=bk_e($inv['invoice_date'])?></option><?php endforeach;?></select></div><div class="field"><label>Search</label><input id="search" type="search" placeholder="Product, SKU, barcode, color, size"></div><button type="button" class="btn secondary" id="all">Select All</button><button type="button" class="btn secondary" id="none">Clear</button><button type="button" class="btn primary" id="generate">Generate Barcode Preview</button></form></section>
+<section class="panel no-print"><form class="filters" method="get"><div class="field"><label>Business</label><select name="business_id" onchange="this.form.submit()"><?php foreach($businesses as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$businessId?'selected':'')?>><?=bk_e($b['business_name'])?></option><?php endforeach;?></select></div><div class="field"><label>Branch</label><select name="branch_id" onchange="this.form.submit()"><?php foreach($branches as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$branchId?'selected':'')?>><?=bk_e($b['branch_name'])?></option><?php endforeach;?></select></div><div class="field"><label>Supplier</label><select name="supplier_id" onchange="this.form.submit()"><option value="0">All Suppliers</option><?php foreach($suppliers as $sp):?><option value="<?=(int)$sp['id']?>" <?=((int)$sp['id']===$supplierId?'selected':'')?>><?=bk_e($sp['supplier_name'])?></option><?php endforeach;?></select></div><div class="field"><label>Purchase Invoice</label><select name="purchase_id" onchange="this.form.submit()"><option value="0">All Invoices</option><?php foreach($invoices as $inv):?><option value="<?=(int)$inv['id']?>" <?=((int)$inv['id']===$purchaseId?'selected':'')?>><?=bk_e($inv['invoice_no'])?> · <?=bk_e($inv['invoice_date'])?></option><?php endforeach;?></select></div><div class="field"><label>Search</label><input id="search" type="search" placeholder="Product, SKU, barcode, color, size"></div><button type="button" class="btn secondary" id="all">Select All</button><button type="button" class="btn secondary" id="none">Clear</button></form></section>
 <section class="split-workspace"><div class="split-list"><section class="panel no-print product-panel"><div class="list" id="productList"><?php if(!$products):?><div class="empty">इस Branch में Barcode वाले Products नहीं मिले।</div><?php else:foreach($products as $x):?><label class="item" data-search="<?=bk_e(strtolower(implode(' ',[$x['product_name'],$x['sku'],$x['barcode'],$x['color'],$x['size']])))?>"><input type="checkbox" class="pick" value="<?=bk_e($x['barcode'])?>" data-name="<?=bk_e($x['product_name'])?>" data-variant="<?=bk_e(trim($x['color'].' '.$x['size']))?>" data-mrp="<?=bk_e(number_format((float)$x['mrp'],2,'.',''))?>"><span style="min-width:0;flex:1"><span class="name"><?=bk_e($x['product_name'])?></span><span class="muted">Barcode: <?=bk_e($x['barcode'])?> · SKU: <?=bk_e($x['sku'])?></span><span class="muted"><?=bk_e(trim($x['color'].' '.$x['size']))?></span><span class="live-barcode-wrap" style="display:block;margin-top:7px;background:#fff;padding:5px 7px;border:1px solid #edf0ed;border-radius:5px;width:max-content;max-width:100%"><svg class="live-barcode" data-code="<?=bk_e($x['barcode'])?>" style="display:block;width:190px;max-width:100%;height:48px"></svg></span></span></label><?php endforeach;endif;?></div></section></div><div class="split-preview"><section class="panel no-print" id="previewControls"><div class="head"><div><strong>Barcode Print Preview</strong><div class="muted" id="previewCount">0 labels selected</div></div><button type="button" class="btn primary" id="printNow"><i class="bi bi-printer"></i> Print Labels</button></div><div class="preview-hint" id="previewHint">बाईं ओर Product चुनें — barcode यहाँ अपने आप जुड़ जाएगा।</div></section><section class="panel print-area is-visible" id="printArea"><div class="empty">Preview देखने के लिए Product select करें।</div></section></div></section></main>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script><script>
 (function(){
- const list=document.getElementById('productList'),search=document.getElementById('search'),area=document.getElementById('printArea');
- const previewControls=document.getElementById('previewControls'),previewCount=document.getElementById('previewCount');
- if(!list)return;
+ const list=document.getElementById('productList'),search=document.getElementById('search'),area=document.getElementById('printArea'),previewCount=document.getElementById('previewCount');
+ if(!list||!area)return;
  const checks=()=>Array.from(list.querySelectorAll('.pick'));
+ const sheetCols=<?= (int)$barcodeSettings['columns'] ?>,sheetRows=<?= (int)$barcodeSettings['rows'] ?>,barcodeLineWidth=<?= (float)$barcodeSettings['barcode_width'] ?>,barcodeHeight=<?= (float)$barcodeSettings['barcode_height'] ?>;
  function renderLiveBarcodes(){
    if(typeof JsBarcode==='undefined')return;
    list.querySelectorAll('svg.live-barcode').forEach(svg=>{
@@ -37,47 +37,32 @@ $businessName='';foreach($businesses as $b)if((int)$b['id']===$businessId)$busin
      catch(e){svg.parentElement.textContent='Barcode preview unavailable';}
    });
  }
- renderLiveBarcodes();
- const sheetCols=<?= (int)$barcodeSettings['columns'] ?>,sheetRows=<?= (int)$barcodeSettings['rows'] ?>,barcodeLineWidth=<?= (float)$barcodeSettings['barcode_width'] ?>,barcodeHeight=<?= (float)$barcodeSettings['barcode_height'] ?>;
-
-
- search.addEventListener('input',()=>{const t=search.value.toLowerCase().trim();list.querySelectorAll('.item').forEach(x=>x.hidden=!x.dataset.search.includes(t))});
- document.getElementById('generate').addEventListener('click',async()=>{
-   const selected=checks().filter(c=>c.checked);
-   if(!selected.length){alert('पहले कम से कम एक Product चुनें।');return}
-   if(typeof JsBarcode==='undefined function updatePreview(){
+ function updatePreview(){
    const selected=checks().filter(c=>c.checked);
    area.innerHTML='';
-   if(!selected.length){
-     area.innerHTML='<div class="empty">Preview देखने के लिए Product select करें।</div>';
-     previewCount.textContent='0 labels selected';
-     return;
-   }
-   if(typeof JsBarcode==='undefined'){
-     area.innerHTML='<div class="empty">Barcode library load नहीं हुई। Internet connection जाँचें।</div>';
-     previewCount.textContent=selected.length+' products selected';
-     return;
-   }
+   if(!selected.length){area.innerHTML='<div class="empty">Preview देखने के लिए Product select करें।</div>';previewCount.textContent='0 labels selected';return;}
+   if(typeof JsBarcode==='undefined'){area.innerHTML='<div class="empty">Barcode library load नहीं हुई। Internet connection जाँचें।</div>';previewCount.textContent=selected.length+' products selected';return;}
    const perSheet=Math.max(1,sheetCols*sheetRows);
    selected.forEach((c,index)=>{
      if(index%perSheet===0){const sheet=document.createElement('div');sheet.className='barcode-sheet';area.appendChild(sheet);}
-     const sheet=area.lastElementChild;
      const label=document.createElement('div');label.className='barcode-label';
      const barcode=document.createElementNS('http://www.w3.org/2000/svg','svg');barcode.classList.add('barcode-svg');label.appendChild(barcode);
-     JsBarcode(barcode,c.value,{format:'CODE128',width:barcodeLineWidth,height:barcodeHeight,displayValue:false,margin:0});
-     const name=document.createElement('div');name.className='barcode-name';name.textContent=c.dataset.name;label.appendChild(name);
+     try{JsBarcode(barcode,c.value,{format:'CODE128',width:barcodeLineWidth,height:barcodeHeight,displayValue:false,margin:0});}
+     catch(e){barcode.remove();const err=document.createElement('div');err.className='barcode-caption';err.textContent='Invalid barcode: '+c.value;label.appendChild(err);}
+     const name=document.createElement('div');name.className='barcode-name';name.textContent=c.dataset.name||'';label.appendChild(name);
      const code=document.createElement('div');code.className='barcode-caption';code.textContent=c.value;label.appendChild(code);
      const price=document.createElement('div');price.className='barcode-price';price.textContent='₹'+Number(c.dataset.mrp||0).toFixed(2);label.appendChild(price);
-     sheet.appendChild(label);
+     area.lastElementChild.appendChild(label);
    });
    previewCount.textContent=selected.length+' labels selected — live preview';
  }
+ if(search)search.addEventListener('input',()=>{const t=search.value.toLowerCase().trim();list.querySelectorAll('.item').forEach(x=>x.hidden=!x.dataset.search.includes(t));});
  checks().forEach(c=>c.addEventListener('change',updatePreview));
- document.getElementById('all').addEventListener('click',()=>{checks().forEach(c=>{if(!c.closest('.item').hidden)c.checked=true});updatePreview()});
- document.getElementById('none').addEventListener('click',()=>{checks().forEach(c=>c.checked=false);updatePreview()});
- document.getElementById('printNow').addEventListener('click',()=>{
-   if(!checks().some(c=>c.checked)){alert('पहले कम से कम एक Product चुनें।');return}
-   window.print();
- });
+ const all=document.getElementById('all'),none=document.getElementById('none'),printNow=document.getElementById('printNow');
+ if(all)all.addEventListener('click',()=>{checks().forEach(c=>{if(!c.closest('.item').hidden)c.checked=true;});updatePreview();});
+ if(none)none.addEventListener('click',()=>{checks().forEach(c=>c.checked=false);updatePreview();});
+ if(printNow)printNow.addEventListener('click',()=>{if(!checks().some(c=>c.checked)){alert('पहले कम से कम एक Product चुनें।');return;}window.print();});
+ if(typeof JsBarcode!=='undefined')renderLiveBarcodes();else window.addEventListener('load',renderLiveBarcodes,{once:true});
  updatePreview();
-ipt src="/includes/analytics.js" defer></script><script src="/assets/js/mobile-nav.js?v=1" defer></script></body></html>
+})();
+</script><script src="/includes/analytics.js" defer></script><script src="/assets/js/mobile-nav.js?v=1" defer></script></body></html>
