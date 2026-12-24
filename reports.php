@@ -132,13 +132,86 @@ if($branchId){
  .tablewrap table.bk-mobile-cards tfoot th{display:block!important;width:auto!important;padding:0!important;border:0!important;background:transparent!important;font-weight:800!important;white-space:normal!important}
  .tablewrap table.bk-mobile-cards tfoot th:last-child{text-align:right!important;white-space:nowrap!important}
 }
+
+.report-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.col-settings-backdrop{display:none;position:fixed;inset:0;background:rgba(12,25,18,.48);z-index:9998;align-items:center;justify-content:center;padding:16px}
+.col-settings-backdrop.open{display:flex}
+.col-settings{width:min(460px,100%);max-height:min(80vh,680px);overflow:auto;background:#fff;border-radius:10px;padding:16px;box-shadow:0 18px 55px rgba(0,0,0,.25)}
+.col-settings-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.col-settings-head h2{font-size:17px;margin:0}
+.col-settings-list{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.col-setting-item{display:flex;align-items:center;gap:8px;border:1px solid #e3e9e4;border-radius:6px;padding:8px}
+.col-setting-item label{flex:1;font-size:12px;font-weight:650}
+.col-setting-item input{width:16px;height:16px}
+.col-setting-item button{border:1px solid #dce5de;background:#f7faf7;border-radius:4px;padding:4px 8px;cursor:pointer}
+.col-settings-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.col-settings-foot button{border:0;border-radius:5px;padding:9px 12px;font-weight:700;cursor:pointer}
+.col-settings-foot .save{background:#176b4b;color:#fff}.col-settings-foot .reset{background:#edf2ee;color:#34463a}
+@media print{.report-actions,.col-settings-backdrop{display:none!important}}
 </style><link rel="stylesheet" href="/assets/css/responsive.css?v=3"></head><body>
 <header class="top"><a href="/dashboard.php">BillKendra · Reports</a><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header>
 <?php require __DIR__.'/includes/main-nav.php';?>
-<main class="wrap"><div class="head"><div><h1><?=bk_e($types[$type])?></h1><div class="muted"><?=bk_e($businessMap[$businessId]??'Business')?> / <?=bk_e($branchMap[$branchId]??'No Branch')?> · <?=number_format($count)?> records</div></div><a class="btn" href="#" onclick="window.print();return false"><i class="bi bi-printer"></i>&nbsp; Print Report</a></div>
+<main class="wrap"><div class="head"><div><h1><?=bk_e($types[$type])?></h1><div class="muted"><?=bk_e($businessMap[$businessId]??'Business')?> / <?=bk_e($branchMap[$branchId]??'No Branch')?> · <?=number_format($count)?> records</div></div><div class="report-actions"><button class="btn" type="button" id="columnSettingsBtn"><i class="bi bi-sliders"></i>&nbsp; Settings</button><a class="btn" href="#" onclick="window.print();return false"><i class="bi bi-printer"></i>&nbsp; Print Report</a></div></div>
 <?php if(!in_array($type,['supplier-ledger','customer-ledger','parties'],true)): ?><div class="tabs"><?php foreach($types as $key=>$label):?><a class="<?=$type===$key?'active':''?>" href="/reports.php?type=<?=$key?>&business_id=<?=$businessId?>&branch_id=<?=$branchId?>&from=<?=bk_e($from)?>&to=<?=bk_e($to)?>"><?=bk_e($label)?></a><?php endforeach;?></div><?php endif; ?>
 <section class="panel"><form method="get" class="filters"><input type="hidden" name="type" value="<?=bk_e($type)?>"><div class="field"><label>Business</label><select name="business_id" onchange="this.form.submit()"><?php foreach($businesses as $b):?><option value="<?=$b['id']?>" <?=$businessId===(int)$b['id']?'selected':''?>><?=bk_e($b['business_name'])?></option><?php endforeach;?></select></div><div class="field"><label>Branch</label><select name="branch_id"><?php foreach($branches as $b):?><option value="<?=$b['id']?>" <?=$branchId===(int)$b['id']?'selected':''?>><?=bk_e($b['branch_name'])?></option><?php endforeach;?></select></div><div class="field"><label>From Date</label><input type="date" name="from" value="<?=bk_e($from)?>"></div><div class="field"><label>To Date</label><input type="date" name="to" value="<?=bk_e($to)?>"></div><div><button class="btn" type="submit">Apply Filters</button></div></form></section>
 <?php if($error):?><div class="error"><?=bk_e($error)?></div><?php endif;?>
 <div class="cards"><div class="metric"><span><?=$type==='gst'?'GST Amount':(in_array($type,['parties','customer-ledger','supplier-ledger','daybook'],true)?'Net / Report Value':'Total Amount')?></span><strong>₹<?=number_format($total,2)?></strong></div><div class="metric"><span>Records</span><strong><?=number_format($count)?></strong></div><div class="metric"><span><?=$type==='gst'?'Taxable Value':($type==='sales'||$type==='purchase'?'GST Amount':'Date Range')?></span><strong><?=$type==='gst'?'₹'.number_format($secondaryTotal,2):($type==='sales'||$type==='purchase'?'₹'.number_format($secondaryTotal,2):bk_e(date('d M Y',strtotime($from)).' – '.date('d M Y',strtotime($to))))?></strong></div></div>
 <section class="panel"><?php if(!$rows):?><div class="empty">No records found for the selected date range.</div><?php else:?><div class="tablewrap"><table><thead><tr><?php foreach($columns as $key=>$label):if($key==='products'&&$type==='sales')continue;?><th><?=bk_e($label)?></th><?php endforeach;?><?php if($type==='sales'):?><th>SKU</th><th>Barcode</th><th>HSN</th><th>Category</th><th>Brand</th><th>Color</th><th>Size</th><th>Qty</th><th>Unit</th><th>MRP</th><th>Sale Rate</th><th>Discount %</th><th>GST %</th><th>Product Taxable</th><th>Product GST</th><th>Line Total</th><?php endif;?></tr></thead><tbody><?php foreach($rows as $row):?><?php if($type==='sales'):$itemsForSale=$saleItemsById[(int)$row['id']]??[];if(!$itemsForSale)$itemsForSale=[null];foreach($itemsForSale as $it):?><tr><?php foreach($columns as $key=>$label):if($key==='products'&&$type==='sales')continue;?><td class="<?=in_array($key,['subtotal','tax_total','discount_total','grand_total','amount','taxable','gst','total','billed','returned','net'],true)?'num':''?>"><?php $v=$row[$key]??'';if(in_array($key,['subtotal','tax_total','discount_total','grand_total','amount','taxable','gst','total','billed','returned','net'],true)):?>₹<?=number_format((float)$v,2)?><?php elseif(str_ends_with($key,'date')):?><?=bk_e($v?date('d-m-Y',strtotime((string)$v)):'—')?><?php else:?><?=bk_e($v===''?'—':$v)?><?php endif;?></td><?php endforeach;?><?php if($it):$line=(float)$it['line_total'];$gstRate=(float)$it['gst_percent'];$gstAmount=$gstRate>0?$line*$gstRate/(100+$gstRate):0;$taxableAmount=$line-$gstAmount;?><td><?=bk_e($it['sku']?:'—')?></td><td><?=bk_e($it['barcode']?:'—')?></td><td><?=bk_e($it['hsn']?:'—')?></td><td><?=bk_e($it['category']?:'—')?></td><td><?=bk_e($it['brand']?:'—')?></td><td><?=bk_e($it['color']?:'—')?></td><td><?=bk_e($it['size']?:'—')?></td><td class="num"><?=number_format((float)$it['qty'],3)?></td><td><?=bk_e($it['unit']?:'—')?></td><td class="num">₹<?=number_format((float)$it['mrp'],2)?></td><td class="num">₹<?=number_format((float)$it['sale_rate'],2)?></td><td class="num"><?=number_format((float)$it['discount_percent'],2)?>%</td><td class="num"><?=number_format($gstRate,2)?>%</td><td class="num">₹<?=number_format($taxableAmount,2)?></td><td class="num">₹<?=number_format($gstAmount,2)?></td><td class="num">₹<?=number_format($line,2)?></td><?php else:?><td colspan="17" class="muted">No product rows saved for this invoice.</td><?php endif;?></tr><?php endforeach;?><?php else:?><tr><?php foreach($columns as $key=>$label):?><td class="<?=in_array($key,['subtotal','tax_total','discount_total','grand_total','amount','taxable','gst','total','billed','returned','net'],true)?'num':''?>"><?php $v=$row[$key]??'';if(in_array($key,['subtotal','tax_total','discount_total','grand_total','amount','taxable','gst','total','billed','returned','net'],true)):?>₹<?=number_format((float)$v,2)?><?php elseif(str_ends_with($key,'date')):?><?=bk_e($v?date('d-m-Y',strtotime((string)$v)):'—')?><?php else:?><?=bk_e($v===''?'—':$v)?><?php endif;?></td><?php endforeach;?></tr><?php endif;?><?php endforeach;?></tbody><tfoot><tr><th colspan="<?=max(1,count($columns)-1+($type==='sales'?16:0))?>">Report Total</th><th class="num">₹<?=number_format($footerTotal,2)?></th></tr></tfoot></table></div><?php endif;?></section>
-</main><script src="/assets/js/mobile-nav.js?v=1" defer></script><script src="/assets/js/mobile-cards.js?v=1" defer></script></body></html>
+</main>
+<div class="col-settings-backdrop" id="columnSettingsModal" aria-hidden="true"><section class="col-settings" role="dialog" aria-modal="true" aria-labelledby="columnSettingsTitle"><div class="col-settings-head"><h2 id="columnSettingsTitle">Column Settings</h2><button type="button" id="closeColumnSettings" class="btn">Close</button></div><p class="muted">Checkbox se column show/hide karein. Up/Down se order badlein.</p><div class="col-settings-list" id="columnSettingsList"></div><div class="col-settings-foot"><button type="button" class="reset" id="resetColumnSettings">Reset</button><button type="button" class="save" id="saveColumnSettings">Apply Settings</button></div></section></div>
+<script>
+(function(){
+ const table=document.querySelector('.tablewrap table');
+ const openBtn=document.getElementById('columnSettingsBtn');
+ const modal=document.getElementById('columnSettingsModal');
+ const list=document.getElementById('columnSettingsList');
+ if(!table||!openBtn||!modal||!list)return;
+ const headers=Array.from(table.querySelectorAll('thead tr:first-child th'));
+ const defaults=headers.map((th,i)=>({index:i,label:(th.textContent||'').trim()||('Column '+(i+1)),visible:true}));
+ const key='bk-report-columns-<?=(string)$type?>';
+ let config=defaults.map(x=>({...x}));
+ try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved&&Array.isArray(saved)){const byIndex=new Map(saved.map(x=>[Number(x.index),x]));config=defaults.map(x=>({...x,visible:byIndex.has(x.index)?byIndex.get(x.index).visible!==false:true}));config.sort((a,b)=>{const ai=saved.findIndex(x=>Number(x.index)===a.index),bi=saved.findIndex(x=>Number(x.index)===b.index);return (ai<0?999:ai)-(bi<0?999:bi)});}}catch(e){}
+ function apply(){
+   const headRow=table.querySelector('thead tr:first-child');
+   const bodyRows=Array.from(table.querySelectorAll('tbody tr'));
+   const ordered=config.map(x=>x.index);
+   [headRow,...bodyRows].forEach(row=>{
+     const cells=Array.from(row.children);
+     if(cells.length!==headers.length)return;
+     ordered.forEach(index=>row.appendChild(cells[index]));
+   });
+   const visibleIndexes=new Set(config.filter(x=>x.visible).map(x=>x.index));
+   [headRow,...bodyRows].forEach(row=>{
+     Array.from(row.children).forEach((cell,pos)=>{
+       const originalIndex=ordered[pos];
+       cell.style.display=visibleIndexes.has(originalIndex)?'':'none';
+     });
+   });
+   const footer=table.querySelector('tfoot tr');
+   if(footer){const span=footer.querySelector('th[colspan]');if(span)span.colSpan=Math.max(1,visibleIndexes.size-1);}
+ }
+ function render(){
+   list.innerHTML='';
+   config.forEach((item,pos)=>{
+     const row=document.createElement('div');row.className='col-setting-item';
+     const check=document.createElement('input');check.type='checkbox';check.checked=item.visible;check.id='bk-col-'+item.index;
+     check.addEventListener('change',()=>item.visible=check.checked);
+     const label=document.createElement('label');label.htmlFor=check.id;label.textContent=item.label;
+     const up=document.createElement('button');up.type='button';up.textContent='↑';up.disabled=pos===0;up.title='Move up';
+     up.addEventListener('click',()=>{if(pos>0){[config[pos-1],config[pos]]=[config[pos],config[pos-1]];render();}});
+     const down=document.createElement('button');down.type='button';down.textContent='↓';down.disabled=pos===config.length-1;down.title='Move down';
+     down.addEventListener('click',()=>{if(pos<config.length-1){[config[pos+1],config[pos]]=[config[pos],config[pos+1]];render();}});
+     row.append(check,label,up,down);list.appendChild(row);
+   });
+ }
+ function show(){render();modal.classList.add('open');modal.setAttribute('aria-hidden','false');}
+ function hide(){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');}
+ openBtn.addEventListener('click',show);
+ document.getElementById('closeColumnSettings').addEventListener('click',hide);
+ modal.addEventListener('click',e=>{if(e.target===modal)hide();});
+ document.getElementById('resetColumnSettings').addEventListener('click',()=>{config=defaults.map(x=>({...x}));render();});
+ document.getElementById('saveColumnSettings').addEventListener('click',()=>{localStorage.setItem(key,JSON.stringify(config));apply();hide();});
+ apply();
+})();
+</script>
+<script src="/assets/js/mobile-nav.js?v=1" defer></script><script src="/assets/js/mobile-cards.js?v=1" defer></script></body></html>
