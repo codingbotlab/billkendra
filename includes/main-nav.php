@@ -31,7 +31,7 @@ elseif ($bkNavPage === 'staff.php' || $bkNavPage === 'staff_management.php') $bk
 elseif (in_array($bkNavPage,['support.php','help-assistant.php','new-ticket.php','my-requests.php','feedback.php','user-manual.php','about.php'],true)) $bkNavGroup='help';
 elseif ($bkNavPage === 'reports.php') $bkNavGroup='reports';
 elseif ($bkNavPage === 'user-manual.php' || $bkNavPage === 'about.php') $bkNavGroup='help';
-elseif ($bkNavPage === 'themes.php' || $bkNavPage === 'print-settings.php' || $bkNavPage === 'pos-settings.php' || $bkNavPage === 'subscription.php' || $bkNavPage === 'devices.php') $bkNavGroup='settings';
+elseif ($bkNavPage === 'barcode-settings.php' || $bkNavPage === 'themes.php' || $bkNavPage === 'print-settings.php' || $bkNavPage === 'pos-settings.php' || $bkNavPage === 'subscription.php' || $bkNavPage === 'devices.php') $bkNavGroup='settings';
 $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
     foreach ($pages as $page) if ($bkNavCanPage($page)) return true;
     return false;
@@ -102,7 +102,7 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
   <?php if($bkNavCanPage('sale_exchanges.php')):?><a class="<?=$bkNavActive('sale_exchanges.php')?>" href="/sale_exchanges.php<?=$bkNavContext?>"><i class="bi bi-arrow-left-right"></i> Exchange Register</a><?php endif;?>
   <?php if($bkNavCanPage('expenses.php')):?><a class="<?=$bkNavActive('expenses.php')?>" href="/expenses.php<?=$bkNavContext?>"><i class="bi bi-wallet2"></i> Expense Register</a><?php endif;?>
   <?php if($bkNavCanPage('products.php')):?><a class="<?=$bkNavActive('products.php')?>" href="/products.php<?=$bkNavContext?>"><i class="bi bi-box-seam"></i> Purchase Register</a><?php endif;?>
-  <?php if($bkNavCanPage('barcode-qr.php')):?><a class="<?=$bkNavActive('barcode-qr.php')?>" href="/barcode-qr.php<?=$bkNavContext?>"><i class="bi bi-qr-code"></i> Barcode &amp; QR Print</a><?php endif;?>
+  <?php if($bkNavCanPage('barcode-qr.php')):?><a class="<?=$bkNavActive('barcode-qr.php')?>" href="/barcode-qr.php<?=$bkNavContext?>"><i class="bi bi-upc"></i> Barcode Print</a><?php endif;?>
   <?php if($bkNavCanPage('purchase_return_products.php')):?><a class="<?=$bkNavActive('purchase_return_products.php')?>" href="/purchase_return_products.php<?=$bkNavContext?>"><i class="bi bi-arrow-return-left"></i> Purchase Return Register</a><?php endif;?>
  </div></div><?php endif;?>
 
@@ -148,9 +148,10 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
 
 
 
- <?php $settingsPages=['themes.php','print-settings.php','pos-settings.php','subscription.php','devices.php','expense-categories.php'];if($bkNavGroupHas($settingsPages)):?>
+ <?php $settingsPages=['themes.php','print-settings.php','barcode-settings.php','pos-settings.php','subscription.php','devices.php','expense-categories.php'];if($bkNavGroupHas($settingsPages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='settings'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-gear"></i> Settings <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <?php if($bkNavCanPage('themes.php')):?><a class="<?=$bkNavActive('themes.php')?>" href="/themes.php"><i class="bi bi-palette"></i> Themes &amp; Appearance</a><?php endif;?>
+  <?php if($bkNavCanPage('barcode-settings.php')):?><a class="<?=$bkNavActive('barcode-settings.php')?>" href="/barcode-settings.php<?=$bkNavBusinessContext?>"><i class="bi bi-upc"></i> Barcode Setting</a><?php endif;?>
   <?php if($bkNavCanPage('print-settings.php')):?><a class="<?=$bkNavActive('print-settings.php')?>" href="/print-settings.php"><i class="bi bi-printer"></i> Print Settings</a><?php endif;?>
   <?php if($bkNavCanPage('pos-settings.php')):?><a class="<?=$bkNavActive('pos-settings.php')?>" href="/pos-settings.php<?=$bkNavContext?>"><i class="bi bi-receipt"></i> POS Settings</a><?php endif;?>
   <?php if($bkNavCanPage('expense-categories.php')):?><a class="<?=$bkNavActive('expense-categories.php')?>" href="/expense-categories.php<?=$bkNavContext?>"><i class="bi bi-tags"></i> Expense Categories</a><?php endif;?>
