@@ -39,7 +39,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    else{$q=$db->prepare("SELECT id,expected_qty,scanned_qty FROM bk_stock_audit_items WHERE audit_id=? AND barcode=? AND barcode<>'' LIMIT 2");$q->bind_param('is',$auditId,$code);$q->execute();$found=$q->get_result()->fetch_all(MYSQLI_ASSOC);$q->close();
     if(count($found)===1){$id=(int)$found[0]['id'];if((float)$found[0]['scanned_qty'] >= (float)$found[0]['expected_qty']){$error='Error - Extra Pcs';}else{$u=$db->prepare('UPDATE bk_stock_audit_items SET scanned_qty=scanned_qty+1 WHERE id=? AND audit_id=? AND scanned_qty<expected_qty');$u->bind_param('ii',$id,$auditId);$u->execute();$changed=$u->affected_rows;$u->close();if($changed===1)bk_redirect('/stock-audit.php?business_id='.$businessId.'&branch_id='.$branchId.'&brand='.rawurlencode($brand).'&audit_id='.$auditId.'&scanned=1');else $error='Error - Extra Pcs';}}
     elseif(count($found)>1)$error='Is barcode ke multiple products hain. Is item ki quantity manual enter karein.';
-    else $error='Ye barcode selected brand mein nahi mila.';
+    else $error='Error - Barcode Not Found';
    }
   }elseif($action==='manual_bulk'){
    $counts=$_POST['scanned_qty']??[];if(!is_array($counts))$counts=[];
