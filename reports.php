@@ -66,10 +66,10 @@ if($branchId){
     FROM bk_sales s WHERE s.user_id=? AND s.business_id=? AND s.branch_id=? AND s.invoice_date BETWEEN ? AND ?
   ) x GROUP BY x.party_name,x.party_mobile
   UNION ALL
-  SELECT 'Supplier',y.party_name,'' party_mobile,COUNT(*),SUM(y.billed),SUM(y.returned),SUM(y.billed)-SUM(y.returned) FROM (
-    SELECT p.id,sp.supplier_name party_name,p.grand_total billed,COALESCE((SELECT SUM(pr.grand_total) FROM bk_purchase_returns pr WHERE pr.purchase_id=p.id AND pr.return_date BETWEEN ? AND ?),0) returned
-    FROM bk_purchases p JOIN bk_suppliers sp ON sp.id=p.supplier_id WHERE p.user_id=? AND p.business_id=? AND p.branch_id=? AND p.invoice_date BETWEEN ? AND ?
-  ) y GROUP BY y.party_name ORDER BY party_type,party_name";
+  SELECT 'Supplier',y.party_name,y.party_mobile,COUNT(*),SUM(y.billed),SUM(y.returned),SUM(y.billed)-SUM(y.returned) FROM (
+    SELECT p.id,sp.id supplier_id,sp.supplier_name party_name,COALESCE(NULLIF(TRIM(sp.phone),''),'') party_mobile,p.grand_total billed,COALESCE((SELECT SUM(pr.grand_total) FROM bk_purchase_returns pr WHERE pr.purchase_id=p.id AND pr.return_date BETWEEN ? AND ?),0) returned
+    FROM bk_purchases p JOIN bk_suppliers sp ON sp.id=p.supplier_id AND sp.user_id=p.user_id AND sp.business_id=p.business_id AND sp.branch_id=p.branch_id WHERE p.user_id=? AND p.business_id=? AND p.branch_id=? AND p.invoice_date BETWEEN ? AND ?
+  ) y GROUP BY y.supplier_id,y.party_name,y.party_mobile ORDER BY party_type,party_name";
   $q=$db->prepare($sql);$q->bind_param('ssiiissssiiiss',$from,$to,$uid,$businessId,$branchId,$from,$to,$from,$to,$uid,$businessId,$branchId,$from,$to);$q->execute();$rs=$q->get_result();while($x=$rs->fetch_assoc())$rows[]=$x;$q->close();
   if($type==='customer-ledger')$rows=array_values(array_filter($rows,static fn($x)=>$x['party_type']==='Customer'));
   elseif($type==='supplier-ledger')$rows=array_values(array_filter($rows,static fn($x)=>$x['party_type']==='Supplier'));
@@ -103,6 +103,10 @@ if($branchId){
 @media(max-width:760px){
  .tablewrap{overflow:visible!important}
  .tablewrap table.bk-mobile-cards{min-width:0!important}
+ .tablewrap table.bk-mobile-cards tfoot{display:block!important;width:100%!important;margin-top:10px!important}
+ .tablewrap table.bk-mobile-cards tfoot tr{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;width:100%!important;padding:12px!important;background:#edf5ef!important;border:1px solid #d7e5d9!important;border-radius:8px!important}
+ .tablewrap table.bk-mobile-cards tfoot th{display:block!important;width:auto!important;padding:0!important;border:0!important;background:transparent!important;font-weight:800!important;white-space:normal!important}
+ .tablewrap table.bk-mobile-cards tfoot th:last-child{text-align:right!important;white-space:nowrap!important}
 }
 </style><link rel="stylesheet" href="/assets/css/responsive.css?v=3"></head><body>
 <header class="top"><a href="/dashboard.php">BillKendra · Reports</a><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header>
