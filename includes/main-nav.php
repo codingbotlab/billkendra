@@ -175,6 +175,7 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
 <?php if(bk_is_super_admin()):?><a class="bk-nav-link<?=$bkNavPage==='index.php' && str_contains((string)($_SERVER['REQUEST_URI']??''),'/admin/')?' is-active':''?>" href="/admin/"><i class="bi bi-shield-lock"></i> Super Admin</a><?php endif;?>
  <?php if($bkNavCanPage('sales.php')):?><a class="bk-nav-link bk-nav-sale-shortcut" href="/sales.php<?=$bkNavContext?>" title="Sale POS"><i class="bi bi-calculator"></i> Sale POS</a><?php endif;?>
 </nav>
+<div class="bk-hostinger-referral" style="padding:7px 18px;text-align:center;background:var(--bk-surface,#fff);border-bottom:1px solid #e5ebe6;font:12px system-ui,Arial;color:var(--bk-muted,#718078)">Website hosting: <a href="https://www.hostinger.com/in?REFERRALCODE=EE3MADDYHSQO" target="_blank" rel="sponsored nofollow noopener" style="color:var(--bk-primary,#176b4b);font-weight:700;text-decoration:none">Hostinger</a></div>
 
 <style>.bk-support-unread{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 5px;border-radius:20px;background:#c33e35;color:#fff;font:800 10px system-ui,Arial}</style>
 <script>
