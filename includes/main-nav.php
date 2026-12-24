@@ -107,7 +107,7 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
 
  <?php $inventoryPages=['inventory.php','stock-audit.php'];if($bkNavGroupHas($inventoryPages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='inventory'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-boxes"></i> Inventory <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
-  <?php if($bkNavCanPage('inventory.php')):?><a class="<?=$bkNavActive('inventory.php','view','summary')?>" href="/inventory.php?view=summary&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-grid"></i> Stock Summary</a><a class="<?=$bkNavActive('inventory.php','view','low')?>" href="/inventory.php?view=low&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-exclamation-triangle"></i> Low Stock</a><a class="<?=$bkNavActive('inventory.php','view','ledger')?>" href="/inventory.php?view=ledger&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-arrow-left-right"></i> Stock Movement Ledger</a><?php endif;?>
+  <?php if($bkNavCanPage('inventory.php')):?><a class="<?=$bkNavActive('inventory.php','view','summary')?>" href="/inventory.php?view=summary&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-grid"></i> Stock Summary</a><?php endif;?>
   <?php if($bkNavCanPage('stock-audit.php')):?><a class="<?=$bkNavActive('stock-audit.php')?>" href="/stock-audit.php<?=$bkNavContext?>"><i class="bi bi-upc-scan"></i> Stock Verification</a><?php endif;?>
  </div></div><?php endif;?>
 
