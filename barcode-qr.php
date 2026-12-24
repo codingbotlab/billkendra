@@ -17,5 +17,39 @@ $businessName='';foreach($businesses as $b)if((int)$b['id']===$businessId)$busin
 <section class="panel no-print"><form class="filters" method="get"><div class="field"><label>Business</label><select name="business_id" onchange="this.form.submit()"><?php foreach($businesses as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$businessId?'selected':'')?>><?=bk_e($b['business_name'])?></option><?php endforeach;?></select></div><div class="field"><label>Branch</label><select name="branch_id" onchange="this.form.submit()"><?php foreach($branches as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$branchId?'selected':'')?>><?=bk_e($b['branch_name'])?></option><?php endforeach;?></select></div><div class="field"><label>Search</label><input id="search" type="search" placeholder="Product, SKU, barcode, color, size"></div><button type="button" class="btn secondary" id="all">Select All</button><button type="button" class="btn secondary" id="none">Clear</button><button type="button" class="btn primary" id="generate">Generate QR &amp; Print</button></form></section>
 <section class="panel no-print"><div class="list" id="productList"><?php if(!$products):?><div class="empty">इस Branch में Barcode वाले Products नहीं मिले।</div><?php else:foreach($products as $x):?><label class="item" data-search="<?=bk_e(strtolower(implode(' ',[$x['product_name'],$x['sku'],$x['barcode'],$x['color'],$x['size']])))?>"><input type="checkbox" class="pick" value="<?=bk_e($x['barcode'])?>" data-name="<?=bk_e($x['product_name'])?>" data-variant="<?=bk_e(trim($x['color'].' '.$x['size']))?>" data-mrp="<?=bk_e(number_format((float)$x['mrp'],2,'.',''))?>"><span><span class="name"><?=bk_e($x['product_name'])?></span><span class="muted">Barcode: <?=bk_e($x['barcode'])?> · SKU: <?=bk_e($x['sku'])?></span><span class="muted"><?=bk_e(trim($x['color'].' '.$x['size']))?></span></span></label><?php endforeach;endif;?></div></section><section class="print-area" id="printArea"></section></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script>
-(function(){const list=document.getElementById('productList'),search=document.getElementById('search'),area=document.getElementById('printArea');if(!list)return;const checks=()=>Array.from(list.querySelectorAll('.pick'));document.getElementById('all').addEventListener('click',()=>checks().forEach(c=>{if(!c.closest('.item').hidden)c.checked=true}));document.getElementById('none').addEventListener('click',()=>checks().forEach(c=>c.checked=false));search.addEventListener('input',()=>{const t=search.value.toLowerCase().trim();list.querySelectorAll('.item').forEach(x=>x.hidden=!x.dataset.search.includes(t))});document.getElementById('generate').addEventListener('click',()=>{const selected=checks().filter(c=>c.checked);if(!selected.length){alert('पहले कम से कम एक Product चुनें।');return}if(typeof QRCode==='undefined'){alert('QR library load नहीं हुई। Internet connection जाँचें।');return}area.innerHTML='';selected.forEach(c=>{const label=document.createElement('div');label.className='qr-label';const qr=document.createElement('div');label.appendChild(qr);const name=document.createElement('div');name.className='qr-text';name.textContent=c.dataset.name;label.appendChild(name);const code=document.createElement('div');code.className='qr-code';code.textContent=c.value;label.appendChild(code);const price=document.createElement('div');price.className='qr-price';price.textContent='₹'+Number(c.dataset.mrp||0).toFixed(2);label.appendChild(price);area.appendChild(label);new QRCode(qr,{text:c.value,width:112,height:112,correctLevel:QRCode.CorrectLevel.M})});setTimeout(()=>window.print(),250)});})();
+(function(){
+ const list=document.getElementById('productList'),search=document.getElementById('search'),area=document.getElementById('printArea');
+ if(!list)return;
+ const checks=()=>Array.from(list.querySelectorAll('.pick'));
+ document.getElementById('all').addEventListener('click',()=>checks().forEach(c=>{if(!c.closest('.item').hidden)c.checked=true}));
+ document.getElementById('none').addEventListener('click',()=>checks().forEach(c=>c.checked=false));
+ search.addEventListener('input',()=>{const t=search.value.toLowerCase().trim();list.querySelectorAll('.item').forEach(x=>x.hidden=!x.dataset.search.includes(t))});
+ const waitForImages=async root=>{
+   const imgs=Array.from(root.querySelectorAll('img'));
+   await Promise.all(imgs.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;setTimeout(resolve,5000)})));
+ };
+ document.getElementById('generate').addEventListener('click',async()=>{
+   const selected=checks().filter(c=>c.checked);
+   if(!selected.length){alert('पहले कम से कम एक Product चुनें।');return}
+   if(typeof QRCode==='undefined'){alert('QR library load नहीं हुई। Internet connection जाँचें।');return}
+   area.innerHTML='';
+   selected.forEach(c=>{
+     const label=document.createElement('div');label.className='qr-label';
+     const qr=document.createElement('div');label.appendChild(qr);
+     const name=document.createElement('div');name.className='qr-text';name.textContent=c.dataset.name;label.appendChild(name);
+     const code=document.createElement('div');code.className='qr-code';code.textContent=c.value;label.appendChild(code);
+     const price=document.createElement('div');price.className='qr-price';price.textContent='₹'+Number(c.dataset.mrp||0).toFixed(2);label.appendChild(price);
+     area.appendChild(label);
+     new QRCode(qr,{text:c.value,width:112,height:112,correctLevel:QRCode.CorrectLevel.M});
+   });
+   const btn=document.getElementById('generate');btn.disabled=true;btn.textContent='Preparing Print…';
+   try{
+     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+     await waitForImages(area);
+     await new Promise(resolve=>setTimeout(resolve,150));
+     window.print();
+   }finally{btn.disabled=false;btn.innerHTML='<i class="bi bi-printer"></i> Generate QR &amp; Print'}
+ });
+ window.addEventListener('afterprint',()=>{});
+})();
 </script><script src="/includes/analytics.js" defer></script><script src="/assets/js/mobile-nav.js?v=1" defer></script></body></html>
