@@ -199,7 +199,8 @@ if($branchId){
 .col-settings-list{display:flex;flex-direction:column;gap:6px;margin:8px 0 16px;overflow:auto;flex:1}
 .col-setting-item{display:flex;align-items:center;gap:8px;border:1px solid #e3e9e4;border-radius:6px;padding:8px;background:#fff}
 .col-setting-item label{flex:1;font-size:12px;font-weight:650;cursor:pointer}
-.col-setting-item input{width:16px;height:16px;accent-color:#176b4b}
+.col-setting-item input[type="checkbox"]{width:16px;height:16px;accent-color:#176b4b;flex:0 0 auto}
+.col-setting-item .col-setting-name{flex:1;min-width:80px;width:100%;border:1px solid #dce5de;border-radius:5px;padding:7px 8px;font-size:12px;color:#243129;background:#fff}
 .col-setting-item button{min-width:30px;border:1px solid #dce5de;background:#f7faf7;border-radius:4px;padding:5px 7px;cursor:pointer}
 .col-setting-item button:disabled{opacity:.35;cursor:not-allowed}
 .col-settings-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;position:sticky;bottom:-18px;background:#fff;padding:12px 0 4px;border-top:1px solid #e7ece8}
@@ -286,7 +287,7 @@ if($branchId){
  const defaults=headers.map((th,i)=>({index:i,label:(th.textContent||'').trim()||('Column '+(i+1)),visible:true}));
  const key='bk-report-columns-<?=(string)$type?>';
  let config=defaults.map(x=>({...x}));
- try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved&&Array.isArray(saved)){const byIndex=new Map(saved.map(x=>[Number(x.index),x]));config=defaults.map(x=>({...x,visible:byIndex.has(x.index)?byIndex.get(x.index).visible!==false:true}));config.sort((a,b)=>{const ai=saved.findIndex(x=>Number(x.index)===a.index),bi=saved.findIndex(x=>Number(x.index)===b.index);return (ai<0?999:ai)-(bi<0?999:bi)});}}catch(e){}
+ try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved&&Array.isArray(saved)){const byIndex=new Map(saved.map(x=>[Number(x.index),x]));config=defaults.map(x=>{const old=byIndex.get(x.index)||{};return {...x,label:typeof old.label==='string'?old.label:x.label,visible:old.visible!==false};});config.sort((a,b)=>{const ai=saved.findIndex(x=>Number(x.index)===a.index),bi=saved.findIndex(x=>Number(x.index)===b.index);return (ai<0?999:ai)-(bi<0?999:bi)});}}catch(e){}
  function apply(){
    const headRow=table.querySelector('thead tr:first-child');
    const bodyRows=Array.from(table.querySelectorAll('tbody tr'));
@@ -294,6 +295,7 @@ if($branchId){
      if(row!==headRow&&row.children.length!==headers.length)return;
      Array.from(row.children).forEach((cell,pos)=>{if(!cell.hasAttribute('data-bk-col-index'))cell.setAttribute('data-bk-col-index',String(pos));});
    });
+   config.forEach(item=>{if(headers[item.index])headers[item.index].textContent=item.label;});
    const ordered=config.map(x=>x.index);
    [headRow,...bodyRows].forEach(row=>{
      const cells=Array.from(row.children);
@@ -324,12 +326,13 @@ if($branchId){
      const row=document.createElement('div');row.className='col-setting-item';
      const check=document.createElement('input');check.type='checkbox';check.checked=item.visible;check.id='bk-col-'+item.index;
      check.addEventListener('change',()=>{item.visible=check.checked;render();});
-     const label=document.createElement('label');label.htmlFor=check.id;label.textContent=item.label;
+     const name=document.createElement('input');name.type='text';name.className='col-setting-name';name.value=item.label;name.maxLength=80;name.setAttribute('aria-label','Rename '+item.label);name.placeholder='Column name';
+     name.addEventListener('input',()=>{item.label=name.value.trim()||('Column '+(item.index+1));});
      const up=document.createElement('button');up.type='button';up.textContent='↑';up.disabled=pos===0;up.title='Move up';
      up.addEventListener('click',()=>{if(pos>0){[config[pos-1],config[pos]]=[config[pos],config[pos-1]];render();}});
      const down=document.createElement('button');down.type='button';down.textContent='↓';down.disabled=pos===config.length-1;down.title='Move down';
      down.addEventListener('click',()=>{if(pos<config.length-1){[config[pos+1],config[pos]]=[config[pos],config[pos+1]];render();}});
-     row.append(check,label,up,down);list.appendChild(row);
+     row.append(check,name,up,down);list.appendChild(row);
    });
    if(summary)summary.textContent=config.filter(x=>x.visible).length+' of '+config.length+' columns visible';
  }
