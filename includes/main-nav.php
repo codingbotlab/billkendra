@@ -22,7 +22,7 @@ $bkNavGroup = '';
 if ($bkNavPage === 'businesses.php' || $bkNavPage === 'branches.php' || $bkNavPage === 'suppliers.php' || $bkNavPage === 'customers.php') $bkNavGroup='masters';
 elseif ($bkNavPage === 'purchase.php' || $bkNavPage === 'purchase_return.php' || $bkNavPage === 'purchase_return_products.php') $bkNavGroup='purchase';
 elseif ($bkNavPage === 'sales.php' || $bkNavPage === 'sale_return.php') $bkNavGroup='sales';
-elseif ($bkNavPage === 'sale_invoices.php' || $bkNavPage === 'sale_exchanges.php' || $bkNavPage === 'sale_exchange_invoice.php' || $bkNavPage === 'products.php' || $bkNavPage === 'purchase_return_products.php') $bkNavGroup='register';
+elseif ($bkNavPage === 'sale_invoices.php' || $bkNavPage === 'sale_exchanges.php' || $bkNavPage === 'sale_exchange_invoice.php' || $bkNavPage === 'barcode-qr.php' || $bkNavPage === 'products.php' || $bkNavPage === 'purchase_return_products.php') $bkNavGroup='register';
 elseif ($bkNavPage === 'products.php' || $bkNavPage === 'inventory.php' || $bkNavPage === 'stock-audit.php') $bkNavGroup='inventory';
 elseif ($bkNavPage === 'expenses.php') $bkNavGroup='register';
 elseif ($bkNavPage === 'expense-categories.php') $bkNavGroup='settings';
