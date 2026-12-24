@@ -15,12 +15,15 @@ function isInstalled(){
   return standalone || navigator.standalone===true || String(document.referrer||'').indexOf('android-app://')===0;
 }
 function getButton(){button=document.getElementById('bk-install-app');return button;}
+function getInstallGroup(){return document.querySelector('.bk-mobile-install-group');}
+function hideInstallMenu(){var group=getInstallGroup();if(group){group.hidden=true;group.style.display='none';group.setAttribute('aria-hidden','true');}}
+function showInstallMenu(){var group=getInstallGroup();if(group&&!isInstalled()){group.hidden=false;group.style.display='';group.removeAttribute('aria-hidden');}}
 function hideButton(){button=getButton();if(button){button.hidden=true;button.style.display='none';button.setAttribute('aria-hidden','true');}}
 function showButton(){button=getButton();if(button&&!isInstalled()){button.hidden=false;button.style.display='';button.removeAttribute('aria-hidden');}}
 function bindButton(){
   button=getButton();
   if(!button)return;
-  if(isInstalled()){hideButton();return;}
+  if(isInstalled()){hideInstallMenu();return;}
   if(button.dataset.pwaBound)return;
   button.dataset.pwaBound='1';
   button.addEventListener('click',async function(){
@@ -38,8 +41,8 @@ window.addEventListener('beforeinstallprompt',function(e){
   if(isInstalled()){e.preventDefault();hideButton();return;}
   e.preventDefault();promptEvent=e;showButton();
 });
-window.addEventListener('appinstalled',function(){promptEvent=null;hideButton();});
-function syncInstallVisibility(){bindButton();if(isInstalled())hideButton();else showButton();}
+window.addEventListener('appinstalled',function(){promptEvent=null;hideInstallMenu();hideButton();});
+function syncInstallVisibility(){bindButton();if(isInstalled()){hideInstallMenu();hideButton();}else{showInstallMenu();showButton();}}
 if(window.matchMedia){
   try{
     var displayMode=window.matchMedia('(display-mode: standalone)');
