@@ -84,7 +84,7 @@ if($branchId){
  foreach($grouped as $row){$row['purchase_rate']=$row['batch_count']>0?$row['purchase_rate']/$row['batch_count']:0;$row['threshold']=$row['reorder_level']>0?$row['reorder_level']:$row['minimum_stock'];$row['is_low']=$row['threshold']>0&&$row['stock']<=$row['threshold'];$items[]=$row;}
 }
 $filtered=array_values(array_filter($items,static function($r)use($view,$search){if($view==='low'&&!$r['is_low'])return false;if($search!==''){ $hay=implode(' ',[$r['product_name'],$r['sku'],$r['barcode'],$r['brand'],$r['category'],$r['color'],$r['size'],$r['rack_location']]);if(stripos($hay,$search)===false)return false;}return true;}));
-$totalStock=0.0;$totalValue=0.0;$lowCount=0;foreach($items as $r){$totalStock+=$r['stock'];$totalValue+=$r['stock_value'];if($r['is_low'])$lowCount++;}
+$totalStock=0.0;$totalValue=0.0;$lowCount=0;foreach($filtered as $r){$totalStock+=$r['stock'];$totalValue+=$r['stock_value'];if($r['is_low'])$lowCount++;}
 $ledger=[];
 if($view==='ledger'&&$branchId){
  $queries=[
