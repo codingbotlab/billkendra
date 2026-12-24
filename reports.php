@@ -61,19 +61,19 @@ if($branchId){
   $q=$db->prepare($sql);$q->bind_param('iiissiiiss',$uid,$businessId,$branchId,$from,$to,$uid,$businessId,$branchId,$from,$to);$q->execute();$rs=$q->get_result();while($x=$rs->fetch_assoc())$rows[]=$x;$q->close();
   $columns=['source'=>'Type','documents'=>'Documents','taxable'=>'Taxable Value','gst'=>'GST Amount','total'=>'Invoice Total'];foreach($rows as $x){$total+=(float)$x['gst'];$secondaryTotal+=(float)$x['taxable'];$footerTotal+=(float)$x['total'];}
  }elseif(in_array($type,['parties','customer-ledger','supplier-ledger'],true)){
-  $sql="SELECT 'Customer' party_type,x.party_name,COUNT(*) documents,SUM(x.billed) billed,SUM(x.returned) returned,SUM(x.billed)-SUM(x.returned) net FROM (
-    SELECT s.id,COALESCE(NULLIF(s.customer_name,''),'Cash Customer') party_name,s.grand_total billed,COALESCE((SELECT SUM(sr.grand_total) FROM bk_sale_returns sr WHERE sr.sale_id=s.id AND sr.return_date BETWEEN ? AND ?),0) returned
+  $sql="SELECT 'Customer' party_type,x.party_name,x.party_mobile,COUNT(*) documents,SUM(x.billed) billed,SUM(x.returned) returned,SUM(x.billed)-SUM(x.returned) net FROM (
+    SELECT s.id,COALESCE(NULLIF(TRIM(s.customer_name),''),'Cash Customer') party_name,COALESCE(NULLIF(TRIM(s.customer_phone),''),'') party_mobile,s.grand_total billed,COALESCE((SELECT SUM(sr.grand_total) FROM bk_sale_returns sr WHERE sr.sale_id=s.id AND sr.return_date BETWEEN ? AND ?),0) returned
     FROM bk_sales s WHERE s.user_id=? AND s.business_id=? AND s.branch_id=? AND s.invoice_date BETWEEN ? AND ?
-  ) x GROUP BY x.party_name
+  ) x GROUP BY x.party_name,x.party_mobile
   UNION ALL
-  SELECT 'Supplier',y.party_name,COUNT(*),SUM(y.billed),SUM(y.returned),SUM(y.billed)-SUM(y.returned) FROM (
+  SELECT 'Supplier',y.party_name,'' party_mobile,COUNT(*),SUM(y.billed),SUM(y.returned),SUM(y.billed)-SUM(y.returned) FROM (
     SELECT p.id,sp.supplier_name party_name,p.grand_total billed,COALESCE((SELECT SUM(pr.grand_total) FROM bk_purchase_returns pr WHERE pr.purchase_id=p.id AND pr.return_date BETWEEN ? AND ?),0) returned
     FROM bk_purchases p JOIN bk_suppliers sp ON sp.id=p.supplier_id WHERE p.user_id=? AND p.business_id=? AND p.branch_id=? AND p.invoice_date BETWEEN ? AND ?
   ) y GROUP BY y.party_name ORDER BY party_type,party_name";
   $q=$db->prepare($sql);$q->bind_param('ssiiissssiiiss',$from,$to,$uid,$businessId,$branchId,$from,$to,$from,$to,$uid,$businessId,$branchId,$from,$to);$q->execute();$rs=$q->get_result();while($x=$rs->fetch_assoc())$rows[]=$x;$q->close();
   if($type==='customer-ledger')$rows=array_values(array_filter($rows,static fn($x)=>$x['party_type']==='Customer'));
   elseif($type==='supplier-ledger')$rows=array_values(array_filter($rows,static fn($x)=>$x['party_type']==='Supplier'));
-  $columns=['party_type'=>'Party Type','party_name'=>'Party Name','documents'=>'Bills','billed'=>'Billed','returned'=>'Returns','net'=>'Net'];foreach($rows as $x)$total+=(float)$x['net'];
+  $columns=['party_type'=>'Party Type','party_name'=>'Party Name','party_mobile'=>'Mobile Number','documents'=>'Bills','billed'=>'Billed','returned'=>'Returns','net'=>'Net'];foreach($rows as $x)$total+=(float)$x['net'];
  }elseif($type==='daybook'){
   $sql="SELECT * FROM (
    SELECT 'Sale' entry_type,s.invoice_no reference_no,s.invoice_date entry_date,COALESCE(NULLIF(s.customer_name,''),'Cash Customer') party,s.grand_total amount FROM bk_sales s WHERE s.user_id=? AND s.business_id=? AND s.branch_id=? AND s.invoice_date BETWEEN ? AND ?
