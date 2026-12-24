@@ -210,13 +210,9 @@ if($branchId){
  @page{size:landscape;margin:8mm}
  html,body{background:#fff!important;color:#000!important;margin:0!important;padding:0!important}
  body *{visibility:hidden!important}
- .print-report-heading,.print-report-heading *{visibility:visible!important}
  #reportPrintArea,#reportPrintArea *{visibility:visible!important}
- .print-report-heading{position:absolute!important;left:0!important;top:0!important;width:100%!important;margin:0!important;padding:0 0 5mm!important;background:#fff!important;color:#000!important;border:0!important}
- .print-report-heading h1{font-size:15pt!important;margin:0 0 3px!important;color:#000!important}
- .print-report-heading .muted{font-size:8pt!important;color:#333!important}
- .print-report-heading .report-actions{display:none!important}
- #reportPrintArea{position:absolute!important;left:0!important;top:18mm!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important}
+ .print-report-heading{display:none!important}
+ #reportPrintArea{position:absolute!important;left:0!important;top:0!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important}
  #reportPrintArea .tablewrap{overflow:visible!important;width:100%!important;border:0!important}
  #reportPrintArea table{width:100%!important;min-width:0!important;table-layout:auto!important;border-collapse:collapse!important}
  #reportPrintArea thead{display:table-header-group!important}
