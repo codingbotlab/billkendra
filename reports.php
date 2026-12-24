@@ -24,7 +24,7 @@ $branches=[];$q=$db->prepare('SELECT id,branch_name FROM bk_branches WHERE user_
 $branchId=(int)($_REQUEST['branch_id']??$_SESSION['bk_branch_id']??($branches[0]['id']??0));$branchMap=[];foreach($branches as $b)$branchMap[(int)$b['id']]=$b['branch_name'];if(!isset($branchMap[$branchId]))$branchId=(int)($branches[0]['id']??0);
 $_SESSION['bk_business_id']=$businessId;$_SESSION['bk_branch_id']=$branchId;
 
-$types=['sales'=>'Sales Register','purchase'=>'Purchase Register','returns'=>'Sales & Purchase Returns','expenses'=>'Expense Register','gst'=>'GST Summary','parties'=>'Party Ledger Summary','customer-ledger'=>'Customer Ledger Summary','supplier-ledger'=>'Supplier Ledger Summary','daybook'=>'Transaction Day Book'];
+$types=['sales'=>'Sales Report','purchase'=>'Purchase Register','returns'=>'Sales & Purchase Returns','expenses'=>'Expense Register','gst'=>'GST Summary','parties'=>'Party Ledger Summary','customer-ledger'=>'Customer Ledger Summary','supplier-ledger'=>'Supplier Ledger Summary','daybook'=>'Transaction Day Book'];
 $type=(string)($_GET['type']??'sales');if(!isset($types[$type]))$type='sales';
 $from=(string)($_GET['from']??date('Y-m-01'));$to=(string)($_GET['to']??date('Y-m-d'));
 if(!preg_match('/^\\d{4}-\\d{2}-\\d{2}$/',$from))$from=date('Y-m-01');
