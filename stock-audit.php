@@ -29,7 +29,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   try{$q=$db->prepare("INSERT INTO bk_stock_audits(user_id,business_id,branch_id,purchase_id,brand) VALUES(?,?,?,0,?)");$q->bind_param('iiis',$uid,$businessId,$branchId,$brand);if(!$q->execute())throw new RuntimeException($q->error);$auditId=(int)$q->insert_id;$q->close();
    $q=$db->prepare("INSERT INTO bk_stock_audit_items(audit_id,purchase_item_id,product_name,sku,barcode,color,size,unit,expected_qty) SELECT ?,MIN(i.id),i.product_name,COALESCE(i.sku,''),COALESCE(i.barcode,''),COALESCE(i.color,''),COALESCE(i.size,''),COALESCE(i.unit,'Pcs'),SUM(i.qty-COALESCE(pr.qty,0)-COALESCE(si.qty,0)+COALESCE(sr.qty,0)+COALESCE(er.qty,0)-COALESCE(en.qty,0)) FROM bk_purchase_items i JOIN bk_purchases p ON p.id=i.purchase_id LEFT JOIN (SELECT purchase_item_id,SUM(qty) qty FROM bk_purchase_return_items GROUP BY purchase_item_id) pr ON pr.purchase_item_id=i.id LEFT JOIN (SELECT purchase_item_id,SUM(qty) qty FROM bk_sale_items GROUP BY purchase_item_id) si ON si.purchase_item_id=i.id LEFT JOIN (SELECT purchase_item_id,SUM(qty) qty FROM bk_sale_return_items GROUP BY purchase_item_id) sr ON sr.purchase_item_id=i.id LEFT JOIN (SELECT eri.purchase_item_id,SUM(eri.qty) qty FROM bk_sale_exchange_return_items eri JOIN bk_sale_exchanges ex ON ex.id=eri.exchange_id WHERE ex.user_id=? AND ex.business_id=? AND ex.branch_id=? GROUP BY eri.purchase_item_id) er ON er.purchase_item_id=i.id LEFT JOIN (SELECT eni.purchase_item_id,SUM(eni.qty) qty FROM bk_sale_exchange_new_items eni JOIN bk_sale_exchanges exn ON exn.id=eni.exchange_id WHERE exn.user_id=? AND exn.business_id=? AND exn.branch_id=? GROUP BY eni.purchase_item_id) en ON en.purchase_item_id=i.id WHERE p.user_id=? AND p.business_id=? AND p.branch_id=? AND i.brand=? GROUP BY i.product_name,i.sku,i.barcode,i.color,i.size,i.unit ORDER BY i.product_name,i.color,i.size");
    $q->bind_param('iiiiiiiiiis',$auditId,$uid,$businessId,$branchId,$uid,$businessId,$branchId,$uid,$businessId,$branchId,$brand);if(!$q->execute())throw new RuntimeException($q->error);$q->close();$db->commit();
-   bk_redirect('/stock-audit.php?business_id='.$businessId.'&branch_id='.$branchId.'&brand='.rawurlencode($brand).'.'&audit_id='.$auditId);
+   bk_redirect('/stock-audit.php?business_id='.$businessId.'&branch_id='.$branchId.'&brand='.rawurlencode($brand).'&audit_id='.$auditId);
   }catch(Throwable $e){$db->rollback();$error='Audit start nahi ho saka: '.$e->getMessage();}
  }elseif(in_array($action,['scan','manual','finish'],true)){
   $q=$db->prepare("SELECT id FROM bk_stock_audits WHERE id=? AND user_id=? AND business_id=? AND branch_id=? AND purchase_id=0 AND status='in_progress' LIMIT 1");$q->bind_param('iiii',$auditId,$uid,$businessId,$branchId);$q->execute();$valid=(bool)$q->get_result()->fetch_assoc();$q->close();
@@ -37,7 +37,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   elseif($action==='scan'){
    $code=trim((string)($_POST['barcode']??''));if($code==='')$error='Barcode scan karein.';
    else{$q=$db->prepare("SELECT id FROM bk_stock_audit_items WHERE audit_id=? AND barcode=? AND barcode<>'' LIMIT 2");$q->bind_param('is',$auditId,$code);$q->execute();$found=$q->get_result()->fetch_all(MYSQLI_ASSOC);$q->close();
-    if(count($found)===1){$id=(int)$found[0]['id'];$u=$db->prepare('UPDATE bk_stock_audit_items SET scanned_qty=scanned_qty+1 WHERE id=? AND audit_id=?');$u->bind_param('ii',$id,$auditId);$u->execute();$u->close();bk_redirect('/stock-audit.php?business_id='.$businessId.'&branch_id='.$branchId.'&brand='.rawurlencode($brand).'.'&audit_id='.$auditId.'&scanned=1');}
+    if(count($found)===1){$id=(int)$found[0]['id'];$u=$db->prepare('UPDATE bk_stock_audit_items SET scanned_qty=scanned_qty+1 WHERE id=? AND audit_id=?');$u->bind_param('ii',$id,$auditId);$u->execute();$u->close();bk_redirect('/stock-audit.php?business_id='.$businessId.'&branch_id='.$branchId.'&brand='.rawurlencode($brand).'&audit_id='.$auditId.'&scanned=1');}
     elseif(count($found)>1)$error='Is barcode ke multiple products hain. Is item ki quantity manual enter karein.';
     else $error='Ye barcode selected brand mein nahi mila.';
    }
@@ -45,8 +45,8 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    $counts=$_POST['scanned_qty']??[];if(!is_array($counts))$counts=[];
    $u=$db->prepare('UPDATE bk_stock_audit_items SET scanned_qty=? WHERE id=? AND audit_id=?');
    foreach($counts as $lineKey=>$rawQty){$lineId=(int)$lineKey;if($lineId<=0)continue;$qty=max(0,(float)$rawQty);$u->bind_param('dii',$qty,$lineId,$auditId);$u->execute();}
-   $u->close();bk_redirect('/stock-audit.php?business_id='.$businessId.'&branch_id='.$branchId.'&brand='.rawurlencode($brand).'.'&audit_id='.$auditId.'&updated=1');
-  }else{$u=$db->prepare("UPDATE bk_stock_audits SET status='completed',completed_at=NOW() WHERE id=? AND user_id=? AND status='in_progress'");$u->bind_param('ii',$auditId,$uid);$u->execute();$u->close();bk_redirect('/stock-audit.php?business_id='.$businessId.'&branch_id='.$branchId.'&brand='.rawurlencode($brand).'.'&audit_id='.$auditId.'&done=1');}
+   $u->close();bk_redirect('/stock-audit.php?business_id='.$businessId.'&branch_id='.$branchId.'&brand='.rawurlencode($brand).'&audit_id='.$auditId.'&updated=1');
+  }else{$u=$db->prepare("UPDATE bk_stock_audits SET status='completed',completed_at=NOW() WHERE id=? AND user_id=? AND status='in_progress'");$u->bind_param('ii',$auditId,$uid);$u->execute();$u->close();bk_redirect('/stock-audit.php?business_id='.$businessId.'&branch_id='.$branchId.'&brand='.rawurlencode($brand).'&audit_id='.$auditId.'&done=1');}
  }
 }
 if(isset($_GET['done']))$notice='Stock verification saved.';elseif(isset($_GET['scanned']))$notice='Barcode scanned.';elseif(isset($_GET['updated']))$notice='Count updated.';
