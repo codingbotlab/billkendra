@@ -192,6 +192,20 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
 })();
 </script>
 <script>
+(function(){
+ function addHostingReferral(){
+  if(document.querySelector('.bk-hosting-referral'))return;
+  var footer=document.querySelector('footer');
+  var item=document.createElement('div');
+  item.className='bk-hosting-referral';
+  item.style.cssText='text-align:center;padding:10px 12px;font-size:13px;color:#777';
+  item.innerHTML='Website hosting: <a href="https://www.hostinger.com/in?REFERRALCODE=EE3MADDYHSQO" target="_blank" rel="sponsored nofollow noopener" style="color:#27754c;font-weight:750;text-decoration:none">Hostinger</a>';
+  if(footer)footer.insertBefore(item,footer.firstChild);else document.body.appendChild(item);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addHostingReferral,{once:true});else addHostingReferral();
+})();
+</script>
+<script>
 // Consistent module navigation: one Back action returns to the dashboard.
 (function(){
   var currentPage = location.pathname.split('/').pop();
