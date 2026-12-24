@@ -8,6 +8,7 @@ $businessId=(int)($_GET['business_id']??$_SESSION['bk_business_id']??$businesses
 $branches=[];$q=$db->prepare('SELECT id,branch_name FROM bk_branches WHERE user_id=? AND business_id=? ORDER BY branch_name');$q->bind_param('ii',$uid,$businessId);$q->execute();$r=$q->get_result();while($x=$r->fetch_assoc())$branches[]=$x;$q->close();
 $branchId=(int)($_GET['branch_id']??$_SESSION['bk_branch_id']??($branches[0]['id']??0));$valid=false;foreach($branches as $b)if((int)$b['id']===$branchId)$valid=true;if(!$valid)$branchId=(int)($branches[0]['id']??0);
 $_SESSION['bk_business_id']=$businessId;$_SESSION['bk_branch_id']=$branchId;
+$db->query("CREATE TABLE IF NOT EXISTS bk_barcode_settings (user_id BIGINT UNSIGNED NOT NULL,business_id BIGINT UNSIGNED NOT NULL,settings_json TEXT NOT NULL,updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,PRIMARY KEY(user_id,business_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 $barcodeSettings=['paper'=>'A4','label_width'=>63.5,'label_height'=>33.9,'columns'=>3,'rows'=>8,'margin_top'=>8,'margin_side'=>7,'gap_x'=>2,'gap_y'=>2,'barcode_width'=>1.5,'barcode_height'=>38];$bs=$db->prepare('SELECT settings_json FROM bk_barcode_settings WHERE user_id=? AND business_id=? LIMIT 1');$bs->bind_param('ii',$uid,$businessId);$bs->execute();$bsrow=$bs->get_result()->fetch_assoc();$bs->close();if($bsrow){$bsd=json_decode((string)$bsrow['settings_json'],true);if(is_array($bsd))$barcodeSettings=array_merge($barcodeSettings,$bsd);}
 $products=[];if($branchId){$sql="SELECT i.product_name,i.sku,i.barcode,i.color,i.size,MAX(i.mrp) AS mrp FROM bk_purchase_items i JOIN bk_purchases p ON p.id=i.purchase_id WHERE p.user_id=? AND p.business_id=? AND p.branch_id=? AND TRIM(COALESCE(i.barcode,''))<>'' GROUP BY i.product_name,i.sku,i.barcode,i.color,i.size ORDER BY i.product_name,i.color,i.size";$q=$db->prepare($sql);$q->bind_param('iii',$uid,$businessId,$branchId);$q->execute();$r=$q->get_result();while($x=$r->fetch_assoc())$products[]=$x;$q->close();}
 $businessName='';foreach($businesses as $b)if((int)$b['id']===$businessId)$businessName=$b['business_name'];$branchName='';foreach($branches as $b)if((int)$b['id']===$branchId)$branchName=$b['branch_name'];
@@ -39,9 +40,9 @@ $businessName='';foreach($businesses as $b)if((int)$b['id']===$businessId)$busin
      const label=document.createElement('div');label.className='barcode-label';
      const barcode=document.createElementNS('http://www.w3.org/2000/svg','svg');barcode.classList.add('barcode-svg');label.appendChild(barcode);
      JsBarcode(barcode,c.value,{format:'CODE128',width:barcodeLineWidth,height:barcodeHeight,displayValue:false,margin:0});
-     const name=document.createElement('div');name.className='qr-text';name.textContent=c.dataset.name;label.appendChild(name);
+     const name=document.createElement('div');name.className='barcode-name';name.textContent=c.dataset.name;label.appendChild(name);
      const code=document.createElement('div');code.className='barcode-caption';code.textContent=c.value;label.appendChild(code);
-     const price=document.createElement('div');price.className='qr-price';price.textContent='₹'+Number(c.dataset.mrp||0).toFixed(2);label.appendChild(price);
+     const price=document.createElement('div');price.className='barcode-price';price.textContent='₹'+Number(c.dataset.mrp||0).toFixed(2);label.appendChild(price);
      sheet.appendChild(label);
    });
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
