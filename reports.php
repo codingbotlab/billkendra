@@ -174,16 +174,20 @@ if($branchId){
  function apply(){
    const headRow=table.querySelector('thead tr:first-child');
    const bodyRows=Array.from(table.querySelectorAll('tbody tr'));
+   [headRow,...bodyRows].forEach(row=>{
+     Array.from(row.children).forEach((cell,pos)=>{if(!cell.hasAttribute('data-bk-col-index'))cell.setAttribute('data-bk-col-index',String(pos));});
+   });
    const ordered=config.map(x=>x.index);
    [headRow,...bodyRows].forEach(row=>{
      const cells=Array.from(row.children);
      if(cells.length!==headers.length)return;
-     ordered.forEach(index=>row.appendChild(cells[index]));
+     const byIndex=new Map(cells.map(cell=>[Number(cell.getAttribute('data-bk-col-index')),cell]));
+     ordered.forEach(index=>{const cell=byIndex.get(index);if(cell)row.appendChild(cell);});
    });
    const visibleIndexes=new Set(config.filter(x=>x.visible).map(x=>x.index));
    [headRow,...bodyRows].forEach(row=>{
-     Array.from(row.children).forEach((cell,pos)=>{
-       const originalIndex=ordered[pos];
+     Array.from(row.children).forEach(cell=>{
+       const originalIndex=Number(cell.getAttribute('data-bk-col-index'));
        cell.style.display=visibleIndexes.has(originalIndex)?'':'none';
      });
    });
