@@ -24,6 +24,8 @@ try {
     while ($row = $result->fetch_assoc()) {
         $features = json_decode((string)($row['features_json'] ?? '[]'), true);
         if (!is_array($features)) $features = [];
+        $features[] = 'Barcode label printing and product barcode management';
+        $features = array_values(array_unique($features));
         $plans[] = [
             'code' => (string)$row['code'],
             'name' => (string)$row['name'],
