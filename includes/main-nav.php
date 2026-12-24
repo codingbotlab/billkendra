@@ -122,7 +122,6 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
   <a class="<?=$bkNavActive('reports.php','type','customer-ledger')?>" href="/reports.php?type=customer-ledger&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-person-lines-fill"></i> Customer Ledger Summary</a>
   <a class="<?=$bkNavActive('reports.php','type','supplier-ledger')?>" href="/reports.php?type=supplier-ledger&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-truck"></i> Supplier Ledger Summary</a>
   <a class="<?=$bkNavActive('reports.php','type','parties')?>" href="/reports.php?type=parties&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-journal-text"></i> Party Ledger Summary</a>
-  <a class="<?=$bkNavActive('reports.php','type','daybook')?>" href="/reports.php?type=daybook&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-book"></i> Transaction Day Book</a>
  </div></div><?php endif;?>
 
  <?php $staffPages=['staff.php','staff_management.php'];if($bkNavGroupHas($staffPages)):?>
