@@ -93,6 +93,17 @@ if($branchId){
 }else{$error='Please add a branch before opening reports.';}
 ?><!doctype html><html lang="en"><head><?php require_once __DIR__.'/includes/theme-runtime.php';?><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Business Reports | BillKendra</title><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"><style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f3;color:#243129;font:13px system-ui,Arial}.top{background:#172b25;color:#fff;padding:15px 22px;display:flex;align-items:center;justify-content:space-between}.top a{color:#fff;text-decoration:none;font-weight:700}.wrap{padding:20px;max-width:1600px;margin:auto}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}.head h1{font-size:22px;margin:0 0 4px}.muted{color:#7a867e;font-size:11px}.panel{background:#fff;border:1px solid #e1e8e2;border-radius:8px;padding:16px;margin-bottom:14px}.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end}.field label{display:block;font-size:11px;font-weight:700;margin-bottom:6px}.field select,.field input{width:100%;border:1px solid #dce4dd;border-radius:5px;padding:10px;background:#fff;color:#243129}.btn{border:0;border-radius:5px;padding:10px 14px;background:#176b4b;color:#fff;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.tabs a{background:#eaf0eb;color:#526057;padding:9px 12px;text-decoration:none;border-radius:5px;font-size:11px;font-weight:700}.tabs a.active{background:#176b4b;color:#fff}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}.metric{background:#fff;border:1px solid #e1e8e2;border-radius:8px;padding:14px}.metric span{font-size:11px;color:#7a867e}.metric strong{display:block;font-size:20px;margin-top:5px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:760px}th,td{padding:10px 11px;border-bottom:1px solid #edf1ed;text-align:left;font-size:11px}th{background:#f8faf8;color:#758178;white-space:nowrap}td.num{text-align:right;font-variant-numeric:tabular-nums}.empty{text-align:center;color:#89948d;padding:32px}.error{background:#fff1ef;color:#a33e35;padding:10px;border-radius:5px;margin-bottom:12px}@media(max-width:760px){.wrap{padding:12px}.filters{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr}.top{padding:13px}}@media(max-width:480px){.filters{grid-template-columns:1fr}.tabs{display:grid;grid-template-columns:1fr 1fr}.tabs a{text-align:center}}
+/* Keep all Customer Ledger columns visible without horizontal clipping */
+.tablewrap{width:100%;overflow-x:visible!important}
+.tablewrap table{width:100%!important;min-width:0!important;table-layout:fixed}
+.tablewrap th,.tablewrap td{white-space:normal!important;overflow-wrap:anywhere}
+@media(min-width:761px){
+ .tablewrap th,.tablewrap td{padding:10px 8px;font-size:11px}
+}
+@media(max-width:760px){
+ .tablewrap{overflow:visible!important}
+ .tablewrap table.bk-mobile-cards{min-width:0!important}
+}
 </style><link rel="stylesheet" href="/assets/css/responsive.css?v=3"></head><body>
 <header class="top"><a href="/dashboard.php">BillKendra · Reports</a><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header>
 <?php require __DIR__.'/includes/main-nav.php';?>
