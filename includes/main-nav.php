@@ -201,6 +201,7 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
   }, {once:true});
 })();
 </script>
+<script src="/assets/js/date-format.js?v=1" defer></script>
 <script src="/assets/js/pwa.js?v=3" defer></script>
 <script>
 // Refresh unread support replies across BillKendra modules.
