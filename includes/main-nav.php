@@ -96,12 +96,13 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
   <?php if($bkNavCanPage('sale_return.php')):?><a class="<?=$bkNavActive('sale_return.php')?>" href="/sale_return.php<?=$bkNavContext?>"><i class="bi bi-arrow-left-right"></i> Exchange POS</a><?php endif;?>
  </div></div><?php endif;?>
 
- <?php $registerPages=['sale_invoices.php','sale_exchanges.php','sale_exchange_invoice.php','expenses.php','products.php','purchase_return_products.php'];if($bkNavGroupHas($registerPages)):?>
+ <?php $registerPages=['sale_invoices.php','sale_exchanges.php','sale_exchange_invoice.php','expenses.php','products.php','purchase_return_products.php','barcode-qr.php'];if($bkNavGroupHas($registerPages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='register'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-journal-text"></i> Register <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <?php if($bkNavCanPage('sale_invoices.php')):?><a class="<?=$bkNavActive('sale_invoices.php')?>" href="/sale_invoices.php<?=$bkNavContext?>"><i class="bi bi-receipt"></i> Sale Register</a><?php endif;?>
   <?php if($bkNavCanPage('sale_exchanges.php')):?><a class="<?=$bkNavActive('sale_exchanges.php')?>" href="/sale_exchanges.php<?=$bkNavContext?>"><i class="bi bi-arrow-left-right"></i> Exchange Register</a><?php endif;?>
   <?php if($bkNavCanPage('expenses.php')):?><a class="<?=$bkNavActive('expenses.php')?>" href="/expenses.php<?=$bkNavContext?>"><i class="bi bi-wallet2"></i> Expense Register</a><?php endif;?>
   <?php if($bkNavCanPage('products.php')):?><a class="<?=$bkNavActive('products.php')?>" href="/products.php<?=$bkNavContext?>"><i class="bi bi-box-seam"></i> Purchase Register</a><?php endif;?>
+  <?php if($bkNavCanPage('barcode-qr.php')):?><a class="<?=$bkNavActive('barcode-qr.php')?>" href="/barcode-qr.php<?=$bkNavContext?>"><i class="bi bi-qr-code"></i> Barcode &amp; QR Print</a><?php endif;?>
   <?php if($bkNavCanPage('purchase_return_products.php')):?><a class="<?=$bkNavActive('purchase_return_products.php')?>" href="/purchase_return_products.php<?=$bkNavContext?>"><i class="bi bi-arrow-return-left"></i> Purchase Return Register</a><?php endif;?>
  </div></div><?php endif;?>
 
