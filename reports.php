@@ -31,22 +31,75 @@ if(!preg_match('/^\\d{4}-\\d{2}-\\d{2}$/',$from))$from=date('Y-m-01');
 if(!preg_match('/^\\d{4}-\\d{2}-\\d{2}$/',$to))$to=date('Y-m-d');
 if($from>$to){$swap=$from;$from=$to;$to=$swap;}
 $rows=[];$columns=[];$total=0.0;$secondaryTotal=0.0;$footerTotal=0.0;$count=0;$error='';
+/* Product profile data is shared by Product Master and the purchase form. */
+$db->query("CREATE TABLE IF NOT EXISTS bk_product_profiles (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ user_id BIGINT UNSIGNED NOT NULL,business_id BIGINT UNSIGNED NOT NULL,branch_id BIGINT UNSIGNED NOT NULL,
+ product_key CHAR(64) NOT NULL,description TEXT DEFAULT NULL,image_url VARCHAR(1000) DEFAULT NULL,tags VARCHAR(500) DEFAULT NULL,
+ minimum_stock DECIMAL(14,3) NOT NULL DEFAULT 0,reorder_level DECIMAL(14,3) NOT NULL DEFAULT 0,opening_stock DECIMAL(14,3) NOT NULL DEFAULT 0,rack_location VARCHAR(120) DEFAULT NULL,
+ fabric VARCHAR(120) DEFAULT NULL,pattern VARCHAR(120) DEFAULT NULL,fit_type VARCHAR(100) DEFAULT NULL,gender VARCHAR(50) DEFAULT NULL,season VARCHAR(80) DEFAULT NULL,design_no VARCHAR(100) DEFAULT NULL,
+ wholesale_rate DECIMAL(14,2) NOT NULL DEFAULT 0,discount_percent DECIMAL(6,2) NOT NULL DEFAULT 0,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at DATETIME DEFAULT NULL,
+ UNIQUE KEY uq_product_profile_scope(user_id,business_id,branch_id,product_key),
+ INDEX idx_product_profile_branch(user_id,business_id,branch_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+$salesProductColumns=[
+ 'product_name'=>'Product Name','sku'=>'SKU','barcode'=>'Barcode','hsn'=>'HSN','category'=>'Category','brand'=>'Brand',
+ 'color'=>'Color','size'=>'Size','unit'=>'Unit','qty'=>'Qty','purchase_rate'=>'Purchase Rate','sale_rate'=>'Sale Rate','mrp'=>'MRP',
+ 'discount_percent'=>'Sale Discount %','gst_percent'=>'GST %','batch_no'=>'Batch No.','mfg_date'=>'Mfg. Date','expiry_date'=>'Expiry Date',
+ 'model_no'=>'Model No.','serial_no'=>'Serial No.','warranty_months'=>'Warranty (Months)',
+ 'purchase_supplier'=>'Purchase Supplier','purchase_invoice_no'=>'Purchase Invoice','purchase_date'=>'Purchase Date',
+ 'description'=>'Product Description','image_url'=>'Image URL','tags'=>'Tags','minimum_stock'=>'Minimum Stock','reorder_level'=>'Reorder Level',
+ 'opening_stock'=>'Opening Stock','rack_location'=>'Rack / Shelf','fabric'=>'Fabric','pattern'=>'Pattern','fit_type'=>'Fit Type',
+ 'gender'=>'Gender','season'=>'Season','design_no'=>'Design No.','wholesale_rate'=>'Wholesale Rate','profile_discount_percent'=>'Product Discount %',
+ 'purchase_value'=>'Purchase Value','product_taxable'=>'Product Taxable','product_gst'=>'Product GST','line_total'=>'Line Total'
+];
+$salesProductMoneyFields=['purchase_rate','sale_rate','mrp','wholesale_rate','purchase_value','product_taxable','product_gst','line_total'];
+$salesProductPercentFields=['discount_percent','gst_percent','profile_discount_percent'];
+$salesProductQtyFields=['qty','minimum_stock','reorder_level','opening_stock'];
 if($branchId){
  if($type==='sales'){
-  $q=$db->prepare("SELECT id,invoice_no,invoice_date,COALESCE(NULLIF(customer_name,''),'Cash Customer') party,customer_phone,payment_mode,subtotal,tax_total,discount_total,grand_total FROM bk_sales WHERE user_id=? AND business_id=? AND branch_id=? AND invoice_date BETWEEN ? AND ? ORDER BY invoice_date DESC,id DESC");
+  $q=$db->prepare("SELECT id,invoice_no,invoice_date,COALESCE(NULLIF(customer_name,''),'Cash Customer') party,customer_phone,customer_gstin,customer_state,customer_address,payment_mode,notes,subtotal,tax_total,discount_total,grand_total FROM bk_sales WHERE user_id=? AND business_id=? AND branch_id=? AND invoice_date BETWEEN ? AND ? ORDER BY invoice_date DESC,id DESC");
   $q->bind_param('iiiss',$uid,$businessId,$branchId,$from,$to);$q->execute();$rs=$q->get_result();while($x=$rs->fetch_assoc())$rows[]=$x;$q->close();
   $saleItemsById=[];
   if($rows){
    $saleIds=array_values(array_filter(array_map(static fn($x)=>(int)$x['id'],$rows)));
    if($saleIds){
     $saleIdList=implode(',', $saleIds);
-    $itemSql="SELECT si.sale_id,si.product_name,si.sku,si.barcode,si.qty,si.sale_rate,si.gst_percent,si.discount_percent,si.line_total,pi.hsn,pi.category,pi.brand,pi.color,pi.size,pi.unit,pi.mrp FROM bk_sale_items si LEFT JOIN bk_purchase_items pi ON pi.id=si.purchase_item_id JOIN bk_sales s ON s.id=si.sale_id WHERE si.sale_id IN ($saleIdList) AND s.user_id=? AND s.business_id=? AND s.branch_id=? ORDER BY si.sale_id,si.id";
+    $itemSql="SELECT si.sale_id,si.product_name,si.sku,si.barcode,si.qty,si.sale_rate,si.gst_percent,si.discount_percent,si.line_total,
+      pi.hsn,pi.category,pi.brand,pi.color,pi.size,pi.unit,pi.mrp,pi.purchase_rate,pi.extra_details,
+      p.invoice_no purchase_invoice_no,p.invoice_date purchase_date,COALESCE(sp.supplier_name,'') purchase_supplier
+      FROM bk_sale_items si
+      JOIN bk_sales s ON s.id=si.sale_id AND s.user_id=? AND s.business_id=? AND s.branch_id=?
+      LEFT JOIN bk_purchase_items pi ON pi.id=si.purchase_item_id
+      LEFT JOIN bk_purchases p ON p.id=pi.purchase_id AND p.user_id=s.user_id AND p.business_id=s.business_id AND p.branch_id=s.branch_id
+      LEFT JOIN bk_suppliers sp ON sp.id=p.supplier_id AND sp.user_id=p.user_id AND sp.business_id=p.business_id AND sp.branch_id=p.branch_id
+      WHERE si.sale_id IN ($saleIdList) ORDER BY si.sale_id,si.id";
     $iq=$db->prepare($itemSql);$iq->bind_param('iii',$uid,$businessId,$branchId);$iq->execute();$ir=$iq->get_result();
     while($it=$ir->fetch_assoc())$saleItemsById[(int)$it['sale_id']][]=$it;
     $iq->close();
+    $profileMap=[];
+    $pq=$db->prepare('SELECT product_key,description,image_url,tags,minimum_stock,reorder_level,opening_stock,rack_location,fabric,pattern,fit_type,gender,season,design_no,wholesale_rate,discount_percent FROM bk_product_profiles WHERE user_id=? AND business_id=? AND branch_id=?');
+    $pq->bind_param('iii',$uid,$businessId,$branchId);$pq->execute();$pr=$pq->get_result();
+    while($profile=$pr->fetch_assoc())$profileMap[(string)$profile['product_key']]=$profile;
+    $pq->close();
+    foreach($saleItemsById as &$saleGroup){
+      foreach($saleGroup as &$saleItem){
+        $skuKey=strtolower(trim((string)($saleItem['sku']??'')));
+        $barcodeKey=strtolower(trim((string)($saleItem['barcode']??'')));
+        $nameKey=strtolower(trim((string)($saleItem['product_name']??'')));
+        $identity=$skuKey!==''?'sku:'.$skuKey:($barcodeKey!==''?'barcode:'.$barcodeKey:'name:'.$nameKey);
+        $productKey=hash('sha256',$identity.'|color:'.strtolower(trim((string)($saleItem['color']??''))).'|size:'.strtolower(trim((string)($saleItem['size']??''))));
+        $saleItem['profile']=$profileMap[$productKey]??[];
+        $extra=json_decode((string)($saleItem['extra_details']??'{}'),true);
+        $saleItem['extra']=is_array($extra)?$extra:[];
+      }
+      unset($saleItem);
+    }
+    unset($saleGroup);
    }
   }
-  $columns=['invoice_no'=>'Invoice No.','invoice_date'=>'Date','party'=>'Customer','customer_phone'=>'Mobile','payment_mode'=>'Payment','products'=>'Product Details'];
+  $columns=['invoice_no'=>'Invoice No.','invoice_date'=>'Date','party'=>'Customer','customer_phone'=>'Mobile','customer_gstin'=>'Customer GSTIN','customer_state'=>'Customer State','customer_address'=>'Customer Address','payment_mode'=>'Payment','notes'=>'Invoice Notes'];
   foreach($rows as $x){$total+=(float)$x['grand_total'];$secondaryTotal+=(float)$x['tax_total'];}
  }elseif($type==='purchase'){
   $q=$db->prepare("SELECT p.our_invoice_no,p.invoice_no,p.invoice_date,s.supplier_name party,p.subtotal,p.tax_total,p.grand_total FROM bk_purchases p LEFT JOIN bk_suppliers s ON s.id=p.supplier_id AND s.user_id=p.user_id WHERE p.user_id=? AND p.business_id=? AND p.branch_id=? AND p.invoice_date BETWEEN ? AND ? ORDER BY p.invoice_date DESC,p.id DESC");
@@ -162,7 +215,9 @@ if($branchId){
 <section class="panel"><form method="get" class="filters"><input type="hidden" name="type" value="<?=bk_e($type)?>"><div class="field"><label>Business</label><select name="business_id" onchange="this.form.submit()"><?php foreach($businesses as $b):?><option value="<?=$b['id']?>" <?=$businessId===(int)$b['id']?'selected':''?>><?=bk_e($b['business_name'])?></option><?php endforeach;?></select></div><div class="field"><label>Branch</label><select name="branch_id"><?php foreach($branches as $b):?><option value="<?=$b['id']?>" <?=$branchId===(int)$b['id']?'selected':''?>><?=bk_e($b['branch_name'])?></option><?php endforeach;?></select></div><div class="field"><label>From Date</label><input type="date" name="from" value="<?=bk_e($from)?>"></div><div class="field"><label>To Date</label><input type="date" name="to" value="<?=bk_e($to)?>"></div><div><button class="btn" type="submit">Apply Filters</button></div></form></section>
 <?php if($error):?><div class="error"><?=bk_e($error)?></div><?php endif;?>
 <div class="cards"><div class="metric"><span><?=$type==='gst'?'GST Amount':(in_array($type,['parties','customer-ledger','supplier-ledger','daybook'],true)?'Net / Report Value':'Total Amount')?></span><strong>₹<?=number_format($total,2)?></strong></div><div class="metric"><span>Records</span><strong><?=number_format($count)?></strong></div><div class="metric"><span><?=$type==='gst'?'Taxable Value':($type==='sales'||$type==='purchase'?'GST Amount':'Date Range')?></span><strong><?=$type==='gst'?'₹'.number_format($secondaryTotal,2):($type==='sales'||$type==='purchase'?'₹'.number_format($secondaryTotal,2):bk_e(date('d M Y',strtotime($from)).' – '.date('d M Y',strtotime($to))))?></strong></div></div>
-<section class="panel"><?php if(!$rows):?><div class="empty">No records found for the selected date range.</div><?php else:?><div class="tablewrap"><table><thead><tr><?php foreach($columns as $key=>$label):if($key==='products'&&$type==='sales')continue;?><th><?=bk_e($label)?></th><?php endforeach;?><?php if($type==='sales'):?><th>SKU</th><th>Barcode</th><th>HSN</th><th>Category</th><th>Brand</th><th>Color</th><th>Size</th><th>Qty</th><th>Unit</th><th>MRP</th><th>Sale Rate</th><th>Discount %</th><th>GST %</th><th>Product Taxable</th><th>Product GST</th><th>Line Total</th><?php endif;?></tr></thead><tbody><?php foreach($rows as $row):?><?php if($type==='sales'):$itemsForSale=$saleItemsById[(int)$row['id']]??[];if(!$itemsForSale)$itemsForSale=[null];foreach($itemsForSale as $it):?><tr><?php foreach($columns as $key=>$label):if($key==='products'&&$type==='sales')continue;?><td class="<?=in_array($key,['subtotal','tax_total','discount_total','grand_total','amount','taxable','gst','total','billed','returned','net'],true)?'num':''?>"><?php $v=$row[$key]??'';if(in_array($key,['subtotal','tax_total','discount_total','grand_total','amount','taxable','gst','total','billed','returned','net'],true)):?>₹<?=number_format((float)$v,2)?><?php elseif(str_ends_with($key,'date')):?><?=bk_e($v?date('d-m-Y',strtotime((string)$v)):'—')?><?php else:?><?=bk_e($v===''?'—':$v)?><?php endif;?></td><?php endforeach;?><?php if($it):$line=(float)$it['line_total'];$gstRate=(float)$it['gst_percent'];$gstAmount=$gstRate>0?$line*$gstRate/(100+$gstRate):0;$taxableAmount=$line-$gstAmount;?><td><?=bk_e($it['sku']?:'—')?></td><td><?=bk_e($it['barcode']?:'—')?></td><td><?=bk_e($it['hsn']?:'—')?></td><td><?=bk_e($it['category']?:'—')?></td><td><?=bk_e($it['brand']?:'—')?></td><td><?=bk_e($it['color']?:'—')?></td><td><?=bk_e($it['size']?:'—')?></td><td class="num"><?=number_format((float)$it['qty'],3)?></td><td><?=bk_e($it['unit']?:'—')?></td><td class="num">₹<?=number_format((float)$it['mrp'],2)?></td><td class="num">₹<?=number_format((float)$it['sale_rate'],2)?></td><td class="num"><?=number_format((float)$it['discount_percent'],2)?>%</td><td class="num"><?=number_format($gstRate,2)?>%</td><td class="num">₹<?=number_format($taxableAmount,2)?></td><td class="num">₹<?=number_format($gstAmount,2)?></td><td class="num">₹<?=number_format($line,2)?></td><?php else:?><td colspan="17" class="muted">No product rows saved for this invoice.</td><?php endif;?></tr><?php endforeach;?><?php else:?><tr><?php foreach($columns as $key=>$label):?><td class="<?=in_array($key,['subtotal','tax_total','discount_total','grand_total','amount','taxable','gst','total','billed','returned','net'],true)?'num':''?>"><?php $v=$row[$key]??'';if(in_array($key,['subtotal','tax_total','discount_total','grand_total','amount','taxable','gst','total','billed','returned','net'],true)):?>₹<?=number_format((float)$v,2)?><?php elseif(str_ends_with($key,'date')):?><?=bk_e($v?date('d-m-Y',strtotime((string)$v)):'—')?><?php else:?><?=bk_e($v===''?'—':$v)?><?php endif;?></td><?php endforeach;?></tr><?php endif;?><?php endforeach;?></tbody><tfoot><tr><th colspan="<?=max(1,count($columns)-1+($type==='sales'?16:0))?>">Report Total</th><th class="num">₹<?=number_format($footerTotal,2)?></th></tr></tfoot></table></div><?php endif;?></section>
+<section class="panel"><?php if(!$rows):?><div class="empty">No records found for the selected date range.</div><?php else:?><div class="tablewrap"><table><thead><tr><?php foreach($columns as $key=>$label):?><th><?=bk_e($label)?></th><?php endforeach;?><?php if($type==='sales'):foreach($salesProductColumns as $label):?><th><?=bk_e($label)?></th><?php endforeach;endif;?></tr></thead><tbody><?php foreach($rows as $row):?><?php if($type==='sales'):$itemsForSale=$saleItemsById[(int)$row['id']]??[];if(!$itemsForSale)$itemsForSale=[null];foreach($itemsForSale as $it):?><tr><?php foreach($columns as $key=>$label):?><td class="<?=in_array($key,['subtotal','tax_total','discount_total','grand_total','amount','taxable','gst','total','billed','returned','net'],true)?'num':''?>"><?php $v=$row[$key]??'';if(in_array($key,['subtotal','tax_total','discount_total','grand_total','amount','taxable','gst','total','billed','returned','net'],true)):?>₹<?=number_format((float)$v,2)?><?php elseif(str_ends_with($key,'date')):?><?=bk_e($v?date('d-m-Y',strtotime((string)$v)):'—')?><?php else:?><?=bk_e($v===''?'—':$v)?><?php endif;?></td><?php endforeach;?><?php if($it):$line=(float)$it['line_total'];$gstRate=(float)$it['gst_percent'];$gstAmount=$gstRate>0?$line*$gstRate/(100+$gstRate):0;$taxableAmount=$line-$gstAmount;$qty=(float)$it['qty'];$purchaseRate=(float)($it['purchase_rate']??0);$profile=$it['profile']??[];$extra=$it['extra']??[];$productValues=[
+'product_name'=>$it['product_name']??'','sku'=>$it['sku']??'','barcode'=>$it['barcode']??'','hsn'=>$it['hsn']??'','category'=>$it['category']??'','brand'=>$it['brand']??'','color'=>$it['color']??'','size'=>$it['size']??'','unit'=>$it['unit']??'','qty'=>$qty,'purchase_rate'=>$purchaseRate,'sale_rate'=>$it['sale_rate']??0,'mrp'=>$it['mrp']??0,'discount_percent'=>$it['discount_percent']??0,'gst_percent'=>$gstRate,'batch_no'=>$extra['batch_no']??'','mfg_date'=>$extra['mfg_date']??'','expiry_date'=>$extra['expiry_date']??'','model_no'=>$extra['model_no']??'','serial_no'=>$extra['serial_no']??'','warranty_months'=>$extra['warranty_months']??'','purchase_supplier'=>$it['purchase_supplier']??'','purchase_invoice_no'=>$it['purchase_invoice_no']??'','purchase_date'=>$it['purchase_date']??'','description'=>$profile['description']??'','image_url'=>$profile['image_url']??'','tags'=>$profile['tags']??'','minimum_stock'=>$profile['minimum_stock']??0,'reorder_level'=>$profile['reorder_level']??0,'opening_stock'=>$profile['opening_stock']??0,'rack_location'=>$profile['rack_location']??'','fabric'=>$profile['fabric']??'','pattern'=>$profile['pattern']??'','fit_type'=>$profile['fit_type']??'','gender'=>$profile['gender']??'','season'=>$profile['season']??'','design_no'=>$profile['design_no']??'','wholesale_rate'=>$profile['wholesale_rate']??0,'profile_discount_percent'=>$profile['discount_percent']??0,'purchase_value'=>$purchaseRate*$qty,'product_taxable'=>$taxableAmount,'product_gst'=>$gstAmount,'line_total'=>$line
+];foreach($salesProductColumns as $field=>$label):$v=$productValues[$field]??'';?><td class="<?=in_array($field,$salesProductMoneyFields,true)||in_array($field,$salesProductQtyFields,true)?'num':''?>"><?php if(in_array($field,$salesProductMoneyFields,true)):?>₹<?=number_format((float)$v,2)?><?php elseif(in_array($field,$salesProductPercentFields,true)):?><?=number_format((float)$v,2)?>%<?php elseif(in_array($field,$salesProductQtyFields,true)):?><?=number_format((float)$v,3)?><?php elseif(in_array($field,['purchase_date','mfg_date','expiry_date'],true)):?><?=bk_e($v?date('d-m-Y',strtotime((string)$v)):'—')?><?php else:?><?=bk_e(trim((string)$v)!==''?(string)$v:'—')?><?php endif;?></td><?php endforeach;?><?php else:?><td colspan="<?=count($salesProductColumns)?>" class="muted">No product rows saved for this invoice.</td><?php endif;?></tr><?php endforeach;?><?php else:?><tr><?php foreach($columns as $key=>$label):?><td class="<?=in_array($key,['subtotal','tax_total','discount_total','grand_total','amount','taxable','gst','total','billed','returned','net'],true)?'num':''?>"><?php $v=$row[$key]??'';if(in_array($key,['subtotal','tax_total','discount_total','grand_total','amount','taxable','gst','total','billed','returned','net'],true)):?>₹<?=number_format((float)$v,2)?><?php elseif(str_ends_with($key,'date')):?><?=bk_e($v?date('d-m-Y',strtotime((string)$v)):'—')?><?php else:?><?=bk_e($v===''?'—':$v)?><?php endif;?></td><?php endforeach;?></tr><?php endif;?><?php endforeach;?></tbody><tfoot><tr><th colspan="<?=max(1,count($columns)+($type==='sales'?count($salesProductColumns):0)-1)?>">Report Total</th><th class="num">₹<?=number_format($footerTotal,2)?></th></tr></tfoot></table></div><?php endif;?></section>
 </main>
 <div class="col-settings-backdrop" id="columnSettingsModal" aria-hidden="true"><section class="col-settings" role="dialog" aria-modal="true" aria-labelledby="columnSettingsTitle"><div class="col-settings-head"><h2 id="columnSettingsTitle">Column Settings</h2><button type="button" id="closeColumnSettings" class="btn">Close</button></div><p class="muted">Har column ko show/hide karein aur ↑ ↓ se uska order badlein.</p><div class="col-settings-tools"><button type="button" id="showAllColumns">Show All</button><button type="button" id="hideAllColumns">Hide All</button></div><div class="col-settings-summary" id="columnSettingsSummary"></div><div class="col-settings-list" id="columnSettingsList"></div><div class="col-settings-foot"><button type="button" class="reset" id="resetColumnSettings">Reset</button><button type="button" class="save" id="saveColumnSettings">Apply Settings</button></div></section></div>
 <script>
@@ -181,6 +236,7 @@ if($branchId){
    const headRow=table.querySelector('thead tr:first-child');
    const bodyRows=Array.from(table.querySelectorAll('tbody tr'));
    [headRow,...bodyRows].forEach(row=>{
+     if(row!==headRow&&row.children.length!==headers.length)return;
      Array.from(row.children).forEach((cell,pos)=>{if(!cell.hasAttribute('data-bk-col-index'))cell.setAttribute('data-bk-col-index',String(pos));});
    });
    const ordered=config.map(x=>x.index);
@@ -192,7 +248,13 @@ if($branchId){
    });
    const visibleIndexes=new Set(config.filter(x=>x.visible).map(x=>x.index));
    [headRow,...bodyRows].forEach(row=>{
-     Array.from(row.children).forEach(cell=>{
+     const cells=Array.from(row.children);
+     if(row!==headRow&&cells.length===1&&cells[0].hasAttribute('colspan')){
+       cells[0].colSpan=Math.max(1,visibleIndexes.size);
+       cells[0].style.display=visibleIndexes.size?'':'none';
+       return;
+     }
+     cells.forEach(cell=>{
        const originalIndex=Number(cell.getAttribute('data-bk-col-index'));
        cell.style.display=visibleIndexes.has(originalIndex)?'':'none';
      });
