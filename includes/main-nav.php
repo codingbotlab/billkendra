@@ -114,6 +114,7 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
  <?php $expensePages=['expenses.php','expense-categories.php'];if($bkNavGroupHas($expensePages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='expenses'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-wallet2"></i> Expenses <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <?php if($bkNavCanPage('expenses.php')):?><a class="<?=$bkNavActive('expenses.php','add','1')?>" href="/expenses.php?add=1&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-plus-circle"></i> Add Expense</a><a class="<?=$bkNavActive('expenses.php','add','')?>" href="/expenses.php<?=$bkNavContext?>"><i class="bi bi-journal-text"></i> Expense Register</a><?php endif;?>
+  <?php if($bkNavCanPage('expense-categories.php')):?><a class="<?=$bkNavActive('expense-categories.php')?>" href="/expense-categories.php<?=$bkNavContext?>"><i class="bi bi-tags"></i> Expense Categories</a><?php endif;?>
  </div></div><?php endif;?>
 
  <?php $inventoryPages=['inventory.php','stock-audit.php','barcode-qr.php'];if($bkNavGroupHas($inventoryPages)):?>
@@ -121,11 +122,6 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
   <?php if($bkNavCanPage('inventory.php')):?><a class="<?=$bkNavActive('inventory.php','view','summary')?>" href="/inventory.php?view=summary&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-grid"></i> Stock Summary</a><?php endif;?>
   <?php if($bkNavCanPage('stock-audit.php')):?><a class="<?=$bkNavActive('stock-audit.php')?>" href="/stock-audit.php<?=$bkNavContext?>"><i class="bi bi-upc-scan"></i> Stock Verification</a><?php endif;?>
   <?php if($bkNavCanPage('barcode-qr.php')):?><a class="<?=$bkNavActive('barcode-qr.php')?>" href="/barcode-qr.php<?=$bkNavContext?>"><i class="bi bi-upc"></i> Barcode Print</a><?php endif;?>
- </div></div><?php endif;?>
-
- <?php $accountPages=[];if($bkNavGroupHas($accountPages)):?>
- <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='accounts'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-wallet2"></i> Accounts <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
-  <?php if($bkNavCanPage('expenses.php')):?><a class="<?=$bkNavActive('expense-categories.php')?>" href="/expense-categories.php<?=$bkNavContext?>"><i class="bi bi-tags"></i> Expense Categories</a><?php endif;?>
  </div></div><?php endif;?>
 
  <?php $ledgerPages=['reports.php'];if($bkNavGroupHas($ledgerPages)):?>
