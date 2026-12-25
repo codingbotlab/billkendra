@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__.'/includes/bootstrap.php';
 $user=bk_require_login();
+if (!bk_is_super_admin()) { http_response_code(403); exit('Theme settings are available to the super admin only.'); }
 bk_db()->query("CREATE TABLE IF NOT EXISTS bk_user_themes (user_id BIGINT UNSIGNED NOT NULL PRIMARY KEY,settings_json TEXT NOT NULL,updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,CONSTRAINT fk_bk_theme_user FOREIGN KEY (user_id) REFERENCES bk_users(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 $defaults=['mode'=>'light','primary'=>'#475569','accent'=>'#94a3b8','page'=>'#f8fafc','surface'=>'#ffffff','text'=>'#0f172a','sidebar'=>'#1e293b','font'=>'system','fontSize'=>'13','density'=>'comfortable','radius'=>'8'];
 $bkThemeSettings=[];$themeStmt=bk_db()->prepare('SELECT settings_json FROM bk_user_themes WHERE user_id=? LIMIT 1');if($themeStmt){$themeUid=(int)$user['id'];$themeStmt->bind_param('i',$themeUid);if($themeStmt->execute()){$themeRow=$themeStmt->get_result()->fetch_assoc();if($themeRow){$decoded=json_decode((string)$themeRow['settings_json'],true);if(is_array($decoded))$bkThemeSettings=$decoded;}}$themeStmt->close();}$settings=array_merge($defaults,$bkThemeSettings);
