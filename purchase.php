@@ -437,30 +437,41 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
 (function(){
  const chooser=document.getElementById('columnChooser');
  const key='bkPurchaseColumnsV2_user<?=$uid?>_business<?=$businessId?>';
- const labelsKey=key+'_labels', orderKey=key+'_order';
- const labelsDefault=['Product Name *','SKU','Barcode','HSN','Category','Brand','Color','Size','Unit','Qty','Purchase Rate (before GST)','Sale Rate','GST %','MRP',...<?=json_encode(array_map(fn($f)=>$f[1],$extraFields))?>,'Description','Image URL','Tags','Minimum Stock','Reorder Level','Opening Stock','Rack / Shelf','Fabric','Pattern','Fit','Gender','Season','Design No.','Wholesale Rate','Discount %','GST Amount (Auto)','Net Amount (Auto)','Est. Profit (Auto)','Remove'];
- function read(key,fallback){try{const v=JSON.parse(localStorage.getItem(key)||'null');return v===null?fallback:v;}catch(e){return fallback;}}
- let labels=read(labelsKey,labelsDefault.slice());
- if(!Array.isArray(labels)||labels.length!==labelsDefault.length)labels=labelsDefault.slice();
- let visible=read(key,labelsDefault.map((_,i)=>i));
- if(!Array.isArray(visible))visible=labelsDefault.map((_,i)=>i);
- let order=read(orderKey,labelsDefault.map((_,i)=>i));
- if(!Array.isArray(order)||order.length!==labelsDefault.length||new Set(order).size!==labelsDefault.length)order=labelsDefault.map((_,i)=>i);
+ const labelsKey=key+'_labels',orderKey=key+'_order';
+ const defaults=['Product Name *','SKU','Barcode','HSN','Category','Brand','Color','Size','Unit','Qty','Purchase Rate (before GST)','Sale Rate','GST %','MRP',...<?=json_encode(array_map(fn($f)=>$f[1],$extraFields))?>,'Description','Image URL','Tags','Minimum Stock','Reorder Level','Opening Stock','Rack / Shelf','Fabric','Pattern','Fit','Gender','Season','Design No.','Wholesale Rate','Discount %','GST Amount (Auto)','Net Amount (Auto)','Est. Profit (Auto)','Remove'];
+ const all=defaults.map((_,i)=>i);
+ const read=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v===null?d:v;}catch(e){return d;}};
+ let labels=read(labelsKey,defaults.slice());if(!Array.isArray(labels)||labels.length!==all.length)labels=defaults.slice();
+ let visible=read(key,all.slice());if(!Array.isArray(visible))visible=all.slice();
+ visible=visible.filter(i=>all.includes(i));
+ let order=read(orderKey,all.slice());if(!Array.isArray(order)||order.length!==all.length||new Set(order).size!==all.length||!order.every(i=>all.includes(i)))order=all.slice();
+ let searchText='';
  window.bkPurchaseSavedColumns=visible.slice();window.bkPurchaseColumnLabels=labels.slice();
  const drawer=document.getElementById('settingsDrawer'),backdrop=document.getElementById('settingsBackdrop');
  function render(){
   chooser.innerHTML='';
-  const tools=document.createElement('div');tools.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px';
-  [['Show All',()=>{visible=labelsDefault.map((_,i)=>i);}],['Hide All',()=>{visible=[];}],['Reset Order',()=>{order=labelsDefault.map((_,i)=>i); }]].forEach(([title,fn])=>{const b=document.createElement('button');b.type='button';b.className='btn secondary';b.textContent=title;b.addEventListener('click',()=>{fn();render();});tools.appendChild(b);});
+  const intro=document.createElement('div');intro.style.cssText='font-size:12px;color:#68766d;margin:0 0 10px';intro.textContent='Rename columns, choose what appears, and change their order. Changes apply after Save Settings.';chooser.appendChild(intro);
+  const search=document.createElement('input');search.type='search';search.placeholder='Search columns…';search.value=searchText;search.style.cssText='width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #dce4dd;border-radius:7px;margin-bottom:8px;font-size:13px';search.addEventListener('input',()=>{searchText=search.value;filterRows();});chooser.appendChild(search);
+  const count=document.createElement('div');count.id='purchaseColumnCount';count.style.cssText='font-size:11px;font-weight:700;color:#526057;margin:0 0 10px';chooser.appendChild(count);
+  const tools=document.createElement('div');tools.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;position:sticky;top:0;background:#fff;padding:5px 0;z-index:2';
+  const addTool=(title,fn)=>{const b=document.createElement('button');b.type='button';b.className='btn secondary';b.textContent=title;b.style.padding='7px 9px';b.addEventListener('click',()=>{fn();render();});tools.appendChild(b);};
+  addTool('Show All',()=>visible=all.slice());
+  addTool('Hide All',()=>visible=[]);
+  addTool('Reset Order',()=>order=all.slice());
+  addTool('Restore Defaults',()=>{labels=defaults.slice();visible=all.slice();order=all.slice();searchText='';});
   chooser.appendChild(tools);
+  const list=document.createElement('div');list.id='purchaseColumnRows';chooser.appendChild(list);
   order.forEach((idx,pos)=>{
-   const row=document.createElement('div');row.style.cssText='display:grid;grid-template-columns:20px minmax(0,1fr) 32px 32px;gap:6px;align-items:center;margin:0 0 7px';
-   const check=document.createElement('input');check.type='checkbox';check.checked=visible.includes(idx);check.title='Show / Hide column';check.addEventListener('change',()=>{visible=check.checked?[...visible,idx]:visible.filter(x=>x!==idx);});
-   const name=document.createElement('input');name.type='text';name.value=labels[idx];name.style.cssText='width:100%;min-width:0;padding:7px;border:1px solid #dce4dd;border-radius:5px;font-size:12px';name.title='Rename column';name.addEventListener('input',()=>{labels[idx]=name.value;});
-   const up=document.createElement('button');up.type='button';up.className='btn secondary';up.textContent='↑';up.disabled=pos===0;up.style.padding='6px';up.addEventListener('click',()=>{[order[pos-1],order[pos]]=[order[pos],order[pos-1]];render();});
-   const down=document.createElement('button');down.type='button';down.className='btn secondary';down.textContent='↓';down.disabled=pos===order.length-1;down.style.padding='6px';down.addEventListener('click',()=>{[order[pos+1],order[pos]]=[order[pos],order[pos+1]];render();});
-   row.append(check,name,up,down);chooser.appendChild(row);
+   const row=document.createElement('div');row.dataset.columnSearch=(defaults[idx]+' '+labels[idx]).toLowerCase();row.style.cssText='display:grid;grid-template-columns:22px minmax(0,1fr) 30px 30px;gap:7px;align-items:center;padding:7px 6px;margin-bottom:5px;border:1px solid #e5ebe6;border-radius:7px;background:#fbfcfb';
+   const check=document.createElement('input');check.type='checkbox';check.checked=visible.includes(idx);check.title='Show or hide this column';check.style.cssText='width:16px;height:16px;accent-color:#176b4b';check.addEventListener('change',()=>{visible=check.checked?[...visible,idx]:visible.filter(x=>x!==idx);updateCount();});
+   const name=document.createElement('input');name.type='text';name.value=labels[idx];name.setAttribute('aria-label','Rename '+defaults[idx]);name.placeholder=defaults[idx];name.style.cssText='width:100%;min-width:0;padding:8px;border:1px solid #dce4dd;border-radius:5px;font-size:12px;background:#fff';name.addEventListener('input',()=>{labels[idx]=name.value;row.dataset.columnSearch=(defaults[idx]+' '+name.value).toLowerCase();filterRows();});
+   const up=document.createElement('button');up.type='button';up.className='btn secondary';up.textContent='↑';up.title='Move up';up.disabled=pos===0;up.style.cssText='padding:6px 0';up.addEventListener('click',()=>{[order[pos-1],order[pos]]=[order[pos],order[pos-1]];render();});
+   const down=document.createElement('button');down.type='button';down.className='btn secondary';down.textContent='↓';down.title='Move down';down.disabled=pos===order.length-1;down.style.cssText='padding:6px 0';down.addEventListener('click',()=>{[order[pos+1],order[pos]]=[order[pos],order[pos+1]];render();});
+   row.append(check,name,up,down);list.appendChild(row);
   });
+  function updateCount(){count.textContent=visible.length+' of '+all.length+' columns visible';}
+  function filterRows(){const q=searchText.trim().toLowerCase();list.querySelectorAll('[data-column-search]').forEach(row=>row.style.display=!q||row.dataset.columnSearch.includes(q)?'':'none');}
+  updateCount();filterRows();
  }
  function apply(){
   const table=document.querySelector('.items');if(!table)return;
@@ -472,7 +483,7 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
    cells.forEach(cell=>{const i=Number(cell.dataset.originalCol);cell.style.display=visible.includes(i)?'':'none';});
   });
   const heads=table.querySelectorAll('thead th');
-  heads.forEach((th,i)=>{if(th.dataset.originalCol===undefined)th.dataset.originalCol=String(i);const original=Number(th.dataset.originalCol);th.textContent=labels[original]===undefined?th.textContent:labels[original];});
+  heads.forEach(th=>{if(th.dataset.originalCol===undefined)return;const i=Number(th.dataset.originalCol);th.textContent=labels[i]===undefined?th.textContent:labels[i];});
  }
  window.bkPurchaseApplyRowSettings=function(tr){Array.from(tr.children).forEach((cell,i)=>cell.dataset.originalCol=String(i));apply();};
  function open(){render();drawer.classList.add('open');backdrop.classList.add('open');drawer.setAttribute('aria-hidden','false');}
