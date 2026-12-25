@@ -93,7 +93,7 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
  <?php $salesPages=['sales.php','sale_return.php'];if($bkNavGroupHas($salesPages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='sales'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-receipt-cutoff"></i> Sales <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <?php if($bkNavCanPage('sales.php')):?><a class="<?=$bkNavActive('sales.php')?>" href="/sales.php<?=$bkNavContext?>"><i class="bi bi-calculator"></i> Sale POS</a><?php endif;?>
-  <?php if($bkNavCanPage('sale_return.php')):?><a class="<?=$bkNavActive('sale_return.php')?>" href="/sale_return.php<?=$bkNavContext?>"><i class="bi bi-arrow-left-right"></i> Exchange POS</a><?php endif;?>
+  <?php if($bkNavCanPage('sale_return.php')):?><a class="<?=$bkNavActive('sale_return.php')?>" href="/sale_return.php<?=$bkNavContext?>"><i class="bi bi-arrow-left-right"></i> Sale Exchange</a><?php endif;?>
  </div></div><?php endif;?>
 
  <?php $registerPages=['sale_invoices.php','sale_exchanges.php','sale_exchange_invoice.php','expenses.php','products.php','purchase_return_products.php','barcode-qr.php'];if($bkNavGroupHas($registerPages)):?>
