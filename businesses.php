@@ -109,6 +109,57 @@ tbody tr:hover{background:#eaf7f3}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{html,body{background:#fff!important}.top,.bk-main-nav,.nav,.form-screen{display:none!important}.wrap{padding:0!important}.panel{box-shadow:none!important;border:0!important}}
 
+
+/* Classic Windows desktop-software layout, retaining the Sky Green palette */
+body{background:#dcebe6!important;color:#243a35!important;font-family:"Segoe UI",Tahoma,Arial,sans-serif!important}
+.top{background:#245d55!important;border-bottom:3px solid #9ac9b9!important;min-height:54px!important;padding:0 18px!important}
+.logo{font-size:19px!important;letter-spacing:.1px}
+.nav{background:#edf4f1!important;border-bottom:1px solid #9eafa9!important;box-shadow:0 1px 2px #29483c18}
+.nav>a,.nav>.menu-group>.menu-parent{min-height:38px!important;font-size:13px!important}
+.wrap{max-width:1500px!important;padding:18px 22px!important}
+.head{background:linear-gradient(#f9fcfb,#e8f1ee)!important;border:1px solid #aebfb8!important;border-bottom-color:#8ea69c!important;padding:13px 15px!important;margin-bottom:12px!important;box-shadow:inset 0 1px #fff,0 1px 2px #244c3c12!important}
+.head h1{font:600 21px "Segoe UI",Tahoma,Arial,sans-serif!important;color:#214f47!important;margin:0 0 3px!important}
+.muted{font-size:12px!important;color:#536a62!important}
+.panel{border:1px solid #aebfb8!important;border-radius:3px!important;background:#f8fbfa!important;padding:12px!important;box-shadow:inset 0 1px #fff,0 1px 3px #29483c18!important}
+.tablewrap{border:1px solid #b7c8c1!important;background:#fff!important}
+table{min-width:900px!important;border-collapse:separate!important;border-spacing:0!important}
+th{background:linear-gradient(#f4f8f6,#dce9e4)!important;color:#294d43!important;border-right:1px solid #c4d2cc!important;border-bottom:1px solid #aabdb4!important;font:600 13px "Segoe UI",Tahoma,Arial,sans-serif!important;padding:9px 10px!important;white-space:nowrap}
+td{background:#fff!important;border-right:1px solid #edf1ef!important;border-bottom:1px solid #dce5e1!important;color:#263c35!important;font:13px "Segoe UI",Tahoma,Arial,sans-serif!important;padding:9px 10px!important}
+tbody tr:nth-child(even) td{background:#f5f9f7!important}
+tbody tr:hover td{background:#e8f5ef!important}
+td strong{font-size:13px!important;color:#174d40!important}
+.btn,.row-action{font-family:"Segoe UI",Tahoma,Arial,sans-serif!important;font-size:13px!important;font-weight:600!important;border-radius:3px!important;min-height:34px!important;padding:7px 13px!important;box-shadow:inset 0 1px rgba(255,255,255,.7),0 1px 1px #173e301c!important}
+.primary{background:linear-gradient(#268b76,#176b59)!important;border:1px solid #145847!important;color:#fff!important}
+.secondary,.row-action{background:linear-gradient(#fff,#e7efeb)!important;border:1px solid #aabdb4!important;color:#294b40!important}
+.row-action.delete-action{background:linear-gradient(#fff,#f8eae8)!important;border-color:#d7b5b0!important;color:#963c35!important}
+.row-actions{gap:5px!important}
+.form-screen{inset:96px 0 0!important;background:rgba(31,57,49,.22)!important;padding:24px!important}
+.form-screen>div:first-child{max-width:1050px!important;background:linear-gradient(#f9fcfb,#e7f0ec)!important;border:1px solid #9eafa8!important;border-bottom:0!important;padding:12px 14px!important;margin:0 auto!important}
+.form-screen>section.panel{max-width:1050px!important;min-height:0!important;padding:18px!important;border-radius:0 0 3px 3px!important;border-color:#9eafa8!important}
+.form-screen h2{font:600 20px "Segoe UI",Tahoma,Arial,sans-serif!important;color:#214f47!important}
+.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px 18px!important}
+.field{margin-bottom:12px!important}
+.field label{font:600 13px "Segoe UI",Tahoma,Arial,sans-serif!important;color:#344f46!important;margin-bottom:5px!important}
+.field input,.field select,.field textarea{font:14px "Segoe UI",Tahoma,Arial,sans-serif!important;min-height:36px!important;padding:7px 9px!important;border:1px solid #9eafa8!important;border-radius:2px!important;background:#fff!important;box-shadow:inset 0 1px 2px #203c3010!important;color:#243a35!important}
+.field textarea{min-height:76px!important}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid #278b75!important;outline-offset:1px!important}
+.span2{grid-column:span 2!important}
+.actions{align-items:center!important;padding:5px 0 2px!important}
+.alert{border-radius:3px!important;border:1px solid #b6d6c5!important;font-size:13px!important}
+.alert.err{border-color:#dfb6b1!important}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #14796e!important;outline-offset:2px!important}
+@media(max-width:750px){
+ .wrap{padding:12px!important}
+ .head{align-items:flex-start!important;flex-direction:column!important}
+ .form-screen{inset:94px 0 0!important;padding:8px!important}
+ .form-screen>div:first-child{padding:10px!important}
+ .form-screen>section.panel{padding:12px!important}
+ .form-grid{grid-template-columns:1fr!important}
+ .span2{grid-column:auto!important}
+ .actions{flex-wrap:wrap!important}
+}
+@media print{body{background:#fff!important}.top,.nav,.form-screen,.btn,.row-actions{display:none!important}.wrap{padding:0!important}.panel,.head{box-shadow:none!important;border:0!important}}
+
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Business Master</h1><div class="muted">One account can manage multiple businesses. Each new business gets a main branch.</div></div><div><span class="muted"><?=count($items)?> businesses</span> &nbsp; <a class="btn primary" href="/businesses.php?add=1"><i class="bi bi-plus-lg"></i> Add Business</a></div></div>
