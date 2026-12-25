@@ -649,4 +649,21 @@ body{font-size:16px!important;line-height:1.55!important;color:#17251c!important
  .purchase-form-panel .field input,.purchase-form-panel .field select,.purchase-form-panel .items input,.purchase-form-panel .items select{border-color:#526957!important}
 }
 </style>
+
+<style id="bk-purchase-sky-green-background">
+/* Consistent soft sky-green surfaces throughout the purchase invoice page */
+body,.wrap,.purchase-full{background:#dff3e9!important}
+.purchase-form-panel,.panel,.settings-drawer,.settings-body{background:#eaf8f1!important}
+.purchase-form-panel .items tbody tr,
+.purchase-form-panel .field input,.purchase-form-panel .field select,.purchase-form-panel .field textarea,
+.purchase-form-panel .items input,.purchase-form-panel .items select{background:#f7fcf9!important}
+.purchase-form-panel .purchase-sticky-summary,
+.purchase-form-panel .purchase-items-hint,
+.purchase-form-panel .items td.gstAmount,.purchase-form-panel .items td.amount,.purchase-form-panel .items td.profit{background:#d5eee1!important}
+.purchase-form-panel .secondary,.settings-drawer .secondary{background:#d3ecdf!important}
+.purchase-form-panel .primary{background:#176b4b!important}
+.alert{background:#d8f0e1!important}
+.alert.err{background:#ffe9e5!important}
+.settings-head,.settings-foot{background:#e2f3e9!important}
+</style>
 </body></html>
