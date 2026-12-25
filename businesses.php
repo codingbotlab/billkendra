@@ -324,6 +324,40 @@ body .form-screen .actions{padding:5px 0 0!important}
  body .form-screen .span2{grid-column:auto!important}
 }
 
+
+/* Separate C#-style Business form window — green work surface */
+body .form-screen>div:first-child{
+ background:linear-gradient(180deg,#34785e 0%,#245d49 100%)!important;
+ border-color:#174b39!important;
+ border-bottom-color:#174b39!important;
+}
+body .form-screen>div:first-child h2,
+body .form-screen>div:first-child .muted{color:#fff!important}
+body .form-screen>div:first-child .btn.secondary{
+ background:linear-gradient(#f7fbf8,#dcebe2)!important;
+ border:1px solid #9bb9a8!important;
+ color:#244b3a!important;
+}
+body .form-screen>section.panel{
+ background:linear-gradient(180deg,#e2f1e8 0%,#cfe6d8 100%)!important;
+ border-color:#789f89!important;
+ color:#1f4031!important;
+}
+body .form-screen .field label{color:#244b38!important}
+body .form-screen .field input,
+body .form-screen .field select,
+body .form-screen .field textarea{
+ background:#fbfefc!important;
+ border-color:#91b5a0!important;
+ color:#183b2d!important;
+}
+body .form-screen .field input:focus,
+body .form-screen .field select:focus,
+body .form-screen .field textarea:focus{
+ border-color:#247653!important;
+ box-shadow:0 0 0 2px rgba(36,118,83,.18)!important;
+}
+
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Business Master</h1><div class="muted">One account can manage multiple businesses. Each new business gets a main branch.</div></div><div><span class="muted"><?=count($items)?> businesses</span> &nbsp; <a class="btn primary" href="/businesses.php?add=1"><i class="bi bi-plus-lg"></i> Add Business</a></div></div>
