@@ -236,6 +236,94 @@ body .form-screen{
  body>main.wrap{min-height:calc(100vh - 58px)!important}
  body .form-screen{top:0!important;bottom:0!important;min-height:100vh!important}
 }
+
+/* C# desktop-style separate Add/Edit window */
+body .form-screen{
+ position:fixed!important;
+ inset:0!important;
+ z-index:9999!important;
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:0!important;
+ padding:28px 18px!important;
+ min-height:100vh!important;
+ height:100vh!important;
+ overflow:auto!important;
+ background:rgba(12,31,24,.68)!important;
+ backdrop-filter:blur(2px)!important;
+}
+body .form-screen>div:first-child{
+ width:min(920px,100%)!important;
+ max-width:920px!important;
+ min-height:54px!important;
+ margin:0!important;
+ padding:11px 14px!important;
+ flex:0 0 auto!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:space-between!important;
+ gap:12px!important;
+ background:linear-gradient(180deg,#f8fcfa 0%,#dceae4 100%)!important;
+ border:1px solid #829f92!important;
+ border-bottom:1px solid #9eb5aa!important;
+ border-radius:5px 5px 0 0!important;
+ box-shadow:0 14px 36px rgba(0,0,0,.28)!important;
+}
+body .form-screen>div:first-child h2{
+ margin:0 0 2px!important;
+ color:#204d40!important;
+ font:600 18px "Segoe UI",Tahoma,Arial,sans-serif!important;
+}
+body .form-screen>div:first-child .muted{
+ color:#526b60!important;
+ font:12px "Segoe UI",Tahoma,Arial,sans-serif!important;
+}
+body .form-screen>div:first-child .btn{
+ min-height:30px!important;
+ padding:5px 12px!important;
+}
+body .form-screen>section.panel{
+ width:min(920px,100%)!important;
+ max-width:920px!important;
+ max-height:calc(100vh - 112px)!important;
+ min-height:0!important;
+ margin:0!important;
+ padding:20px 22px!important;
+ overflow:auto!important;
+ background:#f7faf8!important;
+ border:1px solid #829f92!important;
+ border-top:0!important;
+ border-radius:0 0 5px 5px!important;
+ box-shadow:0 14px 36px rgba(0,0,0,.28)!important;
+}
+body .form-screen .form-grid{
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:4px 18px!important;
+}
+body .form-screen .field{margin-bottom:12px!important}
+body .form-screen .field input,
+body .form-screen .field select,
+body .form-screen .field textarea{
+ min-height:37px!important;
+ padding:7px 9px!important;
+ font:14px "Segoe UI",Tahoma,Arial,sans-serif!important;
+}
+body .form-screen .field textarea{min-height:76px!important}
+body .form-screen .actions{padding:5px 0 0!important}
+@media(max-width:650px){
+ body .form-screen{padding:10px!important;justify-content:center!important}
+ body .form-screen>div:first-child,
+ body .form-screen>section.panel{width:100%!important;max-width:100%!important}
+ body .form-screen>section.panel{
+  max-height:calc(100vh - 82px)!important;
+  padding:14px!important;
+ }
+ body .form-screen .form-grid{grid-template-columns:1fr!important}
+ body .form-screen .span2{grid-column:auto!important}
+}
+
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Business Master</h1><div class="muted">One account can manage multiple businesses. Each new business gets a main branch.</div></div><div><span class="muted"><?=count($items)?> businesses</span> &nbsp; <a class="btn primary" href="/businesses.php?add=1"><i class="bi bi-plus-lg"></i> Add Business</a></div></div>
