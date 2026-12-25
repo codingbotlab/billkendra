@@ -48,7 +48,7 @@ body{margin:0;background:var(--bk-page,#f3f6f3);color:var(--bk-text,#243129);fon
 .content-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
 .content-head h2{font-size:16px;margin:0}
 .content-head span{font-size:11px;color:#7d897f}
-.article{padding:20px;margin-bottom:12px;scroll-margin-top:14px}
+.article{padding:20px;margin-bottom:12px;scroll-margin-top:14px}.manual-section[hidden]{display:none!important}.manual-section{margin-bottom:0}
 .article-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:11px}
 .article-icon{width:36px;height:36px;display:grid;place-items:center;background:#edf5ef;color:#176b4b;border-radius:9px;flex:none;font-size:17px}
 .article h3{font-size:16px;line-height:1.3;margin:1px 0 3px}
@@ -101,7 +101,7 @@ body{margin:0;background:var(--bk-page,#f3f6f3);color:var(--bk-text,#243129);fon
 <div id="manualContent">
 <div class="content-head"><h2>Browse the guide</h2><span>Choose a topic to get step-by-step instructions</span></div>
 <?php foreach($sections as $section): ?>
-<section class="article manual-section" id="<?=bk_e($section['id'])?>" data-search="<?=bk_e(strtolower($section['title'].' '.$section['intro'].' '.implode(' ',$section['steps'])))?>">
+<section class="article manual-section" <?= $section['id']!==$sections[0]['id'] ? 'hidden' : '' ?> id="<?=bk_e($section['id'])?>" data-search="<?=bk_e(strtolower($section['title'].' '.$section['intro'].' '.implode(' ',$section['steps'])))?>">
 <div class="article-head"><div class="article-icon"><i class="bi bi-journal-text"></i></div><div><h3><?=bk_e($section['title'])?></h3><p><?=bk_e($section['intro'])?></p></div></div>
 <ol><?php foreach($section['steps'] as $step): ?><li><?=bk_e($step)?></li><?php endforeach; ?></ol>
 <?php if($section['id']==='getting-started'): ?><div class="tip"><strong><i class="bi bi-lightbulb"></i> Recommended setup order</strong><br>Business Setup → Branch → Supplier and Customer Masters → Purchase → Inventory → POS Billing → Reports.</div>
@@ -119,23 +119,33 @@ body{margin:0;background:var(--bk-page,#f3f6f3);color:var(--bk-text,#243129);fon
  const search=document.getElementById('manualSearch');
  const sections=[...document.querySelectorAll('.manual-section')];
  const links=[...document.querySelectorAll('#manualNav a')];
+ const quickLinks=[...document.querySelectorAll('.quick-grid a')];
  const empty=document.getElementById('manualNoResult');
  const count=document.getElementById('manualCount');
+ const heading=document.querySelector('.content-head h2');
  if(!search)return;
- function filter(){
-  const q=search.value.trim().toLowerCase();let shown=0;
-  sections.forEach(section=>{
-   const match=!q||section.dataset.search.includes(q);
-   section.hidden=!match;
-   if(match)shown++;
-   const link=links.find(a=>a.dataset.target===section.id);
-   if(link)link.hidden=!match;
-  });
-  empty.style.display=shown?'none':'block';
-  count.textContent=shown+' of '+sections.length+' topics shown';
+ function openTopic(id,scroll){
+  const target=sections.find(s=>s.id===id);
+  if(!target)return;
+  sections.forEach(s=>s.hidden=s!==target);
+  links.forEach(a=>a.classList.toggle('active',a.dataset.target===id));
+  if(heading)heading.textContent=target.querySelector('h3').textContent;
+  if(scroll)document.getElementById('manualContent').scrollIntoView({behavior:'smooth',block:'start'});
  }
+ function filter(){
+  const q=search.value.trim().toLowerCase();const matches=sections.filter(s=>!q||s.dataset.search.includes(q));
+  links.forEach(a=>a.hidden=!matches.some(s=>s.id===a.dataset.target));
+  count.textContent=matches.length+' of '+sections.length+' topics found';
+  if(q){
+   sections.forEach(s=>s.hidden=true);
+   if(matches.length){matches[0].hidden=false;links.forEach(a=>a.classList.toggle('active',a.dataset.target===matches[0].id));if(heading)heading.textContent='Search result · '+matches.length+' matching topic(s)';}
+   empty.style.display=matches.length?'none':'block';
+  }else{empty.style.display='none';const active=links.find(a=>a.classList.contains('active'));openTopic(active?active.dataset.target:sections[0].id,false);}
+ }
+ links.forEach(a=>a.addEventListener('click',e=>{e.preventDefault();search.value='';links.forEach(x=>x.hidden=false);empty.style.display='none';openTopic(a.dataset.target,true);}));
+ quickLinks.forEach(a=>a.addEventListener('click',e=>{e.preventDefault();search.value='';links.forEach(x=>x.hidden=false);empty.style.display='none';openTopic(a.getAttribute('href').slice(1),true);}));
  search.addEventListener('input',filter);
- links.forEach(link=>link.addEventListener('click',()=>{links.forEach(a=>a.classList.remove('active'));link.classList.add('active');}));
+ openTopic(sections[0].id,false);
 })();
 </script>
 <script src="/assets/js/mobile-nav.js?v=1" defer></script>
