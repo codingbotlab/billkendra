@@ -108,7 +108,7 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
   <?php if($bkNavCanPage('sales.php')):?><a class="<?=$bkNavActive('sales.php')?>" href="/sales.php<?=$bkNavContext?>"><i class="bi bi-calculator"></i> Sale POS</a><?php endif;?>
   <?php if($bkNavCanPage('sale_invoices.php')):?><a class="<?=$bkNavActive('sale_invoices.php')?>" href="/sale_invoices.php<?=$bkNavContext?>"><i class="bi bi-receipt"></i> Sale Register</a><?php endif;?>
   <a class="<?=$bkNavActive('reports.php','type','sales')?>" href="/reports.php?type=sales&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-bar-chart-line"></i> Sales Report</a>
-  <?php if($bkNavCanPage('pos-settings.php')):?><a class="<?=$bkNavActive('pos-settings.php')?>" href="/pos-settings.php<?=$bkNavContext?>&amp;profile=sales"><i class="bi bi-sliders"></i> Sales POS Settings</a><?php endif;?>
+  <?php if($bkNavCanPage('pos-settings.php')):?><a class="<?=$bkNavActive('pos-settings.php')?>" href="/sales-pos-settings.php<?=$bkNavContext?>"><i class="bi bi-sliders"></i> Sales POS Settings</a><?php endif;?>
  </div></div><?php endif;?>
 
  <?php $exchangePages=['sale_return.php','sale_exchanges.php','sale_exchange_invoice.php','pos-settings.php'];if($bkNavGroupHas($exchangePages)):?>
@@ -116,7 +116,7 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
   <?php if($bkNavCanPage('sale_return.php')):?><a class="<?=$bkNavActive('sale_return.php')?>" href="/sale_return.php<?=$bkNavContext?>"><i class="bi bi-calculator"></i> Exchange POS</a><?php endif;?>
   <?php if($bkNavCanPage('sale_exchanges.php')):?><a class="<?=$bkNavActive('sale_exchanges.php')?>" href="/sale_exchanges.php<?=$bkNavContext?>"><i class="bi bi-journal-text"></i> Exchange Register</a><?php endif;?>
   <a class="<?=$bkNavActive('reports.php','type','exchanges')?>" href="/reports.php?type=exchanges&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-bar-chart-line"></i> Exchange Report</a>
-  <?php if($bkNavCanPage('pos-settings.php')):?><a class="<?=$bkNavActive('pos-settings.php')?>" href="/pos-settings.php<?=$bkNavContext?>&amp;profile=exchange"><i class="bi bi-sliders"></i> Exchange POS Settings</a><?php endif;?>
+  <?php if($bkNavCanPage('pos-settings.php')):?><a class="<?=$bkNavActive('pos-settings.php')?>" href="/exchange-pos-settings.php<?=$bkNavContext?>"><i class="bi bi-sliders"></i> Exchange POS Settings</a><?php endif;?>
  </div></div><?php endif;?>
 
  <?php $expensePages=['expenses.php','expense-categories.php'];if($bkNavGroupHas($expensePages)):?>
