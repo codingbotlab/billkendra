@@ -91,30 +91,35 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='purchase'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-bag"></i> Purchase <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <?php if($bkNavCanPage('purchase.php')):?><a class="<?=$bkNavActive('purchase.php','add','1')?>" href="/purchase.php?add=1&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-plus-circle"></i> Add Purchase</a><a class="<?=$bkNavActive('purchase.php','add','')?>" href="/purchase.php<?=$bkNavContext?>"><i class="bi bi-receipt"></i> Purchase Invoice</a><?php endif;?>
   <?php if($bkNavCanPage('products.php')):?><a class="<?=$bkNavActive('products.php')?>" href="/products.php<?=$bkNavContext?>"><i class="bi bi-box-seam"></i> Purchase Product List</a><?php endif;?>
+  <a class="<?=$bkNavActive('reports.php','type','purchase')?>" href="/reports.php?type=purchase&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-bar-chart-line"></i> Purchase Report</a>
  </div></div><?php endif;?>
 
  <?php $purchaseReturnPages=['purchase_return.php','purchase_return_products.php'];if($bkNavGroupHas($purchaseReturnPages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='purchase-returns'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-arrow-return-left"></i> Purchase Return <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <?php if($bkNavCanPage('purchase_return.php')):?><a class="<?=$bkNavActive('purchase_return.php','add','1')?>" href="/purchase_return.php?add=1&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-plus-circle"></i> Add Purchase Return</a><a class="<?=$bkNavActive('purchase_return.php','add','')?>" href="/purchase_return.php<?=$bkNavContext?>"><i class="bi bi-receipt"></i> Purchase Return Invoice</a><?php endif;?>
   <?php if($bkNavCanPage('purchase_return_products.php')):?><a class="<?=$bkNavActive('purchase_return_products.php')?>" href="/purchase_return_products.php<?=$bkNavContext?>"><i class="bi bi-box-seam"></i> Purchase Return Product List</a><?php endif;?>
+  <a class="<?=$bkNavActive('reports.php','type','purchase-returns')?>" href="/reports.php?type=purchase-returns&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-bar-chart-line"></i> Purchase Return Report</a>
  </div></div><?php endif;?>
 
  <?php $salesPages=['sales.php','sale_invoices.php'];if($bkNavGroupHas($salesPages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='sales'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-receipt-cutoff"></i> Sales <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <?php if($bkNavCanPage('sales.php')):?><a class="<?=$bkNavActive('sales.php')?>" href="/sales.php<?=$bkNavContext?>"><i class="bi bi-calculator"></i> Sale POS</a><?php endif;?>
   <?php if($bkNavCanPage('sale_invoices.php')):?><a class="<?=$bkNavActive('sale_invoices.php')?>" href="/sale_invoices.php<?=$bkNavContext?>"><i class="bi bi-receipt"></i> Sale Register</a><?php endif;?>
+  <a class="<?=$bkNavActive('reports.php','type','sales')?>" href="/reports.php?type=sales&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-bar-chart-line"></i> Sales Report</a>
  </div></div><?php endif;?>
 
  <?php $exchangePages=['sale_return.php','sale_exchanges.php','sale_exchange_invoice.php'];if($bkNavGroupHas($exchangePages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='exchanges'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-arrow-left-right"></i> Exchange <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <?php if($bkNavCanPage('sale_return.php')):?><a class="<?=$bkNavActive('sale_return.php')?>" href="/sale_return.php<?=$bkNavContext?>"><i class="bi bi-calculator"></i> Exchange POS</a><?php endif;?>
   <?php if($bkNavCanPage('sale_exchanges.php')):?><a class="<?=$bkNavActive('sale_exchanges.php')?>" href="/sale_exchanges.php<?=$bkNavContext?>"><i class="bi bi-journal-text"></i> Exchange Register</a><?php endif;?>
+  <a class="<?=$bkNavActive('reports.php','type','exchanges')?>" href="/reports.php?type=exchanges&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-bar-chart-line"></i> Exchange Report</a>
  </div></div><?php endif;?>
 
  <?php $expensePages=['expenses.php','expense-categories.php'];if($bkNavGroupHas($expensePages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='expenses'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-wallet2"></i> Expenses <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <?php if($bkNavCanPage('expenses.php')):?><a class="<?=$bkNavActive('expenses.php','add','1')?>" href="/expenses.php?add=1&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-plus-circle"></i> Add Expense</a><a class="<?=$bkNavActive('expenses.php','add','')?>" href="/expenses.php<?=$bkNavContext?>"><i class="bi bi-journal-text"></i> Expense Register</a><?php endif;?>
   <?php if($bkNavCanPage('expense-categories.php')):?><a class="<?=$bkNavActive('expense-categories.php')?>" href="/expense-categories.php<?=$bkNavContext?>"><i class="bi bi-tags"></i> Expense Categories</a><?php endif;?>
+  <a class="<?=$bkNavActive('reports.php','type','expenses')?>" href="/reports.php?type=expenses&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-bar-chart-line"></i> Expense Report</a>
  </div></div><?php endif;?>
 
  <?php $inventoryPages=['inventory.php','stock-audit.php','barcode-qr.php'];if($bkNavGroupHas($inventoryPages)):?>
@@ -145,11 +150,6 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
 
  <?php $reportPages=['reports.php'];if($bkNavGroupHas($reportPages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='reports'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-bar-chart-line"></i> Reports <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
-  <a class="<?=$bkNavActive('reports.php','type','sales')?>" href="/reports.php?type=sales&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-graph-up"></i> Sales Report</a>
-  <a class="<?=$bkNavActive('reports.php','type','purchase')?>" href="/reports.php?type=purchase&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-bag-check"></i> Purchase Report</a>
-   <a class="<?=$bkNavActive('reports.php','type','exchanges')?>" href="/reports.php?type=exchanges&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-arrow-left-right"></i> Sale Exchange Report</a>
-   <a class="<?=$bkNavActive('reports.php','type','purchase-returns')?>" href="/reports.php?type=purchase-returns&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-arrow-return-right"></i> Purchase Return Report</a>
-  <a class="<?=$bkNavActive('reports.php','type','expenses')?>" href="/reports.php?type=expenses&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-currency-rupee"></i> Expense Report</a>
   <a class="<?=$bkNavActive('reports.php','type','gst')?>" href="/reports.php?type=gst&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-file-earmark-spreadsheet"></i> GST Summary</a>
  </div></div><?php endif;?>
 
