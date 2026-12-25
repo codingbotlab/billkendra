@@ -8,17 +8,7 @@ if(!$businesses)bk_redirect('/businesses.php?add=1');
 $businessId=(int)($_POST['business_id']??$_GET['business_id']??$_SESSION['bk_business_id']??$businesses[0]['id']);$validBusiness=false;foreach($businesses as $x)if((int)$x['id']===$businessId)$validBusiness=true;if(!$validBusiness)$businessId=(int)$businesses[0]['id'];
 $businessType='';foreach($businesses as $bx)if((int)$bx['id']===$businessId)$businessType=(string)($bx['business_type']??'');
 $extraFields=[];$bt=strtolower($businessType);
-$db->query("CREATE TABLE IF NOT EXISTS bk_product_profiles (
- id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
- user_id BIGINT UNSIGNED NOT NULL,business_id BIGINT UNSIGNED NOT NULL,branch_id BIGINT UNSIGNED NOT NULL,
- product_key CHAR(64) NOT NULL,description TEXT DEFAULT NULL,image_url VARCHAR(1000) DEFAULT NULL,tags VARCHAR(500) DEFAULT NULL,
- minimum_stock DECIMAL(14,3) NOT NULL DEFAULT 0,reorder_level DECIMAL(14,3) NOT NULL DEFAULT 0,opening_stock DECIMAL(14,3) NOT NULL DEFAULT 0,rack_location VARCHAR(120) DEFAULT NULL,
- fabric VARCHAR(120) DEFAULT NULL,pattern VARCHAR(120) DEFAULT NULL,fit_type VARCHAR(100) DEFAULT NULL,gender VARCHAR(50) DEFAULT NULL,season VARCHAR(80) DEFAULT NULL,design_no VARCHAR(100) DEFAULT NULL,
- wholesale_rate DECIMAL(14,2) NOT NULL DEFAULT 0,discount_percent DECIMAL(6,2) NOT NULL DEFAULT 0,
- created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at DATETIME DEFAULT NULL,
- UNIQUE KEY uq_product_profile_scope(user_id,business_id,branch_id,product_key),
- INDEX idx_product_profile_branch(user_id,business_id,branch_id)
- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+// Product profile schema is created on purchase submission, not on every page view.
 
 if(str_contains($bt,'food')||str_contains($bt,'restaurant')||str_contains($bt,'grocery')||str_contains($bt,'medical')||str_contains($bt,'pharmacy'))$extraFields=[['batch_no','Batch No.'],['mfg_date','Mfg. Date'],['expiry_date','Expiry Date']];
 elseif(str_contains($bt,'electrical')||str_contains($bt,'electronics')||str_contains($bt,'mobile')||str_contains($bt,'computer'))$extraFields=[['model_no','Model No.'],['serial_no','Serial No.'],['warranty_months','Warranty (Months)']];
@@ -30,6 +20,21 @@ $suppliers=[];if($branchId){$q=$db->prepare('SELECT id,supplier_name FROM bk_sup
 $error='';$notice='';$show=isset($_GET['add'])||$_SERVER['REQUEST_METHOD']==='POST';
 if($_SERVER['REQUEST_METHOD']==='POST'){
  if(!bk_verify_csrf()){http_response_code(419);exit('Session expired. Refresh and try again.');}
+ try {
+  $db->query("CREATE TABLE IF NOT EXISTS bk_product_profiles (
+   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+   user_id BIGINT UNSIGNED NOT NULL,business_id BIGINT UNSIGNED NOT NULL,branch_id BIGINT UNSIGNED NOT NULL,
+   product_key CHAR(64) NOT NULL,description TEXT DEFAULT NULL,image_url VARCHAR(1000) DEFAULT NULL,tags VARCHAR(500) DEFAULT NULL,
+   minimum_stock DECIMAL(14,3) NOT NULL DEFAULT 0,reorder_level DECIMAL(14,3) NOT NULL DEFAULT 0,opening_stock DECIMAL(14,3) NOT NULL DEFAULT 0,rack_location VARCHAR(120) DEFAULT NULL,
+   fabric VARCHAR(120) DEFAULT NULL,pattern VARCHAR(120) DEFAULT NULL,fit_type VARCHAR(100) DEFAULT NULL,gender VARCHAR(50) DEFAULT NULL,season VARCHAR(80) DEFAULT NULL,design_no VARCHAR(100) DEFAULT NULL,
+   wholesale_rate DECIMAL(14,2) NOT NULL DEFAULT 0,discount_percent DECIMAL(6,2) NOT NULL DEFAULT 0,
+   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at DATETIME DEFAULT NULL,
+   UNIQUE KEY uq_product_profile_scope(user_id,business_id,branch_id,product_key),
+   INDEX idx_product_profile_branch(user_id,business_id,branch_id)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+ } catch (Throwable $schemaError) {
+  $error='Product profile setup failed. Please contact BillKendra support.';
+ }
  $supplierId=(int)($_POST['supplier_id']??0);$invoiceNo=trim((string)($_POST['supplier_invoice_no']??''));$invoiceDate=(string)($_POST['supplier_invoice_date']??date('Y-m-d'));$ourInvoiceDate=date('Y-m-d');$notes=trim((string)($_POST['notes']??''));
  $supplierValid=false;foreach($suppliers as $s)if((int)$s['id']===$supplierId)$supplierValid=true;
  $items=$_POST['items']??[];$clean=[];$subtotal=0.0;$taxTotal=0.0;
