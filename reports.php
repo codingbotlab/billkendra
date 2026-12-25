@@ -294,6 +294,42 @@ body.report-purchase .col-settings-head{background:linear-gradient(#e9f8ed,#cce8
 body.report-purchase .col-setting-item{background:#fff!important;border:1px solid #d0ded3!important}
 @media(max-width:700px){body.report-purchase .wrap{width:calc(100% - 14px)!important;margin:8px auto 18px!important}body.report-purchase .head{align-items:flex-start!important;gap:10px!important;flex-wrap:wrap!important}body.report-purchase .report-actions{display:flex!important;flex-wrap:wrap!important;gap:6px!important}body.report-purchase .panel{padding:10px!important}body.report-purchase .filters{display:grid!important;grid-template-columns:1fr 1fr!important}body.report-purchase .filters .field{min-width:0!important}body.report-purchase .filters>div:last-child{grid-column:1/-1!important}body.report-purchase .cards{gap:8px!important}body.report-purchase .metric{min-width:0!important}}
 @media(max-width:420px){body.report-purchase .filters{grid-template-columns:1fr!important}body.report-purchase .filters>div:last-child{grid-column:auto!important}}
+
+/* Compact purchase report summary cards */
+body.report-purchase .cards{
+ display:grid!important;
+ grid-template-columns:repeat(7,minmax(0,1fr))!important;
+ gap:7px!important;
+ margin:0 0 10px!important;
+}
+body.report-purchase .metric{
+ min-width:0!important;
+ padding:8px 9px!important;
+ border-radius:4px!important;
+ box-shadow:0 1px 3px #092b1c30!important;
+}
+body.report-purchase .metric span{
+ display:block!important;
+ font-size:10px!important;
+ line-height:1.2!important;
+ white-space:nowrap!important;
+}
+body.report-purchase .metric strong{
+ display:block!important;
+ margin-top:3px!important;
+ font-size:15px!important;
+ line-height:1.25!important;
+ white-space:nowrap!important;
+}
+@media(max-width:1000px){
+ body.report-purchase .cards{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+@media(max-width:600px){
+ body.report-purchase .cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body.report-purchase .metric{padding:7px!important}
+ body.report-purchase .metric strong{font-size:14px!important}
+}
+
 </style><link rel="stylesheet" href="/assets/css/responsive.css?v=3"></head><body class="report-page report-<?=bk_e($type)?>">
 <header class="top"><a href="/dashboard.php">BillKendra · Reports</a><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header>
 <?php require __DIR__.'/includes/main-nav.php';?>
