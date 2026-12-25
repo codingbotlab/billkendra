@@ -218,6 +218,55 @@ body .panel:not(.form-screen .panel) tbody tr:nth-child(even) td{background:#f0f
 body .panel:not(.form-screen .panel) tbody tr:hover td{background:#dcefe4!important}
 body .panel:not(.form-screen .panel) .empty{color:#405f5a!important}
 
+
+/* Branch Master — classic C# desktop page, full viewport height */
+html,body{min-height:100vh!important;height:100%!important}
+body{min-height:100vh!important;display:flex!important;flex-direction:column!important;font-family:"Segoe UI",Tahoma,Arial,sans-serif!important}
+body>.top{flex:0 0 58px!important}
+body>main.wrap{
+ flex:1 0 auto!important;width:100%!important;max-width:none!important;
+ min-height:calc(100vh - 101px)!important;margin:0!important;
+ display:flex!important;flex-direction:column!important;
+}
+body>main.wrap>section.panel{flex:1 0 auto!important}
+body .head{
+ background:linear-gradient(#34785e,#245d49)!important;
+ border:1px solid #638b73!important;border-bottom-color:#174b39!important;
+ padding:13px 15px!important;border-radius:3px!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.18),0 1px 3px rgba(0,0,0,.2)!important;
+}
+body .head h1{font:600 21px "Segoe UI",Tahoma,Arial,sans-serif!important;color:#fff!important}
+body .head .muted{font:12px "Segoe UI",Tahoma,Arial,sans-serif!important;color:#e0f0e6!important}
+body .panel:not(.form-screen .panel){
+ border:1px solid #8ca99a!important;border-radius:3px!important;
+ background:#f5faf7!important;padding:12px!important;
+ box-shadow:inset 0 1px #fff,0 1px 3px rgba(0,0,0,.18)!important;
+}
+body .panel:not(.form-screen .panel) .tablewrap{border:1px solid #a8beb2!important;background:#fff!important}
+body .panel:not(.form-screen .panel) table{border-collapse:separate!important;border-spacing:0!important}
+body .panel:not(.form-screen .panel) th{
+ background:linear-gradient(#f4f8f6,#dce9e4)!important;
+ color:#294d43!important;border-right:1px solid #c4d2cc!important;
+ border-bottom:1px solid #aabdb4!important;
+ font:600 13px "Segoe UI",Tahoma,Arial,sans-serif!important;padding:9px 10px!important;
+}
+body .panel:not(.form-screen .panel) td{
+ background:#fff!important;color:#263c35!important;
+ border-right:1px solid #edf1ef!important;border-bottom:1px solid #dce5e1!important;
+ font:13px "Segoe UI",Tahoma,Arial,sans-serif!important;padding:9px 10px!important;
+}
+body .panel:not(.form-screen .panel) tbody tr:nth-child(even) td{background:#f1f7f4!important}
+body .panel:not(.form-screen .panel) tbody tr:hover td{background:#e2f1e9!important}
+body .picker .select{font:13px "Segoe UI",Tahoma,Arial,sans-serif!important;border:1px solid #9eafa8!important;border-radius:2px!important;min-height:34px!important}
+body .btn{font:600 13px "Segoe UI",Tahoma,Arial,sans-serif!important;border-radius:3px!important;min-height:34px!important;padding:7px 13px!important;box-shadow:inset 0 1px rgba(255,255,255,.6),0 1px 1px rgba(0,0,0,.12)!important}
+body .primary{background:linear-gradient(#268b76,#176b59)!important;border:1px solid #145847!important;color:#fff!important}
+body .secondary{background:linear-gradient(#fff,#e7efeb)!important;border:1px solid #aabdb4!important;color:#294b40!important}
+@media(max-width:750px){
+ body{display:block!important;min-height:100vh!important}
+ body>main.wrap{min-height:calc(100vh - 58px)!important;display:block!important}
+ body>main.wrap>section.panel{min-height:calc(100vh - 210px)!important}
+}
+
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Branch Master</h1><div class="muted">Only branches belonging to the selected business are shown.</div></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><form method="get" class="picker"><label for="branchBusiness">Business</label><select id="branchBusiness" class="select" name="business_id" onchange="this.form.submit()"><?php foreach($businesses as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$businessId?'selected':'')?>><?=bk_e($b['business_name'])?></option><?php endforeach;?></select></form><span class="muted"><?=count($branches)?> branches</span><a class="btn primary" href="/branches.php?add=1<?=($businessId?'&business_id='.$businessId:'')?>"><i class="bi bi-plus-lg"></i> Add Branch</a></div></div>
