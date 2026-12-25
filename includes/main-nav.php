@@ -48,6 +48,7 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
 .bk-main-nav .bk-submenu{display:none;position:absolute;z-index:120;top:100%;left:0;min-width:220px;padding:5px;background:var(--bk-surface,#fff);border:1px solid #dfe7e1;border-radius:6px;box-shadow:0 8px 22px #14251b20}
 .bk-main-nav .bk-submenu a{min-height:36px;padding:8px 11px;font-size:12px;border-radius:4px}
 .bk-main-nav .bk-nav-group:hover>.bk-submenu,.bk-main-nav .bk-nav-group:focus-within>.bk-submenu{display:block}
+.bk-main-nav .bk-nav-group.bk-sub-open>.bk-submenu{display:block}
 .bk-main-nav .is-active{color:var(--bk-primary,#176b4b)!important;background:color-mix(in srgb,var(--bk-primary,#176b4b) 9%,var(--bk-surface,#fff));font-weight:750}
 .bk-main-nav .bk-nav-parent.is-active{background:color-mix(in srgb,var(--bk-primary,#176b4b) 8%,var(--bk-surface,#fff))}
 .bk-main-nav .bk-menu-divider{height:1px;background:#e7ede8;margin:4px 6px}
@@ -186,7 +187,11 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
  toggle.addEventListener('click',function(){const open=nav.classList.toggle('bk-open');toggle.setAttribute('aria-expanded',open?'true':'false');});
  nav.querySelectorAll('.bk-nav-parent').forEach(function(parent){
   parent.addEventListener('click',function(e){
-   if(window.matchMedia('(max-width:760px)').matches){e.preventDefault();parent.closest('.bk-nav-group').classList.toggle('bk-sub-open');}
+   e.preventDefault();
+   const group=parent.closest('.bk-nav-group');
+   const wasOpen=group.classList.contains('bk-sub-open');
+   nav.querySelectorAll('.bk-nav-group.bk-sub-open').forEach(function(item){item.classList.remove('bk-sub-open');});
+   if(!wasOpen)group.classList.add('bk-sub-open');
   });
  });
 })();
