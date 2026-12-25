@@ -200,6 +200,20 @@ html,body{
 }
 body{background-image:linear-gradient(180deg,#315b49 0%,#244a3a 52%,#183b2d 100%)!important}
 .wrap{background:transparent!important}
+
+/* FINAL Business Master dark-green page treatment, including the full-screen add/edit view */
+html,html body,body{
+ background:#173d2d!important;
+ background-image:linear-gradient(145deg,#315b49 0%,#244a3a 48%,#173d2d 100%)!important;
+ background-attachment:fixed!important;
+}
+body .wrap,body main.wrap{background:transparent!important}
+body .form-screen{
+ background:linear-gradient(145deg,#315b49 0%,#244a3a 48%,#173d2d 100%)!important;
+ color:#fff!important;
+}
+body .form-screen h2,body .form-screen .muted{color:#fff!important}
+body .form-screen .panel,body .panel{background:#f8fcf9!important;color:#183b2d!important}
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Business Master</h1><div class="muted">One account can manage multiple businesses. Each new business gets a main branch.</div></div><div><span class="muted"><?=count($items)?> businesses</span> &nbsp; <a class="btn primary" href="/businesses.php?add=1"><i class="bi bi-plus-lg"></i> Add Business</a></div></div>
