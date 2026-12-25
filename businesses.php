@@ -54,6 +54,61 @@ $show=isset($_GET['add'])||$editId>0||($error!=='' && (string)($_POST['action']?
 .nav .submenu a{display:flex;align-items:center;gap:9px;min-height:0;padding:10px 12px;color:#536158;font-size:12px;font-weight:600;border:0;border-radius:4px;white-space:nowrap;text-decoration:none}
 .nav .submenu a:hover{background:#eef5ef;color:#176b4b}
 .nav .submenu a.active{color:#176b4b;background:#f2f7f2;border:0}
+
+/* Eye-friendly Sky Green refresh for Business Master */
+:root{color-scheme:light}
+html,body{background:#eaf7f5!important;color:#183b38!important}
+body{font-size:15px!important;line-height:1.55!important}
+.top{background:#176b63!important;min-height:62px;height:auto}
+.logo{font-size:21px}
+.wrap{padding:26px clamp(14px,2.5vw,34px)!important;max-width:1600px;margin:0 auto}
+.head{gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:22px}
+.head h1{font-size:26px!important;line-height:1.25;color:#174c46!important}
+.muted{color:#405f5a!important;font-size:14px!important}
+.panel{background:#fff!important;border:1px solid #c5e1da!important;border-radius:12px!important;padding:22px!important;box-shadow:0 5px 18px rgba(24,75,68,.07)!important}
+table{min-width:900px}
+th,td{font-size:14px!important;padding:14px 12px!important;line-height:1.45}
+th{background:#e5f5f1!important;color:#244f49!important;font-weight:750}
+td{color:#24433f}
+td strong{font-size:15px!important;color:#173f39}
+tbody tr:nth-child(even){background:#f5fbf9}
+tbody tr:hover{background:#eaf7f3}
+.btn{font-size:14px!important;min-height:42px;padding:10px 16px!important;border-radius:8px!important}
+.primary{background:#14796e!important;color:#fff!important}
+.secondary{background:#edf7f4!important;color:#244f49!important;border:1px solid #c5e1da!important}
+.row-action{font-size:13px!important;min-height:38px;padding:8px 12px!important;border-radius:7px!important}
+.row-action:focus-visible,.btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #087e72!important;outline-offset:3px}
+.alert{font-size:14px!important;padding:13px 15px!important;border:1px solid #b9dfc7}
+.alert.err{border-color:#e6b8b2;color:#8a2d25}
+.empty{font-size:16px!important;color:#405f5a!important;padding:44px 18px}
+.form-screen{inset:105px 0 0!important;background:#eaf7f5!important;padding:24px clamp(12px,3vw,38px)!important}
+.form-screen>div:first-child{max-width:1180px;margin-left:auto;margin-right:auto}
+.form-screen>section.panel{max-width:1180px;margin:0 auto;min-height:0!important;padding:28px!important}
+.form-screen h2{font-size:24px!important;color:#174c46!important}
+.form-grid{gap:8px 22px!important}
+.field{margin-bottom:18px!important}
+.field label{font-size:15px!important;color:#244f49!important;font-weight:750!important;margin-bottom:8px!important}
+.field input,.field select,.field textarea{font:16px system-ui,Arial!important;color:#183b38!important;background:#fff!important;border:1px solid #a9cec5!important;border-radius:8px!important;min-height:48px!important;padding:12px 14px!important;width:100%}
+.field textarea{min-height:110px!important}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#14796e!important;box-shadow:0 0 0 3px rgba(20,121,110,.16)!important;outline:0}
+.actions{gap:12px;padding-top:8px}
+@media(max-width:750px){
+ .wrap{padding:17px 12px!important}
+ .head{align-items:flex-start}
+ .head h1{font-size:23px!important}
+ .panel{padding:14px!important}
+ .form-screen{inset:100px 0 0!important;padding:10px!important}
+ .form-screen>section.panel{padding:16px!important}
+ .form-grid{grid-template-columns:1fr!important}
+ .span2{grid-column:auto!important}
+ .actions{flex-wrap:wrap}
+ .actions .btn{flex:1 1 130px;text-align:center}
+ .tablewrap{border-radius:8px}
+}
+@media(min-width:751px) and (max-width:1050px){.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{html,body{background:#fff!important}.top,.bk-main-nav,.nav,.form-screen{display:none!important}.wrap{padding:0!important}.panel{box-shadow:none!important;border:0!important}}
+
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Business Master</h1><div class="muted">One account can manage multiple businesses. Each new business gets a main branch.</div></div><div><span class="muted"><?=count($items)?> businesses</span> &nbsp; <a class="btn primary" href="/businesses.php?add=1"><i class="bi bi-plus-lg"></i> Add Business</a></div></div>
