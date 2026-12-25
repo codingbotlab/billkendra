@@ -16,7 +16,7 @@ $bkNavActive = static function(string $page, ?string $queryKey=null, ?string $qu
     }
     return ' is-active';
 };
-$bkNavTypes = ['sales','purchase','returns','expenses','gst','parties','daybook'];
+$bkNavTypes = ['sales','purchase','sale-returns','purchase-returns','expenses','gst','parties','daybook'];
 $bkNavReportType = (string)($_GET['type'] ?? 'sales');
 $bkNavGroup = '';
 if ($bkNavPage === 'businesses.php' || $bkNavPage === 'branches.php' || $bkNavPage === 'suppliers.php' || $bkNavPage === 'customers.php') $bkNavGroup='masters';
@@ -140,7 +140,8 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='reports'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-bar-chart-line"></i> Reports <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <a class="<?=$bkNavActive('reports.php','type','sales')?>" href="/reports.php?type=sales&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-graph-up"></i> Sales Report</a>
   <a class="<?=$bkNavActive('reports.php','type','purchase')?>" href="/reports.php?type=purchase&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-bag-check"></i> Purchase Report</a>
-  <a class="<?=$bkNavActive('reports.php','type','returns')?>" href="/reports.php?type=returns&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-arrow-repeat"></i> Return Report</a>
+   <a class="<?=$bkNavActive('reports.php','type','sale-returns')?>" href="/reports.php?type=sale-returns&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-arrow-return-left"></i> Sale Return Report</a>
+   <a class="<?=$bkNavActive('reports.php','type','purchase-returns')?>" href="/reports.php?type=purchase-returns&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-arrow-return-right"></i> Purchase Return Report</a>
   <a class="<?=$bkNavActive('reports.php','type','expenses')?>" href="/reports.php?type=expenses&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-currency-rupee"></i> Expense Report</a>
   <a class="<?=$bkNavActive('reports.php','type','gst')?>" href="/reports.php?type=gst&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-file-earmark-spreadsheet"></i> GST Summary</a>
  </div></div><?php endif;?>
