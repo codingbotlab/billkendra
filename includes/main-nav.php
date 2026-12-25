@@ -76,6 +76,53 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
  .bk-main-nav .bk-mobile-install-group{display:flex}
  .bk-main-nav .bk-mobile-install-app{display:flex}
 }
+
+/* Classic Windows/C# desktop-style menu across all authenticated pages */
+.bk-main-nav{
+ background:linear-gradient(180deg,#dcefe7 0%,#c5e1d5 48%,#b7d8ca 100%)!important;
+ border:1px solid #8eae9f!important;border-left:0!important;border-right:0!important;
+ box-shadow:inset 0 1px #f7fffb,0 2px 4px #315b4930!important;
+ gap:2px!important;padding:3px 12px!important;min-height:46px!important;
+ font-family:Tahoma,"Segoe UI",Arial,sans-serif!important;font-size:13px!important;
+}
+.bk-main-nav>.bk-nav-link,.bk-main-nav .bk-nav-parent{
+ min-height:36px!important;margin:2px 0!important;padding:0 12px!important;
+ border:1px solid transparent!important;border-radius:3px!important;
+ color:#183f31!important;font-weight:700!important;text-shadow:0 1px #ffffff90;
+}
+.bk-main-nav>.bk-nav-link:hover,.bk-main-nav .bk-nav-parent:hover,
+.bk-main-nav .bk-submenu a:hover,.bk-main-nav .bk-mobile-install-app:hover{
+ background:linear-gradient(180deg,#fafffc,#d5eee2)!important;
+ border:1px solid #78a991!important;color:#123e2d!important;
+ box-shadow:inset 0 1px #fff,0 1px 2px #244b3825!important;
+}
+.bk-main-nav .is-active,.bk-main-nav .bk-nav-parent.is-active{
+ background:linear-gradient(180deg,#b9ddca,#a5d0ba)!important;
+ border:1px solid #6d9f86!important;color:#123c2b!important;
+ box-shadow:inset 0 1px #eafff2!important;
+}
+.bk-main-nav .bk-submenu{
+ min-width:238px!important;padding:4px!important;margin-top:1px!important;
+ background:linear-gradient(180deg,#f4f8f5,#e7f0eb)!important;
+ border:1px solid #789b89!important;border-radius:3px!important;
+ box-shadow:2px 4px 10px #173b2b38,inset 0 1px #fff!important;
+}
+.bk-main-nav .bk-submenu a,.bk-main-nav .bk-mobile-install-app{
+ min-height:34px!important;padding:7px 10px!important;border:1px solid transparent!important;
+ border-radius:2px!important;color:#263d32!important;font:600 12px Tahoma,"Segoe UI",Arial,sans-serif!important;
+}
+.bk-main-nav .bk-menu-divider{background:#b7cbbf!important;margin:4px 7px!important}
+.bk-nav-toggle{
+ background:linear-gradient(180deg,#f5fbf7,#d8eae0)!important;
+ border:1px solid #86a995!important;border-radius:3px!important;
+ color:#183f31!important;font-family:Tahoma,"Segoe UI",Arial,sans-serif!important;
+ box-shadow:inset 0 1px #fff,0 1px 2px #244b3825!important;
+}
+@media(max-width:760px){
+ .bk-main-nav{background:linear-gradient(180deg,#dcefe7,#bfdccc)!important;border-top:1px solid #8eae9f!important}
+ .bk-main-nav>.bk-nav-link,.bk-main-nav .bk-nav-parent{min-height:42px!important;margin:1px 0!important}
+ .bk-main-nav .bk-submenu{background:#edf5f0!important;border:1px solid #a2bcae!important;border-left:3px solid #4d9474!important;box-shadow:inset 0 1px #fff!important}
+}
 </style>
 <button type="button" class="bk-nav-toggle" aria-expanded="false" aria-controls="bk-main-nav"><i class="bi bi-list"></i> Menu</button>
 <?php if(!empty($_SESSION['bk_impersonation']['admin_user']) && is_array($_SESSION['bk_impersonation']['admin_user'])): ?><div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:9px 12px;background:#fff3d9;color:#714d08;border-bottom:1px solid #ead39d;font:700 12px system-ui,Arial"> <i class="bi bi-eye"></i> View as user: <?=bk_e(bk_user()['email']??'Customer')?> <form method="post" action="/admin/view-as.php" style="margin:0"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="action" value="stop"><button type="submit" style="border:0;border-radius:5px;padding:6px 10px;background:#714d08;color:#fff;font-weight:800;cursor:pointer">Exit View As</button></form></div><?php endif; ?>
