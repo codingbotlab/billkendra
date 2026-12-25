@@ -214,6 +214,28 @@ body .form-screen{
 }
 body .form-screen h2,body .form-screen .muted{color:#fff!important}
 body .form-screen .panel,body .panel{background:#f8fcf9!important;color:#183b2d!important}
+
+/* Full-viewport height for Business Master dark-green canvas */
+html,body{min-height:100vh!important;height:100%!important}
+body{min-height:100vh!important;display:flex!important;flex-direction:column!important}
+body>.top{flex:0 0 58px}
+body>.bk-main-nav,body>nav{flex:0 0 auto}
+body>main.wrap{
+ flex:1 0 auto!important;
+ min-height:calc(100vh - 101px)!important;
+ width:100%!important;
+}
+body .form-screen{
+ top:101px!important;
+ bottom:0!important;
+ min-height:calc(100vh - 101px)!important;
+ height:auto!important;
+}
+@media(max-width:760px){
+ body{display:block!important;min-height:100vh!important}
+ body>main.wrap{min-height:calc(100vh - 58px)!important}
+ body .form-screen{top:0!important;bottom:0!important;min-height:100vh!important}
+}
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Business Master</h1><div class="muted">One account can manage multiple businesses. Each new business gets a main branch.</div></div><div><span class="muted"><?=count($items)?> businesses</span> &nbsp; <a class="btn primary" href="/businesses.php?add=1"><i class="bi bi-plus-lg"></i> Add Business</a></div></div>
