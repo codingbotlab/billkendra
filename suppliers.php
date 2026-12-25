@@ -112,6 +112,50 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #176
 }
 @media print{body{background:#fff!important;color:#000}.top,.nav,.btn,.form-screen{display:none!important}.wrap{padding:0;max-width:none}.panel{box-shadow:none;border:0}}
 
+
+/* Supplier Master — natural list height; page may fill viewport without stretching panels */
+html,body{min-height:100vh!important}
+body{min-height:100vh!important;display:flex!important;flex-direction:column!important;font-family:"Segoe UI",Tahoma,Arial,sans-serif!important}
+body>.top{flex:0 0 auto!important}
+body>main.wrap{
+ flex:1 0 auto!important;width:100%!important;max-width:none!important;
+ min-height:calc(100vh - 101px)!important;margin:0!important;
+ display:block!important;
+}
+body>main.wrap>.head{
+ background:linear-gradient(#34785e,#245d49)!important;
+ border:1px solid #638b73!important;border-radius:3px!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.18),0 1px 3px rgba(0,0,0,.2)!important;
+}
+body>main.wrap>.head h1,body>main.wrap>.head .muted{color:#fff!important}
+body>main.wrap>section.panel{
+ flex:0 0 auto!important;min-height:0!important;height:auto!important;
+ background:#f5faf7!important;color:#263c35!important;
+ border:1px solid #8ca99a!important;border-radius:3px!important;
+ box-shadow:inset 0 1px #fff,0 1px 3px rgba(0,0,0,.18)!important;
+}
+body>main.wrap>section.panel th{
+ background:linear-gradient(#f4f8f6,#dce9e4)!important;color:#294d43!important;
+ border-bottom:1px solid #aabdb4!important;
+ font:600 13px "Segoe UI",Tahoma,Arial,sans-serif!important;
+}
+body>main.wrap>section.panel td{
+ background:#fff!important;color:#263c35!important;
+ border-bottom:1px solid #dce5e1!important;
+ font:13px "Segoe UI",Tahoma,Arial,sans-serif!important;
+}
+body>main.wrap>section.panel tbody tr:nth-child(even) td{background:#f1f7f4!important}
+body>main.wrap>section.panel tbody tr:hover td{background:#e2f1e9!important}
+body .btn{font:600 13px "Segoe UI",Tahoma,Arial,sans-serif!important;border-radius:3px!important}
+body .primary{background:linear-gradient(#268b76,#176b59)!important;border:1px solid #145847!important;color:#fff!important}
+body .secondary{background:linear-gradient(#fff,#e7efeb)!important;border:1px solid #aabdb4!important;color:#294b40!important}
+body .form-screen>section.panel{min-height:0!important;height:auto!important;flex:0 0 auto!important}
+@media(max-width:750px){
+ body{display:block!important}
+ body>main.wrap{min-height:calc(100vh - 58px)!important}
+ body>main.wrap>section.panel{min-height:0!important;height:auto!important;flex:0 0 auto!important}
+}
+
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Supplier Master</h1><div class="muted"><?=count($rows)?> suppliers</div></div><a class="btn primary" href="/suppliers.php?add=1&business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-plus-lg"></i> Add Supplier</a></div><section class="panel" style="margin-bottom:15px"><form method="get" id="supplierScope" style="display:grid;grid-template-columns:repeat(2,minmax(220px,320px));gap:14px;align-items:end"><div class="field" style="margin:0"><label>Business</label><select name="business_id" id="scopeBusiness" style="width:100%;padding:11px;border:1px solid #dce4dd;border-radius:5px"><?php foreach($businesses as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$businessId?'selected':'')?>><?=bk_e($b['business_name'])?></option><?php endforeach;?></select></div><div class="field" style="margin:0"><label>Branch</label><select name="branch_id" id="scopeBranch" style="width:100%;padding:11px;border:1px solid #dce4dd;border-radius:5px"><?php foreach($branches as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$branchId?'selected':'')?>><?=bk_e($b['branch_name'])?></option><?php endforeach;?></select></div></form><div class="muted" style="margin-top:10px">Showing suppliers for <?=bk_e($business['business_name'])?> / <?=bk_e($branch['branch_name'])?></div></section>
