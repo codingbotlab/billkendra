@@ -8,7 +8,8 @@ if (function_exists('bk_staff_force_scope')) bk_staff_force_scope();
 require_once __DIR__ . '/includes/pos-settings.php';
 
 $error = '';
-$notice = isset($_GET['saved']) ? (($_POST['settings_profile'] ?? $_GET['profile'] ?? 'sales') === 'exchange' ? 'Exchange POS settings saved successfully.' : 'Sales POS settings saved successfully.') : '';
+$noticeProfile = defined('BK_POS_SETTINGS_PROFILE') ? (string)BK_POS_SETTINGS_PROFILE : (string)($_POST['settings_profile'] ?? $_GET['profile'] ?? 'sales');
+$notice = isset($_GET['saved']) ? ($noticeProfile === 'exchange' ? 'Exchange POS settings saved successfully.' : 'Sales POS settings saved successfully.') : '';
 $branchId = (int)($_GET['branch_id'] ?? $_SESSION['bk_branch_id'] ?? 0);
 $businesses = [];
 $q = $db->prepare('SELECT id,business_name FROM bk_businesses WHERE user_id=? ORDER BY business_name');
