@@ -24,7 +24,7 @@ elseif ($bkNavPage === 'purchase.php' || $bkNavPage === 'products.php') $bkNavGr
 elseif ($bkNavPage === 'purchase_return.php' || $bkNavPage === 'purchase_return_products.php') $bkNavGroup='purchase-returns';
 elseif ($bkNavPage === 'sales.php' || $bkNavPage === 'sale_invoices.php') $bkNavGroup='sales';
 elseif ($bkNavPage === 'sale_return.php' || $bkNavPage === 'sale_exchanges.php' || $bkNavPage === 'sale_exchange_invoice.php') $bkNavGroup='exchanges';
-elseif ($bkNavPage === 'barcode-qr.php') $bkNavGroup='register';
+elseif ($bkNavPage === 'barcode-qr.php') $bkNavGroup='inventory';
 elseif ($bkNavPage === 'inventory.php' || $bkNavPage === 'stock-audit.php') $bkNavGroup='inventory';
 elseif ($bkNavPage === 'expenses.php') $bkNavGroup='expenses';
 elseif ($bkNavPage === 'expense-categories.php') $bkNavGroup='settings';
@@ -116,15 +116,11 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
   <?php if($bkNavCanPage('expenses.php')):?><a class="<?=$bkNavActive('expenses.php','add','1')?>" href="/expenses.php?add=1&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-plus-circle"></i> Add Expense</a><a class="<?=$bkNavActive('expenses.php','add','')?>" href="/expenses.php<?=$bkNavContext?>"><i class="bi bi-journal-text"></i> Expense Register</a><?php endif;?>
  </div></div><?php endif;?>
 
- <?php $registerPages=['barcode-qr.php'];if($bkNavGroupHas($registerPages)):?>
- <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='register'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-journal-text"></i> Register <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
-  <?php if($bkNavCanPage('barcode-qr.php')):?><a class="<?=$bkNavActive('barcode-qr.php')?>" href="/barcode-qr.php<?=$bkNavContext?>"><i class="bi bi-upc"></i> Barcode Print</a><?php endif;?>
- </div></div><?php endif;?>
-
- <?php $inventoryPages=['inventory.php','stock-audit.php'];if($bkNavGroupHas($inventoryPages)):?>
+ <?php $inventoryPages=['inventory.php','stock-audit.php','barcode-qr.php'];if($bkNavGroupHas($inventoryPages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='inventory'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-boxes"></i> Inventory <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <?php if($bkNavCanPage('inventory.php')):?><a class="<?=$bkNavActive('inventory.php','view','summary')?>" href="/inventory.php?view=summary&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-grid"></i> Stock Summary</a><?php endif;?>
   <?php if($bkNavCanPage('stock-audit.php')):?><a class="<?=$bkNavActive('stock-audit.php')?>" href="/stock-audit.php<?=$bkNavContext?>"><i class="bi bi-upc-scan"></i> Stock Verification</a><?php endif;?>
+  <?php if($bkNavCanPage('barcode-qr.php')):?><a class="<?=$bkNavActive('barcode-qr.php')?>" href="/barcode-qr.php<?=$bkNavContext?>"><i class="bi bi-upc"></i> Barcode Print</a><?php endif;?>
  </div></div><?php endif;?>
 
  <?php $accountPages=[];if($bkNavGroupHas($accountPages)):?>
