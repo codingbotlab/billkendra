@@ -666,4 +666,18 @@ body,.wrap,.purchase-full{background:#dff3e9!important}
 .alert.err{background:#ffe9e5!important}
 .settings-head,.settings-foot{background:#e2f3e9!important}
 </style>
+
+<style id="bk-purchase-sky-green-complete">
+body{background:#dff3e8!important;color:#172b20!important}
+.purchase-full{background:#dff3e8!important}
+.purchase-full>.panel,.purchase-form-panel,.purchase-full section.panel{background:#effaf3!important;border-color:#b5d9c0!important}
+.purchase-form-panel .items tbody tr{background:#f8fff9!important;border-color:#b5d9c0!important}
+.purchase-form-panel .purchase-items-hint,.purchase-form-panel .purchase-sticky-summary{background:#d9f1e2!important;border-color:#a8d1b4!important}
+.purchase-form-panel .items td.gstAmount,.purchase-form-panel .items td.amount,.purchase-form-panel .items td.profit{background:#e4f6e9!important;border-color:#b5d9c0!important}
+.purchase-form-panel .field input,.purchase-form-panel .field select,.purchase-form-panel .field textarea,.purchase-form-panel .items input,.purchase-form-panel .items select{background:#fff!important}
+.purchase-form-panel .secondary{background:#d8eee0!important;border-color:#a8cdb2!important;color:#193c28!important}
+.purchase-form-panel .primary{background:#125b3c!important;color:#fff!important}
+.purchase-form-panel .field label,.purchase-form-panel .items tbody td:before{color:#1d3827!important}
+.purchase-form-panel .formhead{border-bottom-color:#c5e1cd!important}
+</style>
 </body></html>
