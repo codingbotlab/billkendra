@@ -330,6 +330,10 @@ body.report-purchase .metric strong{
  body.report-purchase .metric strong{font-size:14px!important}
 }
 
+
+/* Purchase GST note: white text on the green page background */
+body.report-purchase main.wrap > p.muted{color:#fff!important}
+
 </style><link rel="stylesheet" href="/assets/css/responsive.css?v=3"></head><body class="report-page report-<?=bk_e($type)?>">
 <header class="top"><a href="/dashboard.php">BillKendra · Reports</a><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header>
 <?php require __DIR__.'/includes/main-nav.php';?>
