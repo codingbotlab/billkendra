@@ -166,6 +166,18 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #147
 .form-screen>div:first-child,.form-screen>section.panel{width:100%!important;max-width:none!important}
 @media(max-width:750px){.wrap{padding-left:12px!important;padding-right:12px!important}}
 
+
+/* Darker Sky Green page background */
+html,body{background:#c5e2da!important;color:#183b36!important}
+.wrap{background:#c5e2da!important}
+.form-screen{background:#c5e2da!important}
+.head{background:linear-gradient(#f4faf7,#d9ece5)!important;border-color:#91b9aa!important}
+.panel{background:#fbfefd!important;border-color:#91b9aa!important}
+.nav{background:#e1eee8!important}
+.nav>a,.nav>.menu-group>.menu-parent{color:#294d43!important}
+.nav .submenu{background:#f7fcf9!important;border-color:#9ebcaf!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Business Master</h1><div class="muted">One account can manage multiple businesses. Each new business gets a main branch.</div></div><div><span class="muted"><?=count($items)?> businesses</span> &nbsp; <a class="btn primary" href="/businesses.php?add=1"><i class="bi bi-plus-lg"></i> Add Business</a></div></div>
