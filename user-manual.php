@@ -40,7 +40,7 @@ body{margin:0;background:var(--bk-page,#f3f6f3);color:var(--bk-text,#243129);fon
 .search-wrap i{position:absolute;left:11px;top:10px;color:#839087}
 .side input{width:100%;padding:9px 10px 9px 32px;border:1px solid #dce5dd;border-radius:7px;background:var(--bk-surface,#fff);color:inherit;outline:none}
 .side input:focus{border-color:#4b9a6c;box-shadow:0 0 0 3px #4b9a6c18}
-.side nav{display:grid;gap:3px}
+.side nav{display:grid;gap:3px}.nav-group{margin:10px 0 5px}.nav-group-title{font-size:10px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;color:#87958a;padding:7px 8px 4px;border-top:1px solid #edf1ed}.nav-group:first-child .nav-group-title{border-top:0}.nav-group-links{display:grid;gap:2px}
 .side nav a{display:flex;gap:8px;align-items:flex-start;color:inherit;text-decoration:none;padding:7px 8px;border-radius:6px;font-size:12px;line-height:1.35}
 .side nav a:hover,.side nav a.active{background:#edf5ef;color:#176b4b;font-weight:750}
 .nav-num{color:#98a49a;font-size:10px;min-width:17px;padding-top:1px}
@@ -91,12 +91,25 @@ body{margin:0;background:var(--bk-page,#f3f6f3);color:var(--bk-text,#243129);fon
 <div class="side-head"><span><i class="bi bi-list-ul"></i> Manual contents</span><span class="muted"><?=count($sections)?></span></div>
 <label for="manualSearch">FIND A TOPIC</label>
 <div class="search-wrap"><i class="bi bi-search"></i><input id="manualSearch" type="search" placeholder="Search topics or keywords…" autocomplete="off"></div>
+<?php
+$manualGroups=[];
+foreach($sections as $index=>$section){
+ $group=$section['category']??'More Help';
+ $manualGroups[$group][]= ['index'=>$index+1,'section'=>$section];
+}
+?>
 <nav id="manualNav">
-<?php foreach($sections as $index=>$section): ?>
-<a href="#<?=bk_e($section['id'])?>" data-target="<?=bk_e($section['id'])?>"><span class="nav-num"><?=str_pad((string)($index+1),2,'0',STR_PAD_LEFT)?></span><span><?=bk_e($section['title'])?></span></a>
+<?php foreach($manualGroups as $groupTitle=>$groupSections): ?>
+<div class="nav-group">
+<div class="nav-group-title"><?=bk_e($groupTitle)?></div>
+<div class="nav-group-links">
+<?php foreach($groupSections as $item): $section=$item['section']; ?>
+<a href="#<?=bk_e($section['id'])?>" data-target="<?=bk_e($section['id'])?>"><span class="nav-num"><?=str_pad((string)$item['index'],2,'0',STR_PAD_LEFT)?></span><span><?=bk_e($section['title'])?></span></a>
+<?php endforeach; ?>
+</div></div>
 <?php endforeach; ?>
 </nav>
-<div class="result-count" id="manualCount"><?=count($sections)?> topics available</div>
+<div class="result-count" id="manualCount"><?=count($sections)?> topics · <?=count($manualGroups)?> categories</div>
 </aside>
 <div id="manualContent">
 <div class="content-head"><h2>Browse the guide</h2><span>Choose a topic to get step-by-step instructions</span></div>
