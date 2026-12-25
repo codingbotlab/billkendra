@@ -189,6 +189,35 @@ body .form-screen .actions .secondary{background:linear-gradient(#f7fbf8,#dcebe2
  body .form-screen .actions{flex-wrap:wrap!important}
 }
 
+
+/* Branch Master page canvas — match the dark Sky Green form window */
+html,html body,body{
+ background:#173d2d!important;
+ background-image:linear-gradient(145deg,#315b49 0%,#244a3a 48%,#173d2d 100%)!important;
+ background-attachment:fixed!important;
+ color:#f3faf5!important;
+}
+body .wrap,body main.wrap{background:transparent!important}
+body .head{
+ background:linear-gradient(180deg,#34785e 0%,#245d49 100%)!important;
+ border:1px solid #638b73!important;
+ box-shadow:0 2px 8px rgba(0,0,0,.2)!important;
+}
+body .head h1,body .head .muted{color:#fff!important}
+body .head .picker label{color:#f1faf4!important}
+body .panel:not(.form-screen .panel){
+ background:#f8fcf9!important;color:#183b2d!important;
+ border:1px solid #91b5a2!important;
+ box-shadow:0 3px 10px rgba(0,0,0,.2)!important;
+}
+body .panel:not(.form-screen .panel) th{
+ background:linear-gradient(180deg,#e1f0e8,#cfe5d9)!important;color:#214b3a!important;
+}
+body .panel:not(.form-screen .panel) td{color:#263c35!important}
+body .panel:not(.form-screen .panel) tbody tr:nth-child(even) td{background:#f0f7f3!important}
+body .panel:not(.form-screen .panel) tbody tr:hover td{background:#dcefe4!important}
+body .panel:not(.form-screen .panel) .empty{color:#405f5a!important}
+
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Branch Master</h1><div class="muted">Only branches belonging to the selected business are shown.</div></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><form method="get" class="picker"><label for="branchBusiness">Business</label><select id="branchBusiness" class="select" name="business_id" onchange="this.form.submit()"><?php foreach($businesses as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$businessId?'selected':'')?>><?=bk_e($b['business_name'])?></option><?php endforeach;?></select></form><span class="muted"><?=count($branches)?> branches</span><a class="btn primary" href="/branches.php?add=1<?=($businessId?'&business_id='.$businessId:'')?>"><i class="bi bi-plus-lg"></i> Add Branch</a></div></div>
