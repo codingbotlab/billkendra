@@ -24,8 +24,8 @@ $branches=[];$q=$db->prepare('SELECT id,branch_name FROM bk_branches WHERE user_
 $branchId=(int)($_REQUEST['branch_id']??$_SESSION['bk_branch_id']??($branches[0]['id']??0));$branchMap=[];foreach($branches as $b)$branchMap[(int)$b['id']]=$b['branch_name'];if(!isset($branchMap[$branchId]))$branchId=(int)($branches[0]['id']??0);
 $_SESSION['bk_business_id']=$businessId;$_SESSION['bk_branch_id']=$branchId;
 
-$types=['sales'=>'Sales Report','purchase'=>'Purchase Register','returns'=>'Sales & Purchase Returns','expenses'=>'Expense Register','gst'=>'GST Summary','parties'=>'Party Ledger Summary','customer-ledger'=>'Customer Ledger Summary','supplier-ledger'=>'Supplier Ledger Summary','daybook'=>'Transaction Day Book'];
-$type=(string)($_GET['type']??'sales');if(!isset($types[$type]))$type='sales';
+$types=['sales'=>'Sales Report','purchase'=>'Purchase Report','sale-returns'=>'Sale Return Report','purchase-returns'=>'Purchase Return Report','expenses'=>'Expense Register','gst'=>'GST Summary','parties'=>'Party Ledger Summary','customer-ledger'=>'Customer Ledger Summary','supplier-ledger'=>'Supplier Ledger Summary','daybook'=>'Transaction Day Book'];
+$type=(string)($_GET['type']??'sales');if($type==='returns')$type='sale-returns';if(!isset($types[$type]))$type='sales';
 $from=(string)($_GET['from']??date('Y-m-01'));$to=(string)($_GET['to']??date('Y-m-d'));
 if(!preg_match('/^\\d{4}-\\d{2}-\\d{2}$/',$from))$from=date('Y-m-01');
 if(!preg_match('/^\\d{4}-\\d{2}-\\d{2}$/',$to))$to=date('Y-m-d');
@@ -111,20 +111,18 @@ if($branchId){
   $q->bind_param('iiiss',$uid,$businessId,$branchId,$from,$to);$q->execute();$rs=$q->get_result();while($x=$rs->fetch_assoc())$rows[]=$x;$q->close();
   $columns=['expense_date'=>'Date','expense_title'=>'Expense','category'=>'Category','payment_mode'=>'Payment','reference_no'=>'Reference','amount'=>'Amount'];
   foreach($rows as $x)$total+=(float)$x['amount'];
- }elseif($type==='returns'){
-  $sql="SELECT 'Sale Return' return_type,sr.return_no,sr.return_date,COALESCE(NULLIF(s.customer_name,''),'Cash Customer') party,s.invoice_no original_invoice,sr.tax_total,sr.grand_total FROM bk_sale_returns sr JOIN bk_sales s ON s.id=sr.sale_id AND s.user_id=sr.user_id AND s.business_id=sr.business_id AND s.branch_id=sr.branch_id WHERE sr.user_id=? AND sr.business_id=? AND sr.branch_id=? AND sr.return_date BETWEEN ? AND ?
-  UNION ALL
-  SELECT 'Purchase Return',pr.return_no,pr.return_date,COALESCE(sp.supplier_name,'—'),p.invoice_no,pr.tax_total,pr.grand_total FROM bk_purchase_returns pr JOIN bk_purchases p ON p.id=pr.purchase_id AND p.user_id=pr.user_id AND p.business_id=pr.business_id AND p.branch_id=pr.branch_id LEFT JOIN bk_suppliers sp ON sp.id=pr.supplier_id AND sp.user_id=pr.user_id AND sp.business_id=pr.business_id AND sp.branch_id=pr.branch_id WHERE pr.user_id=? AND pr.business_id=? AND pr.branch_id=? AND pr.return_date BETWEEN ? AND ?
-  ORDER BY return_date DESC,return_no DESC";
+ }elseif($type==='sale-returns'){
+  $sql="SELECT sr.return_no,sr.return_date,COALESCE(NULLIF(s.customer_name,''),'Cash Customer') party,s.invoice_no original_invoice,sr.subtotal,sr.tax_total,sr.grand_total,sr.reason FROM bk_sale_returns sr JOIN bk_sales s ON s.id=sr.sale_id AND s.user_id=sr.user_id AND s.business_id=sr.business_id AND s.branch_id=sr.branch_id WHERE sr.user_id=? AND sr.business_id=? AND sr.branch_id=? AND sr.return_date BETWEEN ? AND ? ORDER BY sr.return_date DESC,sr.id DESC";
   $q=$db->prepare($sql);
-  if(!$q){error_log('BillKendra returns report prepare failed: '.$db->error);$error='Returns report is temporarily unavailable. Please contact support if this continues.';}
-  else{
-   if(!$q->bind_param('iiissiiiss',$uid,$businessId,$branchId,$from,$to,$uid,$businessId,$branchId,$from,$to)||!$q->execute()){
-    error_log('BillKendra returns report query failed: '.$q->error);$error='Returns report is temporarily unavailable. Please contact support if this continues.';
-   }else{$rs=$q->get_result();while($x=$rs->fetch_assoc())$rows[]=$x;}
-   $q->close();
-  }
-  $columns=['return_type'=>'Type','return_no'=>'Return No.','return_date'=>'Date','party'=>'Party','original_invoice'=>'Original Invoice','tax_total'=>'GST','grand_total'=>'Amount'];foreach($rows as $x)$total+=(float)$x['grand_total'];
+  if(!$q){error_log('BillKendra sale return report prepare failed: '.$db->error);$error='Sale Return Report is temporarily unavailable. Please contact support if this continues.';}
+  else{if(!$q->bind_param('iiiss',$uid,$businessId,$branchId,$from,$to)||!$q->execute()){error_log('BillKendra sale return report query failed: '.$q->error);$error='Sale Return Report is temporarily unavailable. Please contact support if this continues.';}else{$rs=$q->get_result();while($x=$rs->fetch_assoc())$rows[]=$x;}$q->close();}
+  $columns=['return_no'=>'Return No.','return_date'=>'Date','party'=>'Customer','original_invoice'=>'Sale Invoice','subtotal'=>'Taxable','tax_total'=>'GST','grand_total'=>'Return Amount','reason'=>'Reason'];foreach($rows as $x){$total+=(float)$x['grand_total'];$secondaryTotal+=(float)$x['tax_total'];}
+ }elseif($type==='purchase-returns'){
+  $sql="SELECT pr.return_no,pr.return_date,COALESCE(sp.supplier_name,'—') party,p.invoice_no original_invoice,pr.subtotal,pr.tax_total,pr.grand_total,pr.reason FROM bk_purchase_returns pr JOIN bk_purchases p ON p.id=pr.purchase_id AND p.user_id=pr.user_id AND p.business_id=pr.business_id AND p.branch_id=pr.branch_id LEFT JOIN bk_suppliers sp ON sp.id=pr.supplier_id AND sp.user_id=pr.user_id AND sp.business_id=pr.business_id AND sp.branch_id=pr.branch_id WHERE pr.user_id=? AND pr.business_id=? AND pr.branch_id=? AND pr.return_date BETWEEN ? AND ? ORDER BY pr.return_date DESC,pr.id DESC";
+  $q=$db->prepare($sql);
+  if(!$q){error_log('BillKendra purchase return report prepare failed: '.$db->error);$error='Purchase Return Report is temporarily unavailable. Please contact support if this continues.';}
+  else{if(!$q->bind_param('iiiss',$uid,$businessId,$branchId,$from,$to)||!$q->execute()){error_log('BillKendra purchase return report query failed: '.$q->error);$error='Purchase Return Report is temporarily unavailable. Please contact support if this continues.';}else{$rs=$q->get_result();while($x=$rs->fetch_assoc())$rows[]=$x;}$q->close();}
+  $columns=['return_no'=>'Return No.','return_date'=>'Date','party'=>'Supplier','original_invoice'=>'Purchase Invoice','subtotal'=>'Taxable','tax_total'=>'GST','grand_total'=>'Return Amount','reason'=>'Reason'];foreach($rows as $x){$total+=(float)$x['grand_total'];$secondaryTotal+=(float)$x['tax_total'];}
  }elseif($type==='gst'){
   $sql="SELECT 'Sales' source,COUNT(*) documents,COALESCE(SUM(subtotal),0) taxable,COALESCE(SUM(tax_total),0) gst,COALESCE(SUM(grand_total),0) total FROM bk_sales WHERE user_id=? AND business_id=? AND branch_id=? AND invoice_date BETWEEN ? AND ?
   UNION ALL
