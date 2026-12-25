@@ -123,4 +123,41 @@ $businessName='';foreach($businesses as $b)if((int)$b['id']===$businessId)$busin
 })();
 </script><script src="/includes/analytics.js" defer></script>  <script src="/assets/js/mobile-nav.js?v=1" defer></script>
   <script src="/assets/js/mobile-cards.js?v=1" defer></script>
+
+<style id="bk-purchase-products-csharp-soft">
+/* Purchase Product List — classic C# desktop billing software */
+html:has(body>main.wrap),body:has(main.wrap){min-height:100%;background:#123b2b!important}
+body:has(main.wrap){background:linear-gradient(135deg,#0c3023 0%,#1b563b 52%,#0e3929 100%)!important;color:#172b20!important;font-family:"Segoe UI",Tahoma,Arial,sans-serif!important}
+body:has(main.wrap)>.top{background:linear-gradient(#315f47,#173d2c)!important;border-bottom:1px solid #092719;box-shadow:0 2px 5px #061d1380}
+body:has(main.wrap)>.nav{background:linear-gradient(#f8fcf8,#dcebdd)!important;border-bottom:1px solid #78977c!important;box-shadow:0 2px 5px #061d132e}
+body:has(main.wrap)>.nav a,body:has(main.wrap)>.nav .menu-parent{color:#244b32!important}
+body:has(main.wrap)>.nav a.active{background:#d3e8d4!important;color:#123b25!important;border-bottom:2px solid #39764c!important}
+body:has(main.wrap)>.wrap{width:100%!important;max-width:none!important;padding:16px 18px 24px!important}
+body:has(main.wrap) .head{padding:11px 14px;background:linear-gradient(#f7fff7,#dceedd);border:1px solid #8eaa91;border-radius:4px;box-shadow:inset 0 1px #fff,0 2px 4px #061d132e;margin-bottom:12px}
+body:has(main.wrap) .head h1{font-size:21px!important;color:#183e28!important;font-weight:700!important}
+body:has(main.wrap) .muted{color:#526d59!important}
+body:has(main.wrap) .panel{background:linear-gradient(#fafffa,#e7f2e7)!important;border:1px solid #8fa991!important;border-radius:4px!important;padding:12px!important;box-shadow:inset 0 1px #fff,0 2px 5px #061d132e!important}
+body:has(main.wrap) .field label{font-size:11px!important;color:#294b32!important;font-weight:700!important}
+body:has(main.wrap) .field input,body:has(main.wrap) .field select,body:has(main.wrap) .field textarea{height:34px!important;background:#fff!important;color:#172b20!important;border:1px solid #879b89!important;border-radius:2px!important;box-shadow:inset 0 1px 2px #00000012!important;font-size:12px!important}
+body:has(main.wrap) .btn{border-radius:3px!important;font-size:12px!important;font-weight:700!important;padding:8px 13px!important;border:1px solid #879b89!important;box-shadow:inset 0 1px #ffffffa8,0 1px 2px #00000018!important}
+body:has(main.wrap) .btn.primary{background:linear-gradient(#78b982,#34764a)!important;color:#fff!important;border-color:#28633b!important}
+body:has(main.wrap) .btn.secondary{background:linear-gradient(#fff,#dce9dc)!important;color:#244b32!important;border-color:#8da48f!important}
+body:has(main.wrap) .tablewrap{background:#fff!important;border:1px solid #78947c!important;border-radius:2px!important;max-height:calc(100vh - 290px)!important;box-shadow:inset 0 1px 3px #00000012!important}
+body:has(main.wrap) table{background:#fff!important;border-collapse:separate!important;border-spacing:0!important}
+body:has(main.wrap) th{background:linear-gradient(#e8f2e8,#cbdccb)!important;color:#183e28!important;border-right:1px solid #a6b9a7!important;border-bottom:1px solid #8ca38e!important;font-size:11px!important;font-weight:700!important;padding:9px 8px!important}
+body:has(main.wrap) td{background:#fff!important;color:#263b2b!important;border-right:1px solid #e0e9e0!important;border-bottom:1px solid #dce6dc!important;font-size:11px!important;padding:8px!important}
+body:has(main.wrap) tbody tr:nth-child(even) td{background:#f4f9f4!important}
+body:has(main.wrap) tbody tr:hover td{background:#e8f4e8!important}
+body:has(main.wrap) .stats{color:#34543b!important;font-size:12px!important}
+body:has(main.wrap) .stats strong{color:#173e28!important}
+body:has(main.wrap) .empty{color:#526d59!important;background:#fff}
+body:has(main.wrap) .settings-drawer{background:#eff7ef!important;border-left:1px solid #78947c!important}
+body:has(main.wrap) .settings-head,body:has(main.wrap) .settings-foot{background:linear-gradient(#fafffa,#deebde)!important;border-color:#a3b6a4!important}
+body:has(main.wrap) .settings-head strong{color:#183e28!important}
+body:has(main.wrap) .settings-list label{color:#294b32!important}
+body:has(main.wrap) .detail-row.open{background:#123b2b!important}
+body:has(main.wrap) .detail-row.open td{background:#eaf4ea!important;border:1px solid #78947c!important;border-radius:3px!important}
+body:has(main.wrap) .detail-row.open td:before{color:#183e28!important}
+@media(max-width:760px){body:has(main.wrap)>.wrap{padding:10px!important}body:has(main.wrap) .tablewrap{max-height:none!important}}
+</style>
 </body></html>
