@@ -680,4 +680,52 @@ body{background:#dff3e8!important;color:#172b20!important}
 .purchase-form-panel .field label,.purchase-form-panel .items tbody td:before{color:#1d3827!important}
 .purchase-form-panel .formhead{border-bottom-color:#c5e1cd!important}
 </style>
+
+<style id="bk-add-purchase-csharp-window">
+/* Add Purchase Invoice: classic C# desktop form window on a dark-green page canvas. */
+html,body{min-height:100%!important}
+body{background:#244b3a!important;color:#172b20!important}
+body>main.wrap.purchase-full{
+ width:100%!important;max-width:none!important;min-height:calc(100vh - 101px)!important;
+ margin:0!important;padding:16px 18px 28px!important;background:linear-gradient(145deg,#315b49 0%,#244b3a 58%,#193d2e 100%)!important;
+}
+body>main.wrap.purchase-full>.head{padding:10px 13px!important;margin:0 0 12px!important;background:linear-gradient(180deg,#47765d,#28513e)!important;border:1px solid #173d2c!important;border-radius:5px!important;box-shadow:inset 0 1px rgba(255,255,255,.18),0 2px 5px rgba(0,0,0,.18)!important}
+body>main.wrap.purchase-full>.head h1{color:#fff!important;font-family:"Segoe UI",Tahoma,Arial,sans-serif!important;font-size:22px!important;font-weight:700!important}
+body>main.wrap.purchase-full>.head .muted{color:#e1f1e5!important}
+body>main.wrap.purchase-full>.head .btn{border:1px solid #a8c8b2!important;border-radius:3px!important;box-shadow:inset 0 1px rgba(255,255,255,.5)!important}
+body>main.wrap.purchase-full>.head .secondary{background:linear-gradient(#f8fff9,#dcebe0)!important;color:#234431!important}
+.purchase-form-panel{
+ min-height:0!important;height:auto!important;width:100%!important;margin:0!important;padding:0!important;
+ overflow:visible!important;background:linear-gradient(180deg,#e5f3e9,#cfe6d6)!important;
+ border:2px solid #163e2d!important;border-radius:5px!important;
+ box-shadow:0 5px 18px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.65)!important;
+}
+.purchase-form-panel>.formhead{
+ min-height:58px!important;padding:11px 15px!important;margin:0 0 14px!important;
+ background:linear-gradient(180deg,#47775d,#28513e)!important;border-bottom:2px solid #173d2c!important;
+}
+.purchase-form-panel>.formhead h2{color:#fff!important;font-family:"Segoe UI",Tahoma,Arial,sans-serif!important;font-size:20px!important}
+.purchase-form-panel>.formhead .muted{color:#e3f2e7!important}
+.purchase-form-panel>.formhead .btn{border:1px solid #a8c8b2!important;border-radius:3px!important;background:linear-gradient(#f8fff9,#dcebe0)!important;color:#234431!important}
+.purchase-form-panel>#purchaseForm{padding:0 15px 16px!important}
+.purchase-form-panel .grid{padding:12px!important;margin:0 0 14px!important;background:#edf8f0!important;border:1px solid #b4d1bc!important;border-radius:4px!important}
+.purchase-form-panel .items tbody tr{background:#f8fff9!important;border:1px solid #9fbea8!important;border-radius:4px!important;box-shadow:inset 0 1px #fff,0 1px 3px rgba(20,48,29,.1)!important}
+.purchase-form-panel .items tbody td:before{color:#244b35!important}
+.purchase-form-panel .field input,.purchase-form-panel .field select,.purchase-form-panel .field textarea,
+.purchase-form-panel .items input,.purchase-form-panel .items select{background:#fff!important;color:#17251c!important;border:1px solid #8eaa96!important;border-radius:3px!important}
+.purchase-form-panel .btn{border-radius:3px!important;font-family:"Segoe UI",Tahoma,Arial,sans-serif!important}
+.purchase-form-panel .primary{background:linear-gradient(#39845d,#17613f)!important;border:1px solid #145436!important;color:#fff!important}
+.purchase-form-panel .secondary{background:linear-gradient(#f8fff9,#dcebe0)!important;border:1px solid #9bb9a2!important;color:#234431!important}
+.purchase-form-panel .purchase-sticky-summary{background:#d5ebdc!important;border:1px solid #9fbea8!important;border-radius:4px!important}
+.purchase-form-panel .purchase-items-hint{background:#eaf6ed!important;border:1px solid #b4d1bc!important;border-radius:4px!important}
+.purchase-form-panel .items td.gstAmount,.purchase-form-panel .items td.amount,.purchase-form-panel .items td.profit{background:#e2f1e6!important;border:1px solid #b0cbb7!important;border-radius:3px!important}
+.purchase-full>.alert{border:1px solid #b9d8c1!important}
+@media(max-width:760px){
+ body>main.wrap.purchase-full{padding:10px!important;min-height:calc(100vh - 58px)!important}
+ .purchase-form-panel>.formhead{padding:10px!important;gap:8px!important}
+ .purchase-form-panel>#purchaseForm{padding:0 9px 12px!important}
+ .purchase-form-panel .grid{padding:10px!important}
+}
+</style>
+
 </body></html>
