@@ -53,6 +53,65 @@ $q->bind_param('iii',$uid,$businessId,$branchId);$q->execute();$rs=$q->get_resul
 .nav .submenu a{display:flex;align-items:center;gap:9px;min-height:0;padding:10px 12px;color:#536158;font-size:12px;font-weight:600;border:0;border-radius:4px;white-space:nowrap;text-decoration:none}
 .nav .submenu a:hover{background:#eef5ef;color:#176b4b}
 .nav .submenu a.active{color:#176b4b;background:#f2f7f2;border:0}
+
+/* Supplier Master — accessible Sky Green appearance */
+body{background:#eaf6ef;color:#18372a;font-size:15px;line-height:1.5}
+.top{background:#176b4b;min-height:62px}
+.logo{font-size:21px}
+.wrap{padding:26px;max-width:1600px;margin:0 auto}
+.head h1{font-size:26px;color:#173f2d}
+.muted{font-size:13px;color:#526b5c}
+.btn{font-size:14px;min-height:44px;padding:11px 17px;border-radius:7px}
+.primary{background:#176b4b;color:#fff}
+.primary:hover{background:#10583d}
+.secondary{background:#edf5ef;color:#294c38;border:1px solid #cbded0}
+.panel{background:#fff;border:1px solid #cfe2d4;border-radius:12px;padding:21px;box-shadow:0 3px 12px rgba(25,75,48,.05)}
+th{background:#e6f3e9;color:#244b35;font-size:13px;font-weight:800}
+td{font-size:14px;color:#263d30;padding:13px 10px}
+td strong{font-size:15px;color:#173f2d}
+td a{font-size:14px}
+.field label{font-size:14px;color:#294c38}
+.field input,.field textarea,.field select,
+#supplierScope select{min-height:48px;width:100%;border:1px solid #b9d3c1;border-radius:7px;padding:11px 13px;background:#fff;color:#18372a;font:16px Arial,sans-serif}
+.field textarea{min-height:100px}
+.field input:focus,.field textarea:focus,.field select:focus,#supplierScope select:focus{outline:3px solid rgba(36,130,82,.2);border-color:#247f50}
+.form-screen{background:#eaf6ef;inset:105px 0 0;padding:24px}
+.form-screen .panel{min-height:calc(100% - 50px);padding:26px}
+.form-screen h2{font-size:24px;color:#173f2d}
+.alert{font-size:14px;padding:13px 15px}
+.alert.err{color:#8d2923}
+.empty{font-size:16px;padding:48px 20px}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #176b4b;outline-offset:3px}
+@media(max-width:750px){
+ .wrap{padding:16px 12px}
+ .head h1{font-size:23px}
+ .panel{padding:15px;border-radius:10px}
+ .form-screen{inset:100px 0 0;padding:12px}
+ .form-screen .panel{padding:16px;min-height:auto}
+ .form-grid{grid-template-columns:1fr}
+ .span2{grid-column:auto}
+ .form-grid>div:empty{display:none}
+ #supplierScope{grid-template-columns:1fr!important}
+ .tablewrap{overflow:visible}
+ table{min-width:0;width:100%}
+ table thead{display:none}
+ table,tbody,tr,td{display:block;width:100%}
+ tbody tr{border:1px solid #d5e5d9;border-radius:9px;padding:8px 12px;margin-bottom:12px;background:#fff}
+ td{display:grid;grid-template-columns:minmax(105px,36%) minmax(0,1fr);gap:8px;padding:8px 2px;border-bottom:1px solid #edf3ee;overflow-wrap:anywhere}
+ td:last-child{border-bottom:0}
+ td:nth-child(1):before{content:"Supplier"}
+ td:nth-child(2):before{content:"Contact Person"}
+ td:nth-child(3):before{content:"Phone"}
+ td:nth-child(4):before{content:"Email"}
+ td:nth-child(5):before{content:"GSTIN"}
+ td:nth-child(6):before{content:"Address"}
+ td:nth-child(7):before{content:"State"}
+ td:nth-child(8):before{content:"Opening Balance"}
+ td:nth-child(9):before{content:"Actions"}
+ td:before{font-size:12px;font-weight:800;color:#52715d}
+}
+@media print{body{background:#fff!important;color:#000}.top,.nav,.btn,.form-screen{display:none!important}.wrap{padding:0;max-width:none}.panel{box-shadow:none;border:0}}
+
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Supplier Master</h1><div class="muted"><?=count($rows)?> suppliers</div></div><a class="btn primary" href="/suppliers.php?add=1&business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-plus-lg"></i> Add Supplier</a></div><section class="panel" style="margin-bottom:15px"><form method="get" id="supplierScope" style="display:grid;grid-template-columns:repeat(2,minmax(220px,320px));gap:14px;align-items:end"><div class="field" style="margin:0"><label>Business</label><select name="business_id" id="scopeBusiness" style="width:100%;padding:11px;border:1px solid #dce4dd;border-radius:5px"><?php foreach($businesses as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$businessId?'selected':'')?>><?=bk_e($b['business_name'])?></option><?php endforeach;?></select></div><div class="field" style="margin:0"><label>Branch</label><select name="branch_id" id="scopeBranch" style="width:100%;padding:11px;border:1px solid #dce4dd;border-radius:5px"><?php foreach($branches as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$branchId?'selected':'')?>><?=bk_e($b['branch_name'])?></option><?php endforeach;?></select></div></form><div class="muted" style="margin-top:10px">Showing suppliers for <?=bk_e($business['business_name'])?> / <?=bk_e($branch['branch_name'])?></div></section>
