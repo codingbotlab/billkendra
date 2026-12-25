@@ -1,7 +1,9 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/includes/sale-exchange.php';
 $user=bk_require_login();$uid=(int)$user['id'];$db=bk_db();
+bk_sale_exchange_ensure_schema($db);
 
 /* Report pages can be opened before POS/expense pages have been visited. */
 $db->query("CREATE TABLE IF NOT EXISTS bk_sales (
@@ -112,11 +114,14 @@ if($branchId){
   $columns=['expense_date'=>'Date','expense_title'=>'Expense','category'=>'Category','payment_mode'=>'Payment','reference_no'=>'Reference','amount'=>'Amount'];
   foreach($rows as $x)$total+=(float)$x['amount'];
  }elseif($type==='sale-returns'){
-  $sql="SELECT sr.return_no,sr.return_date,COALESCE(NULLIF(s.customer_name,''),'Cash Customer') party,s.invoice_no original_invoice,sr.subtotal,sr.tax_total,sr.grand_total,sr.reason FROM bk_sale_returns sr JOIN bk_sales s ON s.id=sr.sale_id AND s.user_id=sr.user_id AND s.business_id=sr.business_id AND s.branch_id=sr.branch_id WHERE sr.user_id=? AND sr.business_id=? AND sr.branch_id=? AND sr.return_date BETWEEN ? AND ? ORDER BY sr.return_date DESC,sr.id DESC";
+  $sql="SELECT 'Sale Return' return_type,sr.return_no,sr.return_date,COALESCE(NULLIF(s.customer_name,''),'Cash Customer') party,s.invoice_no original_invoice,sr.subtotal,sr.tax_total,sr.grand_total,sr.reason FROM bk_sale_returns sr JOIN bk_sales s ON s.id=sr.sale_id AND s.user_id=sr.user_id AND s.business_id=sr.business_id AND s.branch_id=sr.branch_id WHERE sr.user_id=? AND sr.business_id=? AND sr.branch_id=? AND sr.return_date BETWEEN ? AND ?
+  UNION ALL
+  SELECT 'Exchange Return',ex.exchange_no,ex.exchange_date,COALESCE(NULLIF(ex.customer_name,''),'Cash Customer'),ex.original_invoice_no,ex.return_subtotal,ex.return_tax_total,ex.return_total,ex.reason FROM bk_sale_exchanges ex WHERE ex.user_id=? AND ex.business_id=? AND ex.branch_id=? AND ex.exchange_date BETWEEN ? AND ?
+  ORDER BY return_date DESC,return_no DESC";
   $q=$db->prepare($sql);
   if(!$q){error_log('BillKendra sale return report prepare failed: '.$db->error);$error='Sale Return Report is temporarily unavailable. Please contact support if this continues.';}
-  else{if(!$q->bind_param('iiiss',$uid,$businessId,$branchId,$from,$to)||!$q->execute()){error_log('BillKendra sale return report query failed: '.$q->error);$error='Sale Return Report is temporarily unavailable. Please contact support if this continues.';}else{$rs=$q->get_result();while($x=$rs->fetch_assoc())$rows[]=$x;}$q->close();}
-  $columns=['return_no'=>'Return No.','return_date'=>'Date','party'=>'Customer','original_invoice'=>'Sale Invoice','subtotal'=>'Taxable','tax_total'=>'GST','grand_total'=>'Return Amount','reason'=>'Reason'];foreach($rows as $x){$total+=(float)$x['grand_total'];$secondaryTotal+=(float)$x['tax_total'];}
+  else{if(!$q->bind_param('iiissiiiss',$uid,$businessId,$branchId,$from,$to,$uid,$businessId,$branchId,$from,$to)||!$q->execute()){error_log('BillKendra sale return report query failed: '.$q->error);$error='Sale Return Report is temporarily unavailable. Please contact support if this continues.';}else{$rs=$q->get_result();while($x=$rs->fetch_assoc())$rows[]=$x;}$q->close();}
+  $columns=['return_type'=>'Type','return_no'=>'Return / Exchange No.','return_date'=>'Date','party'=>'Customer','original_invoice'=>'Sale Invoice','subtotal'=>'Taxable','tax_total'=>'GST','grand_total'=>'Return Amount','reason'=>'Reason'];foreach($rows as $x){$total+=(float)$x['grand_total'];$secondaryTotal+=(float)$x['tax_total'];}
  }elseif($type==='purchase-returns'){
   $sql="SELECT pr.return_no,pr.return_date,COALESCE(sp.supplier_name,'—') party,p.invoice_no original_invoice,pr.subtotal,pr.tax_total,pr.grand_total,pr.reason FROM bk_purchase_returns pr JOIN bk_purchases p ON p.id=pr.purchase_id AND p.user_id=pr.user_id AND p.business_id=pr.business_id AND p.branch_id=pr.branch_id LEFT JOIN bk_suppliers sp ON sp.id=pr.supplier_id AND sp.user_id=pr.user_id AND sp.business_id=pr.business_id AND sp.branch_id=pr.branch_id WHERE pr.user_id=? AND pr.business_id=? AND pr.branch_id=? AND pr.return_date BETWEEN ? AND ? ORDER BY pr.return_date DESC,pr.id DESC";
   $q=$db->prepare($sql);
