@@ -192,6 +192,14 @@ body{background-image:linear-gradient(135deg,#568d75 0%,#3d765f 48%,#2e654f 100%
 thead th{background:linear-gradient(180deg,#e1f0e8,#cfe5d9)!important;color:#214b3a!important}
 tbody tr:nth-child(even) td{background:#f0f7f3!important}
 tbody tr:hover td{background:#dcefe4!important}
+
+/* Match Business Master page background exactly to the main dark Sky Green menu */
+html,body{
+ background:linear-gradient(180deg,#477f68 0%,#356d57 52%,#285b47 100%)!important;
+ background-attachment:fixed!important;
+}
+body{background-image:linear-gradient(180deg,#477f68 0%,#356d57 52%,#285b47 100%)!important}
+.wrap{background:transparent!important}
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Business Master</h1><div class="muted">One account can manage multiple businesses. Each new business gets a main branch.</div></div><div><span class="muted"><?=count($items)?> businesses</span> &nbsp; <a class="btn primary" href="/businesses.php?add=1"><i class="bi bi-plus-lg"></i> Add Business</a></div></div>
