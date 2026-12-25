@@ -125,4 +125,64 @@ $sections = [
   'A report is empty: confirm the Business, Branch and date range and make sure the underlying invoices or expenses have been saved.',
   'A staff member cannot sign in: check that Staff Login is enabled, the email is correct, the password is current and the staff status is Active.'
  ]]
+
+ ['id'=>'product-catalogue','title'=>'Product Catalogue and Product Variants','intro'=>'Understand how product details and variants are maintained through purchase records.','steps'=>[
+  'Open Inventory → Product Master to review product variants already created from saved purchase entries.',
+  'A product can have multiple variants, such as different sizes and colours. Check the exact variant before billing or stock verification.',
+  'Use SKU and barcode values consistently. Avoid assigning the same barcode to two different variants.',
+  'Review category, brand, HSN, unit, purchase rate, sale rate, MRP and GST details on the relevant product record or purchase entry.',
+  'If a product detail is incorrect, locate the source purchase/product entry and correct it there where editing is available. Recheck the stock and reports afterwards.'
+ ]],
+ ['id'=>'stock-verification','title'=>'Stock Verification with Barcode Scan','intro'=>'Compare the physical stock with the quantities recorded for a selected purchase, supplier or brand.','steps'=>[
+  'Open Inventory → Stock Verification and select the correct Business and Branch.',
+  'Narrow the list using the available supplier, brand and purchase invoice filters.',
+  'Start a verification session for the selected stock group. The app lists the product variants and their expected quantities.',
+  'Scan each product barcode using a scanner connected as a keyboard, or use the available scan/input field. Confirm the product name, size and colour shown.',
+  'The scanned quantity is compared with the expected quantity. Review items that are not yet scanned or whose counts differ.',
+  'Complete the verification when the physical count is finished. Verification is a checking record; it does not itself create a purchase or sale transaction.'
+ ]],
+ ['id'=>'barcode-labels','title'=>'Barcode Settings and Label Printing','intro'=>'Configure barcode type and label dimensions before printing product labels.','steps'=>[
+  'Open Barcode Settings and select the Business whose label preferences you want to configure.',
+  'Choose a supported barcode format suitable for the code values stored on your products. The available formats include Code 128, Code 39, EAN variants, UPC variants, ITF-14, Codabar, QR Code, Data Matrix and PDF417.',
+  'Select the paper preset and set label width, label height, rows, columns, margins and horizontal/vertical gaps to match your label sheet.',
+  'Adjust barcode width and height, then review the on-screen preview before printing. Use a test label to confirm that your scanner can read it.',
+  'Open Barcode Print, apply the available supplier/purchase invoice filters, and choose the product labels to generate.',
+  'If labels are clipped or scans fail, check the printer scaling, actual label dimensions, quiet space around the barcode and the selected barcode format.'
+ ]],
+ ['id'=>'report-customisation','title'=>'Report Columns, Export and Printing','intro'=>'Customise the report view and take a copy of the records you need.','steps'=>[
+  'Open Reports and select the required report type, Business, Branch and date range.',
+  'Use Column Settings to show or hide columns, change their order and edit the displayed column names.',
+  'Select Apply to update the report table. Use Reset if you want to restore the default column setup.',
+  'Use Export CSV or Export Excel to download the report data. The export follows the currently visible columns and their displayed labels.',
+  'Use Print Report to print the report output. Check the print preview and paper orientation before confirming.',
+  'Column display preferences are stored in the current browser, so another browser or device may have a different column setup.'
+ ]],
+ ['id'=>'pos-exchange','title'=>'POS Settings and Sale Exchange','intro'=>'Review counter settings and record an exchange against the original sale.','steps'=>[
+  'Before starting a bill, confirm the selected Business and Branch and review the POS settings available on the Sale POS page.',
+  'Add the correct product variants to the current bill. Review quantity, discount, payment mode and customer details before saving.',
+  'Use the sale exchange workflow when a customer is exchanging goods. Select the original sale and identify the returned items.',
+  'Enter the replacement items and verify the difference or balance shown by the exchange screen before saving.',
+  'Review the saved exchange in the relevant sales/return records and check the stock movement for both returned and replacement items.'
+ ]],
+ ['id'=>'subscription-account','title'=>'Plans, Subscription and Account Help','intro'=>'Understand plan status and where to get help with account or payment questions.','steps'=>[
+  'Open the account or subscription area from the application menu to review the plan information available to your account.',
+  'Check the displayed plan, billing period, usage limits and renewal/expiry information before making a subscription decision.',
+  'Use only the payment options displayed within the official BillKendra checkout. Do not share passwords, OTPs or full payment credentials with anyone.',
+  'For a payment, renewal, access or account issue, open Help Assistant or Contact Support and include the registered email and relevant invoice/reference number. Never include your password or OTP.',
+  'If a feature is unavailable, check whether your role permissions or plan limits apply, then contact the account Admin or BillKendra support.'
+ ]]
 ];
+
+// Group topics in the User Manual navigation.
+$manualCategoryMap = [
+ 'getting-started'=>'Setup & Workspace','masters'=>'Setup & Workspace','multi-branch'=>'Setup & Workspace','staff'=>'Setup & Workspace','appearance'=>'Setup & Workspace','subscription-account'=>'Setup & Workspace',
+ 'purchase'=>'Purchases & Inventory','inventory'=>'Purchases & Inventory','bulk-import'=>'Purchases & Inventory','product-catalogue'=>'Purchases & Inventory','stock-verification'=>'Purchases & Inventory',
+ 'sales'=>'Sales & Customers','returns'=>'Sales & Customers','customer-supplier-workflow'=>'Sales & Customers','barcode-search'=>'Sales & Customers','pos-exchange'=>'Sales & Customers',
+ 'accounts'=>'Accounts & Reports','reports'=>'Accounts & Reports','report-customisation'=>'Accounts & Reports',
+ 'printing'=>'Printing & Barcodes','barcode-labels'=>'Printing & Barcodes',
+ 'daily-workflow'=>'Daily Operations & Help','troubleshooting'=>'Daily Operations & Help'
+];
+foreach ($sections as &$manualSection) {
+ $manualSection['category'] = $manualCategoryMap[$manualSection['id']] ?? 'More Help';
+}
+unset($manualSection);
