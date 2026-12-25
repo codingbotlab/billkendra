@@ -33,7 +33,9 @@ elseif ($bkNavPage === 'staff.php' || $bkNavPage === 'staff_management.php') $bk
 elseif (in_array($bkNavPage,['support.php','help-assistant.php','new-ticket.php','my-requests.php','feedback.php','user-manual.php','about.php'],true)) $bkNavGroup='help';
 elseif ($bkNavPage === 'reports.php') $bkNavGroup='reports';
 elseif ($bkNavPage === 'user-manual.php' || $bkNavPage === 'about.php') $bkNavGroup='help';
-elseif ($bkNavPage === 'barcode-settings.php' || $bkNavPage === 'themes.php' || $bkNavPage === 'print-settings.php' || $bkNavPage === 'pos-settings.php' || $bkNavPage === 'subscription.php' || $bkNavPage === 'devices.php') $bkNavGroup='settings';
+elseif ($bkNavPage === 'pos-settings.php') $bkNavGroup='sales';
+elseif ($bkNavPage === 'barcode-settings.php') $bkNavGroup='inventory';
+elseif ($bkNavPage === 'themes.php' || $bkNavPage === 'print-settings.php' || $bkNavPage === 'subscription.php' || $bkNavPage === 'devices.php') $bkNavGroup='settings';
 $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
     foreach ($pages as $page) if ($bkNavCanPage($page)) return true;
     return false;
@@ -101,11 +103,12 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
   <a class="<?=$bkNavActive('reports.php','type','purchase-returns')?>" href="/reports.php?type=purchase-returns&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-bar-chart-line"></i> Purchase Return Report</a>
  </div></div><?php endif;?>
 
- <?php $salesPages=['sales.php','sale_invoices.php'];if($bkNavGroupHas($salesPages)):?>
+ <?php $salesPages=['sales.php','sale_invoices.php','pos-settings.php'];if($bkNavGroupHas($salesPages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='sales'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-receipt-cutoff"></i> Sales <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <?php if($bkNavCanPage('sales.php')):?><a class="<?=$bkNavActive('sales.php')?>" href="/sales.php<?=$bkNavContext?>"><i class="bi bi-calculator"></i> Sale POS</a><?php endif;?>
   <?php if($bkNavCanPage('sale_invoices.php')):?><a class="<?=$bkNavActive('sale_invoices.php')?>" href="/sale_invoices.php<?=$bkNavContext?>"><i class="bi bi-receipt"></i> Sale Register</a><?php endif;?>
   <a class="<?=$bkNavActive('reports.php','type','sales')?>" href="/reports.php?type=sales&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-bar-chart-line"></i> Sales Report</a>
+  <?php if($bkNavCanPage('pos-settings.php')):?><a class="<?=$bkNavActive('pos-settings.php')?>" href="/pos-settings.php<?=$bkNavContext?>"><i class="bi bi-sliders"></i> POS Settings</a><?php endif;?>
  </div></div><?php endif;?>
 
  <?php $exchangePages=['sale_return.php','sale_exchanges.php','sale_exchange_invoice.php'];if($bkNavGroupHas($exchangePages)):?>
@@ -122,11 +125,12 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
   <a class="<?=$bkNavActive('reports.php','type','expenses')?>" href="/reports.php?type=expenses&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-bar-chart-line"></i> Expense Report</a>
  </div></div><?php endif;?>
 
- <?php $inventoryPages=['inventory.php','stock-audit.php','barcode-qr.php'];if($bkNavGroupHas($inventoryPages)):?>
+ <?php $inventoryPages=['inventory.php','stock-audit.php','barcode-qr.php','barcode-settings.php'];if($bkNavGroupHas($inventoryPages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='inventory'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-boxes"></i> Inventory <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <?php if($bkNavCanPage('inventory.php')):?><a class="<?=$bkNavActive('inventory.php','view','summary')?>" href="/inventory.php?view=summary&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-grid"></i> Stock Summary</a><?php endif;?>
   <?php if($bkNavCanPage('stock-audit.php')):?><a class="<?=$bkNavActive('stock-audit.php')?>" href="/stock-audit.php<?=$bkNavContext?>"><i class="bi bi-upc-scan"></i> Stock Verification</a><?php endif;?>
   <?php if($bkNavCanPage('barcode-qr.php')):?><a class="<?=$bkNavActive('barcode-qr.php')?>" href="/barcode-qr.php<?=$bkNavContext?>"><i class="bi bi-upc"></i> Barcode Print</a><?php endif;?>
+  <?php if($bkNavCanPage('barcode-settings.php')):?><a class="<?=$bkNavActive('barcode-settings.php')?>" href="/barcode-settings.php<?=$bkNavBusinessContext?>"><i class="bi bi-gear"></i> Barcode Settings</a><?php endif;?>
  </div></div><?php endif;?>
 
  <?php $ledgerPages=['reports.php'];if($bkNavGroupHas($ledgerPages)):?>
@@ -155,12 +159,10 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
 
 
 
- <?php $settingsPages=['themes.php','print-settings.php','barcode-settings.php','pos-settings.php','subscription.php','devices.php'];if($bkNavGroupHas($settingsPages)):?>
+ <?php $settingsPages=['themes.php','print-settings.php','subscription.php','devices.php'];if($bkNavGroupHas($settingsPages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='settings'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-gear"></i> Settings <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <?php if($bkNavCanPage('themes.php')):?><a class="<?=$bkNavActive('themes.php')?>" href="/themes.php"><i class="bi bi-palette"></i> Themes &amp; Appearance</a><?php endif;?>
-  <?php if($bkNavCanPage('barcode-settings.php')):?><a class="<?=$bkNavActive('barcode-settings.php')?>" href="/barcode-settings.php<?=$bkNavBusinessContext?>"><i class="bi bi-upc"></i> Barcode Setting</a><?php endif;?>
   <?php if($bkNavCanPage('print-settings.php')):?><a class="<?=$bkNavActive('print-settings.php')?>" href="/print-settings.php"><i class="bi bi-printer"></i> Print Settings</a><?php endif;?>
-  <?php if($bkNavCanPage('pos-settings.php')):?><a class="<?=$bkNavActive('pos-settings.php')?>" href="/pos-settings.php<?=$bkNavContext?>"><i class="bi bi-receipt"></i> POS Settings</a><?php endif;?>
 
   <?php if(!bk_is_staff_session()):?><a class="<?=$bkNavActive('subscription.php')?>" href="/subscription.php"><i class="bi bi-credit-card"></i> Plan &amp; Billing</a><?php endif;?>
   <?php if(!bk_is_staff_session()):?><a class="<?=$bkNavActive('devices.php')?>" href="/devices.php"><i class="bi bi-pc-display"></i> Manage Devices</a><?php endif;?>
