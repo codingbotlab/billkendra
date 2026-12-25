@@ -30,7 +30,7 @@ $_SESSION['bk_business_id'] = $businessId;
 $activeBusiness = null;
 foreach ($businesses as $row) if ((int)$row['id'] === $businessId) { $activeBusiness = $row; break; }
 $settings = bk_pos_settings_load($db, $uid, $businessId);
-$profile = (string)($_POST['settings_profile'] ?? $_GET['profile'] ?? 'sales');
+$profile = defined('BK_POS_SETTINGS_PROFILE') ? (string)BK_POS_SETTINGS_PROFILE : (string)($_POST['settings_profile'] ?? $_GET['profile'] ?? 'sales');
 if (!in_array($profile, ['sales', 'exchange'], true)) $profile = 'sales';
 $prefix = $profile === 'exchange' ? 'exchange_' : '';
 $profileTitle = $profile === 'exchange' ? 'Exchange POS' : 'Sales POS';
@@ -53,7 +53,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $next[$prefix . 'price_basis'] = (string)($_POST[$prefix . 'price_basis'] ?? 'mrp');
     $next[$prefix . 'default_payment_mode'] = (string)($_POST[$prefix . 'default_payment_mode'] ?? 'Cash');
     if (bk_pos_settings_save($db, $uid, $businessId, $next)) {
-        header('Location: /pos-settings.php?business_id='.$businessId.($branchId>0?'&branch_id='.$branchId:'').'&profile='.$profile.'&saved=1', true, 303);
+        $settingsRoute = $profile === 'exchange' ? '/exchange-pos-settings.php' : '/sales-pos-settings.php';
+        header('Location: '.$settingsRoute.'?business_id='.$businessId.($branchId>0?'&branch_id='.$branchId:'').'&saved=1', true, 303);
         exit;
     }
     $error = 'POS settings could not be saved. Please try again.';
@@ -112,7 +113,7 @@ $csrf = bk_csrf_token();
 <?php require_once __DIR__ . '/includes/theme-runtime.php'; ?>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>POS Settings | BillKendra</title>
+<title><?=bk_e($profileTitle)?> Settings | BillKendra</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 <style>
@@ -228,14 +229,10 @@ body{margin:0;background:var(--bk-page,#f3f6f3);color:var(--bk-text,#243129);fon
 </style>
 </head>
 <body>
-<header class="top"><a href="/dashboard.php"><b>B</b>illKendra</a><span>Settings / POS Settings</span><span style="margin-left:auto;font-size:12px"><?=bk_e($user['name']??'Account')?></span></header>
+<header class="top"><a href="/dashboard.php"><b>B</b>illKendra</a><span><?= $profile === 'exchange' ? 'Exchange' : 'Sales' ?> / POS Settings</span><span style="margin-left:auto;font-size:12px"><?=bk_e($user['name']??'Account')?></span></header>
 <?php require __DIR__ . '/includes/main-nav.php'; ?>
 <main class="wrap">
-  <div class="heading"><div><h1>POS Settings</h1><div class="muted">Configure Sales POS and Exchange POS independently for each business.</div></div></div>
-  <nav class="settings-tabs" aria-label="POS settings sections">
-    <a class="<?=$profile==='sales'?'active':''?>" href="/pos-settings.php?business_id=<?=$businessId?><?=($branchId>0?'&branch_id='.$branchId:'')?>&profile=sales"><i class="bi bi-receipt"></i> Sales POS Settings</a>
-    <a class="<?=$profile==='exchange'?'active':''?>" href="/pos-settings.php?business_id=<?=$businessId?><?=($branchId>0?'&branch_id='.$branchId:'')?>&profile=exchange"><i class="bi bi-arrow-left-right"></i> Exchange POS Settings</a>
-  </nav>
+  <div class="heading"><div><h1><?=bk_e($profileTitle)?> Settings</h1><div class="muted">Configure this POS profile independently for each business.</div></div></div>
   <?php if($notice):?><div class="alert"><?=bk_e($notice)?></div><?php endif;?>
   <?php if($error):?><div class="alert error"><?=bk_e($error)?></div><?php endif;?>
   <section class="panel">
