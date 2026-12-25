@@ -358,6 +358,28 @@ body .form-screen .field textarea:focus{
  box-shadow:0 0 0 2px rgba(36,118,83,.18)!important;
 }
 
+
+/* Dark green C# form window surface; keep entry controls high-contrast */
+body .form-screen>section.panel{
+ background:linear-gradient(145deg,#285b45 0%,#1d4937 55%,#173d2d 100%)!important;
+ border-color:#638b73!important;
+ color:#f4fbf6!important;
+}
+body .form-screen .field label{color:#f1faf4!important}
+body .form-screen>section.panel .muted{color:#d5e9dc!important}
+body .form-screen .field input,
+body .form-screen .field select,
+body .form-screen .field textarea{
+ background:#f8fcf9!important;
+ border-color:#8eb69a!important;
+ color:#183b2d!important;
+}
+body .form-screen .actions .secondary{
+ background:linear-gradient(#f7fbf8,#dcebe2)!important;
+ border-color:#9bb9a8!important;
+ color:#244b3a!important;
+}
+
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Business Master</h1><div class="muted">One account can manage multiple businesses. Each new business gets a main branch.</div></div><div><span class="muted"><?=count($items)?> businesses</span> &nbsp; <a class="btn primary" href="/businesses.php?add=1"><i class="bi bi-plus-lg"></i> Add Business</a></div></div>
