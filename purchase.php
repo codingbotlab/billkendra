@@ -770,4 +770,28 @@ main.wrap:not(.purchase-full)>.panel .btn.secondary{background:linear-gradient(#
 
 </style>
 
+
+<style id="bk-purchase-invoice-csharp-soft">
+/* Purchase Invoice list: classic C# Soft desktop application appearance */
+body:has(main.wrap:not(.purchase-full)){background:linear-gradient(180deg,#315b49 0%,#214a38 100%)!important;color:#203b2a!important;font-family:"Segoe UI",Tahoma,Arial,sans-serif!important}
+main.wrap:not(.purchase-full){min-height:calc(100vh - 101px)!important;padding:14px 18px 24px!important}
+main.wrap:not(.purchase-full)>.head{min-height:54px!important;display:flex!important;align-items:center!important;padding:9px 13px!important;background:linear-gradient(180deg,#eaf4ec,#cbded0)!important;border:1px solid #91ad98!important;border-radius:4px!important;box-shadow:inset 0 1px #fff,0 2px 4px #102c1d55!important}
+main.wrap:not(.purchase-full)>.head h1{font:700 20px "Segoe UI",Tahoma,Arial,sans-serif!important;color:#244b35!important}
+main.wrap:not(.purchase-full)>.head .muted{color:#405b48!important;font-size:12px!important}
+main.wrap:not(.purchase-full)>.panel{background:linear-gradient(180deg,#e8f1e9,#d7e6da)!important;border:1px solid #8eaa95!important;border-radius:4px!important;padding:12px!important;box-shadow:inset 0 1px #fff,0 2px 5px #102c1d44!important}
+main.wrap:not(.purchase-full)>.panel .field label{font:600 12px "Segoe UI",Tahoma,Arial,sans-serif!important;color:#294735!important}
+main.wrap:not(.purchase-full)>.panel input,main.wrap:not(.purchase-full)>.panel select{min-height:34px!important;padding:6px 9px!important;background:#fff!important;border:1px solid #8ea995!important;border-radius:3px!important;color:#203b2a!important;font:13px "Segoe UI",Tahoma,Arial,sans-serif!important;box-shadow:inset 0 1px 2px #0000000c!important}
+main.wrap:not(.purchase-full)>.panel input:focus,main.wrap:not(.purchase-full)>.panel select:focus{outline:2px solid #4c91c5!important;outline-offset:1px!important}
+main.wrap:not(.purchase-full) .invoice-search-wrap{display:flex!important;align-items:flex-end!important;gap:9px!important;flex-wrap:wrap!important;padding:9px!important;margin:0 0 10px!important;background:#d2e3d6!important;border:1px solid #a5bdaa!important;border-radius:3px!important}
+main.wrap:not(.purchase-full)>.panel table{border:1px solid #879f8c!important;border-collapse:collapse!important;background:#fff!important}
+main.wrap:not(.purchase-full)>.panel table th{padding:9px 8px!important;background:linear-gradient(180deg,#e7eee8,#cbd9ce)!important;color:#244b35!important;border:1px solid #a2b5a6!important;font:700 11px "Segoe UI",Tahoma,Arial,sans-serif!important}
+main.wrap:not(.purchase-full)>.panel table td{padding:8px!important;background:#fbfdfb!important;color:#263d2d!important;border:1px solid #d4dfd6!important;font:12px "Segoe UI",Tahoma,Arial,sans-serif!important}
+main.wrap:not(.purchase-full)>.panel table tbody tr:nth-child(even) td{background:#eff5f0!important}
+main.wrap:not(.purchase-full)>.panel table tbody tr:hover td{background:#e1f0e5!important}
+main.wrap:not(.purchase-full)>.panel .btn{min-height:30px!important;padding:6px 9px!important;border-radius:3px!important;font:600 11px "Segoe UI",Tahoma,Arial,sans-serif!important;box-shadow:inset 0 1px #ffffffa8!important}
+main.wrap:not(.purchase-full)>.panel .btn.secondary{background:linear-gradient(#fff,#e0eae2)!important;color:#294735!important;border:1px solid #9aafa0!important}
+main.wrap:not(.purchase-full)>.panel .btn.primary{background:linear-gradient(#4a9568,#287449)!important;color:#fff!important;border:1px solid #1d603a!important}
+main.wrap:not(.purchase-full) .empty{color:#496451!important;padding:22px!important}
+@media(max-width:760px){main.wrap:not(.purchase-full){padding:9px!important}main.wrap:not(.purchase-full)>.head{gap:8px!important;align-items:flex-start!important}main.wrap:not(.purchase-full)>.panel{padding:9px!important}main.wrap:not(.purchase-full) .invoice-search-wrap{align-items:stretch!important}main.wrap:not(.purchase-full) .invoice-search-wrap .btn{min-height:38px!important}}
+</style>
 </body></html>
