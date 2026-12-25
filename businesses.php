@@ -193,12 +193,12 @@ thead th{background:linear-gradient(180deg,#e1f0e8,#cfe5d9)!important;color:#214
 tbody tr:nth-child(even) td{background:#f0f7f3!important}
 tbody tr:hover td{background:#dcefe4!important}
 
-/* Match Business Master page background exactly to the main dark Sky Green menu */
+/* Deeper dark Sky Green background; keep work panels light for readability */
 html,body{
- background:linear-gradient(180deg,#477f68 0%,#356d57 52%,#285b47 100%)!important;
+ background:linear-gradient(180deg,#315b49 0%,#244a3a 52%,#183b2d 100%)!important;
  background-attachment:fixed!important;
 }
-body{background-image:linear-gradient(180deg,#477f68 0%,#356d57 52%,#285b47 100%)!important}
+body{background-image:linear-gradient(180deg,#315b49 0%,#244a3a 52%,#183b2d 100%)!important}
 .wrap{background:transparent!important}
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
