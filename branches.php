@@ -228,7 +228,7 @@ body>main.wrap{
  min-height:calc(100vh - 101px)!important;margin:0!important;
  display:flex!important;flex-direction:column!important;
 }
-body>main.wrap>section.panel{flex:1 0 auto!important}
+body>main.wrap>section.panel{flex:0 0 auto!important;min-height:0!important;height:auto!important;align-self:stretch!important}
 body .head{
  background:linear-gradient(#34785e,#245d49)!important;
  border:1px solid #638b73!important;border-bottom-color:#174b39!important;
@@ -264,7 +264,7 @@ body .secondary{background:linear-gradient(#fff,#e7efeb)!important;border:1px so
 @media(max-width:750px){
  body{display:block!important;min-height:100vh!important}
  body>main.wrap{min-height:calc(100vh - 58px)!important;display:block!important}
- body>main.wrap>section.panel{min-height:calc(100vh - 210px)!important}
+ body>main.wrap>section.panel{min-height:0!important;height:auto!important;flex:0 0 auto!important}
 }
 
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
