@@ -102,7 +102,7 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
   <?php if($bkNavCanPage('sale_invoices.php')):?><a class="<?=$bkNavActive('sale_invoices.php')?>" href="/sale_invoices.php<?=$bkNavContext?>"><i class="bi bi-receipt"></i> Sale Register</a><?php endif;?>
   <?php if($bkNavCanPage('sale_exchanges.php')):?><a class="<?=$bkNavActive('sale_exchanges.php')?>" href="/sale_exchanges.php<?=$bkNavContext?>"><i class="bi bi-arrow-left-right"></i> Exchange Register</a><?php endif;?>
   <?php if($bkNavCanPage('expenses.php')):?><a class="<?=$bkNavActive('expenses.php')?>" href="/expenses.php<?=$bkNavContext?>"><i class="bi bi-wallet2"></i> Expense Register</a><?php endif;?>
-  <?php if($bkNavCanPage('products.php')):?><a class="<?=$bkNavActive('products.php')?>" href="/products.php<?=$bkNavContext?>"><i class="bi bi-box-seam"></i> Purchase Register</a><?php endif;?>
+  <?php if($bkNavCanPage('products.php')):?><a class="<?=$bkNavActive('products.php')?>" href="/products.php<?=$bkNavContext?>"><i class="bi bi-box-seam"></i> Product Register</a><?php endif;?>
   <?php if($bkNavCanPage('barcode-qr.php')):?><a class="<?=$bkNavActive('barcode-qr.php')?>" href="/barcode-qr.php<?=$bkNavContext?>"><i class="bi bi-upc"></i> Barcode Print</a><?php endif;?>
   <?php if($bkNavCanPage('purchase_return_products.php')):?><a class="<?=$bkNavActive('purchase_return_products.php')?>" href="/purchase_return_products.php<?=$bkNavContext?>"><i class="bi bi-arrow-return-left"></i> Purchase Return Register</a><?php endif;?>
  </div></div><?php endif;?>
@@ -181,18 +181,39 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
 <script>
 (function(){
  const nav=document.getElementById('bk-main-nav');
- const toggle=document.querySelector('.bk-nav-toggle[aria-controls="bk-main-nav"]');
- if(!nav||!toggle||nav.dataset.ready)return;
+ if(!nav||nav.dataset.ready)return;
  nav.dataset.ready='1';
- toggle.addEventListener('click',function(){const open=nav.classList.toggle('bk-open');toggle.setAttribute('aria-expanded',open?'true':'false');});
+ const toggle=document.querySelector('.bk-nav-toggle[aria-controls="bk-main-nav"]');
+ if(toggle)toggle.addEventListener('click',function(){
+  const open=nav.classList.toggle('bk-open');
+  toggle.setAttribute('aria-expanded',open?'true':'false');
+ });
+ function closeMenus(except){
+  nav.querySelectorAll('.bk-nav-group.bk-sub-open').forEach(function(group){
+   if(group!==except)group.classList.remove('bk-sub-open');
+  });
+ }
  nav.querySelectorAll('.bk-nav-parent').forEach(function(parent){
+  parent.setAttribute('aria-expanded','false');
   parent.addEventListener('click',function(e){
    e.preventDefault();
+   e.stopPropagation();
    const group=parent.closest('.bk-nav-group');
-   const wasOpen=group.classList.contains('bk-sub-open');
-   nav.querySelectorAll('.bk-nav-group.bk-sub-open').forEach(function(item){item.classList.remove('bk-sub-open');});
-   if(!wasOpen)group.classList.add('bk-sub-open');
+   if(!group)return;
+   const open=!group.classList.contains('bk-sub-open');
+   closeMenus(group);
+   group.classList.toggle('bk-sub-open',open);
+   parent.setAttribute('aria-expanded',open?'true':'false');
   });
+  parent.addEventListener('keydown',function(e){
+   if(e.key==='Enter'||e.key===' '){e.preventDefault();parent.click();}
+  });
+ });
+ document.addEventListener('click',function(e){
+  if(!nav.contains(e.target))closeMenus(null);
+ });
+ nav.querySelectorAll('.bk-submenu a').forEach(function(link){
+  link.addEventListener('click',function(){closeMenus(null);});
  });
 })();
 </script>
