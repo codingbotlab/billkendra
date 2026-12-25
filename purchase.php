@@ -435,37 +435,61 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
 <div class="settings-backdrop" id="settingsBackdrop"></div><aside class="settings-drawer" id="settingsDrawer" aria-hidden="true"><div class="settings-head"><div><strong>Purchase Settings</strong><div class="muted">Choose the columns shown in the purchase form</div></div><button type="button" class="btn secondary" id="closePurchaseSettings" aria-label="Close">×</button></div><div class="settings-body"><div class="settings-list" id="columnChooser"></div></div><div class="settings-foot"><button type="button" class="btn secondary" id="cancelPurchaseSettings">Cancel</button><button type="button" class="btn primary" id="savePurchaseSettings">Save Settings</button></div></aside>
 <script>
 (function(){
- const columnChooser=document.getElementById('columnChooser');
- const columnStyle=document.createElement('style');document.head.appendChild(columnStyle);
- const columnStorageKey='bkPurchaseColumnsV2_user<?=$uid?>_business<?=$businessId?>';
- const columnLabels=['Product Name *','SKU','Barcode','HSN','Category','Brand','Color','Size','Unit','Qty','Purchase Rate (before GST)','Sale Rate','GST %','MRP',...<?=json_encode(array_map(fn($f)=>$f[1],$extraFields))?>,'Description','Image URL','Tags','Minimum Stock','Reorder Level','Opening Stock','Rack / Shelf','Fabric','Pattern','Fit','Gender','Season','Design No.','Wholesale Rate','Discount %','GST Amount (Auto)','Net Amount (Auto)','Est. Profit (Auto)','Remove'];
- let savedColumns=(()=>{try{return JSON.parse(localStorage.getItem(columnStorageKey)||'null');}catch(e){return null;}})();
- window.bkPurchaseSavedColumns=savedColumns;window.bkPurchaseColumnLabels=columnLabels;
- let draftColumns=Array.isArray(savedColumns)?savedColumns.slice():columnLabels.map((_,i)=>i);
- columnLabels.forEach((label,index)=>{
-  const wrap=document.createElement('label');const tick=document.createElement('input');tick.type='checkbox';tick.checked=draftColumns.includes(index);tick.dataset.column=String(index);
-  wrap.appendChild(tick);wrap.appendChild(document.createTextNode(label));columnChooser.appendChild(wrap);
- });
+ const chooser=document.getElementById('columnChooser');
+ const key='bkPurchaseColumnsV2_user<?=$uid?>_business<?=$businessId?>';
+ const labelsKey=key+'_labels', orderKey=key+'_order';
+ const labelsDefault=['Product Name *','SKU','Barcode','HSN','Category','Brand','Color','Size','Unit','Qty','Purchase Rate (before GST)','Sale Rate','GST %','MRP',...<?=json_encode(array_map(fn($f)=>$f[1],$extraFields))?>,'Description','Image URL','Tags','Minimum Stock','Reorder Level','Opening Stock','Rack / Shelf','Fabric','Pattern','Fit','Gender','Season','Design No.','Wholesale Rate','Discount %','GST Amount (Auto)','Net Amount (Auto)','Est. Profit (Auto)','Remove'];
+ function read(key,fallback){try{const v=JSON.parse(localStorage.getItem(key)||'null');return v===null?fallback:v;}catch(e){return fallback;}}
+ let labels=read(labelsKey,labelsDefault.slice());
+ if(!Array.isArray(labels)||labels.length!==labelsDefault.length)labels=labelsDefault.slice();
+ let visible=read(key,labelsDefault.map((_,i)=>i));
+ if(!Array.isArray(visible))visible=labelsDefault.map((_,i)=>i);
+ let order=read(orderKey,labelsDefault.map((_,i)=>i));
+ if(!Array.isArray(order)||order.length!==labelsDefault.length||new Set(order).size!==labelsDefault.length)order=labelsDefault.map((_,i)=>i);
+ window.bkPurchaseSavedColumns=visible.slice();window.bkPurchaseColumnLabels=labels.slice();
  const drawer=document.getElementById('settingsDrawer'),backdrop=document.getElementById('settingsBackdrop');
- function openSettings(){draftColumns=Array.isArray(savedColumns)?savedColumns.slice():columnLabels.map((_,i)=>i);columnChooser.querySelectorAll('input').forEach(x=>x.checked=draftColumns.includes(Number(x.dataset.column)));drawer.classList.add('open');backdrop.classList.add('open');drawer.setAttribute('aria-hidden','false');}
- function closeSettings(){drawer.classList.remove('open');backdrop.classList.remove('open');drawer.setAttribute('aria-hidden','true');}
- document.getElementById('openPurchaseSettings').addEventListener('click',openSettings);
- document.getElementById('closePurchaseSettings').addEventListener('click',closeSettings);
- document.getElementById('cancelPurchaseSettings').addEventListener('click',closeSettings);
- backdrop.addEventListener('click',closeSettings);
- document.getElementById('savePurchaseSettings').addEventListener('click',()=>{
-  const visible=Array.from(columnChooser.querySelectorAll('input')).filter(x=>x.checked).map(x=>Number(x.dataset.column));
-  if(!visible.length){alert('At least one column must remain visible.');return;}
-  try{localStorage.setItem(columnStorageKey,JSON.stringify(visible));}catch(e){alert('Settings could not be saved in this browser.');return;}
-  savedColumns=visible.slice();window.bkPurchaseSavedColumns=savedColumns;draftColumns=visible;applyColumnVisibility();closeSettings();
- });
- function applyColumnVisibility(){
-  const hidden=columnLabels.map((_,i)=>i).filter(i=>!draftColumns.includes(i)).map(i=>i+1);
-  columnStyle.textContent=hidden.map(n=>'.items th:nth-child('+n+'),.items td:nth-child('+n+'){display:none!important}').join('');
+ function render(){
+  chooser.innerHTML='';
+  const tools=document.createElement('div');tools.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px';
+  [['Show All',()=>{visible=labelsDefault.map((_,i)=>i);}],['Hide All',()=>{visible=[];}],['Reset Order',()=>{order=labelsDefault.map((_,i)=>i); }]].forEach(([title,fn])=>{const b=document.createElement('button');b.type='button';b.className='btn secondary';b.textContent=title;b.addEventListener('click',()=>{fn();render();});tools.appendChild(b);});
+  chooser.appendChild(tools);
+  order.forEach((idx,pos)=>{
+   const row=document.createElement('div');row.style.cssText='display:grid;grid-template-columns:20px minmax(0,1fr) 32px 32px;gap:6px;align-items:center;margin:0 0 7px';
+   const check=document.createElement('input');check.type='checkbox';check.checked=visible.includes(idx);check.title='Show / Hide column';check.addEventListener('change',()=>{visible=check.checked?[...visible,idx]:visible.filter(x=>x!==idx);});
+   const name=document.createElement('input');name.type='text';name.value=labels[idx];name.style.cssText='width:100%;min-width:0;padding:7px;border:1px solid #dce4dd;border-radius:5px;font-size:12px';name.title='Rename column';name.addEventListener('input',()=>{labels[idx]=name.value;});
+   const up=document.createElement('button');up.type='button';up.className='btn secondary';up.textContent='↑';up.disabled=pos===0;up.style.padding='6px';up.addEventListener('click',()=>{[order[pos-1],order[pos]]=[order[pos],order[pos-1]];render();});
+   const down=document.createElement('button');down.type='button';down.className='btn secondary';down.textContent='↓';down.disabled=pos===order.length-1;down.style.padding='6px';down.addEventListener('click',()=>{[order[pos+1],order[pos]]=[order[pos],order[pos+1]];render();});
+   row.append(check,name,up,down);chooser.appendChild(row);
+  });
  }
- applyColumnVisibility();
-
+ function apply(){
+  const table=document.querySelector('.items');if(!table)return;
+  table.querySelectorAll('tr').forEach(tr=>{
+   const cells=Array.from(tr.children);
+   cells.forEach((cell,i)=>{if(cell.dataset.originalCol===undefined)cell.dataset.originalCol=String(i);});
+   const map=new Map(cells.map(cell=>[Number(cell.dataset.originalCol),cell]));
+   order.forEach(i=>{const cell=map.get(i);if(cell)tr.appendChild(cell);});
+   cells.forEach(cell=>{const i=Number(cell.dataset.originalCol);cell.style.display=visible.includes(i)?'':'none';});
+  });
+  const heads=table.querySelectorAll('thead th');
+  heads.forEach((th,i)=>{th.textContent=labels[i]===undefined?th.textContent:labels[i];});
+ }
+ window.bkPurchaseApplyRowSettings=function(tr){Array.from(tr.children).forEach((cell,i)=>cell.dataset.originalCol=String(i));apply();};
+ function open(){render();drawer.classList.add('open');backdrop.classList.add('open');drawer.setAttribute('aria-hidden','false');}
+ function close(){drawer.classList.remove('open');backdrop.classList.remove('open');drawer.setAttribute('aria-hidden','true');}
+ document.getElementById('openPurchaseSettings').addEventListener('click',open);
+ document.getElementById('closePurchaseSettings').addEventListener('click',close);
+ document.getElementById('cancelPurchaseSettings').addEventListener('click',close);
+ backdrop.addEventListener('click',close);
+ document.getElementById('savePurchaseSettings').addEventListener('click',()=>{
+  if(!visible.length){alert('At least one column must remain visible.');return;}
+  try{localStorage.setItem(key,JSON.stringify(visible));localStorage.setItem(labelsKey,JSON.stringify(labels));localStorage.setItem(orderKey,JSON.stringify(order));}
+  catch(e){alert('Settings could not be saved in this browser.');return;}
+  window.bkPurchaseSavedColumns=visible.slice();window.bkPurchaseColumnLabels=labels.slice();apply();close();
+ });
+ apply();
 })();
+</script>
 </script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
@@ -478,7 +502,7 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
  function addRow(values=[]){
   const n=idx++;const tr=document.createElement('tr');let html='';
   fields.forEach((f,i)=>{const val=values[i]!==undefined&&values[i]!==''?String(values[i]):f[2];if(f[1]==='selectUnit'){let opts=unitOptions.map(u=>'<option value="'+u+'" '+(u===val?'selected':'')+'>'+u+'</option>').join('');html+='<td><select name="items['+n+']['+f[0]+']" style="min-width:90px;padding:7px;border:1px solid #dce4dd;border-radius:4px">'+opts+'</select></td>';}else if(f[1]==='select'){let opts=gstRates.map(rate=>'<option value="'+rate+'" '+(rate===val?'selected':'')+'>'+rate+'%</option>').join('');if(!gstRates.includes(val))opts+='<option value="'+escapeAttr(val)+'" selected>'+escapeAttr(val)+'%</option>';html+='<td style="min-width:115px"><select class="gst-select" name="items['+n+']['+f[0]+']" style="display:block;width:105px;min-width:105px;height:32px;padding:5px 7px;border:1px solid #bfcfc2;border-radius:4px;background:#fff;color:#243129;font:12px Arial;appearance:auto">'+opts+'</select></td>';}else{const step=f[0]==='qty'?'1':(['purchase_rate','sale_rate','mrp'].includes(f[0])?'0.01':null);html+='<td><input '+(f[0]==='product_name'?'class="name"':'')+' type="'+f[1]+'" name="items['+n+']['+f[0]+']" value="'+escapeAttr(val)+'" '+(step?'step="'+step+'"':'')+' '+(f[1]==='number'?'min="0"':'')+' '+(f[0]==='product_name'?'required':'')+'></td>';}});
-  html+='<td class="gstAmount">0.00</td><td class="amount">0.00</td><td class="profit">0.00</td><td><button type="button" class="btn secondary remove">×</button></td>';tr.innerHTML=html;body.appendChild(tr);
+  html+='<td class="gstAmount">0.00</td><td class="amount">0.00</td><td class="profit">0.00</td><td><button type="button" class="btn secondary remove">×</button></td>';tr.innerHTML=html;body.appendChild(tr);if(window.bkPurchaseApplyRowSettings)window.bkPurchaseApplyRowSettings(tr);
   tr.querySelectorAll('input,select').forEach(x=>x.addEventListener('input',calc));tr.querySelectorAll('select').forEach(x=>x.addEventListener('change',calc));tr.querySelector('.remove').addEventListener('click',()=>{tr.remove();calc();});calc();
  }
  function escapeAttr(v){return v.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
