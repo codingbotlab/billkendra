@@ -180,41 +180,33 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
 <style>.bk-support-unread{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 5px;border-radius:20px;background:#c33e35;color:#fff;font:800 10px system-ui,Arial}</style>
 <script>
 (function(){
- const nav=document.getElementById('bk-main-nav');
- if(!nav||nav.dataset.ready)return;
- nav.dataset.ready='1';
- const toggle=document.querySelector('.bk-nav-toggle[aria-controls="bk-main-nav"]');
- if(toggle)toggle.addEventListener('click',function(){
-  const open=nav.classList.toggle('bk-open');
-  toggle.setAttribute('aria-expanded',open?'true':'false');
- });
- function closeMenus(except){
-  nav.querySelectorAll('.bk-nav-group.bk-sub-open').forEach(function(group){
-   if(group!==except)group.classList.remove('bk-sub-open');
-  });
+ var nav=document.getElementById('bk-main-nav');
+ if(!nav)return;
+ var toggle=document.querySelector('.bk-nav-toggle[aria-controls="bk-main-nav"]');
+ if(toggle&&!toggle.dataset.bkBound){
+  toggle.dataset.bkBound='1';
+  toggle.addEventListener('click',function(){var opened=nav.classList.toggle('bk-open');toggle.setAttribute('aria-expanded',opened?'true':'false');});
  }
- nav.querySelectorAll('.bk-nav-parent').forEach(function(parent){
-  parent.setAttribute('aria-expanded','false');
-  parent.addEventListener('click',function(e){
+ if(nav.dataset.bkMenuBound)return;
+ nav.dataset.bkMenuBound='1';
+ // Capture clicks before page-level handlers so module scripts cannot swallow menu clicks.
+ document.addEventListener('click',function(e){
+  var parent=e.target.closest&&e.target.closest('#bk-main-nav .bk-nav-parent');
+  if(parent){
    e.preventDefault();
    e.stopPropagation();
-   const group=parent.closest('.bk-nav-group');
+   if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+   var group=parent.closest('.bk-nav-group');
    if(!group)return;
-   const open=!group.classList.contains('bk-sub-open');
-   closeMenus(group);
-   group.classList.toggle('bk-sub-open',open);
-   parent.setAttribute('aria-expanded',open?'true':'false');
-  });
-  parent.addEventListener('keydown',function(e){
-   if(e.key==='Enter'||e.key===' '){e.preventDefault();parent.click();}
-  });
- });
- document.addEventListener('click',function(e){
-  if(!nav.contains(e.target))closeMenus(null);
- });
- nav.querySelectorAll('.bk-submenu a').forEach(function(link){
-  link.addEventListener('click',function(){closeMenus(null);});
- });
+   var wasOpen=group.classList.contains('bk-sub-open');
+   nav.querySelectorAll('.bk-nav-group.bk-sub-open').forEach(function(g){g.classList.remove('bk-sub-open');g.querySelector('.bk-nav-parent')?.setAttribute('aria-expanded','false');});
+   if(!wasOpen){group.classList.add('bk-sub-open');parent.setAttribute('aria-expanded','true');}
+   return;
+  }
+  if(!nav.contains(e.target)){
+   nav.querySelectorAll('.bk-nav-group.bk-sub-open').forEach(function(g){g.classList.remove('bk-sub-open');g.querySelector('.bk-nav-parent')?.setAttribute('aria-expanded','false');});
+  }
+ },true);
 })();
 </script>
 <script>
