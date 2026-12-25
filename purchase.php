@@ -472,7 +472,7 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
    cells.forEach(cell=>{const i=Number(cell.dataset.originalCol);cell.style.display=visible.includes(i)?'':'none';});
   });
   const heads=table.querySelectorAll('thead th');
-  heads.forEach((th,i)=>{th.textContent=labels[i]===undefined?th.textContent:labels[i];});
+  heads.forEach((th,i)=>{if(th.dataset.originalCol===undefined)th.dataset.originalCol=String(i);const original=Number(th.dataset.originalCol);th.textContent=labels[original]===undefined?th.textContent:labels[original];});
  }
  window.bkPurchaseApplyRowSettings=function(tr){Array.from(tr.children).forEach((cell,i)=>cell.dataset.originalCol=String(i));apply();};
  function open(){render();drawer.classList.add('open');backdrop.classList.add('open');drawer.setAttribute('aria-hidden','false');}
