@@ -748,6 +748,26 @@ body>main.wrap.purchase-full>.head .btn{min-height:34px!important;padding:7px 13
 .purchase-form-panel .purchase-sticky-summary{background:#dcebe0!important;border:1px solid #a9c6b0!important;border-radius:4px!important}
 .purchase-form-panel .purchase-items-hint{background:#f1f7f2!important;border:1px solid #bfd4c4!important;border-radius:4px!important}
 @media(max-width:760px){.purchase-form-panel{padding:9px!important}}
+
+/* Purchase Invoice list - C# Soft desktop theme */
+html,body{min-height:100%!important;background:#075037!important}
+body{background:linear-gradient(145deg,#063d2c 0%,#0b563d 48%,#073b2c 100%)!important;color:#183b2b!important;font-family:"Segoe UI",Tahoma,Arial,sans-serif!important}
+main.wrap:not(.purchase-full){width:100%!important;max-width:none!important;margin:0!important;padding:14px 16px 24px!important;background:transparent!important}
+main.wrap:not(.purchase-full)>.head{padding:10px 12px!important;margin:0 0 10px!important;background:linear-gradient(#e9f6ec,#cfe8d5)!important;border:1px solid #8bb99a!important;border-radius:5px!important;box-shadow:inset 0 1px #fff,0 2px 5px #001d1433!important}
+main.wrap:not(.purchase-full)>.head h1{color:#174d34!important;font:700 20px "Segoe UI",Tahoma,sans-serif!important}
+main.wrap:not(.purchase-full)>.head .muted{color:#42634d!important}
+main.wrap:not(.purchase-full)>.head .btn{border:1px solid #77a889!important;border-radius:4px!important;background:linear-gradient(#f9fffa,#dcefe1)!important;color:#174d34!important;box-shadow:inset 0 1px #fff!important}
+main.wrap:not(.purchase-full)>.panel{background:linear-gradient(180deg,#effaf1,#dcefe1)!important;border:1px solid #83b493!important;border-radius:6px!important;padding:14px!important;box-shadow:inset 0 1px #fff,0 3px 10px #001d1433!important}
+main.wrap:not(.purchase-full)>.panel .field label{color:#214832!important}
+main.wrap:not(.purchase-full)>.panel input,main.wrap:not(.purchase-full)>.panel select,main.wrap:not(.purchase-full)>.panel textarea{background:#fff!important;color:#183b2b!important;border:1px solid #8eae97!important;border-radius:3px!important}
+main.wrap:not(.purchase-full)>.panel table{background:#fff!important;border:1px solid #a9c7af!important}
+main.wrap:not(.purchase-full)>.panel table th{background:linear-gradient(#e4f4e7,#c6e4ce)!important;color:#174d34!important;border:1px solid #a1c9aa!important}
+main.wrap:not(.purchase-full)>.panel table td{background:#fff!important;color:#294735!important;border-bottom:1px solid #dce8dd!important}
+main.wrap:not(.purchase-full)>.panel .btn{border-radius:4px!important}
+main.wrap:not(.purchase-full)>.panel .btn.primary{background:linear-gradient(#2f8a55,#176b3d)!important;color:#fff!important;border:1px solid #10562f!important}
+main.wrap:not(.purchase-full)>.panel .btn.secondary{background:linear-gradient(#fff,#e5f1e7)!important;color:#174d34!important;border:1px solid #9bbda3!important}
+@media(max-width:760px){main.wrap:not(.purchase-full){padding:9px!important}main.wrap:not(.purchase-full)>.head{align-items:flex-start!important}}
+
 </style>
 
 </body></html>
