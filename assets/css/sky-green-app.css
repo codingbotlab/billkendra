@@ -1,16 +1,16 @@
 /* BillKendra shared Sky Green UI system — authenticated app pages */
 :root{
- --bk-sky-bg:#eaf7f5;--bk-sky-panel:#ffffff;--bk-sky-soft:#f2fbf9;
- --bk-sky-line:#cfe6e1;--bk-sky-text:#183b38;--bk-sky-muted:#58736f;
+ --bk-sky-bg:#c6e2d9;--bk-sky-panel:#ffffff;--bk-sky-soft:#e3f1ec;
+ --bk-sky-line:#a9cec1;--bk-sky-text:#183b38;--bk-sky-muted:#58736f;
  --bk-sky-primary:#167b70;--bk-sky-primary-dark:#105f57;--bk-sky-accent:#39a99a;
  --bk-sky-shadow:0 5px 18px rgba(24,75,68,.07);
 }
-html{background:var(--bk-sky-bg)}
+html{background:var(--bk-sky-bg)!important;min-height:100%}
 body{background:var(--bk-sky-bg)!important;color:var(--bk-sky-text);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 .bk-main-nav{background:#fff!important;border-bottom:1px solid var(--bk-sky-line)!important;box-shadow:0 2px 8px rgba(22,83,75,.04)}
 .bk-main-nav .is-active,.bk-main-nav .bk-nav-parent.is-active{background:#e3f5f1;color:var(--bk-sky-primary-dark)}
 .page,.wrap,.container,.container-fluid,main{color:var(--bk-sky-text)}
-.page,.wrap{background:transparent}
+.page,.wrap{background:transparent!important}
 .panel,.card,.box,.section,.form-panel,.content-panel,.stat,.summary-card,.settings-card,.report-card,.modal-content{
  background:var(--bk-sky-panel);border-color:var(--bk-sky-line);box-shadow:var(--bk-sky-shadow)
 }
