@@ -156,6 +156,46 @@ body .form-screen>section.panel{min-height:0!important;height:auto!important;fle
  body>main.wrap>section.panel{min-height:0!important;height:auto!important;flex:0 0 auto!important}
 }
 
+
+/* Supplier Master — C# desktop finish, dark-green canvas, compact content-height panels */
+html,body{min-height:100vh!important;height:auto!important}
+body{min-height:100vh!important;display:flex!important;flex-direction:column!important;font-family:"Segoe UI",Tahoma,Arial,sans-serif!important;background:#173d2d!important;background-image:linear-gradient(145deg,#315b49 0%,#244a3a 48%,#173d2d 100%)!important;background-attachment:fixed!important;color:#f3faf5!important}
+body>.top{flex:0 0 58px!important;min-height:58px!important;background:linear-gradient(#34785e,#245d49)!important}
+body>main.wrap{flex:1 0 auto!important;width:100%!important;max-width:none!important;min-height:calc(100vh - 101px)!important;margin:0!important;padding:20px 24px!important;display:block!important;background:transparent!important}
+body>main.wrap>.head{background:linear-gradient(#34785e,#245d49)!important;border:1px solid #638b73!important;border-radius:3px!important;padding:13px 15px!important;box-shadow:inset 0 1px rgba(255,255,255,.18),0 1px 3px rgba(0,0,0,.2)!important}
+body>main.wrap>.head h1,body>main.wrap>.head .muted{color:#fff!important;font-family:"Segoe UI",Tahoma,Arial,sans-serif!important}
+body>main.wrap>section.panel{flex:0 0 auto!important;min-height:0!important;height:auto!important;margin-bottom:14px!important;padding:13px!important;border:1px solid #8ca99a!important;border-radius:3px!important;background:#f5faf7!important;color:#263c35!important;box-shadow:inset 0 1px #fff,0 1px 3px rgba(0,0,0,.18)!important}
+body>main.wrap>section.panel th{background:linear-gradient(#f4f8f6,#dce9e4)!important;color:#294d43!important;border-right:1px solid #c4d2cc!important;border-bottom:1px solid #aabdb4!important;font:600 13px "Segoe UI",Tahoma,Arial,sans-serif!important;padding:9px 10px!important}
+body>main.wrap>section.panel td{background:#fff!important;color:#263c35!important;border-right:1px solid #edf1ef!important;border-bottom:1px solid #dce5e1!important;font:13px "Segoe UI",Tahoma,Arial,sans-serif!important;padding:9px 10px!important}
+body>main.wrap>section.panel tbody tr:nth-child(even) td{background:#f1f7f4!important}
+body>main.wrap>section.panel tbody tr:hover td{background:#e2f1e9!important}
+body>main.wrap>section.panel .field label{color:#294c38!important}
+body>main.wrap>section.panel select{font:13px "Segoe UI",Tahoma,Arial,sans-serif!important;border:1px solid #9eafa8!important;border-radius:2px!important;min-height:34px!important;background:#fff!important;color:#263c35!important}
+body .btn{font:600 13px "Segoe UI",Tahoma,Arial,sans-serif!important;border-radius:3px!important;min-height:34px!important;padding:7px 13px!important;box-shadow:inset 0 1px rgba(255,255,255,.6),0 1px 1px rgba(0,0,0,.12)!important}
+body .primary{background:linear-gradient(#268b76,#176b59)!important;border:1px solid #145847!important;color:#fff!important}
+body .secondary{background:linear-gradient(#fff,#e7efeb)!important;border:1px solid #aabdb4!important;color:#294b40!important}
+/* Separate C#-style Add/Edit dialog */
+body .form-screen{position:fixed!important;inset:0!important;z-index:9999!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:0!important;padding:28px 18px!important;min-height:100vh!important;height:100vh!important;overflow:auto!important;background:rgba(12,31,24,.72)!important;backdrop-filter:blur(2px)!important}
+body .form-screen>div:first-child{width:min(920px,100%)!important;max-width:920px!important;min-height:54px!important;margin:0!important;padding:11px 14px!important;flex:0 0 auto!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;background:linear-gradient(180deg,#34785e 0%,#1d4937 100%)!important;border:1px solid #638b73!important;border-radius:5px 5px 0 0!important;box-shadow:0 14px 36px rgba(0,0,0,.28)!important}
+body .form-screen>div:first-child h2{margin:0 0 2px!important;color:#fff!important;font:600 18px "Segoe UI",Tahoma,Arial,sans-serif!important}
+body .form-screen>div:first-child .muted{color:#e0f0e6!important;font:12px "Segoe UI",Tahoma,Arial,sans-serif!important}
+body .form-screen>section.panel{width:min(920px,100%)!important;max-width:920px!important;max-height:calc(100vh - 112px)!important;min-height:0!important;height:auto!important;flex:0 0 auto!important;margin:0!important;padding:20px 22px!important;overflow:auto!important;background:linear-gradient(145deg,#285b45 0%,#1d4937 55%,#173d2d 100%)!important;border:1px solid #638b73!important;border-top:0!important;border-radius:0 0 5px 5px!important;box-shadow:0 14px 36px rgba(0,0,0,.28)!important;color:#f4fbf6!important}
+body .form-screen .field label{color:#f1faf4!important}
+body .form-screen .field input,body .form-screen .field select,body .form-screen .field textarea{min-height:37px!important;padding:7px 9px!important;font:14px "Segoe UI",Tahoma,Arial,sans-serif!important;background:#f8fcf9!important;border:1px solid #8eb69a!important;color:#183b2d!important}
+body .form-screen .field textarea{min-height:76px!important}
+body .form-screen .actions{align-items:center!important;padding:5px 0 2px!important}
+@media(max-width:750px){
+ body{display:block!important}
+ body>main.wrap{min-height:calc(100vh - 58px)!important;padding:15px 12px!important}
+ body>main.wrap>section.panel{min-height:0!important;height:auto!important;flex:0 0 auto!important}
+ body .form-screen{padding:10px!important;justify-content:center!important}
+ body .form-screen>div:first-child,body .form-screen>section.panel{width:100%!important;max-width:100%!important}
+ body .form-screen>section.panel{max-height:calc(100vh - 82px)!important;padding:14px!important}
+ body .form-screen .form-grid{grid-template-columns:1fr!important}
+ body .form-screen .span2{grid-column:auto!important}
+ body .form-screen .actions{flex-wrap:wrap!important}
+}
+
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Supplier Master</h1><div class="muted"><?=count($rows)?> suppliers</div></div><a class="btn primary" href="/suppliers.php?add=1&business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-plus-lg"></i> Add Supplier</a></div><section class="panel" style="margin-bottom:15px"><form method="get" id="supplierScope" style="display:grid;grid-template-columns:repeat(2,minmax(220px,320px));gap:14px;align-items:end"><div class="field" style="margin:0"><label>Business</label><select name="business_id" id="scopeBusiness" style="width:100%;padding:11px;border:1px solid #dce4dd;border-radius:5px"><?php foreach($businesses as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$businessId?'selected':'')?>><?=bk_e($b['business_name'])?></option><?php endforeach;?></select></div><div class="field" style="margin:0"><label>Branch</label><select name="branch_id" id="scopeBranch" style="width:100%;padding:11px;border:1px solid #dce4dd;border-radius:5px"><?php foreach($branches as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$branchId?'selected':'')?>><?=bk_e($b['branch_name'])?></option><?php endforeach;?></select></div></form><div class="muted" style="margin-top:10px">Showing suppliers for <?=bk_e($business['business_name'])?> / <?=bk_e($branch['branch_name'])?></div></section>
