@@ -234,8 +234,40 @@ if($branchId){
  #reportPrintArea tr{break-inside:avoid!important;page-break-inside:avoid!important}
  .col-settings-backdrop,.report-actions{display:none!important}
 }
+</style>
+<style id="bk-purchase-report-csharp-soft">
+/* Purchase Report — classic C# desktop billing layout */
+body.report-purchase{background:linear-gradient(135deg,#123d2b 0%,#1c6242 48%,#0d3525 100%)!important;color:#172b20!important;min-height:100vh}
+body.report-purchase .top{background:linear-gradient(#f5fff8,#d5f1df)!important;border:1px solid #83b99a!important;box-shadow:0 2px 5px #092b1c66!important;color:#173d2b!important}
+body.report-purchase .top a{color:#174b32!important;font-weight:700}
+body.report-purchase .wrap{max-width:none!important;width:calc(100% - 28px)!important;margin:14px auto 24px!important}
+body.report-purchase .head{background:linear-gradient(180deg,#f4fff7,#d9f0e1)!important;border:1px solid #85b99a!important;border-radius:5px!important;padding:12px 14px!important;box-shadow:0 2px 5px #092b1c55!important}
+body.report-purchase .head h1{color:#174b32!important;font-size:22px!important;font-weight:800!important}
+body.report-purchase .muted{color:#486b56!important}
+body.report-purchase .panel,body.report-purchase .metric{background:#f7fff9!important;color:#183b29!important;border:1px solid #8db99a!important;border-radius:5px!important;box-shadow:0 2px 5px #092b1c55!important}
+body.report-purchase .panel{padding:14px!important}
+body.report-purchase .filters{align-items:end!important;gap:12px!important}
+body.report-purchase .field label{color:#214d34!important;font-weight:700!important}
+body.report-purchase input,body.report-purchase select{background:#fff!important;color:#172b20!important;border:1px solid #789b83!important;border-radius:3px!important;min-height:38px!important}
+body.report-purchase .btn,body.report-purchase button.btn{background:linear-gradient(#f8fff9,#cce8d4)!important;color:#17452e!important;border:1px solid #6e9c7b!important;border-radius:4px!important;font-weight:700!important;box-shadow:inset 0 1px #fff!important}
+body.report-purchase .btn:hover,body.report-purchase button.btn:hover{background:linear-gradient(#fff,#b8dfc4)!important}
+body.report-purchase .metric span{color:#42664e!important;font-weight:700!important}
+body.report-purchase .metric strong{color:#145b38!important}
+body.report-purchase #reportPrintArea{background:#fafffb!important}
+body.report-purchase .tablewrap{border:1px solid #8eaa96!important;border-radius:3px!important;background:#fff!important;overflow-x:auto!important}
+body.report-purchase table{background:#fff!important;color:#172b20!important;border-collapse:collapse!important;min-width:760px}
+body.report-purchase table th{background:linear-gradient(#e9f7ed,#c9e5d1)!important;color:#17452e!important;border:1px solid #9bb9a2!important;font-weight:800!important;white-space:nowrap!important}
+body.report-purchase table td{background:#fff!important;color:#263d2e!important;border:1px solid #d0ded3!important}
+body.report-purchase table tbody tr:nth-child(even) td{background:#f1f8f3!important}
+body.report-purchase table tfoot th{background:#dcefe1!important;color:#17452e!important}
+body.report-purchase .empty{background:#f7fff9!important;color:#486b56!important;padding:24px!important}
+body.report-purchase .col-settings{background:#f5fff8!important;color:#173d2b!important;border:1px solid #75a887!important}
+body.report-purchase .col-settings-head{background:linear-gradient(#e9f8ed,#cce8d4)!important;color:#17452e!important}
+body.report-purchase .col-setting-item{background:#fff!important;border:1px solid #d0ded3!important}
+@media(max-width:700px){body.report-purchase .wrap{width:calc(100% - 14px)!important;margin:8px auto 18px!important}body.report-purchase .head{align-items:flex-start!important;gap:10px!important;flex-wrap:wrap!important}body.report-purchase .report-actions{display:flex!important;flex-wrap:wrap!important;gap:6px!important}body.report-purchase .panel{padding:10px!important}body.report-purchase .filters{display:grid!important;grid-template-columns:1fr 1fr!important}body.report-purchase .filters .field{min-width:0!important}body.report-purchase .filters>div:last-child{grid-column:1/-1!important}body.report-purchase .cards{gap:8px!important}body.report-purchase .metric{min-width:0!important}}
+@media(max-width:420px){body.report-purchase .filters{grid-template-columns:1fr!important}body.report-purchase .filters>div:last-child{grid-column:auto!important}}
 </style><link rel="stylesheet" href="/assets/css/responsive.css?v=3"></head><body>
-<header class="top"><a href="/dashboard.php">BillKendra · Reports</a><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header>
+<body class="report-page report-<?=bk_e($type)?>">\n<header class="top"><a href="/dashboard.php">BillKendra · Reports</a><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header>
 <?php require __DIR__.'/includes/main-nav.php';?>
 <main class="wrap"><div class="head print-report-heading"><div><h1><?=bk_e($types[$type])?></h1><div class="muted"><?=bk_e($businessMap[$businessId]??'Business')?> / <?=bk_e($branchMap[$branchId]??'No Branch')?> · <?=number_format($count)?> records</div></div><div class="report-actions"><button class="btn" type="button" id="columnSettingsBtn"><i class="bi bi-sliders"></i>&nbsp; Settings</button><button class="btn" type="button" id="exportCsvBtn"><i class="bi bi-filetype-csv"></i>&nbsp; Export CSV</button><button class="btn" type="button" id="exportExcelBtn"><i class="bi bi-file-earmark-excel"></i>&nbsp; Export Excel</button><a class="btn" href="#" onclick="window.print();return false"><i class="bi bi-printer"></i>&nbsp; Print Report</a></div></div>
 
