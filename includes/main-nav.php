@@ -125,7 +125,7 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
 
  <?php $accountPages=[];if($bkNavGroupHas($accountPages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='accounts'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-wallet2"></i> Accounts <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
-  <?php if($bkNavCanPage('expense-categories.php')):?><a class="<?=$bkNavActive('expense-categories.php')?>" href="/expense-categories.php<?=$bkNavContext?>"><i class="bi bi-tags"></i> Expense Categories</a><?php endif;?>
+  <?php if($bkNavCanPage('expenses.php')):?><a class="<?=$bkNavActive('expense-categories.php')?>" href="/expense-categories.php<?=$bkNavContext?>"><i class="bi bi-tags"></i> Expense Categories</a><?php endif;?>
  </div></div><?php endif;?>
 
  <?php $ledgerPages=['reports.php'];if($bkNavGroupHas($ledgerPages)):?>
