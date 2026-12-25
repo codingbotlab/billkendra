@@ -123,6 +123,45 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
  .bk-main-nav>.bk-nav-link,.bk-main-nav .bk-nav-parent{min-height:42px!important;margin:1px 0!important}
  .bk-main-nav .bk-submenu{background:#edf5f0!important;border:1px solid #a2bcae!important;border-left:3px solid #4d9474!important;box-shadow:inset 0 1px #fff!important}
 }
+
+/* Dark Sky Green classic desktop menu */
+.bk-main-nav{
+ background:linear-gradient(180deg,#477f68 0%,#356d57 52%,#285b47 100%)!important;
+ border-color:#214b3b!important;color:#f4fff8!important;
+ box-shadow:inset 0 1px #79a88f,0 2px 5px #173d2d55!important;
+}
+.bk-main-nav>.bk-nav-link,.bk-main-nav .bk-nav-parent{
+ color:#f5fff8!important;text-shadow:0 1px #173d2d!important;
+}
+.bk-main-nav>.bk-nav-link:hover,.bk-main-nav .bk-nav-parent:hover{
+ background:linear-gradient(180deg,#75a98e,#568d72)!important;
+ border-color:#b3d9c2!important;color:#fff!important;
+}
+.bk-main-nav .is-active,.bk-main-nav .bk-nav-parent.is-active{
+ background:linear-gradient(180deg,#a9d4b9,#83b99a)!important;
+ border-color:#d1efdc!important;color:#173d2c!important;
+ text-shadow:0 1px #eafff1!important;
+}
+.bk-main-nav .bk-submenu{
+ background:linear-gradient(180deg,#356c55,#285841)!important;
+ border-color:#1b4835!important;box-shadow:2px 5px 12px #102c205c,inset 0 1px #65977c!important;
+}
+.bk-main-nav .bk-submenu a,.bk-main-nav .bk-mobile-install-app{
+ color:#f3fff7!important;
+}
+.bk-main-nav .bk-submenu a:hover,.bk-main-nav .bk-mobile-install-app:hover{
+ background:linear-gradient(180deg,#8fbea2,#70a989)!important;
+ border-color:#c2e4ce!important;color:#153d2b!important;
+}
+.bk-main-nav .bk-menu-divider{background:#719783!important}
+.bk-nav-toggle{
+ background:linear-gradient(180deg,#477f68,#285b47)!important;
+ border-color:#214b3b!important;color:#fff!important;
+}
+@media(max-width:760px){
+ .bk-main-nav{background:linear-gradient(180deg,#477f68,#285b47)!important;border-color:#214b3b!important}
+ .bk-main-nav .bk-submenu{background:#285841!important;border-color:#719783!important;border-left-color:#b0d9bf!important}
+}
 </style>
 <button type="button" class="bk-nav-toggle" aria-expanded="false" aria-controls="bk-main-nav"><i class="bi bi-list"></i> Menu</button>
 <?php if(!empty($_SESSION['bk_impersonation']['admin_user']) && is_array($_SESSION['bk_impersonation']['admin_user'])): ?><div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:9px 12px;background:#fff3d9;color:#714d08;border-bottom:1px solid #ead39d;font:700 12px system-ui,Arial"> <i class="bi bi-eye"></i> View as user: <?=bk_e(bk_user()['email']??'Customer')?> <form method="post" action="/admin/view-as.php" style="margin:0"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="action" value="stop"><button type="submit" style="border:0;border-radius:5px;padding:6px 10px;background:#714d08;color:#fff;font-weight:800;cursor:pointer">Exit View As</button></form></div><?php endif; ?>
