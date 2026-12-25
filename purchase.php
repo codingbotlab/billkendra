@@ -599,4 +599,54 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
   font-size:9px!important;padding:3px 2px!important
  }
 }
-</style></body></html>
+</style>
+<style id="bk-purchase-accessibility">
+/* Accessible purchase form: larger type, strong contrast, clear field boundaries */
+body{font-size:16px!important;line-height:1.55!important;color:#17251c!important;background:#f4f7f4!important}
+.purchase-full{padding:18px 20px 28px!important;background:#f4f7f4!important}
+.purchase-form-panel{padding:22px!important;border:2px solid #cbd8cd!important;border-radius:14px!important;box-shadow:0 4px 18px rgba(20,48,29,.07)!important}
+.purchase-full .head h1,.purchase-form-panel h2{font-size:clamp(22px,2.5vw,29px)!important;line-height:1.25!important;color:#14291d!important;font-weight:800!important}
+.purchase-form-panel .formhead{padding-bottom:15px!important;margin-bottom:18px!important;border-bottom:2px solid #e1e9e2!important}
+.purchase-form-panel .muted,.purchase-full .muted{font-size:14px!important;line-height:1.5!important;color:#46584b!important}
+.purchase-form-panel .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))!important;gap:16px!important;margin:14px 0 24px!important}
+.purchase-form-panel .field label,.purchase-form-panel label{font-size:15px!important;line-height:1.4!important;font-weight:750!important;color:#1d3525!important;margin-bottom:8px!important}
+.purchase-form-panel .field input,.purchase-form-panel .field select,.purchase-form-panel .field textarea,
+.purchase-form-panel .items input,.purchase-form-panel .items select{
+ min-height:46px!important;height:auto!important;padding:10px 12px!important;border:2px solid #aebfb1!important;border-radius:8px!important;
+ background:#fff!important;color:#17251c!important;font-size:16px!important;line-height:1.35!important;box-shadow:none!important
+}
+.purchase-form-panel .items tbody tr{gap:12px!important;padding:16px!important;margin-bottom:16px!important;border:2px solid #cbd9cd!important;border-radius:12px!important;box-shadow:0 2px 8px rgba(20,48,29,.06)!important}
+.purchase-form-panel .items tbody td{gap:7px!important}
+.purchase-form-panel .items tbody td:before{font-size:13px!important;line-height:1.4!important;color:#263f2d!important;font-weight:800!important}
+.purchase-form-panel .items td.gstAmount,.purchase-form-panel .items td.amount,.purchase-form-panel .items td.profit{font-size:15px!important;line-height:1.45!important;color:#14291d!important;background:#edf4ee!important;border:1px solid #b9cbbb!important}
+.purchase-form-panel .items td.gstAmount:before,.purchase-form-panel .items td.amount:before,.purchase-form-panel .items td.profit:before{font-size:13px!important}
+.purchase-form-panel .btn{min-height:44px!important;padding:10px 16px!important;font-size:15px!important;line-height:1.25!important;border-radius:8px!important}
+.purchase-form-panel .primary{background:#125b3c!important;color:#fff!important}
+.purchase-form-panel .secondary{background:#e8efe9!important;color:#193c28!important;border:1px solid #a9bbaa!important}
+.purchase-form-panel .purchase-items-hint{font-size:14px!important;line-height:1.5!important;color:#263f2d!important;padding:11px 13px!important;border:1px solid #c8d8ca!important}
+.purchase-form-panel .purchase-sticky-summary{background:#eaf3eb!important;border:2px solid #b9cdbb!important;border-radius:10px!important;padding:12px 14px!important}
+.purchase-form-panel .purchase-sticky-summary .sum{font-size:14px!important;color:#193c28!important}
+.purchase-form-panel .purchase-sticky-summary .sum b{font-size:17px!important}
+.purchase-form-panel input:focus-visible,.purchase-form-panel select:focus-visible,.purchase-form-panel textarea:focus-visible,
+.purchase-form-panel button:focus-visible,.purchase-form-panel a:focus-visible{
+ outline:3px solid #1769aa!important;outline-offset:3px!important;border-color:#1769aa!important
+}
+.purchase-form-panel input::placeholder,.purchase-form-panel textarea::placeholder{color:#65756a!important;opacity:1!important}
+.purchase-form-panel .items .remove{min-width:46px!important;min-height:44px!important;font-size:21px!important}
+#openPurchaseSettings{font-size:15px!important;min-height:44px!important}
+@media(max-width:760px){
+ .purchase-full{padding:10px!important}
+ .purchase-form-panel{padding:14px!important}
+ .purchase-form-panel .grid{grid-template-columns:1fr!important;gap:13px!important}
+ .purchase-form-panel .items tbody tr{grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:12px!important;gap:10px!important}
+ .purchase-form-panel .items tbody td{min-width:0!important}
+ .purchase-form-panel .items tbody td:before{font-size:12px!important}
+ .purchase-form-panel .items input,.purchase-form-panel .items select{font-size:16px!important;min-height:46px!important}
+ .purchase-form-panel .formhead{align-items:flex-start!important}
+}
+@media(prefers-contrast:more){
+ .purchase-form-panel{border-color:#526957!important}
+ .purchase-form-panel .field input,.purchase-form-panel .field select,.purchase-form-panel .items input,.purchase-form-panel .items select{border-color:#526957!important}
+}
+</style>
+</body></html>
