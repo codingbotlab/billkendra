@@ -124,8 +124,7 @@ $sections = [
   'A bill did not print: open the saved invoice from Sale Invoice Register and use the browser print command. Check the selected printer, paper size, margins and scaling.',
   'A report is empty: confirm the Business, Branch and date range and make sure the underlying invoices or expenses have been saved.',
   'A staff member cannot sign in: check that Staff Login is enabled, the email is correct, the password is current and the staff status is Active.'
- ]]
-
+ ]],
  ['id'=>'product-catalogue','title'=>'Product Catalogue and Product Variants','intro'=>'Understand how product details and variants are maintained through purchase records.','steps'=>[
   'Open Inventory → Product Master to review product variants already created from saved purchase entries.',
   'A product can have multiple variants, such as different sizes and colours. Check the exact variant before billing or stock verification.',
