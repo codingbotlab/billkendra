@@ -345,25 +345,7 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
  }
 }
 
-/* Purchase item grid: keep every product field readable; scroll the grid instead of squeezing columns */
-.purchase-form-panel .purchase-items-hint{display:block;margin:4px 0 7px;color:#65756a;font-size:11px;font-weight:600}
-.purchase-form-panel .purchase-items-scroll{display:block;width:100%;max-width:100%;overflow-x:auto!important;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;border:1px solid #e1e8e2;border-radius:6px}
-.purchase-form-panel .items{width:max-content!important;min-width:2350px!important;table-layout:auto!important;border-collapse:separate;border-spacing:0}
-.purchase-form-panel .items th{min-width:82px;max-width:150px;padding:8px 6px!important;font-size:10px!important;line-height:1.25;white-space:normal;overflow-wrap:normal;word-break:normal}
-.purchase-form-panel .items th:first-child,.purchase-form-panel .items td:first-child{min-width:150px}
-.purchase-form-panel .items th:nth-child(11),.purchase-form-panel .items td:nth-child(11){min-width:125px}
-.purchase-form-panel .items td{min-width:82px;padding:5px!important}
-.purchase-form-panel .items input,.purchase-form-panel .items select{width:100%!important;min-width:76px!important;max-width:none!important;height:32px!important;padding:5px 7px!important;font-size:12px!important}
-.purchase-form-panel .items td:first-child input{min-width:145px!important}
-.purchase-form-panel .items td:nth-child(9) select,.purchase-form-panel .items td:nth-child(13) select{min-width:85px!important}
-.purchase-form-panel .items td.gstAmount,.purchase-form-panel .items td.amount,.purchase-form-panel .items td.profit{min-width:105px;white-space:nowrap;font-size:11px}
-.purchase-form-panel .items td:last-child{min-width:52px}
-@media(max-width:760px){
- .purchase-form-panel .purchase-items-hint{font-size:10px}
- .purchase-form-panel .items{min-width:2350px!important}
- .purchase-form-panel .items th{font-size:10px!important}
- .purchase-form-panel .items input,.purchase-form-panel .items select{height:36px!important;font-size:12px!important}
-}
+/* Responsive product cards are defined in the main stylesheet above; remove legacy horizontal-scroll overrides. */
 </style></head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap <?=$show?'purchase-full':''?>"><div class="head"><div><h1><?=$show?'Add Purchase Invoice':'Purchase Invoice'?></h1><div class="muted"><?=bk_e($businessName)?> / <?=bk_e($branchName)?> · <?=bk_e($businessType?:'General Business')?><?= $show?'':' · '.count($rows).' purchase invoices' ?></div></div><div class="actions"><?php if($show):?><button type="button" class="btn secondary" id="openPurchaseSettings"><i class="bi bi-gear"></i> Settings</button><a class="btn secondary" href="/purchase.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Close</a><?php else:?><a class="btn primary" href="/purchase.php?add=1&business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-plus-lg"></i> Add Purchase</a><?php endif;?></div></div>
 <?php if($notice):?><div class="alert"><?=bk_e($notice)?></div><?php endif;?><?php if($error):?><div class="alert err"><?=bk_e($error)?></div><?php endif;?>
