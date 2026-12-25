@@ -160,6 +160,12 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #147
 }
 @media print{body{background:#fff!important}.top,.nav,.form-screen,.btn,.row-actions{display:none!important}.wrap{padding:0!important}.panel,.head{box-shadow:none!important;border:0!important}}
 
+
+/* Business Master: use full available desktop width */
+.wrap{width:100%!important;max-width:none!important;margin:0!important;padding-left:20px!important;padding-right:20px!important}
+.form-screen>div:first-child,.form-screen>section.panel{width:100%!important;max-width:none!important}
+@media(max-width:750px){.wrap{padding-left:12px!important;padding-right:12px!important}}
+
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Business Master</h1><div class="muted">One account can manage multiple businesses. Each new business gets a main branch.</div></div><div><span class="muted"><?=count($items)?> businesses</span> &nbsp; <a class="btn primary" href="/businesses.php?add=1"><i class="bi bi-plus-lg"></i> Add Business</a></div></div>
