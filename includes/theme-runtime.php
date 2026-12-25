@@ -1,6 +1,6 @@
 <?php
 // Per-user theme tokens. Included inside <head> after bootstrap.php.
-if (function_exists('bk_user') && ($bkThemeUser = bk_user())) {
+if (function_exists('bk_user') && function_exists('bk_is_super_admin') && bk_is_super_admin() && ($bkThemeUser = bk_user())) {
     $bkThemeDb = bk_db();
     $bkThemeDb->query("CREATE TABLE IF NOT EXISTS bk_user_themes (
       user_id BIGINT UNSIGNED NOT NULL PRIMARY KEY,
