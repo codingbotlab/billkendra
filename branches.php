@@ -138,6 +138,57 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{html,body{background:#fff!important}.top,.bk-main-nav,.nav,.form-screen{display:none!important}.wrap{padding:0!important}.panel{box-shadow:none!important;border:0!important}}
 
+
+/* Branch Master — separate C#-style window with dark Sky Green form */
+body .form-screen{
+ position:fixed!important;inset:0!important;z-index:9999!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;gap:0!important;padding:28px 18px!important;
+ min-height:100vh!important;height:100vh!important;overflow:auto!important;
+ background:rgba(12,31,24,.72)!important;backdrop-filter:blur(2px)!important;
+}
+body .form-screen>div:first-child{
+ width:min(920px,100%)!important;max-width:920px!important;min-height:54px!important;
+ margin:0!important;padding:11px 14px!important;flex:0 0 auto!important;
+ display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;
+ background:linear-gradient(180deg,#34785e 0%,#1d4937 100%)!important;
+ border:1px solid #638b73!important;border-bottom:1px solid #638b73!important;
+ border-radius:5px 5px 0 0!important;box-shadow:0 14px 36px rgba(0,0,0,.28)!important;
+}
+body .form-screen>div:first-child h2{margin:0 0 2px!important;color:#fff!important;font:600 18px "Segoe UI",Tahoma,Arial,sans-serif!important}
+body .form-screen>div:first-child .muted{color:#e0f0e6!important;font:12px "Segoe UI",Tahoma,Arial,sans-serif!important}
+body .form-screen>div:first-child .btn{min-height:30px!important;padding:5px 12px!important;background:linear-gradient(#f7fbf8,#dcebe2)!important;border:1px solid #9bb9a8!important;color:#244b3a!important}
+body .form-screen>section.panel{
+ width:min(920px,100%)!important;max-width:920px!important;
+ max-height:calc(100vh - 112px)!important;min-height:0!important;
+ margin:0!important;padding:20px 22px!important;overflow:auto!important;
+ background:linear-gradient(145deg,#285b45 0%,#1d4937 55%,#173d2d 100%)!important;
+ border:1px solid #638b73!important;border-top:0!important;border-radius:0 0 5px 5px!important;
+ box-shadow:0 14px 36px rgba(0,0,0,.28)!important;color:#f4fbf6!important;
+}
+body .form-screen .field label{color:#f1faf4!important}
+body .form-screen .field input,
+body .form-screen .field select,
+body .form-screen .field textarea{
+ min-height:37px!important;padding:7px 9px!important;
+ font:14px "Segoe UI",Tahoma,Arial,sans-serif!important;
+ background:#f8fcf9!important;border:1px solid #8eb69a!important;color:#183b2d!important;
+}
+body .form-screen .field textarea{min-height:76px!important}
+body .form-screen .field input:focus,
+body .form-screen .field select:focus,
+body .form-screen .field textarea:focus{outline:2px solid #76bd91!important;outline-offset:1px!important}
+body .form-screen .actions{align-items:center!important;padding:5px 0 2px!important}
+body .form-screen .actions .secondary{background:linear-gradient(#f7fbf8,#dcebe2)!important;border:1px solid #9bb9a8!important;color:#244b3a!important}
+@media(max-width:650px){
+ body .form-screen{padding:10px!important;justify-content:center!important}
+ body .form-screen>div:first-child,body .form-screen>section.panel{width:100%!important;max-width:100%!important}
+ body .form-screen>section.panel{max-height:calc(100vh - 82px)!important;padding:14px!important}
+ body .form-screen .form-grid{grid-template-columns:1fr!important}
+ body .form-screen .span2{grid-column:auto!important}
+ body .form-screen .actions{flex-wrap:wrap!important}
+}
+
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Branch Master</h1><div class="muted">Only branches belonging to the selected business are shown.</div></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><form method="get" class="picker"><label for="branchBusiness">Business</label><select id="branchBusiness" class="select" name="business_id" onchange="this.form.submit()"><?php foreach($businesses as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$businessId?'selected':'')?>><?=bk_e($b['business_name'])?></option><?php endforeach;?></select></form><span class="muted"><?=count($branches)?> branches</span><a class="btn primary" href="/branches.php?add=1<?=($businessId?'&business_id='.$businessId:'')?>"><i class="bi bi-plus-lg"></i> Add Branch</a></div></div>
