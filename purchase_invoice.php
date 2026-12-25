@@ -186,7 +186,27 @@ body{display:grid!important;grid-template-columns:minmax(340px,42%) minmax(0,1fr
 .items{min-width:620px!important}
 @media(max-width:950px){body{grid-template-columns:minmax(0,1fr)!important}.settings-panel,.settings-saved,.sheet{grid-column:1!important;grid-row:auto!important;position:relative!important}.sheet{top:auto!important}}
 @media(max-width:560px){body{gap:10px!important}.settings-panel{padding:12px!important}.settings-grid{grid-template-columns:1fr 1fr!important;gap:8px!important}.settings-checks{grid-template-columns:1fr 1fr!important;gap:6px!important}.settings-checks label{padding:7px!important;font-size:10px!important}.sheet{padding:12px!important}.brand{gap:8px!important}.brand h1{font-size:18px!important}.brand h2{font-size:15px!important}.meta{gap:7px!important;margin:12px 0!important}.meta section{padding:8px!important}}
-<?php endif; ?></style></head><body>
+<?php endif; ?>
+/* C# Soft desktop theme matching Add Purchase Invoice */
+body{background:linear-gradient(145deg,#063d2c 0%,#0b563d 48%,#073b2c 100%)!important;color:#183b2b!important;font-family:"Segoe UI",Tahoma,Arial,sans-serif!important;min-height:100vh}
+.toolbar{max-width:980px!important;margin:14px auto 10px!important;padding:9px!important;background:linear-gradient(#e9f6ec,#cfe8d5)!important;border:1px solid #8bb99a!important;border-radius:5px!important;box-shadow:inset 0 1px #fff,0 2px 5px #001d1433!important}
+.toolbar button,.toolbar a{background:linear-gradient(#f9fffa,#dcefe1)!important;color:#174d34!important;border:1px solid #77a889!important;border-radius:4px!important;box-shadow:inset 0 1px #fff!important}
+.settings-panel{max-width:980px!important;margin:10px auto!important;background:linear-gradient(180deg,#effaf1,#dcefe1)!important;border:1px solid #83b493!important;border-radius:6px!important;padding:16px!important;box-shadow:inset 0 1px #fff,0 3px 10px #001d1433!important}
+.settings-heading{background:linear-gradient(#e4f4e7,#c6e4ce)!important;color:#174d34!important;border:1px solid #a1c9aa!important;border-radius:4px!important;padding:10px!important;margin:-2px -2px 12px!important}
+.settings-heading span{color:#176b4b!important}
+.purchase-preset{background:linear-gradient(#fff,#edf6ef)!important;border:1px solid #a8c9af!important;border-radius:4px!important;color:#244b32!important;box-shadow:inset 0 1px #fff!important}
+.purchase-preset.active{background:linear-gradient(#c9e9d0,#a9d8b5)!important;border-color:#43865a!important;color:#103e27!important}
+.settings-grid label,.settings-checks label,.settings-checks b{color:#214832!important}
+.settings-grid input,.settings-grid select{background:#fff!important;color:#183b2b!important;border:1px solid #8eae97!important;border-radius:3px!important;min-height:36px!important;box-shadow:inset 0 1px 2px #0000000c!important}
+.settings-checks{border-color:#b5d3bb!important}
+.settings-checks label{background:#f8fcf8!important;border:1px solid #b7d0bc!important;border-radius:4px!important}
+.settings-save{background:linear-gradient(#2f8a55,#176b3d)!important;color:#fff!important;border:1px solid #10562f!important;border-radius:4px!important;box-shadow:inset 0 1px #ffffff55!important}
+#purchaseLiveStatus{background:#e4f5e7!important;color:#145b32!important;border:1px solid #b4d9bd!important}
+.settings-saved{background:#e4f5e7!important;color:#145b32!important;border:1px solid #9bc9a7!important}
+.sheet{background:#fff!important;color:#202a23!important;border:1px solid #b8cbbd!important;border-radius:3px!important;box-shadow:0 5px 18px #001b133d!important}
+@media(max-width:950px){.settings-panel,.sheet{width:calc(100% - 20px)!important}}
+@media print{body{background:#fff!important}.sheet{box-shadow:none!important;border:0!important}}
+</style></head><body>
 
 
 <?php if($settingsMode): ?>
