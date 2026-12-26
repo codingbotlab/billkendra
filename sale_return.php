@@ -404,6 +404,59 @@ tbody tr:hover{background:#f5faf6!important}
  .replacement-pos .bill-items{max-height:300px!important}
 }
 
+
+/* Exchange POS visual alignment with Sales POS */
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f3;color:#243129;font:13px Arial,sans-serif}
+.top{height:54px;background:#172b25;color:#fff;display:flex;align-items:center;padding:0 20px;gap:18px}
+.nav{min-height:43px;background:#fff;border-bottom:1px solid #e3e9e4}
+.wrap{padding:8px 12px;max-width:100%;margin:0 auto}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 8px}
+.head h1{margin:0;font-size:18px;color:#243129}
+.panel{background:#fff;border:1px solid #e3e9e4;border-radius:7px;padding:10px;margin-bottom:8px;box-shadow:none}
+.field label{display:block;font-size:10px;font-weight:bold;color:#66736a;margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;height:34px;border:1px solid #cfd9d0;border-radius:4px;padding:6px 8px;font:12px Arial;background:#fff}
+.btn{border:0;border-radius:4px;padding:8px 13px;background:#176b4b;color:#fff!important;font-weight:bold;cursor:pointer;text-decoration:none;font-size:12px}
+.btn.alt{background:#fff;color:#34443a!important;border:1px solid #dce4dd}
+.grid{gap:8px}
+.info{background:#fff;border:1px solid #dce5dd;border-radius:6px;padding:8px 10px;color:#35463b;font-size:12px;margin-bottom:8px}
+.section-title{font-size:12px;color:#263a2f;margin:0 0 8px;padding:0 0 7px;border-bottom:1px solid #e7ece8}
+.tablewrap{overflow:auto;width:100%;border:1px solid #e3e9e4;border-radius:4px}
+table{width:100%;border-collapse:collapse;min-width:900px}
+th{background:#eef4ef;color:#536158;text-align:left;font-size:10px;white-space:nowrap}
+th,td{border:1px solid #e3e9e4;padding:6px 7px;font-size:10px}
+td input,td select{border:1px solid #cfd9d0;border-radius:4px;padding:5px}
+.exchange-column{padding:9px;margin-bottom:8px}
+.exchange-column .tablewrap{max-height:210px;overflow:auto}
+.exchange-column table{min-width:1180px}
+.replacement-pos{background:#e9efeb;border:1px solid #d8e1da;border-radius:8px;padding:8px;margin:0 0 8px}
+.replacement-pos .pos-title{font-weight:bold;font-size:12px;color:#263a2f;padding:2px 0 7px;border-bottom:1px solid #dce5dd;margin-bottom:7px}
+.replacement-pos .compact-scan{margin:0 0 8px}
+.replacement-pos .compact-scan input{height:34px}
+.replacement-pos .product-search-results{background:#fff;border:1px solid #dce5dd;border-radius:4px;max-height:220px;overflow:auto}
+.replacement-pos .bill-items{background:#fff;border:1px solid #dce5dd;border-radius:5px;max-height:270px;overflow:auto;margin:0}
+.replacement-pos .bill-table{min-width:900px;width:100%;font-size:10px}
+.replacement-pos .bill-table th,.replacement-pos .bill-table td{padding:5px 6px}
+.replacement-pos .bill-table th{background:#eef4ef}
+.replacement-pos .bill-table input,.replacement-pos .bill-table select{height:29px;border:1px solid #cfd9d0;border-radius:4px;padding:4px 6px;font-size:11px}
+#emptyReplacement{text-align:center;color:#87948a;padding:20px 8px;font-size:11px;background:#fff}
+.exchange-bill-summary,.total-strip,.settlement{background:#fff;border:1px solid #dce5dd;border-radius:6px;padding:9px 12px;margin:0 0 8px;line-height:1.8}
+.exchange-bill-summary>div,.total-strip>div{display:flex;justify-content:space-between;gap:10px}
+.exchange-bill-summary .grand{border-top:1px solid #dce5dd;margin-top:5px;padding-top:6px;font-size:16px;color:#176b4b}
+.total-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.settlement .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#exchangeForm>div:last-child{margin-top:8px!important}
+@media(max-width:760px){
+ .wrap{padding:10px}.head{align-items:flex-start;flex-direction:column}
+ .head>div:last-child{width:100%}.head>div:last-child .btn{flex:1}
+ .grid{grid-template-columns:1fr!important}
+ .exchange-column .tablewrap{max-height:260px}
+ .replacement-pos .bill-items{max-height:360px}
+ .total-strip{grid-template-columns:1fr}
+ .settlement .grid{grid-template-columns:1fr}
+ .exchange-bill-summary,.total-strip,.settlement{padding:10px}
+ .replacement-pos .bill-table{min-width:850px}
+}
 </style></head><body>
 <header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a></header>
 <?php require __DIR__.'/includes/main-nav.php'; ?>
