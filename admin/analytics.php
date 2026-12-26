@@ -58,6 +58,31 @@ $stmt->close();
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BillKendra Analytics</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f6f2;color:#1b2d24;font:14px system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:1200px;margin:auto;padding:28px 22px}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:25px}.brand{font-size:22px;font-weight:850}.brand span{color:#19704c}.muted{color:#718077}.filters a{display:inline-block;padding:9px 13px;border:1px solid #dce4db;border-radius:8px;margin-left:5px;color:#40534a;text-decoration:none;background:white}.filters a.active{background:#176b4b;color:white;border-color:#176b4b}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}.card,.box{background:white;border:1px solid #e1e8df;border-radius:12px;padding:20px}.card small{color:#718077}.num{font-size:30px;font-weight:850;margin-top:7px;letter-spacing:-1px}.grid{display:grid;grid-template-columns:1.3fr .7fr;gap:16px}.box{margin-bottom:16px}.box h2{font-size:16px;margin:0 0 16px}.table{width:100%;border-collapse:collapse}.table th,.table td{text-align:left;padding:11px 9px;border-bottom:1px solid #edf0eb;font-size:12px}.table th{color:#7b887f;font-weight:700}.barrow{display:grid;grid-template-columns:100px 1fr 35px;gap:8px;align-items:center;margin:13px 0;font-size:12px}.bar{height:8px;background:#edf2ea;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:#3d9467;border-radius:8px}.empty{color:#89958d;padding:12px 0}@media(max-width:760px){.cards{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.wrap{padding:18px 13px}.table{min-width:560px}.scroll{overflow:auto}}
+
+/* BillKendra shared Sky Blue admin theme */
+:root{--bk-page:#dceef7;--bk-panel:#eaf5fb;--bk-head:#c5e2f1;--bk-menu:#cfe7f4;--bk-input:#f5fbff;--bk-border:#9fc5da;--bk-text:#172b20;--bk-green:#176b4b}
+html,body{background:var(--bk-page)!important;color:var(--bk-text)!important;font-size:15px!important;line-height:1.55}
+.top,.topbar,.header{background:var(--bk-head)!important;color:var(--bk-text)!important;border-bottom:1px solid var(--bk-border)!important}
+.top a,.top small,.top .brand,.topbar a,.header a{color:var(--bk-text)!important}
+.brand b{color:var(--bk-green)!important}
+.layout{background:var(--bk-page)!important}
+aside,.sidebar{background:var(--bk-menu)!important;border-color:var(--bk-border)!important}
+.side-label{color:#385b4c!important;font-size:12px!important}
+.side a{color:var(--bk-text)!important;font-size:14px!important;padding:12px!important}
+.side a.active,.side a:hover{background:#b9dceb!important;color:#124c35!important}
+.main,.wrap{background:var(--bk-page)!important;color:var(--bk-text)!important}
+.card,.panel,.metric-card,.box{background:var(--bk-panel)!important;border:1px solid var(--bk-border)!important;color:var(--bk-text)!important;box-shadow:0 2px 7px #31566a0c!important}
+.card h2,.panel h2,.heading h1,.tab-title{color:var(--bk-text)!important}
+.muted,.note,.metric small{color:#405c50!important}
+th{background:var(--bk-head)!important;color:#172b20!important}td{color:#172b20!important;border-color:#c6dce8!important}tr:nth-child(even) td{background:#e2f0f8!important}
+.field label{color:#203d30!important;font-size:14px!important}
+.field input,.field select,.field textarea,input,select,textarea{background:var(--bk-input)!important;color:#172b20!important;border:1px solid var(--bk-border)!important;font-size:15px!important;min-height:42px}
+.field textarea,textarea{min-height:90px}
+.btn,.button{background:var(--bk-green)!important;color:#fff!important;font-size:14px!important;min-height:40px}
+.btn.secondary{background:#d4eaf5!important;color:#173c2b!important;border:1px solid var(--bk-border)!important}
+.notice{background:#d9f0e3!important;color:#174c31!important;border:1px solid #9bcdb0!important}.error{background:#fff0ed!important;color:#8e2f27!important}
+.pill{background:#d5eaf4!important;color:#173d2c!important}.pill.ok{background:#d5efdf!important;color:#175333!important}.pill.bad{background:#ffe5e1!important;color:#8e3028!important}
+@media(max-width:650px){.side a{font-size:13px!important}.main,.wrap{padding:14px 10px!important}}
 </style></head><body><div class="wrap">
 <div class="top"><div><div class="brand"><span>Bill</span>Kendra / Analytics</div><div class="muted">Private admin report · page-by-page traffic</div></div><div class="filters"><?php foreach(['1'=>'Today','7'=>'7 days','30'=>'30 days','90'=>'90 days'] as $key=>$label): ?><a class="<?= $range===$key?'active':'' ?>" href="?range=<?=$key?>"><?=$label?></a><?php endforeach; ?></div></div>
 <div class="cards"><div class="card"><small>Page views</small><div class="num"><?=number_format($views)?></div></div><div class="card"><small>Unique visitors</small><div class="num"><?=number_format($visitors)?></div></div><div class="card"><small>Average time on page</small><div class="num"><?=gmdate('i:s',$avg)?> <span style="font-size:13px;color:#718077">min:sec</span></div></div></div>
