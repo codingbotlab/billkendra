@@ -579,6 +579,14 @@ body .alert,body .alert.err{
   color:#000!important;
 }
 
+
+/* Business Master: keep the full page wrapper sky blue */
+html,body,body .wrap,body main.wrap{
+  background:#dceef7!important;
+  background-color:#dceef7!important;
+  color:#000!important;
+}
+
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Business Master</h1></div><div><span class="muted"><?=count($items)?> businesses</span> &nbsp; <a class="btn primary" href="/businesses.php?add=1"><i class="bi bi-plus-lg"></i> Add Business</a></div></div>
