@@ -374,7 +374,7 @@ $bkSplitTiles=[
   <a class="<?=$bkNavActive('reports.php','type','purchase-returns')?>" href="/reports.php?type=purchase-returns&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-bar-chart-line"></i> Purchase Return Report</a>
  </div></div><?php endif;?>
 
- <?php $salesPages=['sales.php','sale_invoices.php','pos-settings.php'];if($bkNavGroupHas($salesPages)):?>
+ <?php $salesPages=['sales.php','sale_invoices.php'];if($bkNavGroupHas($salesPages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='sales'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-receipt-cutoff"></i> Sales <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <?php if($bkNavCanPage('sales.php')):?><a class="<?=$bkNavActive('sales.php')?>" href="/sales.php<?=$bkNavContext?>"><i class="bi bi-calculator"></i> Sale POS</a><?php endif;?>
   <?php if($bkNavCanPage('sale_invoices.php')):?><a class="<?=$bkNavActive('sale_invoices.php')?>" href="/sale_invoices.php<?=$bkNavContext?>"><i class="bi bi-receipt"></i> Sale Register</a><?php endif;?>
@@ -833,7 +833,7 @@ html body .bk-main-nav .bk-nav-parent.is-active{
  masters:{business_master:'Business Master',branch_master:'Branch Master',supplier_master:'Supplier Master',customer_master:'Customer Master'},
  purchase:{purchase_add:'Add Purchase',purchase_invoice:'Purchase Invoice',purchase_products:'Purchase Product List',purchase_report:'Purchase Report'},
  purchase_returns:{return_add:'Add Purchase Return',return_invoice:'Purchase Return Invoice',return_products:'Purchase Return Product List',return_report:'Purchase Return Report'},
- sales:{sale_pos:'Sale POS',sale_register:'Sale Register',sales_report:'Sales Report',sales_settings:'Sales POS Settings'},
+ sales:{sale_pos:'Sale POS',sale_register:'Sale Register',sales_report:'Sales Report'},
  exchanges:{exchange_pos:'Exchange POS',exchange_register:'Exchange Register',exchange_report:'Exchange Report',exchange_settings:'Exchange POS Settings'},
  expenses:{expense_add:'Add Expense',expense_register:'Expense Register',expense_categories:'Expense Categories',expense_report:'Expense Report'},
  inventory:{stock_summary:'Stock Summary',stock_verification:'Stock Verification',barcode_print:'Barcode Print',barcode_settings:'Barcode Settings'},
