@@ -345,6 +345,28 @@ body .alert,body .alert.err{font-size:16px!important;color:#000!important}
  body .panel:not(.form-screen .panel) td{font-size:16px!important;padding:11px 10px!important}
  body .panel:not(.form-screen .panel) td strong{font-size:17px!important}
 }
+/* Final override: Branch Master primary actions stay Sky Blue */
+body a.btn.primary,
+body button.btn.primary,
+body .form-screen a.btn.primary,
+body .form-screen button.btn.primary{
+ background:#cfe7f4!important;
+ background-color:#cfe7f4!important;
+ background-image:none!important;
+ border:1px solid #8fb9d1!important;
+ color:#000!important;
+ box-shadow:inset 0 1px #fff,0 1px 2px rgba(30,75,100,.12)!important;
+}
+body a.btn.primary:hover,
+body button.btn.primary:hover,
+body .form-screen a.btn.primary:hover,
+body .form-screen button.btn.primary:hover{
+ background:#b9dced!important;
+ background-color:#b9dced!important;
+ background-image:none!important;
+ border-color:#7eafc8!important;
+ color:#000!important;
+}
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Branch Master</h1><div class="muted">Only branches belonging to the selected business are shown.</div></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><form method="get" class="picker"><label for="branchBusiness">Business</label><select id="branchBusiness" class="select" name="business_id" onchange="this.form.submit()"><?php foreach($businesses as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$businessId?'selected':'')?>><?=bk_e($b['business_name'])?></option><?php endforeach;?></select></form><span class="muted"><?=count($branches)?> branches</span><a class="btn primary" href="/branches.php?add=1<?=($businessId?'&business_id='.$businessId:'')?>"><i class="bi bi-plus-lg"></i> Add Branch</a></div></div>
