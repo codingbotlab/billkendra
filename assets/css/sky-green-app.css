@@ -263,3 +263,42 @@ html body button[title="Delete"]:hover{
   border-color:#d77e76!important;
   color:#861b16!important;
 }
+
+/* Global Add / primary action buttons — classic Sky Blue */
+html body a.btn.primary,
+html body button.btn.primary,
+html body input.btn.primary,
+html body .btn-primary,
+html body button.primary,
+html body a.primary-btn,
+html body button.primary-btn,
+html body .add-btn,
+html body .add-action,
+html body a[href*="add"].btn,
+html body button[name="add"],
+html body button[value="add"]{
+  background:#cfe7f4!important;
+  background-color:#cfe7f4!important;
+  background-image:none!important;
+  border:1px solid #8fb9d1!important;
+  color:#000!important;
+  box-shadow:inset 0 1px #fff,0 1px 2px rgba(30,75,100,.12)!important;
+}
+html body a.btn.primary:hover,
+html body button.btn.primary:hover,
+html body input.btn.primary:hover,
+html body .btn-primary:hover,
+html body button.primary:hover,
+html body a.primary-btn:hover,
+html body button.primary-btn:hover,
+html body .add-btn:hover,
+html body .add-action:hover,
+html body a[href*="add"].btn:hover,
+html body button[name="add"]:hover,
+html body button[value="add"]:hover{
+  background:#b9dced!important;
+  background-color:#b9dced!important;
+  background-image:none!important;
+  border-color:#7eafc8!important;
+  color:#000!important;
+}
