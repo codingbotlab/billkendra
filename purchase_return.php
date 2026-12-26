@@ -107,7 +107,24 @@ if($exportReturnId>0&&in_array($exportType,['excel','csv'],true)){
  <table border="1"><tr><?php foreach(['S.No.','Product','SKU','Barcode','HSN','Color','Size','Unit','Return Qty','Purchase Rate','GST %','Return Amount'] as $h):?><th><?=bk_e($h)?></th><?php endforeach;?></tr>
  <?php foreach($exportItems as $i=>$it):?><tr><?php foreach([$i+1,$it['product_name'],($it['sku']??''),($it['barcode']??''),($it['hsn']??''),($it['color']??''),($it['size']??''),($it['unit']??''),$it['qty'],$it['purchase_rate'],$it['gst_percent'],number_format((float)$it['line_total'],2,'.','')] as $v):?><td><?=bk_e($v)?></td><?php endforeach;?></tr><?php endforeach;?></table>
  <p>Taxable Subtotal: <?=bk_e($exportHeader['subtotal'])?> | GST Total: <?=bk_e($exportHeader['tax_total'])?> | Grand Total: <?=bk_e($exportHeader['grand_total'])?></p>
- </body></html><?php exit;
+ 
+<style id="bk-purchase-return-buttons-sky-blue-final">
+/* All Purchase Return action buttons use the same Sky Blue theme as Purchase Invoice */
+main.wrap .btn,main.wrap button.btn,main.wrap a.btn,main.wrap input.btn,
+.return-print-actions .btn{
+ background:#cfe7f4!important;border:1px solid #8fb9d1!important;color:#173447!important;
+ border-radius:5px!important;font-weight:600!important;box-shadow:0 1px 2px #244b5b18!important;
+}
+main.wrap .btn:hover,main.wrap button.btn:hover,main.wrap a.btn:hover,
+.return-print-actions .btn:hover{
+ background:#b9dced!important;border-color:#76a9c4!important;color:#102d3d!important;
+}
+main.wrap .btn:focus-visible,main.wrap button.btn:focus-visible,main.wrap a.btn:focus-visible{
+ outline:3px solid #267da8!important;outline-offset:2px!important;
+}
+</style>
+
+</body></html><?php exit;
 }
 
 ?><!doctype html><html lang="en"><head><?php require_once __DIR__.'/includes/theme-runtime.php'; ?><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Purchase Return | BillKendra</title><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"><style>
