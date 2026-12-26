@@ -270,6 +270,51 @@ body.purchase-entry-window .purchase-form-panel .items .remove{
   min-width:23px!important;width:23px!important;height:23px!important;min-height:23px!important;padding:0!important;font-size:13px!important;
 }
 
+
+/* Classic C# desktop register table */
+body.purchase-entry-window #purchaseInvoiceTable{
+  width:100%!important;min-width:1120px!important;border-collapse:collapse!important;
+  table-layout:auto!important;background:#fff!important;border:1px solid #789bb3!important;
+  font:11px Tahoma,"Segoe UI",Arial,sans-serif!important;
+}
+body.purchase-entry-window #purchaseInvoiceTable thead{display:table-header-group!important}
+body.purchase-entry-window #purchaseInvoiceTable tbody{display:table-row-group!important}
+body.purchase-entry-window #purchaseInvoiceTable tr{display:table-row!important;background:#fff!important}
+body.purchase-entry-window #purchaseInvoiceTable th{
+  padding:6px 7px!important;background:linear-gradient(#f7fbff,#c8deed)!important;
+  color:#18364b!important;border:1px solid #9bb8cc!important;
+  font:700 10px Tahoma,Arial,sans-serif!important;white-space:nowrap!important;
+}
+body.purchase-entry-window #purchaseInvoiceTable td{
+  display:table-cell!important;padding:5px 7px!important;
+  border:1px solid #d0dce5!important;background:#fff!important;
+  color:#172b3a!important;font:10px Tahoma,Arial,sans-serif!important;
+  vertical-align:middle!important;white-space:nowrap!important;
+}
+body.purchase-entry-window #purchaseInvoiceTable tbody tr:nth-child(even) td{background:#f1f7fb!important}
+body.purchase-entry-window #purchaseInvoiceTable tbody tr:hover td{background:#e3f1fa!important}
+body.purchase-entry-window #purchaseInvoiceTable td strong{font-size:10px!important;color:#163b55!important}
+body.purchase-entry-window #purchaseInvoiceTable td .btn{
+  min-height:25px!important;padding:3px 6px!important;font-size:9px!important;
+  white-space:nowrap!important;border-radius:2px!important;
+}
+body.purchase-entry-window .purchase-list-filters{
+  gap:7px!important;padding:7px!important;background:#e8f3fa!important;
+  border:1px solid #9bb8cc!important;
+}
+body.purchase-entry-window .purchase-list-filters .field label{font-size:10px!important}
+body.purchase-entry-window .purchase-list-filters .field input,
+body.purchase-entry-window .purchase-list-filters .field select{
+  height:27px!important;min-height:27px!important;padding:3px 6px!important;font-size:10px!important;
+}
+@media(max-width:760px){
+ body.purchase-entry-window #purchaseInvoiceTable{min-width:1120px!important}
+ body.purchase-entry-window #purchaseInvoiceTable thead{display:table-header-group!important}
+ body.purchase-entry-window #purchaseInvoiceTable tbody{display:table-row-group!important}
+ body.purchase-entry-window #purchaseInvoiceTable tr{display:table-row!important}
+ body.purchase-entry-window #purchaseInvoiceTable td{display:table-cell!important}
+}
+
 </style><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
 
 
