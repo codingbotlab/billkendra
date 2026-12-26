@@ -878,6 +878,10 @@ body>main.wrap.purchase-full>.head .actions{display:flex!important;align-items:c
  .purchase-form-panel .sum{justify-content:space-between!important;font-size:13px!important}
 }
 @media(max-width:380px){.purchase-form-panel .items tbody tr{grid-template-columns:1fr!important}}
+
+/* Purchase form panel: match the BillKendra Sky Blue surface theme */
+.purchase-form-panel{background:#eaf5fb!important;border-color:#9fc5da!important;color:#17251c!important}
+.purchase-form-panel .formhead{background:transparent!important}
 </style>
 
 </body></html>
