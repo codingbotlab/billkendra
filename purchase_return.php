@@ -99,16 +99,7 @@ if($exportReturnId>0&&in_array($exportType,['excel','csv'],true)){
   fputcsv($out,[]);fputcsv($out,['Taxable Subtotal',$exportHeader['subtotal']]);fputcsv($out,['GST Total',$exportHeader['tax_total']]);fputcsv($out,['Grand Total',$exportHeader['grand_total']]);fclose($out);exit;
  }
  header('Content-Type: application/vnd.ms-excel; charset=UTF-8');header('Content-Disposition: attachment; filename="'.$exportName.'.xls"');
- echo "\xEF\xBB\xBF"; ?><!doctype html><html><head><meta charset="utf-8"></head><body>
- <h2><?=bk_e($exportHeader['business_name'])?> — PURCHASE RETURN</h2>
- <p>Return No.: <?=bk_e($exportHeader['return_no'])?> | Return Date: <?=bk_e($exportHeader['return_date'])?></p>
- <p>Supplier: <?=bk_e($exportHeader['supplier_name'])?> | Original Purchase Invoice: <?=bk_e($exportHeader['invoice_no'])?></p>
- <p>Branch: <?=bk_e($exportHeader['branch_name'])?> | Reason: <?=bk_e($exportHeader['reason'])?></p>
- <table border="1"><tr><?php foreach(['S.No.','Product','SKU','Barcode','HSN','Color','Size','Unit','Return Qty','Purchase Rate','GST %','Return Amount'] as $h):?><th><?=bk_e($h)?></th><?php endforeach;?></tr>
- <?php foreach($exportItems as $i=>$it):?><tr><?php foreach([$i+1,$it['product_name'],($it['sku']??''),($it['barcode']??''),($it['hsn']??''),($it['color']??''),($it['size']??''),($it['unit']??''),$it['qty'],$it['purchase_rate'],$it['gst_percent'],number_format((float)$it['line_total'],2,'.','')] as $v):?><td><?=bk_e($v)?></td><?php endforeach;?></tr><?php endforeach;?></table>
- <p>Taxable Subtotal: <?=bk_e($exportHeader['subtotal'])?> | GST Total: <?=bk_e($exportHeader['tax_total'])?> | Grand Total: <?=bk_e($exportHeader['grand_total'])?></p>
- 
-<style id="bk-purchase-return-buttons-sky-blue-final">
+ echo "\xEF\xBB\xBF"; ?><!doctype html><html><head><meta charset="utf-8"><style id="bk-purchase-return-buttons-sky-blue-final">
 /* All Purchase Return action buttons use the same Sky Blue theme as Purchase Invoice */
 main.wrap .btn,main.wrap button.btn,main.wrap a.btn,main.wrap input.btn,
 .return-print-actions .btn{
@@ -123,6 +114,16 @@ main.wrap .btn:focus-visible,main.wrap button.btn:focus-visible,main.wrap a.btn:
  outline:3px solid #267da8!important;outline-offset:2px!important;
 }
 </style>
+</head><body>
+ <h2><?=bk_e($exportHeader['business_name'])?> — PURCHASE RETURN</h2>
+ <p>Return No.: <?=bk_e($exportHeader['return_no'])?> | Return Date: <?=bk_e($exportHeader['return_date'])?></p>
+ <p>Supplier: <?=bk_e($exportHeader['supplier_name'])?> | Original Purchase Invoice: <?=bk_e($exportHeader['invoice_no'])?></p>
+ <p>Branch: <?=bk_e($exportHeader['branch_name'])?> | Reason: <?=bk_e($exportHeader['reason'])?></p>
+ <table border="1"><tr><?php foreach(['S.No.','Product','SKU','Barcode','HSN','Color','Size','Unit','Return Qty','Purchase Rate','GST %','Return Amount'] as $h):?><th><?=bk_e($h)?></th><?php endforeach;?></tr>
+ <?php foreach($exportItems as $i=>$it):?><tr><?php foreach([$i+1,$it['product_name'],($it['sku']??''),($it['barcode']??''),($it['hsn']??''),($it['color']??''),($it['size']??''),($it['unit']??''),$it['qty'],$it['purchase_rate'],$it['gst_percent'],number_format((float)$it['line_total'],2,'.','')] as $v):?><td><?=bk_e($v)?></td><?php endforeach;?></tr><?php endforeach;?></table>
+ <p>Taxable Subtotal: <?=bk_e($exportHeader['subtotal'])?> | GST Total: <?=bk_e($exportHeader['tax_total'])?> | Grand Total: <?=bk_e($exportHeader['grand_total'])?></p>
+ 
+
 
 </body></html><?php exit;
 }
