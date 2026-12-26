@@ -102,7 +102,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
 if(isset($_GET['saved']))$notice='Purchase saved successfully.';
 $businessName='';foreach($businesses as $x)if((int)$x['id']===$businessId)$businessName=$x['business_name'];$branchName='';foreach($branches as $x)if((int)$x['id']===$branchId)$branchName=$x['branch_name'];
 $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_no,p.our_invoice_date,p.grand_total,s.supplier_name FROM bk_purchases p JOIN bk_suppliers s ON s.id=p.supplier_id WHERE p.user_id=? AND p.business_id=? AND p.branch_id=? ORDER BY p.invoice_date DESC,p.id DESC');$q->bind_param('iii',$uid,$businessId,$branchId);$q->execute();$rr=$q->get_result();while($x=$rr->fetch_assoc())$rows[]=$x;$q->close();
-?><!doctype html><html lang="en"><head><?php require_once __DIR__.'/includes/theme-runtime.php'; ?><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>
+?><!doctype html><html lang="en"><head><?php require_once __DIR__.'/includes/theme-runtime.php'; ?><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Purchase | BillKendra</title>
 <style>
 *{box-sizing:border-box}
 html,body{min-height:100%;margin:0;background:#dceef7;color:#172b20;font:13px Tahoma,"Segoe UI",Arial,sans-serif}
@@ -128,8 +128,7 @@ html,body{min-height:100%;margin:0;background:#dceef7;color:#172b20;font:13px Ta
 @media(max-width:620px){.purchase-form-panel .items tbody tr{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:380px){.purchase-form-panel .items tbody tr{grid-template-columns:1fr}}
 
-</style>
-Purchase | BillKendra</title><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
+</style><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
 
 
 
