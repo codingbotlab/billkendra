@@ -831,7 +831,7 @@ html body .bk-main-nav .bk-nav-parent.is-active{
  var subDefaults={
  masters:{business_master:'Business Master',branch_master:'Branch Master',supplier_master:'Supplier Master',customer_master:'Customer Master'},
  purchase:{purchase_invoice:'Purchase Invoice',purchase_products:'Purchase Product List',purchase_report:'Purchase Report'},
- purchase_returns:{return_add:'Add Purchase Return',return_invoice:'Purchase Return Invoice',return_products:'Purchase Return Product List',return_report:'Purchase Return Report'},
+ purchase_returns:{return_invoice:'Purchase Return Invoice',return_products:'Purchase Return Product List',return_report:'Purchase Return Report'},
  sales:{sale_pos:'Sale POS',sale_register:'Sale Register',sales_report:'Sales Report'},
  exchanges:{exchange_pos:'Exchange POS',exchange_register:'Exchange Register',exchange_report:'Exchange Report',exchange_settings:'Exchange POS Settings'},
  expenses:{expense_add:'Add Expense',expense_register:'Expense Register',expense_categories:'Expense Categories',expense_report:'Expense Report'},
