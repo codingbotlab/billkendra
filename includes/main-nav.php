@@ -368,6 +368,19 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
  .bk-main-nav{background:#8eafa1!important;border-color:#587968!important}
  .bk-main-nav .bk-submenu{background:#8eafa1!important;border-color:#587968!important;border-left:3px solid #587968!important}
 }
+
+/* Main menu background requested by user */
+.bk-main-nav,
+.bk-main-nav .bk-submenu,
+.bk-main-nav .bk-mobile-install-app,
+.bk-nav-toggle{
+ background:#cfe5d9!important;
+}
+.bk-main-nav>.bk-nav-link:hover,.bk-main-nav .bk-nav-parent:hover,
+.bk-main-nav .bk-submenu a:hover,.bk-main-nav .bk-mobile-install-app:hover,
+.bk-main-nav .is-active,.bk-main-nav .bk-nav-parent.is-active{
+ background:#e4f1e9!important;
+}
 </style>
 <script>
 (function(){
