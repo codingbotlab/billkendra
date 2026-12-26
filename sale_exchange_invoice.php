@@ -30,10 +30,17 @@ else{$settlementLabel='Settlement';$settlementDetail='No difference';}
  .panel h3{font-size:9pt!important;margin:4mm 0 2mm!important;page-break-after:avoid;break-after:avoid}
  .meta{grid-template-columns:1fr 1fr!important;gap:4mm!important;padding:3mm 0!important;margin:3mm 0!important;font-size:8pt!important;page-break-inside:avoid;break-inside:avoid}
  .tablewrap{width:100%!important;overflow:visible!important}
- .tablewrap table{width:100%!important;min-width:0!important;table-layout:auto!important;border-collapse:collapse!important}
- .tablewrap th,.tablewrap td{font-size:7pt!important;line-height:1.2!important;padding:2mm 1.2mm!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;border:0.25mm solid #bfc8c1!important;color:#111!important}
- .tablewrap th{background:#edf2ee!important;font-weight:700!important}
- .tablewrap tr{page-break-inside:avoid;break-inside:avoid}
+ .tablewrap table{width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important;border-collapse:collapse!important}
+ .tablewrap thead{display:table-header-group!important}
+ .tablewrap th,.tablewrap td{font-size:7.2pt!important;line-height:1.15!important;padding:1.6mm 1mm!important;white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important;vertical-align:middle!important;border:0.25mm solid #aeb9b1!important;color:#111!important}
+ .tablewrap th{background:#e9efea!important;font-weight:700!important}
+ .tablewrap td:nth-child(n+4),.tablewrap th:nth-child(n+4){text-align:center!important}
+ .tablewrap td:last-child,.tablewrap th:last-child{text-align:right!important;white-space:nowrap!important}
+ .tablewrap tr{page-break-inside:avoid!important;break-inside:avoid!important}
+ .tablewrap{overflow:visible!important;page-break-inside:auto!important;break-inside:auto!important}
+ .tablewrap table{page-break-inside:auto!important;break-inside:auto!important}
+ .totals{page-break-inside:avoid!important;break-inside:avoid!important}
+ .note{page-break-inside:avoid!important;break-inside:avoid!important}
  .totals{width:88mm!important;max-width:88mm!important;margin:4mm 0 0 auto!important;font-size:8pt!important;page-break-inside:avoid;break-inside:avoid}
  .totals div{padding:1.5mm 0!important;border-bottom:0.2mm solid #ddd!important;gap:5mm!important}
  .totals .grand{font-size:10pt!important;border-top:0.4mm solid #333!important;padding-top:2mm!important}
