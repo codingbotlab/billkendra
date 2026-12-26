@@ -794,4 +794,52 @@ main.wrap:not(.purchase-full)>.panel .btn.primary{background:linear-gradient(#4a
 main.wrap:not(.purchase-full) .empty{color:#496451!important;padding:22px!important}
 @media(max-width:760px){main.wrap:not(.purchase-full){padding:9px!important}main.wrap:not(.purchase-full)>.head{gap:8px!important;align-items:flex-start!important}main.wrap:not(.purchase-full)>.panel{padding:9px!important}main.wrap:not(.purchase-full) .invoice-search-wrap{align-items:stretch!important}main.wrap:not(.purchase-full) .invoice-search-wrap .btn{min-height:38px!important}}
 </style>
+
+<style id="bk-add-purchase-invoice-sky-blue">
+/* Add Purchase Invoice form: match the Sky Blue Master pages */
+body:has(main.purchase-full){background:#dceef7!important;color:#172b20!important}
+body>main.wrap.purchase-full{
+ background:#dceef7!important;
+ background-image:none!important;
+ min-height:calc(100vh - 101px)!important;
+ padding:14px 16px 22px!important;
+}
+body>main.wrap.purchase-full>.head{
+ background:#c5e2f1!important;border:1px solid #9fc5da!important;
+ border-radius:6px!important;box-shadow:none!important;
+}
+body>main.wrap.purchase-full>.head h1{color:#172b20!important;font-size:24px!important}
+body>main.wrap.purchase-full>.head .muted{color:#263f4d!important}
+.purchase-form-panel{
+ background:#eaf5fb!important;border:1px solid #9fc5da!important;
+ border-radius:7px!important;box-shadow:none!important;
+}
+.purchase-form-panel>.formhead{background:#c5e2f1!important;border-bottom:1px solid #9fc5da!important}
+.purchase-form-panel>.formhead h2{color:#172b20!important}
+.purchase-form-panel>.formhead .muted{color:#263f4d!important}
+.purchase-form-panel .grid{background:#dceef8!important;border:1px solid #b4d2e2!important}
+.purchase-form-panel .items tbody tr{background:#f5fbff!important;border:1px solid #b4d2e2!important;box-shadow:none!important}
+.purchase-form-panel .field label,.purchase-form-panel label,
+.purchase-form-panel .items tbody td:before{color:#172b20!important}
+.purchase-form-panel .field input,.purchase-form-panel .field select,
+.purchase-form-panel .field textarea,.purchase-form-panel .items input,
+.purchase-form-panel .items select{
+ background:#fff!important;color:#111!important;border:1px solid #8fb6ca!important;
+}
+.purchase-form-panel .purchase-sticky-summary,
+.purchase-form-panel .purchase-items-hint,
+.purchase-form-panel .items td.gstAmount,
+.purchase-form-panel .items td.amount,.purchase-form-panel .items td.profit{
+ background:#dceef8!important;border-color:#a9cddd!important;color:#172b20!important;
+}
+.purchase-form-panel .primary{background:#267da8!important;border:1px solid #1c668d!important;color:#fff!important}
+.purchase-form-panel .secondary{background:#e4f1f8!important;border:1px solid #9fc5da!important;color:#172b20!important}
+.purchase-full>.alert{background:#e4f4e9!important;color:#174d2d!important;border:1px solid #a9d0b5!important}
+.purchase-full>.alert.err{background:#fff0ed!important;color:#8e261c!important;border-color:#e4b7af!important}
+@media(max-width:760px){
+ body>main.wrap.purchase-full{padding:9px!important}
+ .purchase-form-panel{padding:10px!important}
+}
+</style>
+
 </body></html>
