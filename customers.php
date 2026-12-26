@@ -253,6 +253,38 @@ body .customer-edit-panel .btn{min-height:50px!important;font-size:17px!importan
  body .customer-edit-panel .grid{grid-template-columns:1fr!important;gap:13px!important}
 }
 
+
+/* Final button consistency: Sky Blue primary, soft-blue secondary, green Edit */
+body .btn:not(.alt):not(.danger){
+  background:#cfe7f4!important;
+  border:1px solid #8fb9d1!important;
+  color:#000!important;
+  -webkit-text-fill-color:#000!important;
+  font-weight:700!important;
+}
+body .btn:not(.alt):not(.danger):hover{background:#b9dced!important}
+body .btn.alt{
+  background:#e1eff7!important;
+  border:1px solid #9fc5da!important;
+  color:#000!important;
+  -webkit-text-fill-color:#000!important;
+}
+body .btn.alt:hover{background:#cfe7f4!important}
+body .customer-actions .btn{
+  background:#dff1e5!important;
+  border:1px solid #8db99a!important;
+  color:#155b32!important;
+  -webkit-text-fill-color:#155b32!important;
+}
+body .customer-actions .btn:hover{background:#c8e8d2!important}
+body .btn.danger{
+  background:#fde2e0!important;
+  border:1px solid #e4a09a!important;
+  color:#a32620!important;
+  -webkit-text-fill-color:#a32620!important;
+}
+body .btn:focus-visible{outline:3px solid #397fa5!important;outline-offset:2px!important}
+
 </style>
 <section class="panel"><div class="customer-list"><div class="customer-row" style="background:#f4f8f4;font-weight:700;color:#536158"><div>Customer Name</div><div>Mobile Number</div><div>Last Bill Date</div><div>Total Bill Amount</div><div>Action</div></div><?php foreach($filteredRows as $x):?><div class="customer-row"><div class="customer-name"><?=bk_e($x['customer_name'])?></div><div class="customer-phone"><i class="bi bi-telephone"></i> <?=bk_e($x['phone']?:'—')?></div><div class="customer-date"><?=!empty($x['last_bill_date'])?bk_e(date('d-m-Y',strtotime((string)$x['last_bill_date']))):'—'?></div><div class="customer-total">₹<?=number_format((float)($x['total_bill_amount']??0),2)?></div><div class="customer-actions"><?php if((int)$x['id']>0):?><a class="btn alt" href="/customers.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>&edit=<?=(int)$x['id']?>"><i class="bi bi-pencil-square"></i> Edit</a><?php endif;?></div></div><?php endforeach;?><?php if(!$filteredRows):?><div class="customer-empty">No customers match this search. Clear filters or add a customer.</div><?php endif;?></div></section></main>  <script src="/assets/js/mobile-nav.js?v=1" defer></script>
   <script src="/assets/js/mobile-cards.js?v=1" defer></script>
