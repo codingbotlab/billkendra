@@ -491,6 +491,23 @@ body > main.wrap{
   background-image:none!important;
 }
 
+/* Business Master buttons — requested light Sky Green */
+body .btn,
+body .row-action,
+body .form-screen .btn{
+  background:#e4f1e9!important;
+  background-image:none!important;
+  border:1px solid #9abbaa!important;
+  color:#000!important;
+  box-shadow:inset 0 1px #fff,0 1px 2px rgba(25,65,45,.12)!important;
+}
+body .btn:hover,
+body .row-action:hover,
+body .form-screen .btn:hover{
+  background:#d6e9de!important;
+  color:#000!important;
+}
+
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Business Master</h1></div><div><span class="muted"><?=count($items)?> businesses</span> &nbsp; <a class="btn primary" href="/businesses.php?add=1"><i class="bi bi-plus-lg"></i> Add Business</a></div></div>
