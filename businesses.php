@@ -404,6 +404,29 @@ td strong{font-size:14px!important}
  .nav>a,.nav>.menu-group>.menu-parent{font-size:13px!important}
  .head h1{font-size:21px!important}
 }
+
+/* Business Master: black text throughout, with light surfaces for readability */
+body,body *{color:#000!important}
+body .top{background:linear-gradient(#edf7f1,#d6e9dd)!important;border-bottom:2px solid #8eae9b!important}
+body .top .logo,body .top .right a{color:#000!important}
+body .nav{background:#edf5f0!important}
+body .nav>a,body .nav>.menu-group>.menu-parent,body .nav .submenu a{color:#000!important}
+body .nav .submenu{background:#f8fcf9!important}
+body .head h1,body .head .muted{color:#000!important}
+body .panel,body .panel *,body .tablewrap,body table,body th,body td{color:#000!important}
+body .primary,body .secondary,body .row-action{color:#000!important}
+body .form-screen>div:first-child{
+ background:linear-gradient(#edf7f1,#d6e9dd)!important;
+ border-color:#8eae9b!important;
+}
+body .form-screen>div:first-child h2,
+body .form-screen>div:first-child .muted{color:#000!important}
+body .form-screen>section.panel,
+body .form-screen>section.panel *{color:#000!important}
+body .form-screen .field input,
+body .form-screen .field select,
+body .form-screen .field textarea{color:#000!important}
+body .alert,body .alert.err{color:#000!important}
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Business Master</h1><div class="muted">One account can manage multiple businesses. Each new business gets a main branch.</div></div><div><span class="muted"><?=count($items)?> businesses</span> &nbsp; <a class="btn primary" href="/businesses.php?add=1"><i class="bi bi-plus-lg"></i> Add Business</a></div></div>
