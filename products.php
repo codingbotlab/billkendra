@@ -208,4 +208,40 @@ body>main.wrap input:focus-visible{
  outline-offset:2px!important;
 }
 </style>
+
+<style id="bk-purchase-product-button-theme-override">
+/* Override the page's existing body:has(main.wrap) .btn.primary/secondary rules */
+body:has(main.wrap) .btn,
+body:has(main.wrap) .btn.primary,
+body:has(main.wrap) .btn.secondary,
+body:has(main.wrap) .product-actions .btn,
+body:has(main.wrap) .detail-actions .btn,
+body:has(main.wrap) .settings-drawer .btn,
+body:has(main.wrap) button.btn,
+body:has(main.wrap) a.btn,
+body:has(main.wrap) input.btn{
+ background:#cfe7f4!important;
+ background-color:#cfe7f4!important;
+ background-image:none!important;
+ color:#173447!important;
+ border:1px solid #8fb9d1!important;
+ border-radius:5px!important;
+ box-shadow:0 1px 2px #244b5b18!important;
+}
+body:has(main.wrap) .btn:hover,
+body:has(main.wrap) .btn.primary:hover,
+body:has(main.wrap) .btn.secondary:hover,
+body:has(main.wrap) .product-actions .btn:hover,
+body:has(main.wrap) .detail-actions .btn:hover,
+body:has(main.wrap) .settings-drawer .btn:hover,
+body:has(main.wrap) button.btn:hover,
+body:has(main.wrap) a.btn:hover,
+body:has(main.wrap) input.btn:hover{
+ background:#b9dced!important;
+ background-color:#b9dced!important;
+ background-image:none!important;
+ color:#102d3d!important;
+ border-color:#76a9c4!important;
+}
+</style>
 </body></html>
