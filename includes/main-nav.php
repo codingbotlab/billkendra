@@ -322,8 +322,9 @@ $bkSplitTiles=[
 <aside class="bk-split-launcher" aria-label="BillKendra shortcuts">
  <div class="bk-split-brand">BILLKENDRA</div>
  <div class="bk-split-grid">
- <?php foreach($bkSplitTiles as $t):
+ <?php $bkSplitRendered=[]; foreach($bkSplitTiles as $t):
    [$key,$label,$icon,$href,$page,$qk,$qv]=$t;
+   if(isset($bkSplitRendered[$key])) continue; $bkSplitRendered[$key]=true;
    $allowed=$bkNavCanPage($page);
    if($qk!==null && (string)($_GET[$qk]??(['type'=>'sales','tab'=>'attendance','view'=>'summary'][$qk]??''))===$qv) { /* active state only */ }
    if(!$allowed || ($key!=='dashboard' && ($bkSplitEnabled[$key]??1)!==1)) continue;
