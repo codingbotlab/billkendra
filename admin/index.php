@@ -4,12 +4,27 @@ require_once dirname(__DIR__).'/includes/bootstrap.php';
 $user=bk_require_login();
 require_once dirname(__DIR__).'/includes/subscriptions.php';
 require_once dirname(__DIR__).'/includes/support.php';
+require_once dirname(__DIR__).'/includes/pos-settings.php';
 $db=bk_db();bk_subscription_schema($db);bk_support_schema($db);
 if(!bk_is_super_admin()){http_response_code(403);echo '<!doctype html><meta charset="utf-8"><title>Access denied</title><style>body{font:15px system-ui;background:#f4f7f4;padding:40px;color:#24372b}</style><h2>Super Admin access required</h2><p>Sign in using the authorised administrator email.</p><a href="/dashboard.php">Back to BillKendra</a>';exit;}
 $tab=(string)($_GET['tab']??'overview');
-$allowedTabs=['overview','tiles','menu','purchase_columns','users','logins','plans','orders','coupons','seasonal','gateway','support','activity'];
+$allowedTabs=['overview','tiles','menu','purchase_columns','pos_settings','users','logins','plans','orders','coupons','seasonal','gateway','support','activity'];
 if($tab==='submenus')$tab='menu';if(!in_array($tab,$allowedTabs,true))$tab='overview';
 $notice='';$error='';
+
+$posGlobalSettings=bk_pos_global_settings_load($db);
+$posGlobalGroups=[
+ 'show'=>['title'=>'Show / Hide POS Fields','description'=>'Choose which fields appear on every user’s Sales POS screen.','items'=>[
+  'show_location_selector'=>['Business / Branch selector','Allow switching business and branch from POS.'],'show_active_location'=>['Active business / branch name','Show selected billing location above the bill.'],'show_invoice_date'=>['Invoice date','Show today’s invoice date.'],'show_customer_name'=>['Customer Name','Show the customer name field.'],'show_customer_phone'=>['Mobile Number','Show the customer mobile number field.'],'show_billed_by_staff'=>['Billed By (Staff)','Show the staff member creating the invoice.'],'show_sold_by_staff'=>['Sold By (Staff)','Show staff selector for each bill item.'],'show_payment_mode'=>['Payment Mode','Show payment method selector.'],'show_item_discount'=>['Item Discount','Show item discount percentage.'],'show_bill_discount'=>['Bill Discount','Show overall bill discount.'],'show_notes'=>['Invoice Notes','Show optional invoice notes.'],'show_clear_bill'=>['Clear Bill button','Show the clear current bill button.'],'show_product_meta'=>['Product Color / Size','Show color and size under product names.'],'show_stock_in_search'=>['Stock in Product Search','Show available stock with search results.']
+ ]],
+ 'manage'=>['title'=>'Billing & Staff Management','description'=>'Set required fields and billing functions.','items'=>[
+  'require_customer_name'=>['Customer Name Required','Require customer name before saving.'],'require_customer_phone'=>['Mobile Number Required','Require mobile number before saving.'],'require_billed_by_staff'=>['Billed By Staff Required','Require a billing staff member.'],'require_sold_by_staff'=>['Sold By Staff Required','Require Sold By staff for every product.'],'enable_item_discount'=>['Enable Item Discount','Allow discount on individual products.'],'enable_bill_discount'=>['Enable Bill Discount','Allow overall rupee discount.']
+ ]],
+ 'payment'=>['title'=>'Payment Methods','description'=>'Enable the payment methods available on Sales POS.','items'=>[
+  'payment_cash'=>['Cash','Allow Cash payment.'],'payment_upi'=>['UPI','Allow UPI payment.'],'payment_card'=>['Card','Allow Card payment.']
+ ]]
+];
+
 
 // Global dashboard tile visibility is managed only by Super Admin.
 $db->query("CREATE TABLE IF NOT EXISTS bk_app_tile_settings (tile_key VARCHAR(60) NOT NULL PRIMARY KEY,is_enabled TINYINT(1) NOT NULL DEFAULT 1,updated_by BIGINT UNSIGNED DEFAULT NULL,updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
@@ -67,7 +82,7 @@ $submenuCatalog=[
  'masters'=>['business_master'=>'Business Master','branch_master'=>'Branch Master','supplier_master'=>'Supplier Master','customer_master'=>'Customer Master'],
  'purchase'=>['purchase_add'=>'Add Purchase','purchase_invoice'=>'Purchase Invoice','purchase_products'=>'Purchase Product List','purchase_report'=>'Purchase Report'],
  'purchase_returns'=>['return_add'=>'Add Purchase Return','return_invoice'=>'Purchase Return Invoice','return_products'=>'Purchase Return Product List','return_report'=>'Purchase Return Report'],
- 'sales'=>['sale_pos'=>'Sale POS','sale_register'=>'Sale Register','sales_report'=>'Sales Report','sales_settings'=>'Sales POS Settings'],
+ 'sales'=>['sale_pos'=>'Sale POS','sale_register'=>'Sale Register','sales_report'=>'Sales Report'],
  'exchanges'=>['exchange_pos'=>'Exchange POS','exchange_register'=>'Exchange Register','exchange_report'=>'Exchange Report','exchange_settings'=>'Exchange POS Settings'],
  'expenses'=>['expense_add'=>'Add Expense','expense_register'=>'Expense Register','expense_categories'=>'Expense Categories','expense_report'=>'Expense Report'],
  'inventory'=>['stock_summary'=>'Stock Summary','stock_verification'=>'Stock Verification','barcode_print'=>'Barcode Print','barcode_settings'=>'Barcode Settings'],
@@ -98,7 +113,20 @@ $logAction=static function(string $action,string $details='',?int $target=null)u
 if($_SERVER['REQUEST_METHOD']==='POST'){
  if(!bk_verify_csrf())$error='Session expired. Refresh and try again.';
  else{
-  $action=(string)($_POST['action']??'');
+
+  if($action==='save_global_sales_pos'){
+   $allowedPosKeys=array_keys(bk_pos_settings_defaults());$payload=[];
+   foreach($allowedPosKeys as $key){if(strpos($key,'exchange_')===0||in_array($key,['price_basis','default_payment_mode'],true))continue;$payload[$key]=isset($_POST['pos_global'][$key])?1:0;}
+   $payload['price_basis']=(string)($_POST['price_basis']??'mrp');if(!in_array($payload['price_basis'],['mrp','sale_rate'],true))$payload['price_basis']='mrp';
+   $payload['default_payment_mode']=(string)($_POST['default_payment_mode']??'Cash');if(!in_array($payload['default_payment_mode'],['Cash','UPI','Card'],true))$payload['default_payment_mode']='Cash';
+   if(!$payload['payment_cash']&&!$payload['payment_card']&&!$payload['payment_upi'])$payload['payment_cash']=1;
+   $modes=[];if($payload['payment_cash'])$modes[]='Cash';if($payload['payment_upi'])$modes[]='UPI';if($payload['payment_card'])$modes[]='Card';if(!in_array($payload['default_payment_mode'],$modes,true))$payload['default_payment_mode']=$modes[0]??'Cash';
+   foreach(['customer_name','customer_phone','billed_by_staff','sold_by_staff'] as $field)if(!empty($payload['require_'.$field]))$payload['show_'.$field]=1;
+   $json=json_encode($payload,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
+   $st=$db->prepare("INSERT INTO bk_subscription_settings (setting_key,setting_value,updated_at) VALUES ('sales_pos_global',?,NOW()) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value),updated_at=NOW()");
+   if(!$st)$error='Could not prepare global Sales POS settings.';
+   else{$st->bind_param('s',$json);if($st->execute()){$notice='Global Sales POS settings saved. These settings now apply to all users and businesses.';$logAction('sales_pos_global_updated','Updated global Sales POS fields, requirements, price and payment methods.');}else$error='Could not save global Sales POS settings.';$st->close();}
+  }elseif($action==='save_app_menu'){
   if($action==='save_app_menu'){
    try{
     $db->begin_transaction();
@@ -366,7 +394,7 @@ th{background:var(--bk-head)!important;color:#172b20!important}td{color:#172b20!
 .layout>.main{min-width:0!important;min-height:calc(100vh - 60px)!important}
 @media(max-width:900px){.layout{grid-template-columns:205px minmax(0,1fr)!important}}
 @media(max-width:650px){.layout{display:block!important}.layout>aside{position:sticky!important;top:0!important;height:auto!important;min-height:0!important;z-index:50!important;overflow-x:auto!important;overflow-y:hidden!important}.layout>.main{min-height:0!important}}
-</style></head><body><header class="top"><a class="brand" href="/admin/"><b>B</b>illKendra <span style="font-size:12px;color:#c5d5c9">/ SUPER ADMIN</span></a><div class="right"><small>Signed in: <?= $e($user['email']) ?></small><a href="/dashboard.php">Open App</a><a href="/logout.php">Logout</a></div></header><div class="layout"><aside><div class="side-label">CONTROL CENTER</div><nav class="side"><?php foreach(['overview'=>'Overview','tiles'=>'App Tiles','menu'=>'Menu Editor','purchase_columns'=>'Purchase Columns','users'=>'Users & Accounts','logins'=>'Login & Devices','plans'=>'Plans & Pricing','orders'=>'Orders & Payments','coupons'=>'Discount Coupons','seasonal'=>'Seasonal Offers','gateway'=>'Payment Gateway','support'=>'Support Inbox','activity'=>'Audit Activity'] as $key=>$label):?><a class="<?=$tab===$key?'active':''?>" href="/admin/?tab=<?=$key?>"><i class="bi bi-<?=['overview'=>'speedometer2','tiles'=>'grid-3x3-gap','menu'=>'list-nested','purchase_columns'=>'columns-gap','users'=>'people','logins'=>'pc-display','plans'=>'layers','orders'=>'receipt','coupons'=>'ticket-perforated','seasonal'=>'calendar-event','gateway'=>'shield-lock','support'=>'chat-dots','activity'=>'clock-history'][$key]?>"></i><?=$e($label)?></a><?php endforeach;?></nav></aside><main class="main"><div class="heading"><div><h1><?= $e(ucwords(str_replace('_',' ',$tab))) ?></h1><div class="muted">BillKendra subscription and platform administration.</div></div><span class="pill ok">Super Admin verified</span></div>
+</style></head><body><header class="top"><a class="brand" href="/admin/"><b>B</b>illKendra <span style="font-size:12px;color:#c5d5c9">/ SUPER ADMIN</span></a><div class="right"><small>Signed in: <?= $e($user['email']) ?></small><a href="/dashboard.php">Open App</a><a href="/logout.php">Logout</a></div></header><div class="layout"><aside><div class="side-label">CONTROL CENTER</div><nav class="side"><?php foreach(['overview'=>'Overview','tiles'=>'App Tiles','menu'=>'Menu Editor','purchase_columns'=>'Purchase Columns','pos_settings'=>'Sales POS Settings','users'=>'Users & Accounts','logins'=>'Login & Devices','plans'=>'Plans & Pricing','orders'=>'Orders & Payments','coupons'=>'Discount Coupons','seasonal'=>'Seasonal Offers','gateway'=>'Payment Gateway','support'=>'Support Inbox','activity'=>'Audit Activity'] as $key=>$label):?><a class="<?=$tab===$key?'active':''?>" href="/admin/?tab=<?=$key?>"><i class="bi bi-<?=['overview'=>'speedometer2','tiles'=>'grid-3x3-gap','menu'=>'list-nested','purchase_columns'=>'columns-gap','pos_settings'=>'sliders','users'=>'people','logins'=>'pc-display','plans'=>'layers','orders'=>'receipt','coupons'=>'ticket-perforated','seasonal'=>'calendar-event','gateway'=>'shield-lock','support'=>'chat-dots','activity'=>'clock-history'][$key]?>"></i><?=$e($label)?></a><?php endforeach;?></nav></aside><main class="main"><div class="heading"><div><h1><?= $e(ucwords(str_replace('_',' ',$tab))) ?></h1><div class="muted">BillKendra subscription and platform administration.</div></div><span class="pill ok">Super Admin verified</span></div>
 <?php if($notice):?><div class="notice"><?=$e($notice)?></div><?php endif;?><?php if($error):?><div class="error"><?=$e($error)?></div><?php endif;?>
 <?php if($tab==='overview'):?><section class="cards"><?php foreach([['Total users',$totalUsers,'people'],['Active accounts',$activeUsers,'person-check'],['Active subscriptions',$activeSubs,'gem'],['Live collected payments',$money($paidTotal),'currency-rupee']] as $m):?><div class="card metric"><i class="bi bi-<?=$e($m[2])?>"></i><small><?=$e($m[0])?></small><strong><?=$e($m[1])?></strong></div><?php endforeach;?></section><div class="grid"><section class="card"><h2>Plan distribution</h2><?php $dist=$db->query("SELECT COALESCE(p.name,s.plan_name) AS plan_name,COUNT(*) total FROM bk_user_subscriptions s LEFT JOIN bk_plan_catalog p ON p.id=s.plan_id GROUP BY COALESCE(p.name,s.plan_name) ORDER BY total DESC");if($dist&&$dist->num_rows):while($d=$dist->fetch_assoc()):?><div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #edf1ed"><span><?=$e($d['plan_name'])?></span><strong><?=$e($d['total'])?></strong></div><?php endwhile;else:?><p class="muted">No subscription data yet.</p><?php endif;?></section><section class="card"><h2>Gateway readiness</h2><p><span class="pill <?=defined('BK_RAZORPAY_KEY_ID')&&defined('BK_RAZORPAY_KEY_SECRET')&&BK_RAZORPAY_KEY_ID!==''&&BK_RAZORPAY_KEY_SECRET!==''?'ok':'bad'?>"><?=defined('BK_RAZORPAY_KEY_ID')&&defined('BK_RAZORPAY_KEY_SECRET')&&BK_RAZORPAY_KEY_ID!==''&&BK_RAZORPAY_KEY_SECRET!==''?'Razorpay configured':'Gateway not configured'?></span></p><p class="note">API secrets are read only from the private Hostinger config.php. Never paste them into this panel or commit them to GitHub.</p><a class="btn secondary" href="/admin/?tab=gateway">Gateway settings</a></section></div>
 <?php elseif($tab==='tiles'):$tileRows=[];$tr=$db->query("SELECT tile_key,is_enabled FROM bk_app_tile_settings");if($tr){while($x=$tr->fetch_assoc())$tileRows[$x['tile_key']]=(int)$x['is_enabled'];}?>
@@ -393,6 +421,27 @@ th{background:var(--bk-head)!important;color:#172b20!important}td{color:#172b20!
 <script>
 (()=>{const form=document.getElementById('appTileForm');if(!form)return;const preview=document.getElementById('tilePreview'),count=document.getElementById('tileSelectedCount'),pc=document.getElementById('previewCount');const update=()=>{const selected=[...form.querySelectorAll('.tile-toggle:checked')];count.textContent=selected.length+' selected';pc.textContent=selected.length+' tiles will appear';preview.replaceChildren();if(!selected.length){const empty=document.createElement('div');empty.style.cssText='grid-column:1/-1;text-align:center;padding:20px;color:#64748b';empty.textContent='No tiles selected';preview.appendChild(empty);return;}const addTile=(title,icon)=>{const card=document.createElement('div');card.className='bk-live-tile';const ic=document.createElement('i');ic.className='bi '+icon;const label=document.createElement('span');label.textContent=title;card.append(ic,label);preview.appendChild(card);};selected.forEach(input=>{const option=input.closest('.tile-option');const icon=option.querySelector('.bi').className;const title=option.querySelector('strong').textContent;addTile(title,icon);});};form.addEventListener('change',e=>{if(e.target.classList.contains('tile-toggle'))update();});update();})();
 </script>
+
+<?php elseif($tab==='pos_settings'):?>
+<section class="card">
+ <h2>Global Sales POS Settings</h2>
+ <p class="note">Managed only by Super Admin. These settings apply to Sales POS for every user and business, overriding business-level POS preferences.</p>
+ <form method="post" id="bkGlobalSalesPosForm">
+  <input type="hidden" name="csrf_token" value="<?=$e(bk_csrf_token())?>"><input type="hidden" name="action" value="save_global_sales_pos">
+  <?php foreach($posGlobalGroups as $group):?>
+   <div style="padding:13px 0;border-bottom:1px solid #edf1ed"><h2 style="margin:0 0 4px;font-size:15px"><?=$e($group['title'])?></h2><p class="note"><?=$e($group['description'])?></p>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:8px">
+     <?php foreach($group['items'] as $key=>$item):?><label style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px;border:1px solid #e3ebe5;border-radius:6px;background:#fbfdfb"><span><strong><?=$e($item[0])?></strong><small class="muted" style="display:block;margin-top:3px"><?=$e($item[1])?></small></span><input type="checkbox" name="pos_global[<?=$e($key)?>]" value="1" <?=!empty($posGlobalSettings[$key])?'checked':''?> style="width:19px;height:19px;flex:0 0 auto"></label><?php endforeach;?>
+    </div>
+   </div>
+  <?php endforeach;?>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;padding:16px 0">
+   <label class="field">Selling Price<select name="price_basis" style="padding:10px;border:1px solid #dce5dd;border-radius:6px"><option value="mrp" <?=$posGlobalSettings['price_basis']==='mrp'?'selected':''?>>MRP</option><option value="sale_rate" <?=$posGlobalSettings['price_basis']==='sale_rate'?'selected':''?>>Sale Rate</option></select></label>
+   <label class="field">Default Payment Mode<select name="default_payment_mode" style="padding:10px;border:1px solid #dce5dd;border-radius:6px"><?php foreach(['Cash','UPI','Card'] as $mode):?><option value="<?=$mode?>" <?=$posGlobalSettings['default_payment_mode']===$mode?'selected':''?>><?=$mode?></option><?php endforeach;?></select></label>
+  </div>
+  <button class="btn" type="submit"><i class="bi bi-check2-circle"></i> Save Sales POS Settings</button>
+ </form>
+</section>
 <?php elseif($tab==='purchase_columns'):
 $purchaseColumnDefaults=["Product Name *","SKU","Barcode","HSN","Category","Brand","Color","Size","Unit","Qty","Purchase Rate (before GST)","Sale Rate","GST %","MRP","Extra Field 1","Extra Field 2","Extra Field 3","Description","Image URL","Tags","Minimum Stock","Reorder Level","Opening Stock","Rack / Shelf","Fabric","Pattern","Fit","Gender","Season","Design No.","Wholesale Rate","Discount %","Style No.","Less: Discount (₹)","CGST %","CGST Amount (₹)","SGST %","SGST Amount (₹)","IGST %","IGST Amount (₹)","Net Amount (Auto)","Est. Profit (Auto)","Remove"];
 $purchaseSaved=['visible'=>array_keys($purchaseColumnDefaults),'labels'=>$purchaseColumnDefaults,'order'=>array_keys($purchaseColumnDefaults)];
