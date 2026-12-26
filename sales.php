@@ -672,6 +672,80 @@ body{display:flex;flex-direction:column}
     grid-column:1/-1!important;align-items:flex-end!important;
   }
 }
+
+/* Classic C# / Windows desktop billing workspace */
+:root{--pos-blue:#2f75b5;--pos-blue-dark:#1f5f99;--pos-line:#aebfd0;--pos-surface:#f1f5f9;--pos-ink:#24384d}
+html,body{background:#e7edf4!important;color:var(--pos-ink)!important;font-family:Tahoma,Arial,sans-serif!important}
+.top{background:linear-gradient(#397fb9,#245f91)!important;border-bottom:1px solid #174c78!important;height:46px!important;flex-basis:46px!important;padding:0 14px!important}
+.logo{font-size:17px!important}.logo b{color:#d8edff!important}.top span{color:#edf6ff!important;font-size:12px!important}
+.nav{background:#edf2f7!important;border-bottom:1px solid #9eafc1!important;min-height:36px!important;height:36px!important;flex-basis:36px!important;padding:0 10px!important;gap:1px!important}
+.nav>a,.navparent{min-height:35px!important;padding:0 12px!important;color:#304c67!important;font-size:11px!important}
+.navparent.active,.submenu a.active{background:#d9eafa!important;color:#174f7e!important}
+.submenu{border:1px solid #9fb4c9!important;box-shadow:0 5px 12px #1e3d5b25!important}
+.page{background:#e7edf4!important;padding:8px 10px!important;gap:6px!important}
+.head{background:linear-gradient(#f8fbfe,#e5edf5)!important;border:1px solid #aebfd0!important;border-radius:2px!important;padding:6px 10px!important;min-height:38px!important}
+.head h1{font-family:Tahoma,Arial,sans-serif!important;font-size:16px!important;font-weight:700!important;color:#244d70!important}
+.head>div>div{color:#536d84!important;font-size:10px!important}
+.pos-shell{background:#dce6f0!important;border:1px solid #91a9bf!important;border-radius:2px!important;padding:6px!important;box-shadow:inset 0 1px #fff!important}
+.pos-topline{background:#f6f9fc!important;border:1px solid #aebfd0!important;border-radius:2px!important;padding:5px 8px!important}
+.pos-topline strong{color:#607b94!important;font-size:9px!important}
+.pos-topline span{color:#205f94!important;font-size:12px!important}
+.pos-bill{background:#f8fafc!important;border:1px solid #9fb2c5!important;border-radius:2px!important;padding:8px!important;box-shadow:inset 0 1px #fff!important}
+.pos-title{font-family:Tahoma,Arial,sans-serif!important;color:#244d70!important;border-bottom:1px solid #b8c8d7!important;font-size:12px!important}
+.pos-bill>.pos-title{background:linear-gradient(#edf4fa,#dce8f3)!important;margin:-8px -8px 7px!important;padding:7px 8px!important;border-bottom:1px solid #9fb4c8!important}
+.pos-bill>.pos-title>.btn,.pos-bill>.pos-title>#clearCart{border:1px solid #8ea9c2!important;border-radius:2px!important;background:linear-gradient(#fff,#dce8f4)!important;color:#244d70!important;box-shadow:inset 0 1px #fff!important;font-size:10px!important;min-height:27px!important}
+.pos-bill>.pos-title>.btn:hover,.pos-bill>.pos-title>#clearCart:hover{background:linear-gradient(#eaf4fd,#c8dff2)!important;color:#174f7e!important}
+.pos-entry-row{gap:8px!important}
+.pos-entry-row .field label,.payment-mode-field>label{color:#365b7b!important;font-size:10px!important}
+.pos-entry-row .field input,.pos-entry-row .field select,.payment-option span,.pos-notes input,.bill-summary #billDiscount{border:1px solid #9fb3c7!important;border-radius:2px!important;background:#fff!important;color:#24384d!important}
+.pos-entry-row .field input:focus,.pos-entry-row .field select:focus{border-color:#397fb9!important;box-shadow:0 0 0 2px #397fb926!important}
+.payment-option span{border-radius:2px!important}
+.payment-option input:checked+span{background:#dcecf9!important;border-color:#397fb9!important;color:#174f7e!important;box-shadow:inset 0 0 0 1px #397fb9!important}
+.bill-items{border:1px solid #9fb2c5!important;border-radius:2px!important;background:#fff!important}
+.bill-table{border-collapse:collapse!important}
+.bill-table th{background:linear-gradient(#e7f0f8,#cfdeeb)!important;color:#294d6b!important;border:1px solid #aebfd0!important;font-family:Tahoma,Arial,sans-serif!important;font-size:10px!important;text-transform:none!important;letter-spacing:0!important}
+.bill-table td{border:1px solid #d0dbe5!important;color:#263e55!important;background:#fff!important}
+.bill-table tbody tr:nth-child(even){background:#f2f6fa!important}
+.bill-table tbody tr:nth-child(even) td{background:#f2f6fa!important}
+.bill-table tbody tr:hover td{background:#e8f3fc!important}
+.bill-table td input,.bill-table td select{border:1px solid #aebfd0!important;border-radius:2px!important;background:#fff!important;color:#24384d!important}
+.bill-table td .remove{border:1px solid #b7c4d0!important;border-radius:2px!important;background:linear-gradient(#fff,#e6edf3)!important;color:#365b7b!important}
+.bill-summary>div{border:1px solid #c0ceda!important;border-radius:2px!important;background:#f2f6fa!important;color:#29445d!important}
+.bill-summary>div span{color:#536d84!important}
+.bill-summary .grand{background:linear-gradient(#e4f1fb,#cfe3f4)!important;border:1px solid #8eacc5!important;border-radius:2px!important;color:#174f7e!important;font-size:16px!important}
+.pos-bill>.save-bill{background:linear-gradient(#4a91c9,#286b9f)!important;border:1px solid #1e5c8e!important;border-radius:2px!important;color:#fff!important;box-shadow:inset 0 1px #ffffff55!important;font-family:Tahoma,Arial,sans-serif!important;font-size:12px!important}
+.pos-bill>.save-bill:hover{background:linear-gradient(#3d83bb,#205f94)!important}
+.msg{border-radius:2px!important}
+.product-search-results,.customer-results{border:1px solid #8ea9c2!important;border-radius:2px!important;box-shadow:0 5px 12px #25415c22!important}
+.product-search-result:hover,.customer-option:hover{background:#e6f2fc!important}
+@media screen and (min-width:1100px){
+ #invoiceForm .pos-bill{display:grid!important;grid-template-columns:minmax(0,1fr) 248px!important;grid-template-rows:auto auto minmax(110px,1fr) auto!important;column-gap:9px!important;row-gap:7px!important;align-content:stretch!important}
+ #invoiceForm .pos-bill>.pos-title{grid-column:1/-1!important;grid-row:1!important}
+ #invoiceForm .pos-bill>.pos-entry-row{grid-column:1/-1!important;grid-row:2!important}
+ #invoiceForm .pos-bill>.bill-items{grid-column:1!important;grid-row:3/5!important;min-height:0!important;margin:0!important}
+ #invoiceForm .pos-bill>.bill-summary{grid-column:2!important;grid-row:3!important;display:flex!important;flex-direction:column!important;align-self:start!important;gap:6px!important;margin:0!important}
+ #invoiceForm .pos-bill>.pos-footer-row{grid-column:2!important;grid-row:4!important;display:flex!important;flex-direction:column!important;align-self:end!important;align-items:stretch!important;gap:7px!important;margin:0!important}
+ #invoiceForm .pos-bill>.pos-footer-row .pos-notes{width:100%!important;max-width:none!important}
+ #invoiceForm .pos-bill>.pos-footer-row .save-bill{width:100%!important;flex:0 0 40px!important;height:40px!important}
+}
+@media screen and (max-width:1099px){
+ #invoiceForm .pos-bill{display:flex!important;flex-direction:column!important}
+ #invoiceForm .pos-bill>.bill-items{order:3!important}
+ #invoiceForm .pos-bill>.bill-summary{order:4!important}
+ #invoiceForm .pos-bill>.pos-footer-row{order:5!important}
+}
+@media screen and (max-width:650px){
+ .top{height:46px!important;flex-basis:46px!important}
+ .nav{height:auto!important;min-height:36px!important;flex-basis:auto!important}
+ .page{overflow:auto!important;height:auto!important;min-height:0!important;padding:7px!important}
+ .pos-shell{overflow:visible!important}
+ #invoiceForm .pos-bill{display:flex!important;overflow:visible!important}
+ #invoiceForm .pos-bill>.bill-items{order:3!important}
+ #invoiceForm .pos-bill>.bill-summary{order:4!important}
+ #invoiceForm .pos-bill>.pos-footer-row{order:5!important}
+ .bill-summary>div{min-height:34px!important;padding:6px 8px!important}
+}
+
 </style>
 </head><body>
 <div id="bkClearBillModal" aria-hidden="true" role="presentation"><div class="bk-alert-card" role="alertdialog" aria-modal="true" aria-labelledby="bkClearBillTitle" aria-describedby="bkClearBillText"><div class="bk-alert-icon"><i class="bi bi-exclamation-circle"></i></div><h3 id="bkClearBillTitle">Clear this bill?</h3><p id="bkClearBillText">All products and entered bill details will be removed. This action cannot be undone.</p><div class="bk-alert-actions"><button type="button" id="bkKeepBill">Keep Bill</button><button type="button" id="bkConfirmClearBill">Yes, Clear Bill</button></div></div></div>
