@@ -275,6 +275,44 @@ body .form-screen .actions .btn{min-height:50px!important;font-size:18px!importa
 .row-action i{font-size:15px}
 @media(max-width:750px){.row-action{min-height:40px;padding:7px 10px;font-size:15px}}
 
+
+/* Final Supplier Master form polish: Sky Blue Add, Save and Update buttons */
+body .btn.primary,
+body a.btn.primary,
+body button.btn.primary,
+body .form-screen .actions .btn.primary{
+  background:#cfe7f4!important;
+  background-color:#cfe7f4!important;
+  background-image:none!important;
+  border:1px solid #8fb9d1!important;
+  color:#000!important;
+  font:700 17px "Segoe UI",Tahoma,Arial,sans-serif!important;
+  box-shadow:inset 0 1px #fff,0 1px 2px rgba(30,75,100,.12)!important;
+}
+body .btn.primary:hover,
+body a.btn.primary:hover,
+body button.btn.primary:hover,
+body .form-screen .actions .btn.primary:hover{
+  background:#b9dced!important;
+  background-color:#b9dced!important;
+  border-color:#7eafc8!important;
+  color:#000!important;
+}
+/* Keep the supplier form spacious and consistently aligned */
+body .form-screen>section.panel{background:#eaf5fb!important;color:#000!important}
+body .form-screen .form-grid{row-gap:5px!important}
+body .form-screen .field{min-width:0!important;margin-bottom:18px!important}
+body .form-screen .field label{display:block!important;margin:0 0 8px!important;font-weight:700!important;line-height:1.4!important}
+body .form-screen .field input,
+body .form-screen .field select,
+body .form-screen .field textarea{
+  width:100%!important;box-sizing:border-box!important;
+}
+body .form-screen .actions{align-self:start!important;margin-top:4px!important}
+@media(max-width:750px){
+ body .form-screen>section.panel{padding:16px 13px!important}
+ body .form-screen .field{margin-bottom:15px!important}
+}
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Supplier Master</h1><div class="muted"><?=count($rows)?> suppliers</div></div><a class="btn primary" href="/suppliers.php?add=1&business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-plus-lg"></i> Add Supplier</a></div><section class="panel" style="margin-bottom:15px"><form method="get" id="supplierScope" style="display:grid;grid-template-columns:repeat(2,minmax(220px,320px));gap:14px;align-items:end"><div class="field" style="margin:0"><label>Business</label><select name="business_id" id="scopeBusiness" style="width:100%;padding:11px;border:1px solid #dce4dd;border-radius:5px"><?php foreach($businesses as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$businessId?'selected':'')?>><?=bk_e($b['business_name'])?></option><?php endforeach;?></select></div><div class="field" style="margin:0"><label>Branch</label><select name="branch_id" id="scopeBranch" style="width:100%;padding:11px;border:1px solid #dce4dd;border-radius:5px"><?php foreach($branches as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$branchId?'selected':'')?>><?=bk_e($b['branch_name'])?></option><?php endforeach;?></select></div></form><div class="muted" style="margin-top:10px">Showing suppliers for <?=bk_e($business['business_name'])?> / <?=bk_e($branch['branch_name'])?></div></section>
