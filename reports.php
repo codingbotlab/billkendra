@@ -154,6 +154,7 @@ if($branchId){
   else{if(!$q->bind_param('iiiss',$uid,$businessId,$branchId,$from,$to)||!$q->execute()){error_log('BillKendra purchase return report query failed: '.$q->error);$error='Purchase Return Report is temporarily unavailable. Please contact support if this continues.';}else{$rs=$q->get_result();while($x=$rs->fetch_assoc())$rows[]=$x;}$q->close();}
   $columns=['return_no'=>'Return No.','return_date'=>'Date','party'=>'Supplier','original_invoice'=>'Purchase Invoice','subtotal'=>'Taxable','tax_total'=>'GST','grand_total'=>'Return Amount','reason'=>'Reason'];foreach($rows as $x){$total+=(float)$x['grand_total'];$secondaryTotal+=(float)$x['tax_total'];}
  }elseif($type==='gst'){
+  try {
   $gstBuckets=[];
   $stateMatch=static function(string $partyGstin,string $partyState,string $recipientGstin,string $recipientState): ?bool {
    $partyCode=preg_match('/^([0-9]{2})/',$partyGstin,$m)?$m[1]:'';
@@ -201,6 +202,11 @@ if($branchId){
   ];
   $columns=['source'=>'Type','documents'=>'Documents','taxable'=>'Taxable Value','cgst'=>'CGST','sgst'=>'SGST','igst'=>'IGST','pending_gst'=>'GST Pending','gst'=>'GST Amount','total'=>'Invoice Total'];
   $total=$salesGst+$purchaseGst;$secondaryTotal=$salesTaxable+$purchaseTaxable;$footerTotal=$salesTotal+$purchaseTotal;$count=$salesDocs+$purchaseDocs;
+  } catch (Throwable $gstError) {
+   error_log('BillKendra GST Summary error: '.$gstError->getMessage());
+   $error='GST Summary could not be loaded. Please check the selected date range and try again. If the issue continues, contact support.';
+   $rows=[];$columns=[];$total=0.0;$secondaryTotal=0.0;$footerTotal=0.0;$count=0;
+  }
  }elseif(in_array($type,['parties','customer-ledger','supplier-ledger'],true)){
   $sql="SELECT 'Customer' party_type,x.party_name,x.party_mobile,COUNT(*) documents,SUM(x.billed) billed,SUM(x.returned) returned,SUM(x.billed)-SUM(x.returned) net FROM (
     SELECT s.id,COALESCE(NULLIF(TRIM(s.customer_name),''),'Cash Customer') party_name,COALESCE(NULLIF(TRIM(s.customer_phone),''),'') party_mobile,s.grand_total billed,COALESCE((SELECT SUM(sr.grand_total) FROM bk_sale_returns sr WHERE sr.sale_id=s.id AND sr.return_date BETWEEN ? AND ?),0) returned
