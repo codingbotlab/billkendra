@@ -1108,6 +1108,11 @@ html,body{font-family:Tahoma,Arial,sans-serif!important;font-size:11px!important
  #invoiceForm .save-bill,
  #invoiceForm #clearCart {width:100%!important;font-size:16px!important}
 }
+
+/* Sales POS: widen the right-side bill summary column */
+@media screen and (min-width:1100px){
+ #invoiceForm .pos-bill{grid-template-columns:minmax(0,1fr) 270px!important}
+}
 </style>
 </head><body>
 <div id="bkClearBillModal" aria-hidden="true" role="presentation"><div class="bk-alert-card" role="alertdialog" aria-modal="true" aria-labelledby="bkClearBillTitle" aria-describedby="bkClearBillText"><div class="bk-alert-icon"><i class="bi bi-exclamation-circle"></i></div><h3 id="bkClearBillTitle">Clear this bill?</h3><p id="bkClearBillText">All products and entered bill details will be removed. This action cannot be undone.</p><div class="bk-alert-actions"><button type="button" id="bkKeepBill">Keep Bill</button><button type="button" id="bkConfirmClearBill">Yes, Clear Bill</button></div></div></div>
