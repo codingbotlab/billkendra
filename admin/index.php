@@ -338,41 +338,54 @@ th{background:var(--bk-head)!important;color:#172b20!important}td{color:#172b20!
 <?php elseif($tab==='menu'):?>
 <?php $menuOrder=array_keys($menuRows);usort($menuOrder,static fn($x,$y)=>(int)($menuRows[$x]['sort_order']??0)<=>(int)($menuRows[$y]['sort_order']??0));?>
 <section class="card">
- <h2>Main Menu Editor</h2>
- <p class="note">WordPress-style menu manager: drag items to reorder, rename labels, or switch items on/off. Changes apply to the common menu for all users. Page permissions remain unchanged.</p>
+ <h2>Menu Structure</h2>
+ <p class="note">WordPress-style menu structure: every submenu appears directly underneath its parent menu. Drag parent groups to reorder menus and drag submenu items within their parent. Rename or hide any item. Page permissions remain unchanged.</p>
  <form method="post" id="bkMenuEditor"><input type="hidden" name="csrf_token" value="<?=$e(bk_csrf_token())?>"><input type="hidden" name="action" value="save_app_menu">
- <div id="bkMenuItems" style="display:grid;gap:8px">
+ <div id="bkMenuTree" class="bk-menu-tree">
  <?php foreach($menuOrder as $mk):$mi=$menuRows[$mk]??[];?>
- <div class="card bk-menu-edit-row" draggable="true" data-key="<?=$e($mk)?>" style="display:grid;grid-template-columns:36px minmax(130px,1fr) minmax(150px,2fr) auto;align-items:center;gap:12px;padding:12px;cursor:grab">
-  <span class="bk-menu-drag" title="Drag to reorder" style="font-size:22px;color:#47718a;text-align:center"><i class="bi bi-grip-vertical"></i></span>
-  <strong><?=$e($menuCatalog[$mk])?></strong>
-  <input type="text" name="menu_labels[<?=$e($mk)?>]" maxlength="60" value="<?=$e($mi['item_label']??$menuCatalog[$mk])?>" aria-label="Menu label">
-  <label style="display:flex;align-items:center;gap:6px;white-space:nowrap"><input type="checkbox" name="menu_enabled[<?=$e($mk)?>]" value="1" <?=((int)($mi['is_enabled']??1)===1)?'checked':''?>> Show</label>
-  <input type="hidden" name="menu_order[]" value="<?=$e($mk)?>">
+ <div class="bk-menu-group" draggable="true" data-key="<?=$e($mk)?>">
+  <div class="bk-menu-edit-row">
+   <span class="bk-menu-drag" title="Drag menu" aria-label="Drag menu"><i class="bi bi-grip-vertical"></i></span>
+   <strong><?=$e($menuCatalog[$mk])?></strong>
+   <input type="text" name="menu_labels[<?=$e($mk)?>]" maxlength="60" value="<?=$e($mi['item_label']??$menuCatalog[$mk])?>" aria-label="Menu label">
+   <label class="bk-menu-show"><input type="checkbox" name="menu_enabled[<?=$e($mk)?>]" value="1" <?=((int)($mi['is_enabled']??1)===1)?'checked':''?>> Show</label>
+   <input type="hidden" name="menu_order[]" value="<?=$e($mk)?>">
+  </div>
+  <?php if(isset($submenuCatalog[$mk])):$items=$submenuCatalog[$mk];$subKeys=array_keys($items);usort($subKeys,static fn($x,$y)=>(int)($submenuRows[$mk][$x]['sort_order']??0)<=>(int)($submenuRows[$mk][$y]['sort_order']??0));?>
+  <div class="bk-submenu-tree" data-parent="<?=$e($mk)?>">
+   <?php foreach($subKeys as $sk):$sub=$submenuRows[$mk][$sk]??[];?>
+   <div class="bk-submenu-edit-row" draggable="true">
+    <span class="bk-submenu-grip" title="Drag submenu"><i class="bi bi-grip-vertical"></i></span>
+    <strong><?=$e($items[$sk])?></strong>
+    <input type="text" maxlength="80" name="submenu_labels[<?=$e($sk)?>]" value="<?=$e($sub['item_label']??$items[$sk])?>" aria-label="Submenu label">
+    <label class="bk-menu-show"><input type="checkbox" name="submenu_enabled[<?=$e($sk)?>]" value="1" <?=((int)($sub['is_enabled']??1)===1)?'checked':''?>> Show</label>
+    <input type="hidden" name="submenu_order[<?=$e($mk)?>][]" value="<?=$e($sk)?>">
+   </div>
+   <?php endforeach;?>
+  </div>
+  <?php endif;?>
  </div>
  <?php endforeach;?>
  </div>
- <div class="muted" style="margin-top:16px">Drag using the grip icon to reorder. Hidden menu items can be restored anytime. Save all main menu and submenu changes using the single button at the bottom.</div>
- </section>
+ <div class="bk-menu-savebar"><span class="muted">Drag a parent menu with its grip. Drag submenu items inside their parent menu.</span><button class="btn" type="submit">Save Menu &amp; Submenus Together</button></div>
+ </form>
+</section>
 <style>
-.bk-menu-edit-row{background:#eaf5fb;border:1px solid #9fc5da;transition:opacity .15s}
-.bk-menu-edit-row.dragging{opacity:.4;border:2px dashed #176b4b}
-.bk-menu-edit-row input[type=text]{width:100%;min-width:0;padding:10px;border:1px solid #9fc5da;border-radius:5px;background:#f5fbff;color:#172b20;font-size:15px}
-@media(max-width:650px){.bk-menu-edit-row{grid-template-columns:30px 1fr auto!important}.bk-menu-edit-row input[type=text]{grid-column:2/4}.bk-menu-edit-row>strong{grid-column:2}}
+.bk-menu-tree{display:grid;gap:13px}
+.bk-menu-group{border:1px solid #9fc5da;border-radius:8px;background:#eaf5fb;padding:9px;cursor:grab}
+.bk-menu-group.dragging,.bk-submenu-edit-row.dragging{opacity:.45;border:2px dashed #176b4b}
+.bk-menu-edit-row,.bk-submenu-edit-row{display:grid;grid-template-columns:34px minmax(130px,190px) minmax(150px,1fr) auto;align-items:center;gap:11px;padding:7px}
+.bk-menu-drag,.bk-submenu-grip{font-size:21px;color:#47718a;text-align:center;cursor:grab}
+.bk-menu-edit-row input[type=text],.bk-submenu-edit-row input[type=text]{width:100%;min-width:0;padding:10px;border:1px solid #9fc5da;border-radius:5px;background:#f5fbff;color:#172b20;font-size:15px}
+.bk-menu-show{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.bk-submenu-tree{margin:8px 0 2px 44px;padding:8px 8px 3px 15px;border-left:3px solid #8eb9a4;display:grid;gap:6px;background:#f4faff;border-radius:0 6px 6px 0}
+.bk-submenu-edit-row{grid-template-columns:28px minmax(120px,180px) minmax(140px,1fr) auto;border:1px solid #c4dce9;border-radius:6px;background:#fff}
+.bk-menu-savebar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid #9fc5da}
+@media(max-width:650px){.bk-menu-edit-row,.bk-submenu-edit-row{grid-template-columns:28px 1fr auto}.bk-menu-edit-row strong,.bk-submenu-edit-row strong{grid-column:2}.bk-menu-edit-row input[type=text],.bk-submenu-edit-row input[type=text]{grid-column:2/4}.bk-submenu-tree{margin-left:20px;padding-left:8px}.bk-menu-savebar{align-items:stretch}.bk-menu-savebar button{width:100%}}
 </style>
 <script>
-(()=>{const list=document.getElementById('bkMenuItems');if(!list)return;let dragged=null;list.querySelectorAll('.bk-menu-edit-row').forEach(row=>{row.addEventListener('dragstart',e=>{dragged=row;row.classList.add('dragging');e.dataTransfer.effectAllowed='move';});row.addEventListener('dragend',()=>{row.classList.remove('dragging');dragged=null;});row.addEventListener('dragover',e=>{e.preventDefault();if(!dragged||dragged===row)return;const r=row.getBoundingClientRect();list.insertBefore(dragged,e.clientY<r.top+r.height/2?row:row.nextSibling);});});})();
+(()=>{const tree=document.getElementById('bkMenuTree');if(!tree)return;let parentDrag=null;tree.querySelectorAll(':scope > .bk-menu-group').forEach(group=>{group.addEventListener('dragstart',e=>{if(e.target.closest('.bk-submenu-edit-row'))return;parentDrag=group;group.classList.add('dragging');e.dataTransfer.effectAllowed='move';});group.addEventListener('dragend',()=>{group.classList.remove('dragging');parentDrag=null;});group.addEventListener('dragover',e=>{if(!parentDrag||parentDrag===group)return;e.preventDefault();const r=group.getBoundingClientRect();tree.insertBefore(parentDrag,e.clientY<r.top+r.height/2?group:group.nextSibling);});});tree.querySelectorAll('.bk-submenu-tree').forEach(list=>{let childDrag=null;list.querySelectorAll('.bk-submenu-edit-row').forEach(row=>{row.addEventListener('dragstart',e=>{e.stopPropagation();childDrag=row;row.classList.add('dragging');e.dataTransfer.effectAllowed='move';});row.addEventListener('dragend',()=>{row.classList.remove('dragging');childDrag=null;});row.addEventListener('dragover',e=>{if(!childDrag||childDrag===row)return;e.preventDefault();e.stopPropagation();const r=row.getBoundingClientRect();list.insertBefore(childDrag,e.clientY<r.top+r.height/2?row:row.nextSibling);});});});})();
 </script>
-
-<section class="card"><h2>Submenu Editor</h2><p class="note">Each parent menu has its own submenu list. Drag items to reorder, rename them or hide them. Existing page permissions remain active.</p>
-
-<?php foreach($submenuCatalog as $parentKey=>$items):?><div style="margin:18px 0"><h2 style="margin:0 0 9px"><?=$e($menuCatalog[$parentKey]??ucwords(str_replace('_',' ',$parentKey)))?></h2><div class="bk-submenu-edit-list" data-parent="<?=$e($parentKey)?>" style="display:grid;gap:7px">
-<?php $subKeys=array_keys($items);usort($subKeys,static fn($x,$y)=>(int)($submenuRows[$parentKey][$x]['sort_order']??0)<=>(int)($submenuRows[$parentKey][$y]['sort_order']??0));foreach($subKeys as $sk):$sub=$submenuRows[$parentKey][$sk]??[];?>
-<div class="card bk-submenu-edit-row" draggable="true" style="display:grid;grid-template-columns:30px 150px minmax(140px,1fr) auto;align-items:center;gap:10px;padding:10px;cursor:grab"><i class="bi bi-grip-vertical" style="font-size:20px;text-align:center"></i><strong><?=$e($items[$sk])?></strong><input type="text" maxlength="80" name="submenu_labels[<?=$e($sk)?>]" value="<?=$e($sub['item_label']??$items[$sk])?>"><label style="white-space:nowrap"><input type="checkbox" name="submenu_enabled[<?=$e($sk)?>]" value="1" <?=((int)($sub['is_enabled']??1)===1)?'checked':''?>> Show</label><input type="hidden" name="submenu_order[<?=$e($parentKey)?>][]" value="<?=$e($sk)?>"></div>
-<?php endforeach;?></div></div><?php endforeach;?>
-<button class="btn" type="submit">Save Menu &amp; Submenus Together</button></section></form>
-<style>.bk-submenu-edit-row{background:#eaf5fb;border:1px solid #9fc5da}.bk-submenu-edit-row input[type=text]{width:100%;min-width:0;padding:9px;border:1px solid #9fc5da;border-radius:5px;background:#f5fbff;color:#172b20;font-size:15px}@media(max-width:650px){.bk-submenu-edit-row{grid-template-columns:25px 1fr auto!important}.bk-submenu-edit-row strong{grid-column:2}.bk-submenu-edit-row input[type=text]{grid-column:2/4}}</style>
-<script>(()=>{document.querySelectorAll('.bk-submenu-edit-list').forEach(list=>{let dragged=null;list.querySelectorAll('.bk-submenu-edit-row').forEach(row=>{row.addEventListener('dragstart',()=>{dragged=row;row.style.opacity='.4'});row.addEventListener('dragend',()=>{row.style.opacity='1';dragged=null});row.addEventListener('dragover',e=>{e.preventDefault();if(!dragged||dragged===row)return;const r=row.getBoundingClientRect();list.insertBefore(dragged,e.clientY<r.top+r.height/2?row:row.nextSibling)})})})})();</script>
 <?php elseif($tab==='plans'):$discounts=bk_subscription_discounts($db);?><section class="card"><h2>Billing term discounts</h2><form method="post"><input type="hidden" name="csrf_token" value="<?=$e(bk_csrf_token())?>"><input type="hidden" name="action" value="update_discounts"><div class="row2"><div class="field"><label>6-month discount (%)</label><input type="number" min="0" max="90" step="0.5" name="half_year_discount" value="<?=$e($discounts['half_yearly'])?>"></div><div class="field"><label>Yearly discount (%)</label><input type="number" min="0" max="90" step="0.5" name="yearly_discount" value="<?=$e($discounts['yearly'])?>"></div></div><button class="btn">Save term discounts</button></form></section><p class="note">Edit plan name, monthly price, feature limits, and feature list. These discounts apply at checkout; coupon discounts can also be added.</p><?php foreach($plans as $p):?><form class="card" method="post"><input type="hidden" name="csrf_token" value="<?=$e(bk_csrf_token())?>"><input type="hidden" name="action" value="update_plan"><input type="hidden" name="id" value="<?=(int)$p['id']?>"><div class="heading"><h2><?= $e($p['name']) ?> · <?=$e(strtoupper($p['code']))?></h2><label><input type="checkbox" name="is_active" <?=$p['is_active']?'checked':''?>> Active / available</label></div><div class="row2"><div class="field"><label>Plan name</label><input name="name" required value="<?=$e($p['name'])?>"></div><div class="field"><label>Monthly price (₹)</label><input type="number" min="0" step="1" name="monthly_price" required value="<?=number_format((int)$p['monthly_price_paise']/100,0,'.','')?>"></div></div><div class="field"><label>Description</label><input name="description" value="<?=$e($p['description'])?>"></div><div class="row2"><div class="field"><label>Max products (0 = unlimited)</label><input type="number" min="0" name="max_products" value="<?=(int)$p['max_products']?>"></div><div class="field"><label>Max staff (0 = unlimited)</label><input type="number" min="0" name="max_staff" value="<?=(int)$p['max_staff']?>"></div><div class="field"><label>Max branches (0 = unlimited)</label><input type="number" min="0" name="max_branches" value="<?=(int)$p['max_branches']?>"></div><div class="field"><label>Active devices (mobile / tablet / PC)</label><input type="number" min="1" max="100" name="max_devices" value="<?=(int)($p['max_devices']??1)?>"><small class="muted">Maximum simultaneously signed-in browsers for this account.</small></div><div class="field"><label>Monthly invoices (0 = unlimited)</label><input type="number" min="0" name="monthly_invoices" value="<?=(int)$p['monthly_invoices']?>"></div></div><div class="field"><label>Features (one per line)</label><textarea name="features"><?=$e(implode("\n",json_decode((string)$p['features_json'],true)?:[]))?></textarea></div><button class="btn">Save <?=$e($p['name'])?> Plan</button></form><?php endforeach;?>
 <?php elseif($tab==='logins'):?>
 <section class="cards">
