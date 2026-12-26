@@ -569,10 +569,10 @@ body{background:#e9eff4!important;color:#24384d!important;font-family:Tahoma,Ari
 <form method="post" id="exchangeForm">
 <input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>">
 <input type="hidden" name="business_id" value="<?=$businessId?>"><input type="hidden" name="branch_id" value="<?=$branchId?>"><input type="hidden" name="sale_id" value="<?=$saleId?>"><input type="hidden" name="scan_item_id" value="<?=$scanItemId?>">
-<?php if($showNotes):?><div class="field exchange-reason"><label>Reason / Notes</label><input name="reason" maxlength="255" value="<?=bk_e((string)($_POST['reason']??''))?>" placeholder="Reason for exchange (optional)"></div><?php endif;?>
+
 <?php if($showBilledByStaff):?><div class="field" style="max-width:360px;margin:8px 0 12px"><label>Billed By (Staff)<?=$requireBilledByStaff?' *':''?></label><select name="billed_by_staff_id" <?=$requireBilledByStaff?'required':''?> style="width:100%;height:34px;border:1px solid #cfd9d0;border-radius:4px;padding:5px"><?php if($requireBilledByStaff):?><option value="">Select staff</option><?php else:?><option value="0" <?=((int)($_POST['billed_by_staff_id']??0)===0?'selected':'')?>>Owner / Admin</option><?php endif;?><?php foreach($activeStaff as $staff):?><option value="<?=(int)$staff['id']?>" <?=((int)($_POST['billed_by_staff_id']??0)===(int)$staff['id']?'selected':'')?>><?=bk_e($staff['staff_name'])?></option><?php endforeach;?></select></div><?php else:?><input type="hidden" name="billed_by_staff_id" value="0"><?php endif;?>
-<section class="panel exchange-column"><h3 class="section-title">Products Returned by Customer</h3>
-<div class="field" style="margin-bottom:8px"><label>Scan Sold Products to Add Return PCS</label><input type="text" id="returnBarcodeScan" autocomplete="off" placeholder="Scan each returned product barcode; different products from this invoice are allowed"></div>
+<section class="panel exchange-column">
+<div class="field" style="margin-bottom:8px"><input type="text" id="returnBarcodeScan" autocomplete="off" aria-label="Scan returned product barcode" placeholder="Barcode"></div>
 
 <div class="tablewrap"><table id="returnTable"><thead><tr><th>Product</th><th>Brand</th><th>SKU</th><th>Billed By</th><th>Sold By</th><th>Sold Qty</th><th>Previously Returned</th><th>Available Qty</th><th>Original Rate</th><th>Item Disc %</th><th>Total Disc ₹</th><th>Return Qty</th><th>Return Value</th></tr></thead><tbody>
 <?php foreach($sold as $it):$already=max(0,(float)$it['qty']-(float)$it['remaining']);$unit=(float)$it['qty']>0?(float)$it['line_total']/(float)$it['qty']:0;?>
