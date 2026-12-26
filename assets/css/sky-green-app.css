@@ -157,3 +157,48 @@ a:hover{color:#000!important}
 .bk-main-nav i,.bk-main-nav .bk-nav-link{
  color:#fff!important;
 }
+
+ 
+/* BillKendra global Sky Blue theme — all shared pages, wrappers and components */
+:root{
+ --bk-sky-bg:#dceef7;
+ --bk-sky-panel:#eaf5fb;
+ --bk-sky-nav:#cfe7f4;
+ --bk-sky-line:#9fc5da;
+ --bk-sky-text:#000;
+ --bk-sky-primary:#397da0;
+ --bk-sky-primary-dark:#28627f;
+}
+html,body{
+ background:#dceef7!important;
+ background-color:#dceef7!important;
+ color:#000!important;
+}
+body,.page,.wrap,main,.container,.container-fluid,
+main.wrap,.content,.content-wrapper,.page-wrapper,.app-content,
+#app,#main,.main-content{
+ background-color:#dceef7!important;
+ color:#000!important;
+}
+.panel,.card,.box,.section,.form-panel,.content-panel,.stat,
+.summary-card,.settings-card,.report-card,.modal-content,
+.tablewrap,.filter-panel,.list-panel,.dashboard-card,.form-screen>section{
+ background-color:#eaf5fb!important;
+ border-color:#9fc5da!important;
+ color:#000!important;
+}
+table{background:#eaf5fb!important;color:#000!important}
+thead th,table th{background:#c5e2f1!important;color:#000!important;border-color:#9fc5da!important}
+tbody td{background:#eaf5fb!important;color:#000!important;border-color:#c8e0ed!important}
+tbody tr:nth-child(even) td{background:#dceef8!important}
+tbody tr:hover td{background:#cfe7f4!important}
+input:not([type=checkbox]):not([type=radio]):not([type=hidden]),
+select,textarea,.form-control{
+ background:#f5fbff!important;color:#000!important;border-color:#9fc5da!important;
+}
+button,.btn,input[type=submit],input[type=button],.form-select{
+ color:#000!important;border-color:#8fb9d1!important;
+}
+a{color:#174f70}
+a:hover{color:#000}
+.alert,.notice,.message{background:#d7ecf7!important;color:#000!important;border-color:#9fc5da!important}
