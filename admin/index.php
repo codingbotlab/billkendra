@@ -101,20 +101,21 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   $action=(string)($_POST['action']??'');
   if($action==='save_app_menu'){
    try{
+    $db->begin_transaction();
     $submitted=array_values(array_unique(array_filter(array_map('strval',$_POST['menu_order']??[]),static fn($k)=>isset($menuCatalog[$k]))));
     foreach(array_keys($menuCatalog) as $mk){if(!in_array($mk,$submitted,true))$submitted[]=$mk;}
     $st=$db->prepare("INSERT INTO bk_app_menu_settings (item_key,item_label,sort_order,is_enabled,updated_by) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE item_label=VALUES(item_label),sort_order=VALUES(sort_order),is_enabled=VALUES(is_enabled),updated_by=VALUES(updated_by),updated_at=NOW()");
     if(!$st)throw new RuntimeException('Could not prepare menu settings.');
-    foreach($submitted as $position=>$mk){$label=trim((string)($_POST['menu_labels'][$mk]??$menuCatalog[$mk]));$label=mb_substr($label,0,60);if($label==='')$label=$menuCatalog[$mk];$enabled=isset($_POST['menu_enabled'][$mk])?1:0;$aid=(int)$user['id'];$st->bind_param('ssiii',$mk,$label,$position,$enabled,$aid);if(!$st->execute())throw new RuntimeException('Could not save menu item '.$mk);}
+    foreach($submitted as $position=>$mk){$label=trim((string)($_POST['menu_labels'][$mk]??$menuCatalog[$mk]));$label=function_exists('mb_substr')?mb_substr($label,0,60):substr($label,0,60);if($label==='')$label=$menuCatalog[$mk];$enabled=isset($_POST['menu_enabled'][$mk])?1:0;$aid=(int)$user['id'];$st->bind_param('ssiii',$mk,$label,$position,$enabled,$aid);if(!$st->execute())throw new RuntimeException('Could not save menu item '.$mk);}
     $st->close();
     $subSt=$db->prepare("INSERT INTO bk_app_submenu_settings (item_key,parent_key,item_label,sort_order,is_enabled,updated_by) VALUES (?,?,?,?,?,?) ON DUPLICATE KEY UPDATE item_label=VALUES(item_label),sort_order=VALUES(sort_order),is_enabled=VALUES(is_enabled),updated_by=VALUES(updated_by),updated_at=NOW()");
     if(!$subSt)throw new RuntimeException('Could not prepare submenu settings.');
     $allSubItems=[];foreach($submenuCatalog as $defaultParent=>$items){foreach($items as $key=>$defaultLabel)$allSubItems[$key]=['label'=>$defaultLabel,'parent'=>$defaultParent];}
     $submittedSubKeys=[];foreach(($_POST['submenu_order']??[]) as $parentKey=>$keys){if(!isset($menuCatalog[$parentKey]))continue;foreach((array)$keys as $key){$key=(string)$key;if(isset($allSubItems[$key])&&!isset($submittedSubKeys[$key])){$submittedSubKeys[$key]=true;$label=trim((string)($_POST['submenu_labels'][$key]??$allSubItems[$key]['label']));$label=function_exists('mb_substr')?mb_substr($label,0,80):substr($label,0,80);if($label==='')$label=$allSubItems[$key]['label'];$enabled=isset($_POST['submenu_enabled'][$key])?1:0;$aid=(int)$user['id'];$position=count($submittedSubKeys)-1;$subSt->bind_param('sssiii',$key,$parentKey,$label,$position,$enabled,$aid);if(!$subSt->execute())throw new RuntimeException('Could not save submenu '.$key);}}}
     foreach($allSubItems as $key=>$item){if(isset($submittedSubKeys[$key]))continue;$parentKey=$item['parent'];$label=trim((string)($_POST['submenu_labels'][$key]??$item['label']));$label=function_exists('mb_substr')?mb_substr($label,0,80):substr($label,0,80);if($label==='')$label=$item['label'];$enabled=isset($_POST['submenu_enabled'][$key])?1:0;$aid=(int)$user['id'];$position=999;$subSt->bind_param('sssiii',$key,$parentKey,$label,$position,$enabled,$aid);if(!$subSt->execute())throw new RuntimeException('Could not save submenu '.$key);}
-    $subSt->close();$notice='Main menu and all submenus saved together. Changes apply across the app.';$logAction('app_menu_updated','Updated global app menu order, labels and visibility.');
+    $subSt->close();$db->commit();$notice='Main menu and all submenus saved together. Changes apply across the app.';$logAction('app_menu_updated','Updated global app menu order, labels and visibility.');
     $menuRows=[];$mr=$db->query("SELECT item_key,item_label,sort_order,is_enabled FROM bk_app_menu_settings ORDER BY sort_order,item_key");if($mr){while($row=$mr->fetch_assoc())$menuRows[$row['item_key']]=$row;}
-   }catch(Throwable $menuError){error_log('BillKendra menu settings save failed: '.$menuError->getMessage());$error='Menu settings could not be saved. Please refresh and try again.';}
+   }catch(Throwable $menuError){$db->rollback();error_log('BillKendra menu settings save failed: '.$menuError->getMessage());$error='Menu settings could not be saved: '.$menuError->getMessage();}
   }elseif($action==='save_app_submenus'){
    try{
     $st=$db->prepare("INSERT INTO bk_app_submenu_settings (item_key,parent_key,item_label,sort_order,is_enabled,updated_by) VALUES (?,?,?,?,?,?) ON DUPLICATE KEY UPDATE item_label=VALUES(item_label),sort_order=VALUES(sort_order),is_enabled=VALUES(is_enabled),updated_by=VALUES(updated_by),updated_at=NOW()");
