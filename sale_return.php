@@ -554,14 +554,14 @@ body{background:#e9eff4!important;color:#24384d!important;font-family:Tahoma,Ari
 <?php if($error):?><div class="msg"><?=bk_e($error)?></div><?php endif;?>
 <?php if(!$chosen):?>
 <section class="panel exchange-sold-scan-panel">
- <h3 class="section-title"><i class="bi bi-upc-scan"></i> Scan Sold Product</h3>
+ <h3 class="section-title"><i class="bi bi-upc-scan"></i> Start Exchange — Scan First Sold Product</h3>
  <form method="get" class="field exchange-sold-scan-form" autocomplete="off">
   <input type="hidden" name="business_id" value="<?=$businessId?>"><input type="hidden" name="branch_id" value="<?=$branchId?>">
   <label for="soldBarcodeScan">Barcode / SKU</label>
   <input id="soldBarcodeScan" name="scan_barcode" type="text" autofocus required autocomplete="off" placeholder="Scan the barcode of the product already sold">
   <button class="btn" type="submit"><i class="bi bi-search"></i> Find Sold Product</button>
  </form>
- <div class="muted" style="margin-top:8px">Scan karte hi isi branch ki latest pending sold entry, original invoice aur customer details automatically load hongi. Invoice list select karne ki zaroorat nahi.</div>
+ <div class="muted" style="margin-top:8px">Pehla barcode original Sale Invoice identify karega. Invoice khulne ke baad isi screen ke Barcode box mein baaki returned products ke barcode ek-ek karke scan karein. Sabhi products ek hi Return List mein judenge aur ek hi baar Exchange Save hoga.</div>
 </section>
 <?php else:?>
 <section class="panel">
@@ -573,7 +573,7 @@ body{background:#e9eff4!important;color:#24384d!important;font-family:Tahoma,Ari
 
 <?php if($showBilledByStaff):?><div class="field" style="max-width:360px;margin:8px 0 12px"><label>Billed By (Staff)<?=$requireBilledByStaff?' *':''?></label><select name="billed_by_staff_id" <?=$requireBilledByStaff?'required':''?> style="width:100%;height:34px;border:1px solid #cfd9d0;border-radius:4px;padding:5px"><?php if($requireBilledByStaff):?><option value="">Select staff</option><?php else:?><option value="0" <?=((int)($_POST['billed_by_staff_id']??0)===0?'selected':'')?>>Owner / Admin</option><?php endif;?><?php foreach($activeStaff as $staff):?><option value="<?=(int)$staff['id']?>" <?=((int)($_POST['billed_by_staff_id']??0)===(int)$staff['id']?'selected':'')?>><?=bk_e($staff['staff_name'])?></option><?php endforeach;?></select></div><?php else:?><input type="hidden" name="billed_by_staff_id" value="0"><?php endif;?>
 <section class="panel exchange-column">
-<div class="field" style="margin-bottom:8px"><input type="text" id="returnBarcodeScan" form="returnScannerOnly" autocomplete="off" aria-label="Scan returned product barcode" placeholder="Barcode"></div>
+<div class="field" style="margin-bottom:8px"><label for="returnBarcodeScan">Scan all returned products here — one by one</label><input type="text" id="returnBarcodeScan" form="returnScannerOnly" autocomplete="off" aria-label="Scan returned product barcode" placeholder="Scan next returned product barcode"></div>
 
 <div class="tablewrap"><table id="returnTable"><thead><tr><th>Product</th><th>Brand</th><th>SKU</th><th>Billed By</th><th>Sold By</th><th>Sold Qty</th><th>Previously Returned</th><th>Available Qty</th><th>Original Rate</th><th>Item Disc %</th><th>Total Disc ₹</th><th>Return Qty</th><th>Return Value</th></tr></thead><tbody>
 <?php foreach($sold as $it):$already=max(0,(float)$it['qty']-(float)$it['remaining']);$unit=(float)$it['qty']>0?(float)$it['line_total']/(float)$it['qty']:0;?>
