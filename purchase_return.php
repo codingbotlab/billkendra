@@ -278,5 +278,19 @@ body.purchase-return-register-window .purchase-return-register-full{width:100%!i
 body.purchase-return-register-window .purchase-return-register-full>.head{background:#d9efff!important;border:1px solid #9fc6dc!important;padding:10px 14px!important}
 body.purchase-return-register-window .purchase-return-register-full>.head h1{color:#17394d!important}
 @media(max-width:700px){body.purchase-return-entry-window .purchase-return-entry-full,body.purchase-return-register-window .purchase-return-register-full{padding:9px!important}}
+
+/* Full-window Purchase Return entry form */
+html:has(body.purchase-return-entry-window),body.purchase-return-entry-window{width:100%!important;min-width:100%!important;min-height:100%!important;margin:0!important;padding:0!important;overflow-x:hidden!important}
+body.purchase-return-entry-window{display:block!important;background:#dceefa!important}
+body.purchase-return-entry-window header.top,
+body.purchase-return-entry-window nav,
+body.purchase-return-entry-window .nav{display:none!important}
+body.purchase-return-entry-window main.purchase-return-entry-full{display:block!important;position:relative!important;inset:auto!important;float:none!important;width:100vw!important;max-width:none!important;min-width:100%!important;min-height:100vh!important;margin:0!important;padding:14px 18px!important;box-sizing:border-box!important}
+body.purchase-return-entry-window main.purchase-return-entry-full>.head,
+body.purchase-return-entry-window main.purchase-return-entry-full>section.panel{width:100%!important;max-width:none!important;box-sizing:border-box!important}
+body.purchase-return-entry-window main.purchase-return-entry-full>section.panel{min-height:calc(100vh - 86px)!important;margin:0!important;padding:16px!important}
+body.purchase-return-entry-window #returnForm{width:100%!important;max-width:none!important}
+body.purchase-return-entry-window #returnForm>.grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+@media(max-width:760px){body.purchase-return-entry-window main.purchase-return-entry-full{width:100%!important;padding:8px!important}body.purchase-return-entry-window #returnForm>.grid{grid-template-columns:1fr!important}}
 </style>
 </body></html>
