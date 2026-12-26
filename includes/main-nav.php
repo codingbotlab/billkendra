@@ -612,6 +612,65 @@ html body .bk-main-nav .bk-nav-parent.is-active{
  }
 }
 
+
+/* Icon-tile shortcut launcher inspired by classic billing software */
+@media(min-width:761px){
+ body:has(> .bk-main-nav){padding-left:264px!important}
+ body:has(> .bk-main-nav)>.bk-main-nav{
+  position:fixed!important;left:0!important;top:58px!important;bottom:0!important;
+  width:264px!important;height:calc(100vh - 58px)!important;
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-auto-rows:88px!important;align-content:start!important;align-items:stretch!important;
+  gap:5px!important;padding:10px!important;overflow-y:auto!important;overflow-x:hidden!important;
+  background:#dceef7!important;border-right:2px solid #8fb5c9!important;
+  box-shadow:2px 0 9px #27495b20!important;z-index:900!important;
+ }
+ body:has(> .bk-main-nav)>.bk-main-nav:before{
+  content:"BILLKENDRA";grid-column:1/-1;display:flex;align-items:center;justify-content:center;
+  min-height:48px;margin-bottom:3px;padding:5px;background:#c5e2f1;
+  border:1px solid #9fc5da;border-radius:4px;color:#174f70;
+  font:800 17px Tahoma,"Segoe UI",Arial,sans-serif;letter-spacing:.7px;
+  box-shadow:inset 0 1px #fff;
+ }
+ body:has(> .bk-main-nav)>.bk-main-nav>.bk-nav-link,
+ body:has(> .bk-main-nav)>.bk-main-nav>.bk-nav-group>.bk-nav-parent,
+ body:has(> .bk-main-nav)>.bk-main-nav .bk-submenu a,
+ body:has(> .bk-main-nav)>.bk-main-nav .bk-mobile-install-app{
+  display:flex!important;flex-direction:column!important;justify-content:center!important;
+  align-items:center!important;gap:7px!important;width:100%!important;min-width:0!important;
+  min-height:82px!important;height:82px!important;padding:7px 4px!important;
+  margin:0!important;border:1px solid #a9c9da!important;border-radius:4px!important;
+  background:linear-gradient(180deg,#fafdff 0%,#e4f1f8 100%)!important;
+  color:#173e54!important;text-align:center!important;white-space:normal!important;
+  font:700 11px Tahoma,"Segoe UI",Arial,sans-serif!important;
+  box-shadow:inset 0 1px #fff,0 1px 2px #294e6020!important;
+ }
+ body:has(> .bk-main-nav)>.bk-main-nav>.bk-nav-group,
+ body:has(> .bk-main-nav)>.bk-main-nav .bk-submenu{display:contents!important}
+ body:has(> .bk-main-nav)>.bk-main-nav .bk-nav-parent .bi-chevron-down{display:none!important}
+ body:has(> .bk-main-nav)>.bk-main-nav a i,
+ body:has(> .bk-main-nav)>.bk-main-nav .bk-mobile-install-app i{
+  display:block!important;font-size:25px!important;line-height:1!important;color:#167b70!important;
+ }
+ body:has(> .bk-main-nav)>.bk-main-nav .bk-submenu a{font-size:10px!important}
+ body:has(> .bk-main-nav)>.bk-main-nav a:hover,
+ body:has(> .bk-main-nav)>.bk-main-nav .bk-mobile-install-app:hover{
+  background:linear-gradient(180deg,#d5ebf6,#c1dfef)!important;
+  border-color:#5796b6!important;color:#123c53!important;
+ }
+ body:has(> .bk-main-nav)>.bk-main-nav a.is-active,
+ body:has(> .bk-main-nav)>.bk-main-nav .bk-nav-parent.is-active{
+  background:linear-gradient(180deg,#c8e8dc,#a9d8c5)!important;
+  border-color:#5c9b80!important;color:#124c38!important;
+ }
+ body:has(> .bk-main-nav)>.bk-main-nav .bk-nav-sale-shortcut{margin:0!important}
+ body:has(> .bk-main-nav)>.bk-main-nav .bk-menu-divider{display:none!important}
+ body:has(> .bk-main-nav)>.bk-nav-toggle{display:none!important}
+}
+@media(max-width:760px){
+ body:has(> .bk-main-nav)>.bk-main-nav{max-height:48vh!important}
+}
+
 </style>
 <script>
 (function(){
