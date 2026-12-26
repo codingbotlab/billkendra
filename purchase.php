@@ -416,12 +416,12 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
 })();</script>
 <?php endif;?></main>
 <?php
-$bkPurchaseDefaults=['Product Name *','SKU','Barcode','HSN','Category','Brand','Color','Size','Unit','Qty','Purchase Rate (before GST)','Sale Rate','GST %','MRP',...array_map(fn($f)=>$f[1],$extraFields),'Description','Image URL','Tags','Minimum Stock','Reorder Level','Opening Stock','Rack / Shelf','Fabric','Pattern','Fit','Gender','Season','Design No.','Wholesale Rate','Discount %','GST Amount (Auto)','Net Amount (Auto)','Est. Profit (Auto)','Remove'];
+$bkPurchaseDefaults=['Product Name *','SKU','Barcode','HSN','Category','Brand','Color','Size','Unit','Qty','Purchase Rate (before GST)','Sale Rate','GST %','MRP',...array_map(fn($f)=>$f[1],$extraFields),'Description','Image URL','Tags','Minimum Stock','Reorder Level','Opening Stock','Rack / Shelf','Fabric','Pattern','Fit','Gender','Season','Design No.','Wholesale Rate','Discount %','Style No.','Less: Discount (₹)','GST Amount (Auto)','Net Amount (Auto)','Est. Profit (Auto)','Remove'];
 $bkPurchaseGlobal=['visible'=>null,'labels'=>null,'order'=>null];
 $bkps=$db->query("SELECT setting_value FROM bk_subscription_settings WHERE setting_key='purchase_columns_global' LIMIT 1");
 if($bkps&&($bkpr=$bkps->fetch_assoc())){$bkdecoded=json_decode((string)$bkpr['setting_value'],true);if(is_array($bkdecoded))$bkPurchaseGlobal=array_merge($bkPurchaseGlobal,$bkdecoded);}
 $bkFixedDefaults=['Product Name *','SKU','Barcode','HSN','Category','Brand','Color','Size','Unit','Qty','Purchase Rate (before GST)','Sale Rate','GST %','MRP','Extra Field 1','Extra Field 2','Extra Field 3','Description','Image URL','Tags','Minimum Stock','Reorder Level','Opening Stock','Rack / Shelf','Fabric','Pattern','Fit','Gender','Season','Design No.','Wholesale Rate','Discount %','GST Amount (Auto)','Net Amount (Auto)','Est. Profit (Auto)','Remove'];
-$bkMapIndex=function($i)use($extraFields){return $i<14?$i:($i<17?($i-14<count($extraFields)?14+$i-14:null):$i-3+count($extraFields));};
+$bkMapIndex=function($i)use($extraFields){$n=count($extraFields);if($i<14)return $i;if($i<17)return ($i-14<$n)?14+$i-14:null;if($i>=36)return ($i===36?30+$n:31+$n);if($i>=33)return $i-1+$n;return $i-3+$n;};
 $bkVisible=[];$bkLabels=$bkPurchaseDefaults;$bkOrder=[];
 if(is_array($bkPurchaseGlobal['visible']))foreach($bkPurchaseGlobal['visible'] as $ix){$mapped=$bkMapIndex((int)$ix);if($mapped!==null&&$mapped<count($bkPurchaseDefaults))$bkVisible[]=$mapped;}
 if(is_array($bkPurchaseGlobal['labels']))foreach($bkPurchaseGlobal['labels'] as $ix=>$label){$mapped=$bkMapIndex((int)$ix);if($mapped!==null&&$mapped<count($bkPurchaseDefaults)&&is_string($label)&&trim($label)!=='')$bkLabels[$mapped]=mb_substr(trim($label),0,80);}
