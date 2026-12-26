@@ -121,3 +121,39 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Requested global palette: #8eafa1 background with black readable text */
+:root{
+ --bk-sky-bg:#8eafa1;
+ --bk-sky-line:#587968;
+ --bk-sky-text:#000000;
+ --bk-sky-muted:#000000;
+ --bk-sky-primary:#245b43;
+ --bk-sky-primary-dark:#17432f;
+ --bk-sky-accent:#397b5b;
+}
+html,body{
+ background:#8eafa1!important;
+ color:#000!important;
+}
+.page,.wrap,.container,.container-fluid,main,
+p,li,dd,dt,small,.muted,.help-text,.text-muted,.form-text,
+h1,h2,h3,h4,h5,h6,label,.form-label,th,td,
+.field,.section-title,.page-title{
+ color:#000!important;
+}
+.panel,.card,.box,.section,.form-panel,.content-panel,.stat,
+.summary-card,.settings-card,.report-card,.modal-content{
+ border-color:#587968!important;
+}
+table,thead th,tbody tr:nth-child(even),tbody tr:hover{
+ color:#000!important;
+}
+a{color:#17432f!important}
+a:hover{color:#000!important}
+/* Keep the main navigation's established white labels/icons for contrast */
+.bk-main-nav,.bk-main-nav a,.bk-main-nav button,
+.bk-main-nav i,.bk-main-nav .bk-nav-link{
+ color:#fff!important;
+}
