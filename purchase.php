@@ -435,7 +435,11 @@ if($bkPurchaseGlobal['visible']!==null){$bkMissing=array_diff(array_keys($bkPurc
  const defaults=<?=json_encode($bkPurchaseDefaults,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)?>;
  const visible=<?=json_encode($bkVisible)?>, labels=<?=json_encode($bkLabels,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)?>, order=<?=json_encode($bkOrder)?>;
  window.bkPurchaseSavedColumns=visible.slice();window.bkPurchaseColumnLabels=labels.slice();
- function apply(){const table=document.querySelector('.items');if(!table)return;table.querySelectorAll('tr').forEach(tr=>{const cells=Array.from(tr.children);cells.forEach((cell,i)=>{if(cell.dataset.originalCol===undefined)cell.dataset.originalCol=String(i);});const map=new Map(cells.map(cell=>[Number(cell.dataset.originalCol),cell]));order.forEach(i=>{const cell=map.get(i);if(cell)tr.appendChild(cell);});cells.forEach(cell=>{const i=Number(cell.dataset.originalCol);cell.style.display=visible.includes(i)?'':'none';});});table.querySelectorAll('thead th').forEach(th=>{if(th.dataset.originalCol===undefined)return;const i=Number(th.dataset.originalCol);if(labels[i]!==undefined)th.textContent=labels[i];});}
+ function apply(){const table=document.querySelector('.items');if(!table)return;
+  const headerRow=table.querySelector('thead tr');
+  if(headerRow){const heads=Array.from(headerRow.children);heads.forEach((cell,i)=>{if(cell.dataset.originalCol===undefined)cell.dataset.originalCol=String(i);});const headMap=new Map(heads.map(cell=>[Number(cell.dataset.originalCol),cell]));order.forEach(i=>{const cell=headMap.get(i);if(cell)headerRow.appendChild(cell);});heads.forEach(cell=>{const i=Number(cell.dataset.originalCol);cell.style.display=visible.includes(i)?'':'none';if(labels[i]!==undefined)cell.textContent=labels[i];});}
+  table.querySelectorAll('tbody tr').forEach(tr=>{const cells=Array.from(tr.children);cells.forEach((cell,i)=>{if(cell.dataset.originalCol===undefined)cell.dataset.originalCol=String(i);});const map=new Map(cells.map(cell=>[Number(cell.dataset.originalCol),cell]));order.forEach(i=>{const cell=map.get(i);if(cell)tr.appendChild(cell);});cells.forEach(cell=>{const i=Number(cell.dataset.originalCol);cell.style.display=visible.includes(i)?'':'none';});});
+ }
  window.bkPurchaseApplyRowSettings=function(tr){Array.from(tr.children).forEach((cell,i)=>cell.dataset.originalCol=String(i));apply();};apply();
 })();
 </script>
