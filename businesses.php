@@ -380,6 +380,30 @@ body .form-screen .actions .secondary{
  color:#244b3a!important;
 }
 
+
+/* Business Master: slightly larger, easier-to-read text throughout */
+body{font-size:14px!important}
+.top .right a{font-size:14px!important}
+.nav>a,.nav>.menu-group>.menu-parent{font-size:14px!important}
+.nav .submenu a{font-size:13px!important}
+.head h1{font-size:23px!important}
+.muted{font-size:13px!important}
+th{font-size:14px!important}
+td{font-size:14px!important}
+td strong{font-size:14px!important}
+.btn,.row-action{font-size:14px!important}
+.empty{font-size:16px!important}
+.alert{font-size:14px!important}
+.form-screen>div:first-child h2{font-size:20px!important}
+.form-screen>div:first-child .muted{font-size:13px!important}
+.form-screen .field label{font-size:14px!important}
+.form-screen .field input,
+.form-screen .field select,
+.form-screen .field textarea{font-size:15px!important}
+@media(max-width:650px){
+ .nav>a,.nav>.menu-group>.menu-parent{font-size:13px!important}
+ .head h1{font-size:21px!important}
+}
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Business Master</h1><div class="muted">One account can manage multiple businesses. Each new business gets a main branch.</div></div><div><span class="muted"><?=count($items)?> businesses</span> &nbsp; <a class="btn primary" href="/businesses.php?add=1"><i class="bi bi-plus-lg"></i> Add Business</a></div></div>
