@@ -572,10 +572,11 @@ body{background:#e9eff4!important;color:#24384d!important;font-family:Tahoma,Ari
 <?php if($showNotes):?><div class="field exchange-reason"><label>Reason / Notes</label><input name="reason" maxlength="255" value="<?=bk_e((string)($_POST['reason']??''))?>" placeholder="Reason for exchange (optional)"></div><?php endif;?>
 <?php if($showBilledByStaff):?><div class="field" style="max-width:360px;margin:8px 0 12px"><label>Billed By (Staff)<?=$requireBilledByStaff?' *':''?></label><select name="billed_by_staff_id" <?=$requireBilledByStaff?'required':''?> style="width:100%;height:34px;border:1px solid #cfd9d0;border-radius:4px;padding:5px"><?php if($requireBilledByStaff):?><option value="">Select staff</option><?php else:?><option value="0" <?=((int)($_POST['billed_by_staff_id']??0)===0?'selected':'')?>>Owner / Admin</option><?php endif;?><?php foreach($activeStaff as $staff):?><option value="<?=(int)$staff['id']?>" <?=((int)($_POST['billed_by_staff_id']??0)===(int)$staff['id']?'selected':'')?>><?=bk_e($staff['staff_name'])?></option><?php endforeach;?></select></div><?php else:?><input type="hidden" name="billed_by_staff_id" value="0"><?php endif;?>
 <section class="panel exchange-column"><h3 class="section-title">Products Returned by Customer</h3>
+<div class="field" style="margin-bottom:8px"><label>Scan Sold Product Again to Add Return PCS</label><input type="text" id="returnBarcodeScan" autocomplete="off" placeholder="Scan same barcode repeatedly to increase return quantity"></div>
 <div class="field search" style="margin-bottom:8px"><label>Search Original Items</label><input type="search" id="returnSearch" placeholder="Product name / SKU / barcode"></div>
 <div class="tablewrap"><table id="returnTable"><thead><tr><th>Product</th><th>Brand</th><th>SKU</th><th>Billed By</th><th>Sold By</th><th>Sold Qty</th><th>Previously Returned</th><th>Available Qty</th><th>Original Rate</th><th>Item Disc %</th><th>Total Disc ₹</th><th>Return Qty</th><th>Return Value</th></tr></thead><tbody>
 <?php foreach($sold as $it):$already=max(0,(float)$it['qty']-(float)$it['remaining']);$unit=(float)$it['qty']>0?(float)$it['line_total']/(float)$it['qty']:0;?>
-<tr data-search="<?=bk_e(strtolower($it['product_name'].' '.($it['brand']??'').' '.($it['sku']??'').' '.($it['barcode']??'')))?>" data-unit-total="<?=number_format($unit,6,'.','')?>">
+<tr data-search="<?=bk_e(strtolower($it['product_name'].' '.($it['brand']??'').' '.($it['sku']??'').' '.($it['barcode']??'')))?>" data-barcode="<?=bk_e(trim((string)($it['barcode']??'')))?>" data-sku="<?=bk_e(trim((string)($it['sku']??'')))?>" data-unit-total="<?=number_format($unit,6,'.','')?>">
 <td><b><?=bk_e($it['product_name'])?></b><div class="muted"><?=bk_e($it['barcode']??'')?></div></td><td><?=bk_e($it['brand']??'')?:'—'?></td><td><?=bk_e($it['sku']??'')?></td><td><?=bk_e($it['billed_by_staff_name']??'Owner / Admin')?></td><td><?=bk_e($it['sold_by_staff_name']??'Owner / Admin')?></td><td><?=number_format((float)$it['qty'],0)?></td><td><?=number_format($already,0)?></td><td><?=number_format((float)$it['remaining'],0)?></td><td>₹<?=number_format((float)$it['sale_rate'],2)?></td><td><?=number_format((float)($it['discount_percent']??0),2)?>%</td><td>₹<?=number_format(max(0,((float)$it['qty']*(float)$it['sale_rate'])-(float)$it['line_total']),2)?></td>
 <td><input class="qty-input return-qty" type="number" name="return_qty[<?=(int)$it['id']?>]" min="0" max="<?=max(0,(float)$it['remaining'])?>" step="1" value="<?=($scanItemId===(int)$it['id']?1:0)?>" <?=((float)$it['remaining']<=0?'disabled':'')?>></td><td class="return-line">₹0.00</td></tr>
 <?php endforeach;?><?php if(!$sold):?><tr><td colspan="13">No items found in this invoice.</td></tr><?php endif;?></tbody></table></div></section><div class="exchange-pos-grid">
@@ -632,6 +633,26 @@ body{background:#e9eff4!important;color:#24384d!important;font-family:Tahoma,Ari
  function filter(input,table,hideUntilSearch=false){if(!input||!table)return;const apply=()=>{const term=input.value.trim().toLowerCase();table.querySelectorAll('tbody tr[data-search]').forEach(row=>row.hidden=(hideUntilSearch&&!term)||!row.dataset.search.includes(term));};input.addEventListener('input',apply);apply();}
  const soldScanner=document.getElementById('soldBarcodeScan');if(soldScanner){soldScanner.focus();soldScanner.select();}
  filter(returnSearch,document.getElementById('returnTable'));
+ const returnBarcodeScan=document.getElementById('returnBarcodeScan');
+ if(returnBarcodeScan){
+  returnBarcodeScan.focus();
+  returnBarcodeScan.addEventListener('keydown',event=>{
+   if(event.key!=='Enter')return;
+   event.preventDefault();
+   const code=returnBarcodeScan.value.trim().toLowerCase();
+   if(!code)return;
+   const matches=[...document.querySelectorAll('#returnTable tbody tr[data-barcode],#returnTable tbody tr[data-sku]')].filter(row=>
+    (row.dataset.barcode||'').trim().toLowerCase()===code||(row.dataset.sku||'').trim().toLowerCase()===code
+   );
+   if(matches.length!==1){alert(matches.length?'Is barcode ke multiple sold rows hain.':'Scanned barcode/SKU is selected sold item se match nahi karta.');returnBarcodeScan.select();return;}
+   const qty=matches[0].querySelector('.return-qty');
+   if(!qty||qty.disabled){alert('Is item ki return quantity available nahi hai.');returnBarcodeScan.select();return;}
+   const current=Math.max(0,Number(qty.value)||0),max=Math.max(0,Number(qty.max)||0);
+   if(current+1>max){alert('Available return quantity '+max+' PCS hai.');returnBarcodeScan.value='';returnBarcodeScan.focus();return;}
+   qty.value=String(current+1);qty.dispatchEvent(new Event('input',{bubbles:true}));qty.dispatchEvent(new Event('change',{bubbles:true}));
+   returnBarcodeScan.value='';returnBarcodeScan.focus();
+  });
+ }
  const form=document.getElementById('exchangeForm');if(!form)return;
  const collectBox=document.getElementById('collectBox'),refundBox=document.getElementById('refundBox'),evenBox=document.getElementById('evenBox');
 
