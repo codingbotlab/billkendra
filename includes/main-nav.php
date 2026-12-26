@@ -267,6 +267,10 @@ $bkSplitDb->query("CREATE TABLE IF NOT EXISTS bk_app_tile_settings (tile_key VAR
 $bkSplitEnabled=[];
 $bkSplitResult=$bkSplitDb->query("SELECT tile_key,is_enabled FROM bk_app_tile_settings");
 if($bkSplitResult){while($r=$bkSplitResult->fetch_assoc())$bkSplitEnabled[(string)$r['tile_key']]=(int)$r['is_enabled'];}
+$bkMenuConfig=[];
+$bkSplitDb->query("CREATE TABLE IF NOT EXISTS bk_app_menu_settings (item_key VARCHAR(40) NOT NULL PRIMARY KEY,item_label VARCHAR(60) NOT NULL,sort_order INT NOT NULL DEFAULT 0,is_enabled TINYINT(1) NOT NULL DEFAULT 1,updated_by BIGINT UNSIGNED DEFAULT NULL,updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+$bkMenuResult=$bkSplitDb->query("SELECT item_key,item_label,sort_order,is_enabled FROM bk_app_menu_settings ORDER BY sort_order,item_key");
+if($bkMenuResult){while($mr=$bkMenuResult->fetch_assoc())$bkMenuConfig[(string)$mr['item_key']]=['label'=>(string)$mr['item_label'],'order'=>(int)$mr['sort_order'],'enabled'=>(int)$mr['is_enabled']];}
 $bkSplitTiles=[
 ['dashboard','Dashboard','grid-1x2','/dashboard.php','dashboard.php',null,null],
 ['businesses','Business Master','building','/businesses.php','businesses.php',null,null],
@@ -812,6 +816,39 @@ html body .bk-main-nav .bk-nav-parent.is-active{
 }
 
 </style>
+<script>
+(function(){
+ var nav=document.getElementById('bk-main-nav');
+ if(!nav)return;
+ var config=<?=json_encode($bkMenuConfig,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)?>;
+ var defaults={dashboard:'Dashboard',masters:'Masters',purchase:'Purchase',purchase_returns:'Purchase Return',sales:'Sales',exchanges:'Exchange',expenses:'Expenses',inventory:'Inventory',ledgers:'Ledgers',staff:'Staff',reports:'Reports',settings:'Settings',help:'Help',app:'App',super_admin:'Super Admin'};
+ var elements={};
+ Array.from(nav.children).forEach(function(el){
+  var a=el.matches('a')?el:el.querySelector(':scope > .bk-nav-parent');
+  if(!a)return;
+  var node=Array.from(a.childNodes).find(function(n){return n.nodeType===3&&n.nodeValue.trim()!=='';});
+  if(!node)return;
+  var label=node.nodeValue.trim();
+  Object.keys(defaults).forEach(function(key){if(defaults[key]===label)elements[key]=el;});
+ });
+ var ordered=Object.keys(defaults).sort(function(a,b){
+  var ao=config[a]&&Number.isFinite(Number(config[a].order))?Number(config[a].order):Object.keys(defaults).indexOf(a);
+  var bo=config[b]&&Number.isFinite(Number(config[b].order))?Number(config[b].order):Object.keys(defaults).indexOf(b);
+  return ao-bo;
+ });
+ ordered.forEach(function(key){
+  var el=elements[key],setting=config[key];
+  if(!el)return;
+  if(setting&&Number(setting.enabled)===0){el.style.display='none';return;}
+  if(setting&&setting.label){
+   var a=el.matches('a')?el:el.querySelector(':scope > .bk-nav-parent');
+   var node=a&&Array.from(a.childNodes).find(function(n){return n.nodeType===3&&n.nodeValue.trim()!=='';});
+   if(node)node.nodeValue=node.nodeValue.replace(node.nodeValue.trim(),String(setting.label));
+  }
+  nav.appendChild(el);
+ });
+})();
+</script>
 <script>
 (function(){
  var nav=document.getElementById('bk-main-nav');
