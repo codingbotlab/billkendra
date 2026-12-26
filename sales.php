@@ -943,6 +943,44 @@ html,body{font-family:Tahoma,Arial,sans-serif!important;font-size:11px!important
 @media(max-width:1099px){#invoiceForm .pos-bill{display:flex!important;flex-direction:column!important}#invoiceForm .pos-bill>.bill-summary{display:flex!important;flex-direction:column!important}}
 @media(max-width:650px){.top{height:32px!important;min-height:32px!important;flex-basis:32px!important}.nav{height:auto!important;min-height:26px!important;flex-basis:auto!important;flex-wrap:wrap!important}.page{padding:4px!important}#invoiceForm .pos-bill{overflow:visible!important}#invoiceForm .pos-bill>.pos-title{display:flex!important;flex-wrap:wrap!important;gap:4px!important}#invoiceForm .pos-bill>.pos-title>span{flex:1 0 100%!important}#invoiceForm .pos-bill>.pos-title .btn,#invoiceForm .pos-bill>.pos-title #clearCart{flex:1 1 calc(50% - 4px)!important}#invoiceForm .pos-bill>.bill-items{overflow-x:hidden!important}#invoiceForm .bill-table{min-width:0!important}}
 
+
+/* Classic POS payment selector inside the right-side totals panel */
+#invoiceForm .bill-summary>.payment-mode-field{
+ display:block!important; width:100%!important; min-width:0!important;
+ box-sizing:border-box!important; margin:0 0 4px!important; padding:5px!important;
+ border:1px solid #9eafbd!important; border-radius:0!important;
+ background:linear-gradient(#f7f9fb,#e3eaf0)!important;
+}
+#invoiceForm .bill-summary>.payment-mode-field>label{
+ display:block!important; margin:0 0 5px!important; padding:0!important;
+ color:#294b65!important; font:bold 10px Tahoma,Arial,sans-serif!important;
+}
+#invoiceForm .bill-summary>.payment-mode-field .payment-methods{
+ display:grid!important; grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:4px!important; width:100%!important;
+}
+#invoiceForm .bill-summary>.payment-mode-field .payment-option{
+ display:block!important; min-width:0!important; width:100%!important; margin:0!important;
+}
+#invoiceForm .bill-summary>.payment-mode-field .payment-option span{
+ display:flex!important; align-items:center!important; justify-content:center!important;
+ gap:4px!important; box-sizing:border-box!important; width:100%!important;
+ min-width:0!important; min-height:29px!important; height:29px!important;
+ padding:3px 2px!important; white-space:nowrap!important; overflow:hidden!important;
+ border:1px solid #8fa5b7!important; border-radius:0!important;
+ background:linear-gradient(#fff,#dce5ec)!important; color:#294b65!important;
+ font: bold 10px Tahoma,Arial,sans-serif!important;
+ box-shadow:inset 0 1px #fff!important;
+}
+#invoiceForm .bill-summary>.payment-mode-field .payment-option input:checked+span{
+ border-color:#286b98!important; background:linear-gradient(#d8ebf7,#b9d7e9)!important;
+ color:#064c7b!important; box-shadow:inset 0 0 0 1px #6b9fbe!important;
+}
+#invoiceForm .bill-summary>.payment-mode-field .payment-option span i{font-size:11px!important}
+@media(max-width:1099px){
+ #invoiceForm .bill-summary>.payment-mode-field{width:100%!important}
+ #invoiceForm .bill-summary>.payment-mode-field .payment-methods{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
 </style>
 </head><body>
 <div id="bkClearBillModal" aria-hidden="true" role="presentation"><div class="bk-alert-card" role="alertdialog" aria-modal="true" aria-labelledby="bkClearBillTitle" aria-describedby="bkClearBillText"><div class="bk-alert-icon"><i class="bi bi-exclamation-circle"></i></div><h3 id="bkClearBillTitle">Clear this bill?</h3><p id="bkClearBillText">All products and entered bill details will be removed. This action cannot be undone.</p><div class="bk-alert-actions"><button type="button" id="bkKeepBill">Keep Bill</button><button type="button" id="bkConfirmClearBill">Yes, Clear Bill</button></div></div></div>
