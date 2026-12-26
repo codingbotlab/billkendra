@@ -239,9 +239,102 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
  .bk-main-nav,.bk-main-nav .bk-submenu{background:#cfe7f4!important}
 }
 
+
+/* Split-screen launcher follows Super Admin's global tile ON/OFF settings */
+.bk-split-launcher{display:none}
+@media(min-width:761px){
+ body:has(> .bk-main-nav){padding-left:264px!important}
+ .bk-split-launcher{display:block;position:fixed;z-index:950;left:0;top:58px;bottom:0;width:264px;overflow-y:auto;overflow-x:hidden;padding:5px 4px 12px;background:#dceef7;border-right:2px solid #8fb5c9;box-shadow:2px 0 9px #27495b20}
+ .bk-split-brand{height:85px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;background:#c5e2f1;border:1px solid #9fc5da;border-radius:4px;color:#174f70;font:800 17px Tahoma,"Segoe UI",Arial;letter-spacing:.7px}
+ .bk-split-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:82px;gap:5px}
+ .bk-split-tile{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;min-width:0;padding:6px 3px;border:1px solid #a9c9da;border-radius:4px;background:linear-gradient(180deg,#fafdff,#e4f1f8);color:#173e54;text-align:center;text-decoration:none;font:700 11px Tahoma,"Segoe UI",Arial;box-shadow:inset 0 1px #fff,0 1px 2px #294e6020}
+ .bk-split-tile i{font-size:25px;line-height:1;color:#167b70}
+ .bk-split-tile:hover{background:linear-gradient(180deg,#d5ebf6,#c1dfef);border-color:#5796b6;color:#123c53}
+ .bk-split-tile.is-active{background:linear-gradient(180deg,#c8e8dc,#a9d8c5);border-color:#5c9b80;color:#124c38}
+ .bk-split-tile.is-active i{color:#167b70}
+ body:has(> .bk-main-nav)>.bk-main-nav{display:none!important}
+}
+@media(max-width:760px){.bk-split-launcher{display:none!important}}
+
 </style>
 <button type="button" class="bk-nav-toggle" aria-expanded="false" aria-controls="bk-main-nav"><i class="bi bi-list"></i> Menu</button>
 <?php if(!empty($_SESSION['bk_impersonation']['admin_user']) && is_array($_SESSION['bk_impersonation']['admin_user'])): ?><div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:9px 12px;background:#fff3d9;color:#714d08;border-bottom:1px solid #ead39d;font:700 12px system-ui,Arial"> <i class="bi bi-eye"></i> View as user: <?=bk_e(bk_user()['email']??'Customer')?> <form method="post" action="/admin/view-as.php" style="margin:0"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="action" value="stop"><button type="submit" style="border:0;border-radius:5px;padding:6px 10px;background:#714d08;color:#fff;font-weight:800;cursor:pointer">Exit View As</button></form></div><?php endif; ?>
+
+<?php
+// Desktop split-screen launcher: use the same global visibility settings as Super Admin.
+$bkSplitDb = bk_db();
+$bkSplitDb->query("CREATE TABLE IF NOT EXISTS bk_app_tile_settings (tile_key VARCHAR(60) NOT NULL PRIMARY KEY,is_enabled TINYINT(1) NOT NULL DEFAULT 1,updated_by BIGINT UNSIGNED DEFAULT NULL,updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+$bkSplitEnabled=[];
+$bkSplitResult=$bkSplitDb->query("SELECT tile_key,is_enabled FROM bk_app_tile_settings");
+if($bkSplitResult){while($r=$bkSplitResult->fetch_assoc())$bkSplitEnabled[(string)$r['tile_key']]=(int)$r['is_enabled'];}
+$bkSplitTiles=[
+['dashboard','Dashboard','grid-1x2','/dashboard.php','dashboard.php',null,null],
+['businesses','Business Master','building','/businesses.php','businesses.php',null,null],
+['branches','Branch Master','diagram-3','/branches.php'.$bkNavBusinessContext,'branches.php',null,null],
+['suppliers','Supplier Master','truck','/suppliers.php'.$bkNavContext,'suppliers.php',null,null],
+['customers','Customer Master','people','/customers.php'.$bkNavContext,'customers.php',null,null],
+['new_purchase','Purchase','bag','/purchase.php'.$bkNavContext,'purchase.php',null,null],
+['new_purchase','Add Purchase','plus-circle','/purchase.php?add=1&business_id='.$bkNavBusiness.'&branch_id='.$bkNavBranch,'purchase.php','add','1'],
+['purchase_register','Purchase Invoice','receipt','/purchase.php'.$bkNavContext,'purchase.php','add',''],
+['products','Purchase Product List','box-seam','/products.php'.$bkNavContext,'products.php',null,null],
+['purchase_report','Purchase Report','bar-chart-line','/reports.php?type=purchase&business_id='.$bkNavBusiness.'&branch_id='.$bkNavBranch,'reports.php','type','purchase'],
+['purchase_return_invoice','Purchase Return','arrow-return-left','/purchase_return.php'.$bkNavContext,'purchase_return.php',null,null],
+['purchase_return_invoice','Add Purchase Return','plus-circle','/purchase_return.php?add=1&business_id='.$bkNavBusiness.'&branch_id='.$bkNavBranch,'purchase_return.php','add','1'],
+['purchase_return_invoice','Purchase Return Invoice','receipt','/purchase_return.php'.$bkNavContext,'purchase_return.php','add',''],
+['purchase_return_products','Purchase Return Product List','box-seam','/purchase_return_products.php'.$bkNavContext,'purchase_return_products.php',null,null],
+['purchase_return_report','Purchase Return Report','bar-chart-line','/reports.php?type=purchase-returns&business_id='.$bkNavBusiness.'&branch_id='.$bkNavBranch,'reports.php','type','purchase-returns'],
+['sale_pos','Sale POS','calculator','/sales.php'.$bkNavContext,'sales.php',null,null],
+['sale_register','Sale Register','receipt','/sale_invoices.php'.$bkNavContext,'sale_invoices.php',null,null],
+['sales_report','Sales Report','bar-chart-line','/reports.php?type=sales&business_id='.$bkNavBusiness.'&branch_id='.$bkNavBranch,'reports.php','type','sales'],
+['exchange_pos','Exchange POS','arrow-left-right','/sale_return.php'.$bkNavContext,'sale_return.php',null,null],
+['sale_exchanges','Sale Exchanges','arrow-left-right','/sale_exchanges.php'.$bkNavContext,'sale_exchanges.php',null,null],
+['exchange_report','Exchange Report','clipboard-data','/reports.php?type=exchanges&business_id='.$bkNavBusiness.'&branch_id='.$bkNavBranch,'reports.php','type','exchanges'],
+['expenses_add','Add Expense','plus-circle','/expenses.php?add=1&business_id='.$bkNavBusiness.'&branch_id='.$bkNavBranch,'expenses.php','add','1'],
+['expenses','Expense Register','wallet2','/expenses.php'.$bkNavContext,'expenses.php',null,null],
+['expense_categories','Expense Categories','tags','/expense-categories.php'.$bkNavContext,'expense-categories.php',null,null],
+['expense_report','Expense Report','pie-chart','/reports.php?type=expenses&business_id='.$bkNavBusiness.'&branch_id='.$bkNavBranch,'reports.php','type','expenses'],
+['inventory','Stock Summary','boxes','/inventory.php?view=summary&business_id='.$bkNavBusiness.'&branch_id='.$bkNavBranch,'inventory.php','view','summary'],
+['stock_audit','Stock Verification','clipboard-check','/stock-audit.php'.$bkNavContext,'stock-audit.php',null,null],
+['barcode_qr','Barcode Print','upc','/barcode-qr.php'.$bkNavContext,'barcode-qr.php',null,null],
+['barcode_settings','Barcode Settings','sliders','/barcode-settings.php'.$bkNavBusinessContext,'barcode-settings.php',null,null],
+['customer_ledger','Customer Ledger','person-lines-fill','/reports.php?type=customer-ledger&business_id='.$bkNavBusiness.'&branch_id='.$bkNavBranch,'reports.php','type','customer-ledger'],
+['supplier_ledger','Supplier Ledger','truck','/reports.php?type=supplier-ledger&business_id='.$bkNavBusiness.'&branch_id='.$bkNavBranch,'reports.php','type','supplier-ledger'],
+['party_report','Party Report','people','/reports.php?type=parties&business_id='.$bkNavBusiness.'&branch_id='.$bkNavBranch,'reports.php','type','parties'],
+['staff','Staff Master','person-badge','/staff.php'.$bkNavContext,'staff.php',null,null],
+['staff_attendance','Staff Attendance','calendar-check','/staff_management.php?tab=attendance&business_id='.$bkNavBusiness.'&branch_id='.$bkNavBranch,'staff_management.php','tab','attendance'],
+['staff_leave','Staff Leave','calendar2-week','/staff_management.php?tab=leave&business_id='.$bkNavBusiness.'&branch_id='.$bkNavBranch,'staff_management.php','tab','leave'],
+['staff_advance','Staff Advance','cash-stack','/staff_management.php?tab=advance&business_id='.$bkNavBusiness.'&branch_id='.$bkNavBranch,'staff_management.php','tab','advance'],
+['staff_salary','Staff Salary','currency-rupee','/staff_management.php?tab=salary&business_id='.$bkNavBusiness.'&branch_id='.$bkNavBranch,'staff_management.php','tab','salary'],
+['staff_access','Staff Access','shield-lock','/staff_management.php?tab=access&business_id='.$bkNavBusiness.'&branch_id='.$bkNavBranch,'staff_management.php','tab','access'],
+['gst_report','GST Report','file-earmark-spreadsheet','/reports.php?type=gst&business_id='.$bkNavBusiness.'&branch_id='.$bkNavBranch,'reports.php','type','gst'],
+['themes','Themes & Appearance','palette','/themes.php','themes.php',null,null],
+['print_settings','Print Settings','printer','/print-settings.php','print-settings.php',null,null],
+['subscription','Subscription','credit-card','/subscription.php','subscription.php',null,null],
+['devices','My Devices','laptop','/devices.php','devices.php',null,null],
+['help_assistant','Help Assistant','robot','/help-assistant.php','help-assistant.php',null,null],
+['new_ticket','New Ticket','chat-square-text','/new-ticket.php','new-ticket.php',null,null],
+['my_requests','My Requests','ticket-detailed','/my-requests.php','my-requests.php',null,null],
+['feedback','Feedback','chat-left-dots','/feedback.php','feedback.php',null,null],
+['user_manual','User Manual','book','/user-manual.php','user-manual.php',null,null],
+['about','About BillKendra','info-circle','/about.php','about.php',null,null]
+];
+?>
+<aside class="bk-split-launcher" aria-label="BillKendra shortcuts">
+ <div class="bk-split-brand">BILLKENDRA</div>
+ <div class="bk-split-grid">
+ <?php foreach($bkSplitTiles as $t):
+   [$key,$label,$icon,$href,$page,$qk,$qv]=$t;
+   $allowed=$bkNavCanPage($page);
+   if($qk!==null && (string)($_GET[$qk]??(['type'=>'sales','tab'=>'attendance','view'=>'summary'][$qk]??''))===$qv) { /* active state only */ }
+   if(!$allowed || ($key!=='dashboard' && ($bkSplitEnabled[$key]??1)!==1)) continue;
+ ?>
+ <a class="bk-split-tile<?=($bkNavPage===$page && ($qk===null || (string)($_GET[$qk]??'')===$qv))?' is-active':''?>" href="<?=bk_e($href)?>">
+  <i class="bi bi-<?=bk_e($icon)?>"></i><span><?=bk_e($label)?></span>
+ </a>
+ <?php endforeach;?>
+ </div>
+</aside>
+
 <nav class="bk-main-nav" id="bk-main-nav" aria-label="Main menu">
  <?php if($bkNavCanPage('dashboard.php')):?><a class="bk-nav-link<?=$bkNavActive('dashboard.php')?>" href="/dashboard.php"><i class="bi bi-grid-1x2"></i> Dashboard</a><?php endif;?>
 
