@@ -619,6 +619,55 @@ body .tablewrap .row-action{
   body .tablewrap tbody td{font-size:16px!important;padding:11px 10px!important}
   body .tablewrap tbody td strong{font-size:17px!important}
 }
+
+/* Business Master form: full-screen workspace and larger readable controls */
+body .form-screen{
+  position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
+  min-height:100dvh!important;padding:0!important;gap:0!important;
+  align-items:stretch!important;justify-content:flex-start!important;
+  overflow:auto!important;background:#dceef7!important;backdrop-filter:none!important;
+}
+body .form-screen>div:first-child{
+  width:100%!important;max-width:none!important;min-height:76px!important;
+  flex:0 0 auto!important;margin:0!important;padding:16px 28px!important;
+  border:0!important;border-bottom:2px solid #8fb9d1!important;border-radius:0!important;
+  box-shadow:none!important;background:#cfe7f4!important;
+}
+body .form-screen>div:first-child h2{font-size:26px!important}
+body .form-screen>div:first-child .muted{font-size:17px!important}
+body .form-screen>div:first-child .btn{font-size:17px!important;min-height:44px!important;padding:9px 18px!important}
+body .form-screen>section.panel{
+  width:100%!important;max-width:none!important;max-height:none!important;min-height:calc(100dvh - 76px)!important;
+  flex:1 0 auto!important;margin:0!important;padding:32px clamp(20px,4vw,64px)!important;
+  overflow:visible!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  background:#eaf5fb!important;
+}
+body .form-screen .form-grid{
+  width:100%!important;max-width:1500px!important;margin:0 auto!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px 28px!important;
+}
+body .form-screen .field{margin-bottom:18px!important}
+body .form-screen .field label{font-size:18px!important;font-weight:750!important;margin-bottom:10px!important}
+body .form-screen .field input,
+body .form-screen .field select,
+body .form-screen .field textarea{
+  width:100%!important;min-height:54px!important;padding:13px 16px!important;
+  font:18px system-ui,Arial,sans-serif!important;border:1px solid #82b2cc!important;border-radius:7px!important;
+}
+body .form-screen .field textarea{min-height:140px!important}
+body .form-screen .actions{gap:14px!important;padding-top:8px!important}
+body .form-screen .actions .btn{font-size:18px!important;min-height:50px!important;padding:12px 24px!important}
+@media(max-width:700px){
+  body .form-screen>div:first-child{padding:12px 14px!important;min-height:66px!important}
+  body .form-screen>div:first-child h2{font-size:22px!important}
+  body .form-screen>section.panel{min-height:calc(100dvh - 66px)!important;padding:20px 14px!important}
+  body .form-screen .form-grid{grid-template-columns:1fr!important;gap:4px!important}
+  body .form-screen .span2{grid-column:auto!important}
+  body .form-screen .field label{font-size:17px!important}
+  body .form-screen .field input,body .form-screen .field select,body .form-screen .field textarea{font-size:17px!important;min-height:50px!important}
+  body .form-screen .actions{flex-wrap:wrap!important}
+  body .form-screen .actions .btn{flex:1 1 140px;text-align:center}
+}
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Business Master</h1></div><div><span class="muted"><?=count($items)?> businesses</span> &nbsp; <a class="btn primary" href="/businesses.php?add=1"><i class="bi bi-plus-lg"></i> Add Business</a></div></div>
