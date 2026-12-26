@@ -32,6 +32,7 @@ $activeBusiness = null;
 foreach ($businesses as $row) if ((int)$row['id'] === $businessId) { $activeBusiness = $row; break; }
 $settings = bk_pos_settings_load($db, $uid, $businessId);
 $profile = defined('BK_POS_SETTINGS_PROFILE') ? (string)BK_POS_SETTINGS_PROFILE : (string)($_POST['settings_profile'] ?? $_GET['profile'] ?? 'sales');
+if ($profile === 'sales') { if (function_exists('bk_is_super_admin') && bk_is_super_admin()) bk_redirect('/admin/?tab=pos_settings'); bk_redirect('/dashboard.php'); }
 if (!in_array($profile, ['sales', 'exchange'], true)) $profile = 'sales';
 $prefix = $profile === 'exchange' ? 'exchange_' : '';
 $profileTitle = $profile === 'exchange' ? 'Exchange POS' : 'Sales POS';
