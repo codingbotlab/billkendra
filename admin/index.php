@@ -162,7 +162,23 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    $visible=[];$labels=[];$order=[];
    foreach($base as $i=>$default){$labels[$i]=trim((string)($_POST['column_labels'][$i]??$default));if($labels[$i]==='')$labels[$i]=$default;$labels[$i]=function_exists('mb_substr')?mb_substr($labels[$i],0,80):substr($labels[$i],0,80);if(isset($_POST['column_visible'][$i]))$visible[]=$i;$order[$i]=max(0,min(999,(int)($_POST['column_order'][$i]??($i+1))));}
    if(!$visible)$error='At least one purchase column must remain visible.';
-   else{asort($order,SORT_NUMERIC);$payload=json_encode(['visible'=>$visible,'labels'=>$labels,'order'=>array_keys($order)],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);$st=$db->prepare("INSERT INTO bk_subscription_settings (setting_key,setting_value,updated_at) VALUES ('purchase_columns_global',?,NOW()) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value),updated_at=NOW()");if(!$st)$error='Could not prepare global purchase settings.';else{$st->bind_param('s',$payload);if($st->execute()){$notice='Global Purchase Invoice columns saved for all users.';$logAction('purchase_columns_updated','Updated global Purchase Invoice column visibility, labels and order.');}else$error='Could not save global purchase columns.';$st->close();}}
+   else{
+    asort($order,SORT_NUMERIC);
+    $payload=json_encode(['visible'=>$visible,'labels'=>$labels,'order'=>array_keys($order)],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
+    if(!is_string($payload))$error='Purchase column settings could not be encoded.';
+    else{
+     $st=$db->prepare("INSERT INTO bk_subscription_settings (setting_key,setting_value,updated_at) VALUES ('purchase_columns_global',?,NOW()) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value),updated_at=NOW()");
+     if(!$st)$error='Could not prepare global purchase settings: '.$db->error;
+     else{
+      $st->bind_param('s',$payload);
+      if($st->execute()){
+       $notice='Global Purchase Invoice columns saved for all users.';
+       $logAction('purchase_columns_updated','Updated global Purchase Invoice column visibility, labels and order.');
+      }else $error='Could not save global purchase columns: '.$st->error;
+      $st->close();
+     }
+    }
+   }
   }elseif($action==='save_app_tiles'){try{$db->begin_transaction();$aid=(int)$user['id'];$st=$db->prepare("INSERT INTO bk_app_tile_settings (tile_key,is_enabled,updated_by) VALUES (?,?,?) ON DUPLICATE KEY UPDATE is_enabled=VALUES(is_enabled),updated_by=VALUES(updated_by),updated_at=NOW()");if(!$st)throw new RuntimeException('Could not prepare tile settings update.');foreach($tileCatalog as $k=>$tile){$enabled=isset($_POST['tiles'][$k])?1:0;$st->bind_param('sii',$k,$enabled,$aid);if(!$st->execute())throw new RuntimeException('Could not save tile setting: '.$k);}$st->close();$db->commit();$notice='Dashboard tiles saved successfully. Hidden tiles will no longer appear in the desktop shortcut panel or their matching top-menu entries.';$logAction('app_tiles_updated','Updated global dashboard tile visibility.');}catch(Throwable $tileError){$db->rollback();error_log('BillKendra tile settings save failed: '.$tileError->getMessage());$error='Tile settings could not be saved. Please refresh and try again.';}
   }elseif($action==='update_plan'){
    $id=(int)($_POST['id']??0);$name=trim((string)($_POST['name']??''));$description=trim((string)($_POST['description']??''));$price=max(0,(int)round((float)($_POST['monthly_price']??0)*100));
