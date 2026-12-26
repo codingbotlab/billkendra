@@ -81,7 +81,7 @@ $submenuCatalog=[
 $db->query("CREATE TABLE IF NOT EXISTS bk_app_submenu_settings (item_key VARCHAR(60) NOT NULL PRIMARY KEY,parent_key VARCHAR(40) NOT NULL,item_label VARCHAR(80) NOT NULL,sort_order INT NOT NULL DEFAULT 0,is_enabled TINYINT(1) NOT NULL DEFAULT 1,updated_by BIGINT UNSIGNED DEFAULT NULL,updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 $submenuRows=[];$subPos=0;
 foreach($submenuCatalog as $parentKey=>$items){foreach($items as $subKey=>$subLabel){$ins=$db->prepare("INSERT IGNORE INTO bk_app_submenu_settings (item_key,parent_key,item_label,sort_order,is_enabled) VALUES (?,?,?,?,1)");if($ins){$ins->bind_param('sssi',$subKey,$parentKey,$subLabel,$subPos);$ins->execute();$ins->close();}$subPos++;}}
-$sr=$db->query("SELECT item_key,parent_key,item_label,sort_order,is_enabled FROM bk_app_submenu_settings ORDER BY parent_key,sort_order,item_key");if($sr){while($row=$sr->fetch_assoc())$submenuRows[$row['parent_key']][$row['item_key']]=$row;$submenuRows['_by_key'][$row['item_key']]=$row;}
+$sr=$db->query("SELECT item_key,parent_key,item_label,sort_order,is_enabled FROM bk_app_submenu_settings ORDER BY parent_key,sort_order,item_key");if($sr){while($row=$sr->fetch_assoc()){$submenuRows[$row['parent_key']][$row['item_key']]=$row;$submenuRows['_by_key'][$row['item_key']]=$row;}}
 
 $menuCatalog=[
  'dashboard'=>'Dashboard','masters'=>'Masters','purchase'=>'Purchase','purchase_returns'=>'Purchase Return',
@@ -354,9 +354,9 @@ th{background:var(--bk-head)!important;color:#172b20!important}td{color:#172b20!
    <label class="bk-menu-show"><input type="checkbox" name="menu_enabled[<?=$e($mk)?>]" value="1" <?=((int)($mi['is_enabled']??1)===1)?'checked':''?>> Show</label>
    <input type="hidden" name="menu_order[]" value="<?=$e($mk)?>">
   </div>
-  <?php if(isset($submenuCatalog[$mk])):$items=$submenuCatalog[$mk];$subKeys=array_keys($items);usort($subKeys,static fn($x,$y)=>(int)($submenuRows[$mk][$x]['sort_order']??0)<=>(int)($submenuRows[$mk][$y]['sort_order']??0));?>
+  <?php $items=[];foreach($submenuCatalog as $defaultParent=>$defaultItems){foreach($defaultItems as $subKey=>$defaultLabel){$actualParent=(string)($submenuRows['_by_key'][$subKey]['parent_key']??$defaultParent);if($actualParent===$mk)$items[$subKey]=$defaultLabel;}}foreach(($submenuRows[$mk]??[]) as $savedKey=>$savedRow){if(!isset($items[$savedKey]))$items[$savedKey]=(string)$savedRow['item_label'];}$subKeys=array_keys($items);usort($subKeys,static fn($x,$y)=>(int)($submenuRows[$mk][$x]['sort_order']??0)<=>(int)($submenuRows[$mk][$y]['sort_order']??0));?>
   <div class="bk-submenu-tree" data-parent="<?=$e($mk)?>">
-   <?php foreach($subKeys as $sk):$sub=$submenuRows[$mk][$sk]??$submenuRows['_by_key'][$sk]??[];?>
+   <?php foreach($subKeys as $sk):$sub=$submenuRows['_by_key'][$sk]??[];?>
    <div class="bk-submenu-edit-row" draggable="true">
     <span class="bk-submenu-grip" title="Drag submenu"><i class="bi bi-grip-vertical"></i></span>
     <strong><?=$e($items[$sk])?></strong>
