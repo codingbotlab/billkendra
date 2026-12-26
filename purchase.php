@@ -206,6 +206,44 @@ body.purchase-entry-window .purchase-form-panel #purchaseForm>.grid .field selec
  body.purchase-entry-window .purchase-form-panel #purchaseForm>.grid{grid-template-columns:1fr!important}
 }
 
+
+/* Compact purchase product-row fields and totals */
+body.purchase-entry-window .purchase-form-panel .items tbody tr{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr))!important;
+  gap:6px!important;
+  margin-bottom:7px!important;
+  padding:7px!important;
+}
+body.purchase-entry-window .purchase-form-panel .items tbody td{
+  gap:3px!important;
+}
+body.purchase-entry-window .purchase-form-panel .items tbody td:before{
+  font-size:9px!important;
+  line-height:1.15!important;
+  min-height:11px!important;
+}
+body.purchase-entry-window .purchase-form-panel .items input,
+body.purchase-entry-window .purchase-form-panel .items select{
+  height:27px!important;
+  min-height:27px!important;
+  padding:3px 5px!important;
+  font-size:10px!important;
+}
+body.purchase-entry-window .purchase-form-panel .items td.gstAmount,
+body.purchase-entry-window .purchase-form-panel .items td.amount,
+body.purchase-entry-window .purchase-form-panel .items td.profit,
+body.purchase-entry-window .purchase-form-panel .items td.tax-cell{
+  min-height:39px!important;
+  padding:5px!important;
+  font-size:10px!important;
+}
+body.purchase-entry-window .purchase-form-panel .items .remove{
+  min-width:28px!important;
+  height:27px!important;
+  min-height:27px!important;
+  padding:2px 7px!important;
+}
+
 </style><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
 
 
