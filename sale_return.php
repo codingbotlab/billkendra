@@ -255,7 +255,7 @@ if($saleId){
           LEFT JOIN bk_staff sst ON sst.id=si.sold_by_staff_id AND sst.user_id=? AND sst.business_id=? AND sst.branch_id=?
           WHERE si.sale_id=? ORDER BY si.id");
         $q->bind_param('iiiiiiiiii',$uid,$businessId,$branchId,$uid,$businessId,$branchId,$uid,$businessId,$branchId,$saleId);$q->execute();$r=$q->get_result();while($x=$r->fetch_assoc())$sold[]=$x;$q->close();
-        if($scanItemId>0){$sold=array_values(array_filter($sold,static fn($item)=>(int)$item['id']===$scanItemId));}
+        // Keep every sold item from the original invoice visible; the first scanned item is preselected below.
     }else{$saleId=0;}
 }
 $sales=[];$q=$db->prepare('SELECT id,invoice_no,invoice_date,customer_name,customer_phone,grand_total FROM bk_sales WHERE user_id=? AND business_id=? AND branch_id=? ORDER BY id DESC LIMIT 300');
@@ -572,7 +572,7 @@ body{background:#e9eff4!important;color:#24384d!important;font-family:Tahoma,Ari
 <?php if($showNotes):?><div class="field exchange-reason"><label>Reason / Notes</label><input name="reason" maxlength="255" value="<?=bk_e((string)($_POST['reason']??''))?>" placeholder="Reason for exchange (optional)"></div><?php endif;?>
 <?php if($showBilledByStaff):?><div class="field" style="max-width:360px;margin:8px 0 12px"><label>Billed By (Staff)<?=$requireBilledByStaff?' *':''?></label><select name="billed_by_staff_id" <?=$requireBilledByStaff?'required':''?> style="width:100%;height:34px;border:1px solid #cfd9d0;border-radius:4px;padding:5px"><?php if($requireBilledByStaff):?><option value="">Select staff</option><?php else:?><option value="0" <?=((int)($_POST['billed_by_staff_id']??0)===0?'selected':'')?>>Owner / Admin</option><?php endif;?><?php foreach($activeStaff as $staff):?><option value="<?=(int)$staff['id']?>" <?=((int)($_POST['billed_by_staff_id']??0)===(int)$staff['id']?'selected':'')?>><?=bk_e($staff['staff_name'])?></option><?php endforeach;?></select></div><?php else:?><input type="hidden" name="billed_by_staff_id" value="0"><?php endif;?>
 <section class="panel exchange-column"><h3 class="section-title">Products Returned by Customer</h3>
-<div class="field" style="margin-bottom:8px"><label>Scan Sold Product Again to Add Return PCS</label><input type="text" id="returnBarcodeScan" autocomplete="off" placeholder="Scan same barcode repeatedly to increase return quantity"></div>
+<div class="field" style="margin-bottom:8px"><label>Scan Sold Products to Add Return PCS</label><input type="text" id="returnBarcodeScan" autocomplete="off" placeholder="Scan each returned product barcode; different products from this invoice are allowed"></div>
 <div class="field search" style="margin-bottom:8px"><label>Search Original Items</label><input type="search" id="returnSearch" placeholder="Product name / SKU / barcode"></div>
 <div class="tablewrap"><table id="returnTable"><thead><tr><th>Product</th><th>Brand</th><th>SKU</th><th>Billed By</th><th>Sold By</th><th>Sold Qty</th><th>Previously Returned</th><th>Available Qty</th><th>Original Rate</th><th>Item Disc %</th><th>Total Disc ₹</th><th>Return Qty</th><th>Return Value</th></tr></thead><tbody>
 <?php foreach($sold as $it):$already=max(0,(float)$it['qty']-(float)$it['remaining']);$unit=(float)$it['qty']>0?(float)$it['line_total']/(float)$it['qty']:0;?>
@@ -644,9 +644,10 @@ body{background:#e9eff4!important;color:#24384d!important;font-family:Tahoma,Ari
    const matches=[...document.querySelectorAll('#returnTable tbody tr[data-barcode],#returnTable tbody tr[data-sku]')].filter(row=>
     (row.dataset.barcode||'').trim().toLowerCase()===code||(row.dataset.sku||'').trim().toLowerCase()===code
    );
-   if(matches.length!==1){alert(matches.length?'Is barcode ke multiple sold rows hain.':'Scanned barcode/SKU is selected sold item se match nahi karta.');returnBarcodeScan.select();return;}
-   const qty=matches[0].querySelector('.return-qty');
-   if(!qty||qty.disabled){alert('Is item ki return quantity available nahi hai.');returnBarcodeScan.select();return;}
+   if(!matches.length){alert('Scanned barcode/SKU is this original invoice mein nahi mila.');returnBarcodeScan.select();return;}
+   const target=matches.find(row=>{const input=row.querySelector('.return-qty');return input&&!input.disabled&&(Number(input.value)||0)<(Number(input.max)||0);});
+   const qty=target&&target.querySelector('.return-qty');
+   if(!qty){alert('Is item ki return quantity available nahi hai.');returnBarcodeScan.select();return;}
    const current=Math.max(0,Number(qty.value)||0),max=Math.max(0,Number(qty.max)||0);
    if(current+1>max){alert('Available return quantity '+max+' PCS hai.');returnBarcodeScan.value='';returnBarcodeScan.focus();return;}
    qty.value=String(current+1);qty.dispatchEvent(new Event('input',{bubbles:true}));qty.dispatchEvent(new Event('change',{bubbles:true}));
