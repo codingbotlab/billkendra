@@ -269,7 +269,6 @@ $bkSplitResult=$bkSplitDb->query("SELECT tile_key,is_enabled FROM bk_app_tile_se
 if($bkSplitResult){while($r=$bkSplitResult->fetch_assoc())$bkSplitEnabled[(string)$r['tile_key']]=(int)$r['is_enabled'];}
 $bkSplitTiles=[
 ['dashboard','Dashboard','grid-1x2','/dashboard.php','dashboard.php',null,null],
-['masters','Masters','database','/businesses.php','businesses.php',null,null],
 ['businesses','Business Master','building','/businesses.php','businesses.php',null,null],
 ['branches','Branch Master','diagram-3','/branches.php'.$bkNavBusinessContext,'branches.php',null,null],
 ['suppliers','Supplier Master','truck','/suppliers.php'.$bkNavContext,'suppliers.php',null,null],
