@@ -457,6 +457,70 @@ td input,td select{border:1px solid #cfd9d0;border-radius:4px;padding:5px}
  .exchange-bill-summary,.total-strip,.settlement{padding:10px}
  .replacement-pos .bill-table{min-width:850px}
 }
+
+
+/* Sale Exchange POS: match the Sales POS classic desktop layout */
+body{background:#e9eff4!important;color:#24384d!important;font-family:Tahoma,Arial,sans-serif!important}
+.top{background:#244b68!important}
+.wrap{max-width:none!important;padding:8px 12px!important}
+.head{background:#dce6ee!important;border:1px solid #9aafbf!important;padding:8px 10px!important;margin-bottom:8px!important}
+.head h1{font-size:20px!important;color:#244b68!important}
+.head .muted{color:#536b7d!important}
+.panel{background:#edf1f4!important;border:1px solid #9aabba!important;border-radius:0!important;box-shadow:inset 1px 1px #fff!important;padding:7px!important;margin-bottom:8px!important}
+.section-title{font: bold 14px Tahoma,Arial,sans-serif!important;color:#244b68!important;border-bottom:1px solid #a9bac8!important;padding-bottom:6px!important}
+.info{background:#e3ebf1!important;border:1px solid #aebdca!important;border-radius:0!important;color:#29465e!important;font-size:13px!important;padding:7px 9px!important}
+.field label{font:600 13px Tahoma,Arial,sans-serif!important;color:#344f65!important}
+.field input,.field select,.field textarea{height:38px!important;min-height:38px!important;border:1px solid #9aaab7!important;border-radius:0!important;font:14px Tahoma,Arial,sans-serif!important;padding:7px 9px!important}
+.btn{border:1px solid #1f5d89!important;border-radius:0!important;background:linear-gradient(#4d8dbb,#28618d)!important;color:#fff!important;font:bold 13px Tahoma,Arial,sans-serif!important;padding:8px 12px!important;min-height:38px!important}
+.btn.alt{border:1px solid #91a5b5!important;background:linear-gradient(#fff,#dce4eb)!important;color:#294d67!important}
+.tablewrap{border:1px solid #8fa1af!important;border-radius:0!important;background:#fff!important}
+#returnTable,#invoiceList{font:13px Tahoma,Arial,sans-serif!important}
+#returnTable th,#invoiceList th{background:linear-gradient(#f6f8fa,#d5dfe7)!important;color:#2d4b63!important;font:bold 12px Tahoma,Arial,sans-serif!important;border:1px solid #a5b4c0!important;padding:8px 7px!important}
+#returnTable td,#invoiceList td{background:#fff!important;color:#263b4b!important;border:1px solid #d0d8df!important;font-size:13px!important;padding:7px!important}
+#returnTable tbody tr:nth-child(even) td,#invoiceList tbody tr:nth-child(even) td{background:#f1f4f6!important}
+.qty-input{height:38px!important;width:82px!important;border:1px solid #9aaab7!important;border-radius:0!important;font:14px Tahoma,Arial,sans-serif!important}
+.exchange-pos-grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:8px;align-items:stretch;margin:0 0 8px}
+.replacement-pos{min-width:0;margin:0!important;padding:7px!important;background:#cbd5de!important;border:1px solid #8499aa!important;border-radius:0!important;box-shadow:inset 1px 1px #fff!important;display:flex;flex-direction:column;gap:6px!important}
+.replacement-pos .pos-title{background:linear-gradient(#e8eef3,#cbd8e2)!important;border:1px solid #a2b1be!important;border-radius:0!important;color:#244b68!important;font:bold 15px Tahoma,Arial,sans-serif!important;padding:7px 9px!important;margin:0!important}
+.replacement-pos .pos-title span{font-size:15px!important}
+.compact-scan{margin:0!important;padding:6px!important;background:#e2e8ed!important;border:1px solid #b0bdc8!important}
+.compact-scan label{font-size:13px!important}
+.compact-scan input{height:42px!important;min-height:42px!important;font-size:15px!important;border:1px solid #9aaab7!important;border-radius:0!important}
+.product-search-results{border:1px solid #9aaab7!important;border-radius:0!important}
+.replacement-pos .bill-items{max-height:440px!important;overflow:auto!important;border:1px solid #8fa1af!important;border-radius:0!important;background:#fff!important}
+.replacement-pos .bill-table{min-width:850px!important;border-collapse:collapse!important;font:13px Tahoma,Arial,sans-serif!important}
+.replacement-pos .bill-table th{background:linear-gradient(#f6f8fa,#d5dfe7)!important;color:#2d4b63!important;font:bold 13px Tahoma,Arial,sans-serif!important;border:1px solid #a5b4c0!important;padding:8px 6px!important}
+.replacement-pos .bill-table td{background:#fff!important;color:#263b4b!important;border:1px solid #d0d8df!important;font-size:14px!important;padding:6px!important}
+.replacement-pos .bill-table td input,.replacement-pos .bill-table td select{height:38px!important;min-height:38px!important;border:1px solid #9aaab7!important;border-radius:0!important;font:14px Tahoma,Arial,sans-serif!important}
+#emptyReplacement{font-size:14px!important;padding:22px!important;color:#536b7d!important}
+.exchange-bill-summary{min-width:0;margin:0!important;padding:7px!important;border:1px solid #8c9eac!important;border-radius:0!important;background:#edf1f4!important;box-shadow:inset 1px 1px #fff!important;display:flex;flex-direction:column;gap:5px!important;line-height:1.5!important}
+.exchange-bill-summary>div:not(.billing-location-note):not(.customer-entry):not(.payment-mode-field){display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px;padding:6px 8px;border:1px solid #b5c1ca;background:#e3e9ee;color:#29445a;font:14px Tahoma,Arial,sans-serif}
+.exchange-bill-summary .billing-location-note{display:grid!important;grid-template-columns:1fr!important;margin:0!important;padding:0!important;border:1px solid #aebdca!important;border-radius:0!important;background:#edf3f8!important}
+.exchange-bill-summary .billing-location-note>div{display:flex;justify-content:space-between;gap:8px;padding:7px!important}
+.exchange-bill-summary .billing-location-note>div+div{border-top:1px solid #c6d2dc}
+.exchange-bill-summary .billing-location-note strong{font-size:12px!important;color:#45627a!important}
+.exchange-bill-summary .billing-location-note span{font-size:13px!important;color:#1e3d57!important;text-align:right;overflow-wrap:anywhere}
+.exchange-bill-summary .field{margin:0!important;padding:6px!important;border:1px solid #b7c5d1!important;background:#f7f9fb!important}
+.exchange-bill-summary .field label{font-size:12px!important}
+.exchange-bill-summary .field input{height:38px!important;min-height:38px!important;font-size:14px!important}
+.exchange-bill-summary .customer-entry{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:5px!important;margin:0!important;padding:6px!important;border:1px solid #b5c1ca!important;background:#e3e9ee!important}
+.exchange-bill-summary .customer-entry .field{border:0!important;padding:0!important;background:transparent!important}
+.exchange-bill-summary .payment-mode-field{padding:6px!important;border:1px solid #9eafbd!important;border-radius:0!important;background:linear-gradient(#f7f9fb,#e3eaf0)!important}
+.exchange-bill-summary .payment-mode-field>label{display:block;margin-bottom:5px;color:#294b65;font:bold 12px Tahoma,Arial,sans-serif}
+.exchange-bill-summary .payment-methods{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important}
+.exchange-bill-summary .payment-option span{display:flex!important;align-items:center;justify-content:center;min-height:38px!important;height:38px!important;border:1px solid #8fa5b7!important;border-radius:0!important;background:linear-gradient(#fff,#dce5ec)!important;color:#294b65!important;font:bold 12px Tahoma,Arial,sans-serif!important}
+.exchange-bill-summary .payment-option input:checked+span{border-color:#286b98!important;background:linear-gradient(#d8ebf7,#b9d7e9)!important;color:#064c7b!important}
+.exchange-bill-summary .grand{min-height:48px!important;border:1px solid #829db2!important;background:linear-gradient(#e8f1f7,#cbdce9)!important;color:#17466a!important;font-size:18px!important;font-weight:bold!important}
+.exchange-bill-summary .grand b{font-size:18px!important}
+.total-strip{background:#e3ebf1!important;border:1px solid #aebdca!important;border-radius:0!important;margin:0 0 8px!important;padding:8px!important}
+.total-strip strong{font-size:18px!important;color:#17466a!important}
+.settlement{background:#edf1f4!important;border:1px solid #9aabba!important;border-radius:0!important;padding:10px!important;margin-bottom:8px!important}
+.settlement b{font-size:14px!important;color:#244b68!important}
+.settlement .field input,.settlement .field select{height:38px!important;font-size:14px!important}
+.exchange-reason{margin:0 0 8px!important;max-width:520px}
+#exchangeForm>div[style*="display:flex"]{margin-top:8px!important}
+@media(max-width:900px){.exchange-pos-grid{grid-template-columns:minmax(0,1fr)}.exchange-bill-summary{order:2}.replacement-pos .bill-items{max-height:360px!important}}
+@media(max-width:650px){.wrap{padding:5px!important}.head{padding:7px!important;flex-wrap:wrap}.head>div:last-child{width:100%}.head>div:last-child .btn{flex:1}.exchange-pos-grid{grid-template-columns:minmax(0,1fr)}.replacement-pos .bill-table{min-width:760px!important}.total-strip{grid-template-columns:1fr!important}.exchange-bill-summary .grand,.exchange-bill-summary .grand b{font-size:20px!important}}
 </style></head><body>
 <header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a></header>
 <?php require __DIR__.'/includes/main-nav.php'; ?>
@@ -474,12 +538,7 @@ td input,td select{border:1px solid #cfd9d0;border-radius:4px;padding:5px}
 <form method="post" id="exchangeForm">
 <input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>">
 <input type="hidden" name="business_id" value="<?=$businessId?>"><input type="hidden" name="branch_id" value="<?=$branchId?>"><input type="hidden" name="sale_id" value="<?=$saleId?>">
-<div class="grid">
- <?php if($showInvoiceDate):?><div class="field"><label>Exchange Date *</label><input type="date" name="exchange_date" value="<?=bk_e(date('Y-m-d'))?>" required></div><?php else:?><input type="hidden" name="exchange_date" value="<?=bk_e(date('Y-m-d'))?>"><?php endif;?>
- <?php if($showCustomerName):?><div class="field"><label>Customer Name<?=$requireCustomerName?' *':''?></label><input name="customer_name" value="<?=bk_e((string)($_POST['customer_name']??($chosen['customer_name']??'')))?>" placeholder="Customer name" <?=$requireCustomerName?'required':''?>></div><?php endif;?>
- <?php if($showCustomerPhone):?><div class="field"><label>Mobile Number<?=$requireCustomerPhone?' *':''?></label><input name="customer_phone" inputmode="numeric" value="<?=bk_e((string)($_POST['customer_phone']??($chosen['customer_phone']??'')))?>" placeholder="Customer mobile" <?=$requireCustomerPhone?'required':''?>></div><?php endif;?>
- <?php if($showNotes):?><div class="field" style="grid-column:span 2"><label>Reason / Notes</label><input name="reason" maxlength="255" value="<?=bk_e((string)($_POST['reason']??''))?>" placeholder="Reason for exchange (optional)"></div><?php endif;?>
-</div>
+<?php if($showNotes):?><div class="field exchange-reason"><label>Reason / Notes</label><input name="reason" maxlength="255" value="<?=bk_e((string)($_POST['reason']??''))?>" placeholder="Reason for exchange (optional)"></div><?php endif;?>
 <?php if($showBilledByStaff):?><div class="field" style="max-width:360px;margin:8px 0 12px"><label>Billed By (Staff)<?=$requireBilledByStaff?' *':''?></label><select name="billed_by_staff_id" <?=$requireBilledByStaff?'required':''?> style="width:100%;height:34px;border:1px solid #cfd9d0;border-radius:4px;padding:5px"><?php if($requireBilledByStaff):?><option value="">Select staff</option><?php else:?><option value="0" <?=((int)($_POST['billed_by_staff_id']??0)===0?'selected':'')?>>Owner / Admin</option><?php endif;?><?php foreach($activeStaff as $staff):?><option value="<?=(int)$staff['id']?>" <?=((int)($_POST['billed_by_staff_id']??0)===(int)$staff['id']?'selected':'')?>><?=bk_e($staff['staff_name'])?></option><?php endforeach;?></select></div><?php else:?><input type="hidden" name="billed_by_staff_id" value="0"><?php endif;?>
 <section class="panel exchange-column"><h3 class="section-title">Products Returned by Customer</h3>
 <div class="field search" style="margin-bottom:8px"><label>Search Original Items</label><input type="search" id="returnSearch" placeholder="Product name / SKU / barcode"></div>
@@ -488,7 +547,8 @@ td input,td select{border:1px solid #cfd9d0;border-radius:4px;padding:5px}
 <tr data-search="<?=bk_e(strtolower($it['product_name'].' '.($it['brand']??'').' '.($it['sku']??'').' '.($it['barcode']??'')))?>" data-unit-total="<?=number_format($unit,6,'.','')?>">
 <td><b><?=bk_e($it['product_name'])?></b><div class="muted"><?=bk_e($it['barcode']??'')?></div></td><td><?=bk_e($it['brand']??'')?:'—'?></td><td><?=bk_e($it['sku']??'')?></td><td><?=bk_e($it['billed_by_staff_name']??'Owner / Admin')?></td><td><?=bk_e($it['sold_by_staff_name']??'Owner / Admin')?></td><td><?=number_format((float)$it['qty'],0)?></td><td><?=number_format($already,0)?></td><td><?=number_format((float)$it['remaining'],0)?></td><td>₹<?=number_format((float)$it['sale_rate'],2)?></td><td><?=number_format((float)($it['discount_percent']??0),2)?>%</td><td>₹<?=number_format(max(0,((float)$it['qty']*(float)$it['sale_rate'])-(float)$it['line_total']),2)?></td>
 <td><input class="qty-input return-qty" type="number" name="return_qty[<?=(int)$it['id']?>]" min="0" max="<?=max(0,(float)$it['remaining'])?>" step="1" value="0" <?=((float)$it['remaining']<=0?'disabled':'')?>></td><td class="return-line">₹0.00</td></tr>
-<?php endforeach;?><?php if(!$sold):?><tr><td colspan="13">No items found in this invoice.</td></tr><?php endif;?></tbody></table></div></section><section class="panel replacement-pos pos-shell">
+<?php endforeach;?><?php if(!$sold):?><tr><td colspan="13">No items found in this invoice.</td></tr><?php endif;?></tbody></table></div></section><div class="exchange-pos-grid">
+<section class="panel replacement-pos pos-shell">
  <div class="pos-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span><i class="bi bi-bag-plus"></i> Replacement Products POS</span><?php if($showClearBill):?><button type="button" class="btn alt" id="clearExchange" style="padding:5px 8px;font-size:10px">Clear Bill</button><?php endif;?></div>
  <div class="field compact-scan">
   <label>Search Product Details</label>
@@ -514,6 +574,7 @@ td input,td select{border:1px solid #cfd9d0;border-radius:4px;padding:5px}
  <?php if($allowBillDiscount):?><div><span>Bill Discount (₹)</span><input id="replacementBillDiscount" name="replacement_bill_discount" type="number" min="0" step="0.01" value="0" style="width:105px;height:25px;border:1px solid #cfd9d0;border-radius:4px;padding:3px;text-align:right;text-align:right"></div><?php else:?><input type="hidden" id="replacementBillDiscount" name="replacement_bill_discount" value="0"><?php endif;?>
  <div><span>GST (auto)</span><strong id="replacementTax">₹0.00</strong></div><div class="grand"><b>Grand Total</b><b id="replacementGrand">₹0.00</b></div>
 </div>
+</div>
 <div class="total-strip">
  <div><span>Returned Product Value</span><strong id="returnTotal">₹0.00</strong></div>
  <div><span>Replacement Product Value</span><strong id="newTotal">₹0.00</strong></div>
@@ -521,7 +582,7 @@ td input,td select{border:1px solid #cfd9d0;border-radius:4px;padding:5px}
 </div>
 <div class="settlement" id="collectBox">
  <b>Additional Amount to Collect</b>
- <div class="grid" style="margin-top:8px"><?php if($showPaymentMode):?><div class="field"><label>Payment Mode</label><select name="payment_mode"><?php foreach($allowedPaymentModes as $mode):?><option value="<?=bk_e($mode)?>" <?=$mode===$defaultPaymentMode?'selected':''?>><?=bk_e($mode)?></option><?php endforeach;?></select></div><?php else:?><input type="hidden" name="payment_mode" value="<?=bk_e($defaultPaymentMode)?>"><?php endif;?><div class="field"><label>Amount to Collect</label><input id="collectAmount" readonly value="₹0.00"></div></div>
+ <div class="grid" style="margin-top:8px"><div class="field"><label>Amount to Collect</label><input id="collectAmount" readonly value="₹0.00"></div></div>
 </div>
 <div class="settlement hide" id="refundBox">
  <b>Amount to Settle with Customer</b>
