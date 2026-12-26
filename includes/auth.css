@@ -7,3 +7,30 @@
 .password-eye-toggle:hover,.password-eye-toggle:focus-visible{background:#edf4ed;color:#176b4b;outline:2px solid #176b4b55;outline-offset:1px}
 .password-eye-toggle svg{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .password-eye-toggle.is-visible{color:#176b4b}
+
+
+/* Shared authentication pages: BillKendra Sky Blue theme */
+html,body{background:#dceef7!important;color:#172b20!important}
+.shell{background:#dceef7!important}
+.visual{background:#c5e2f1!important;color:#172b20!important;border-right:1px solid #9fc5da}
+.visual:after{border-color:#9fc5da!important;box-shadow:0 0 0 55px #cfe7f455,0 0 0 110px #cfe7f433!important}
+.visual p,.visual small{color:#40564a!important}
+.brand b,.mobile-brand b{background:#176b4b!important;color:#fff!important}
+.form-side{background:#dceef7!important}
+.form-card{background:#eaf5fb!important;border:1px solid #9fc5da!important;border-radius:16px!important;padding:30px!important;box-shadow:0 12px 32px #31566b12!important}
+.eyebrow{color:#176b4b!important}
+.form-card h2,.field label{color:#172b20!important}
+.sub,.switch,.fine,.field-help{color:#40564a!important}
+.field input,.field select{background:#f5fbff!important;color:#172b20!important;border-color:#9fc5da!important}
+.field input::placeholder{color:#687d88!important}
+.field input:focus,.field select:focus{border-color:#176b4b!important;box-shadow:0 0 0 3px #176b4b20!important}
+.btn{background:#176b4b!important;color:#fff!important}
+.btn:hover{background:#10583c!important}
+.switch a,.form-card a{color:#176b4b!important}
+.check{color:#40564a!important}
+.alert{border:1px solid #e4b8b0}
+.alert.success{background:#e4f4e8!important;color:#245c37!important;border-color:#a9cfb4!important}
+.password-eye-toggle{color:#40564a!important}
+.password-eye-toggle:hover,.password-eye-toggle:focus-visible{background:#dceef7!important;color:#176b4b!important}
+@media(max-width:820px){.form-card{padding:25px 22px!important}}
+@media(max-width:520px){.form-card{padding:22px 18px!important}}
