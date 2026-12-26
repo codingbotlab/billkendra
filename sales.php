@@ -746,6 +746,73 @@ html,body{background:#e7edf4!important;color:var(--pos-ink)!important;font-famil
  .bill-summary>div{min-height:34px!important;padding:6px 8px!important}
 }
 
+
+/* Extra-compact legacy desktop POS (classic Windows billing software) */
+html,body{font-family:Tahoma,Arial,sans-serif!important;font-size:11px!important}
+.top{height:34px!important;min-height:34px!important;flex:0 0 34px!important;padding:0 9px!important;background:linear-gradient(180deg,#4c82ad 0%,#28577e 100%)!important}
+.logo{font-size:14px!important}.top span{font-size:10px!important}
+.nav{height:27px!important;min-height:27px!important;flex:0 0 27px!important;padding:0 6px!important;background:#d7e0e8!important;border-bottom:1px solid #899eaf!important}
+.nav>a,.navparent{height:26px!important;min-height:26px!important;padding:0 9px!important;font-size:10px!important}
+.page{padding:4px 6px!important;gap:3px!important;background:#dfe6ed!important}
+.head{min-height:27px!important;padding:3px 7px!important;margin:0!important;border:1px solid #9bafc1!important;border-radius:0!important;background:linear-gradient(#f8fafc,#dce5ed)!important}
+.head h1{font-size:13px!important;line-height:17px!important}
+.head>div>div{font-size:9px!important;margin-top:0!important}
+.pos-shell{padding:4px!important;border-radius:0!important;border:1px solid #8299ad!important;background:#cbd7e2!important;box-shadow:inset 1px 1px #f8fbfd!important}
+.pos-topline{padding:3px 6px!important;margin:0 0 4px!important;border-radius:0!important;gap:6px!important}
+.pos-topline strong{font-size:8px!important}.pos-topline span{font-size:10px!important}
+.pos-topline .field{width:135px!important}.pos-topline .field input{height:22px!important}
+#invoiceForm .pos-bill{padding:5px!important;border-radius:0!important;border:1px solid #91a5b7!important;background:#eef2f6!important;box-shadow:inset 1px 1px #fff!important;column-gap:5px!important;row-gap:4px!important}
+#invoiceForm .pos-bill>.pos-title{margin:-5px -5px 4px!important;padding:4px 6px!important;min-height:25px!important;border-radius:0!important;border-bottom:1px solid #8da4b8!important;background:linear-gradient(#eaf1f7,#cbd9e5)!important;font-size:10px!important}
+#invoiceForm .pos-bill>.pos-title>span{font-size:11px!important}
+#invoiceForm .pos-bill>.pos-title>.btn,#invoiceForm .pos-bill>.pos-title>#clearCart{min-height:21px!important;height:21px!important;padding:2px 6px!important;font-size:9px!important;border-radius:0!important}
+.pos-entry-row{gap:5px!important}
+.pos-entry-row .field label,.payment-mode-field>label{font-size:9px!important;margin-bottom:2px!important;color:#3c566e!important}
+.pos-entry-row .field input,.pos-entry-row .field select{height:23px!important;min-height:23px!important;padding:2px 5px!important;font-size:10px!important;border-radius:0!important}
+.customer-entry{gap:5px!important}
+.customer-entry small{font-size:8px!important}
+.payment-mode-field{margin-top:3px!important}
+.payment-methods{gap:3px!important}
+.payment-option span{min-height:22px!important;padding:3px 7px!important;font-size:9px!important;border-radius:0!important}
+.bill-items{margin-top:4px!important;border-radius:0!important}
+.bill-table{font-size:9px!important}
+.bill-table th{height:22px!important;padding:3px 4px!important;font-size:9px!important;border:1px solid #a5b7c7!important;background:#d5e0e9!important}
+.bill-table td{padding:2px 3px!important;font-size:9px!important}
+.bill-table td strong{font-size:9px!important}
+.bill-table td input,.bill-table td select{height:21px!important;min-height:21px!important;padding:1px 3px!important;font-size:9px!important;border-radius:0!important}
+.bill-table td .remove{height:20px!important;min-height:20px!important;padding:0 5px!important;font-size:11px!important}
+#emptyBill{padding:8px 4px!important;font-size:9px!important}
+#invoiceForm .pos-bill>.bill-summary{gap:3px!important;margin:0!important;line-height:1.2!important}
+.bill-summary>div{min-height:23px!important;padding:3px 6px!important;border-radius:0!important;font-size:10px!important}
+.bill-summary>div strong{font-size:10px!important}
+.bill-summary .grand{min-height:30px!important;padding:5px 6px!important;font-size:13px!important}
+.bill-summary .grand b{font-size:13px!important}
+.bill-summary #billDiscount{height:19px!important;padding:1px 3px!important;font-size:9px!important}
+#invoiceForm .pos-bill>.pos-footer-row{gap:4px!important;margin:0!important}
+#invoiceForm .pos-bill>.pos-footer-row .pos-notes label{font-size:9px!important;margin-bottom:2px!important}
+#invoiceForm .pos-bill>.pos-footer-row .pos-notes input{height:22px!important;padding:2px 5px!important;font-size:9px!important;border-radius:0!important}
+#invoiceForm .pos-bill>.pos-footer-row .save-bill{height:30px!important;min-height:30px!important;flex:0 0 30px!important;margin:0!important;padding:4px 7px!important;font-size:10px!important;border-radius:0!important}
+.product-search-result,.customer-option{padding:5px 7px!important;font-size:10px!important}
+.msg{padding:5px 7px!important;margin:0!important;font-size:10px!important;border-radius:0!important}
+@media screen and (min-width:1100px){
+ .page{padding:3px 5px!important}
+ #invoiceForm .pos-bill{grid-template-columns:minmax(0,1fr) 205px!important;grid-template-rows:auto auto minmax(90px,1fr) auto!important}
+ #invoiceForm .pos-bill>.bill-items{grid-row:3/5!important}
+}
+@media screen and (max-width:1099px){
+ .page{overflow:auto!important}
+ #invoiceForm .pos-bill{display:flex!important;gap:5px!important}
+ #invoiceForm .pos-bill>.bill-items{min-height:120px!important}
+ #invoiceForm .pos-bill>.bill-summary{display:flex!important;flex-direction:column!important}
+}
+@media screen and (max-width:650px){
+ .top{height:34px!important;flex-basis:34px!important}
+ .nav{height:auto!important;min-height:27px!important;flex-basis:auto!important;flex-wrap:wrap!important}
+ .page{padding:4px!important}
+ #invoiceForm .pos-bill>.pos-title{display:flex!important;flex-wrap:wrap!important;gap:4px!important}
+ #invoiceForm .pos-bill>.pos-title>span{flex:1 0 100%!important}
+ #invoiceForm .pos-bill>.pos-title>.btn,#invoiceForm .pos-bill>.pos-title>#clearCart{flex:1 1 calc(33.33% - 4px)!important}
+}
+
 </style>
 </head><body>
 <div id="bkClearBillModal" aria-hidden="true" role="presentation"><div class="bk-alert-card" role="alertdialog" aria-modal="true" aria-labelledby="bkClearBillTitle" aria-describedby="bkClearBillText"><div class="bk-alert-icon"><i class="bi bi-exclamation-circle"></i></div><h3 id="bkClearBillTitle">Clear this bill?</h3><p id="bkClearBillText">All products and entered bill details will be removed. This action cannot be undone.</p><div class="bk-alert-actions"><button type="button" id="bkKeepBill">Keep Bill</button><button type="button" id="bkConfirmClearBill">Yes, Clear Bill</button></div></div></div>
