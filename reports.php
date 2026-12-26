@@ -167,7 +167,7 @@ if($branchId){
    if($partyState!==''&&$recipientState!=='')return $partyState===$recipientState;
    return null;
   };
-  $sq=$db->prepare("SELECT s.id,s.subtotal,s.grand_total,s.customer_state,s.customer_gstin,COALESCE(br.gstin,b.gstin,'') recipient_gstin,COALESCE(br.state,b.state,'') recipient_state FROM bk_sales s LEFT JOIN bk_branches br ON br.id=s.branch_id AND br.user_id=s.user_id AND br.business_id=s.business_id LEFT JOIN bk_businesses b ON b.id=s.business_id AND b.user_id=s.user_id WHERE s.user_id=? AND s.business_id=? AND s.branch_id=? AND s.invoice_date BETWEEN ? AND ?");
+  $sq=$db->prepare("SELECT s.id,s.subtotal,s.grand_total,s.customer_state,s.customer_gstin,COALESCE(br.gstin,b.gstin,'') recipient_gstin,COALESCE(br.state,'') recipient_state FROM bk_sales s LEFT JOIN bk_branches br ON br.id=s.branch_id AND br.user_id=s.user_id AND br.business_id=s.business_id LEFT JOIN bk_businesses b ON b.id=s.business_id AND b.user_id=s.user_id WHERE s.user_id=? AND s.business_id=? AND s.branch_id=? AND s.invoice_date BETWEEN ? AND ?");
   $sq->bind_param('iiiss',$uid,$businessId,$branchId,$from,$to);$sq->execute();$sr=$sq->get_result();
   $saleIds=[];$saleMeta=[];
   while($x=$sr->fetch_assoc()){$saleIds[]=(int)$x['id'];$saleMeta[(int)$x['id']]=$x;}
