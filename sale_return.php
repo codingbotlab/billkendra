@@ -576,7 +576,7 @@ body{background:#e9eff4!important;color:#24384d!important;font-family:Tahoma,Ari
 
 <div class="tablewrap"><table id="returnTable"><thead><tr><th>Product</th><th>Brand</th><th>SKU</th><th>Billed By</th><th>Sold By</th><th>Sold Qty</th><th>Previously Returned</th><th>Available Qty</th><th>Original Rate</th><th>Item Disc %</th><th>Total Disc ₹</th><th>Return Qty</th><th>Return Value</th></tr></thead><tbody>
 <?php foreach($sold as $it):$already=max(0,(float)$it['qty']-(float)$it['remaining']);$unit=(float)$it['qty']>0?(float)$it['line_total']/(float)$it['qty']:0;?>
-<tr data-search="<?=bk_e(strtolower($it['product_name'].' '.($it['brand']??'').' '.($it['sku']??'').' '.($it['barcode']??'')))?>" data-barcode="<?=bk_e(trim((string)($it['barcode']??'')))?>" data-sku="<?=bk_e(trim((string)($it['sku']??'')))?>" data-unit-total="<?=number_format($unit,6,'.','')?>">
+<tr <?=($scanItemId!==(int)$it['id'] && (float)($_POST['return_qty'][$it['id']]??0)<=0?'hidden':'')?> data-search="<?=bk_e(strtolower($it['product_name'].' '.($it['brand']??'').' '.($it['sku']??'').' '.($it['barcode']??'')))?>" data-barcode="<?=bk_e(trim((string)($it['barcode']??'')))?>" data-sku="<?=bk_e(trim((string)($it['sku']??'')))?>" data-unit-total="<?=number_format($unit,6,'.','')?>">
 <td><b><?=bk_e($it['product_name'])?></b><div class="muted"><?=bk_e($it['barcode']??'')?></div></td><td><?=bk_e($it['brand']??'')?:'—'?></td><td><?=bk_e($it['sku']??'')?></td><td><?=bk_e($it['billed_by_staff_name']??'Owner / Admin')?></td><td><?=bk_e($it['sold_by_staff_name']??'Owner / Admin')?></td><td><?=number_format((float)$it['qty'],0)?></td><td><?=number_format($already,0)?></td><td><?=number_format((float)$it['remaining'],0)?></td><td>₹<?=number_format((float)$it['sale_rate'],2)?></td><td><?=number_format((float)($it['discount_percent']??0),2)?>%</td><td>₹<?=number_format(max(0,((float)$it['qty']*(float)$it['sale_rate'])-(float)$it['line_total']),2)?></td>
 <td><input class="qty-input return-qty" type="number" name="return_qty[<?=(int)$it['id']?>]" min="0" max="<?=max(0,(float)$it['remaining'])?>" step="1" value="<?=($scanItemId===(int)$it['id']?1:0)?>" <?=((float)$it['remaining']<=0?'disabled':'')?>></td><td class="return-line">₹0.00</td></tr>
 <?php endforeach;?><?php if(!$sold):?><tr><td colspan="13">No items found in this invoice.</td></tr><?php endif;?></tbody></table></div></section><div class="exchange-pos-grid">
@@ -646,6 +646,7 @@ body{background:#e9eff4!important;color:#24384d!important;font-family:Tahoma,Ari
    const target=matches.find(row=>{const input=row.querySelector('.return-qty');return input&&!input.disabled&&(Number(input.value)||0)<(Number(input.max)||0);});
    const qty=target&&target.querySelector('.return-qty');
    if(!qty){alert('Is item ki return quantity available nahi hai.');returnBarcodeScan.select();return;}
+   target.hidden=false;
    const current=Math.max(0,Number(qty.value)||0),max=Math.max(0,Number(qty.max)||0);
    if(current+1>max){alert('Available return quantity '+max+' PCS hai.');returnBarcodeScan.value='';returnBarcodeScan.focus();return;}
    qty.value=String(current+1);qty.dispatchEvent(new Event('input',{bubbles:true}));qty.dispatchEvent(new Event('change',{bubbles:true}));
