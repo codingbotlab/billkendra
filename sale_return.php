@@ -545,6 +545,7 @@ body{background:#e9eff4!important;color:#24384d!important;font-family:Tahoma,Ari
 .exchange-sold-scan-form input{height:48px!important;font-size:18px!important;letter-spacing:.3px}
 .exchange-sold-scan-form .btn{height:48px!important;min-width:165px}
 @media(max-width:600px){.exchange-sold-scan-form{grid-template-columns:1fr}.exchange-sold-scan-form .btn{width:100%}}
+.exchange-original-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;padding:8px 10px;margin:0 0 9px;background:#eef7fc;border:1px solid #c9e2f1;border-radius:5px}.exchange-original-info>div{display:flex;flex-direction:column;gap:2px;min-width:0}.exchange-original-info b{font-size:10px;color:#536b7b;font-weight:600}.exchange-original-info strong{font-size:12px;color:#172b3a;overflow-wrap:anywhere}@media(max-width:520px){.exchange-original-info{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body>
 <header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a></header>
 <?php require __DIR__.'/includes/main-nav.php'; ?>
@@ -565,7 +566,7 @@ body{background:#e9eff4!important;color:#24384d!important;font-family:Tahoma,Ari
 </section>
 <?php else:?>
 <section class="panel">
-<div class="info"><b>Original Invoice:</b> <?=bk_e($chosen['invoice_no'])?> &nbsp;·&nbsp; <b>Sale Date:</b> <?=bk_e($chosen['invoice_date'])?><?php if(!$showCustomerName&&!empty($chosen['customer_name'])):?> &nbsp;·&nbsp; <b>Customer:</b> <?=bk_e($chosen['customer_name'])?><?php endif;?><?php if(!$showCustomerPhone&&!empty($chosen['customer_phone'])):?> &nbsp;·&nbsp; <b>Mobile:</b> <?=bk_e($chosen['customer_phone'])?><?php endif;?></div>
+
 <div class="field" style="margin-bottom:8px"><label for="returnBarcodeScan">Scan all returned products here — one by one</label><input type="text" id="returnBarcodeScan" autocomplete="off" aria-label="Scan returned product barcode" placeholder="Scan next returned product barcode"></div>
 <form method="post" id="exchangeForm">
 <input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>">
@@ -598,6 +599,7 @@ body{background:#e9eff4!important;color:#24384d!important;font-family:Tahoma,Ari
 <div class="bill-summary exchange-bill-summary">
  <div class="billing-location-note"><div><strong>Sales Business</strong><span><?=bk_e($businessName??'')?></span></div><div><strong>Sales Branch</strong><span><?=bk_e($branchName??'')?></span></div></div>
  <?php if($showInvoiceDate):?><div class="field"><label>Invoice Date (Today)</label><input type="date" name="exchange_date" value="<?=bk_e(date('Y-m-d'))?>" readonly aria-readonly="true" tabindex="-1" required></div><?php endif;?>
+  <div class="exchange-original-info"><div><b>Original Invoice</b><strong><?=bk_e($chosen['invoice_no'])?></strong></div><div><b>Sale Date</b><strong><?=bk_e($chosen['invoice_date'])?></strong></div><?php if(!$showCustomerName&&!empty($chosen['customer_name'])):?><div><b>Customer</b><strong><?=bk_e($chosen['customer_name'])?></strong></div><?php endif;?><?php if(!$showCustomerPhone&&!empty($chosen['customer_phone'])):?><div><b>Mobile</b><strong><?=bk_e($chosen['customer_phone'])?></strong></div><?php endif;?></div>
  <?php if($showCustomerName||$showCustomerPhone):?><div class="customer-entry" style="grid-template-columns:repeat(<?=($showCustomerName?1:0)+($showCustomerPhone?1:0)?>,minmax(0,1fr))"><?php if($showCustomerName):?><div class="field"><label>Customer Name</label><input name="customer_name" value="<?=bk_e((string)($_POST['customer_name']??($chosen['customer_name']??'')))?>" placeholder="Walk-in Customer" <?=$requireCustomerName?'required':''?>><small style="font-size:9px;color:#a33e35"><?=$requireCustomerName?'Required':'Optional'?></small></div><?php endif;?><?php if($showCustomerPhone):?><div class="field"><label>Mobile Number</label><input name="customer_phone" inputmode="numeric" value="<?=bk_e((string)($_POST['customer_phone']??($chosen['customer_phone']??'')))?>" placeholder="Customer mobile" <?=$requireCustomerPhone?'required':''?>></div><?php endif;?></div><?php endif;?>
  <?php if($showPaymentMode):?><div class="payment-mode-field"><label>Payment Mode</label><div class="payment-methods"><?php foreach($allowedPaymentModes as $mode):?><label class="payment-option"><input type="radio" name="payment_mode" value="<?=bk_e($mode)?>" <?=$mode===$defaultPaymentMode?'checked':''?>><span><?=bk_e($mode)?></span></label><?php endforeach;?></div></div><?php else:?><input type="hidden" name="payment_mode" value="<?=bk_e($defaultPaymentMode)?>"><?php endif;?>
  <div><span>Subtotal</span><strong id="replacementSubtotal">₹0.00</strong></div>
