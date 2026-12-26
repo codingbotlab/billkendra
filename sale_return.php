@@ -573,7 +573,7 @@ body{background:#e9eff4!important;color:#24384d!important;font-family:Tahoma,Ari
 <?php if($showBilledByStaff):?><div class="field" style="max-width:360px;margin:8px 0 12px"><label>Billed By (Staff)<?=$requireBilledByStaff?' *':''?></label><select name="billed_by_staff_id" <?=$requireBilledByStaff?'required':''?> style="width:100%;height:34px;border:1px solid #cfd9d0;border-radius:4px;padding:5px"><?php if($requireBilledByStaff):?><option value="">Select staff</option><?php else:?><option value="0" <?=((int)($_POST['billed_by_staff_id']??0)===0?'selected':'')?>>Owner / Admin</option><?php endif;?><?php foreach($activeStaff as $staff):?><option value="<?=(int)$staff['id']?>" <?=((int)($_POST['billed_by_staff_id']??0)===(int)$staff['id']?'selected':'')?>><?=bk_e($staff['staff_name'])?></option><?php endforeach;?></select></div><?php else:?><input type="hidden" name="billed_by_staff_id" value="0"><?php endif;?>
 <section class="panel exchange-column"><h3 class="section-title">Products Returned by Customer</h3>
 <div class="field" style="margin-bottom:8px"><label>Scan Sold Products to Add Return PCS</label><input type="text" id="returnBarcodeScan" autocomplete="off" placeholder="Scan each returned product barcode; different products from this invoice are allowed"></div>
-<div class="field search" style="margin-bottom:8px"><label>Search Original Items</label><input type="search" id="returnSearch" placeholder="Product name / SKU / barcode"></div>
+
 <div class="tablewrap"><table id="returnTable"><thead><tr><th>Product</th><th>Brand</th><th>SKU</th><th>Billed By</th><th>Sold By</th><th>Sold Qty</th><th>Previously Returned</th><th>Available Qty</th><th>Original Rate</th><th>Item Disc %</th><th>Total Disc ₹</th><th>Return Qty</th><th>Return Value</th></tr></thead><tbody>
 <?php foreach($sold as $it):$already=max(0,(float)$it['qty']-(float)$it['remaining']);$unit=(float)$it['qty']>0?(float)$it['line_total']/(float)$it['qty']:0;?>
 <tr data-search="<?=bk_e(strtolower($it['product_name'].' '.($it['brand']??'').' '.($it['sku']??'').' '.($it['barcode']??'')))?>" data-barcode="<?=bk_e(trim((string)($it['barcode']??'')))?>" data-sku="<?=bk_e(trim((string)($it['sku']??'')))?>" data-unit-total="<?=number_format($unit,6,'.','')?>">
@@ -629,10 +629,8 @@ body{background:#e9eff4!important;color:#24384d!important;font-family:Tahoma,Ari
 <script>
 (()=> {
  const money=n=>'₹'+(Number(n)||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
- const returnSearch=document.getElementById('returnSearch');
  function filter(input,table,hideUntilSearch=false){if(!input||!table)return;const apply=()=>{const term=input.value.trim().toLowerCase();table.querySelectorAll('tbody tr[data-search]').forEach(row=>row.hidden=(hideUntilSearch&&!term)||!row.dataset.search.includes(term));};input.addEventListener('input',apply);apply();}
  const soldScanner=document.getElementById('soldBarcodeScan');if(soldScanner){soldScanner.focus();soldScanner.select();}
- filter(returnSearch,document.getElementById('returnTable'));
  const returnBarcodeScan=document.getElementById('returnBarcodeScan');
  if(returnBarcodeScan){
   returnBarcodeScan.focus();
