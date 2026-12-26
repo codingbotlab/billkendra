@@ -346,6 +346,9 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
 }
 
 /* Responsive product cards are defined in the main stylesheet above; remove legacy horizontal-scroll overrides. */
+</style><style id="bk-purchase-gst-split-cells">
+.purchase-form-panel .items td.tax-cell{display:flex!important;flex-direction:column!important;justify-content:center!important;min-height:64px!important;padding:9px!important;background:#dceef8!important;border:1px solid #a9cddd!important;border-radius:4px!important;color:#172b20!important;font:700 14px "Segoe UI",Tahoma,Arial,sans-serif!important;white-space:normal!important}
+.purchase-form-panel .items td.tax-cell:before{margin-bottom:4px!important;color:#263f4d!important;font-size:12px!important;font-weight:700!important}
 </style></head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap <?=$show?'purchase-full':''?>"><div class="head"><div><h1><?=$show?'Add Purchase Invoice':'Purchase Invoice'?></h1></div><div class="actions"></div></div>
 <?php if($notice):?><div class="alert"><?=bk_e($notice)?></div><?php endif;?><?php if($error):?><div class="alert err"><?=bk_e($error)?></div><?php endif;?>
