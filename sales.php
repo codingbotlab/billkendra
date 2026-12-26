@@ -1138,6 +1138,37 @@ html,body{font-family:Tahoma,Arial,sans-serif!important;font-size:11px!important
 @media screen and (min-width:1100px){
  #invoiceForm .pos-bill{grid-template-columns:minmax(0,1fr) 270px!important}
 }
+
+/* Final POS action-row override: both action buttons share one row */
+#invoiceForm .pos-bill .pos-footer-row{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+ grid-auto-flow:column!important;
+ align-items:stretch!important;
+ justify-content:stretch!important;
+ gap:8px!important;
+ width:100%!important;
+}
+#invoiceForm .pos-bill .pos-footer-row #clearCart,
+#invoiceForm .pos-bill .pos-footer-row button.save-bill{
+ display:flex!important;
+ position:static!important;
+ float:none!important;
+ flex:none!important;
+ grid-row:1!important;
+ width:100%!important;
+ min-width:0!important;
+ max-width:none!important;
+ height:auto!important;
+ min-height:44px!important;
+ margin:0!important;
+ padding:8px 5px!important;
+ align-items:center!important;
+ justify-content:center!important;
+ white-space:normal!important;
+}
+#invoiceForm .pos-bill .pos-footer-row .pos-notes{display:none!important}
+
 </style>
 </head><body>
 <div id="bkClearBillModal" aria-hidden="true" role="presentation"><div class="bk-alert-card" role="alertdialog" aria-modal="true" aria-labelledby="bkClearBillTitle" aria-describedby="bkClearBillText"><div class="bk-alert-icon"><i class="bi bi-exclamation-circle"></i></div><h3 id="bkClearBillTitle">Clear this bill?</h3><p id="bkClearBillText">All products and entered bill details will be removed. This action cannot be undone.</p><div class="bk-alert-actions"><button type="button" id="bkKeepBill">Keep Bill</button><button type="button" id="bkConfirmClearBill">Yes, Clear Bill</button></div></div></div>
