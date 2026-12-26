@@ -103,18 +103,8 @@ if(isset($_GET['saved']))$notice='Purchase saved successfully.';
 $businessName='';foreach($businesses as $x)if((int)$x['id']===$businessId)$businessName=$x['business_name'];$branchName='';foreach($branches as $x)if((int)$x['id']===$branchId)$branchName=$x['branch_name'];
 $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_no,p.our_invoice_date,p.grand_total,s.supplier_name FROM bk_purchases p JOIN bk_suppliers s ON s.id=p.supplier_id WHERE p.user_id=? AND p.business_id=? AND p.branch_id=? ORDER BY p.invoice_date DESC,p.id DESC');$q->bind_param('iii',$uid,$businessId,$branchId);$q->execute();$rr=$q->get_result();while($x=$rr->fetch_assoc())$rows[]=$x;$q->close();
 ?><!doctype html><html lang="en"><head><?php require_once __DIR__.'/includes/theme-runtime.php'; ?><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>
-<style id="bk-purchase-buttons-sky-blue-live">
-/* Purchase Invoice buttons — loaded in the normal page head */
-body main.wrap .btn,body main.wrap button.btn,body main.wrap a.btn,body main.wrap input.btn{
- background:#cfe7f4!important;background-image:none!important;border:1px solid #8fb9d1!important;color:#173447!important;
- border-radius:5px!important;font-weight:600!important;box-shadow:0 1px 2px #244b5b18!important;
-}
-body main.wrap .btn:hover,body main.wrap button.btn:hover,body main.wrap a.btn:hover{
- background:#b9dced!important;background-image:none!important;border-color:#76a9c4!important;color:#102d3d!important;
-}
-body main.wrap .btn:focus-visible,body main.wrap button.btn:focus-visible,body main.wrap a.btn:focus-visible{outline:3px solid #267da8!important;outline-offset:2px!important}
-</style>
-Purchase | BillKendra</title><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"><style>
+<style>
+
 *{box-sizing:border-box}body{margin:0;background:#f3f6f3;color:#243129;font:13px Inter,system-ui,Arial}.top{height:58px;background:#172b25;color:#fff;display:flex;align-items:center;padding:0 22px}.logo{font-size:19px;font-weight:800;color:#fff;text-decoration:none}.logo b{color:#b7e47d}.right{margin-left:auto;color:#fff;text-decoration:none}.nav{min-height:43px;background:#fff;border-bottom:1px solid #e3e9e4;display:flex;flex-wrap:wrap;padding:0 20px;gap:3px}.nav a{display:flex;align-items:center;min-height:43px;padding:0 13px;color:#536158;text-decoration:none;font-weight:600;white-space:nowrap}.nav a.active{color:#176b4b;border-bottom:2px solid #176b4b}.wrap{width:100%;padding:22px}/* Purchase content stays in normal document flow: one page scrollbar, no nested fixed scroll area. */
 .purchase-full{position:relative;z-index:auto;left:auto;right:auto;top:auto;bottom:auto;min-height:calc(100vh - 145px);height:auto;overflow:visible;padding:12px 16px 18px;background:#f3f6f3}.purchase-full .head{margin-bottom:8px}.purchase-form-panel{min-height:calc(100vh - 165px);width:100%;margin:0;padding:12px}.purchase-form-panel #purchaseForm{width:100%}.purchase-form-panel .tablewrap{width:100%}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.head h1{font-size:21px;margin:0 0 5px}.muted{font-size:11px;color:#7d8981}.btn{display:inline-block;border:0;border-radius:5px;padding:10px 14px;font-size:11px;font-weight:700;text-decoration:none;cursor:pointer}.primary{background:#176b4b;color:white}.secondary{background:#edf2ed;color:#526057}.panel{background:#fff;border:1px solid #e1e8e2;border-radius:8px;padding:16px;margin-bottom:14px}.alert{padding:10px 12px;background:#edf7ed;color:#286443;border-radius:5px;margin-bottom:12px}.err{background:#fff1ef;color:#a33e35}.filters{display:grid;grid-template-columns:repeat(3,minmax(200px,320px));gap:12px}.field label{display:block;font-size:11px;font-weight:700;margin:0 0 6px;color:#526057}.field input,.field select,.field textarea{width:100%;border:1px solid #dce4dd;border-radius:5px;padding:10px;font:12px Arial;background:white}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:1000px}th,td{padding:9px 8px;border-bottom:1px solid #edf1ed;text-align:left;font-size:11px}th{background:#f7faf7;color:#718078;white-space:nowrap}.empty{text-align:center;padding:30px;color:#87938a}.formhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.grid{display:grid;grid-template-columns:repeat(4,minmax(120px,1fr));gap:7px}.items{width:100%;min-width:0;table-layout:fixed;border-collapse:separate;border-spacing:0}.items thead{display:none}.items tbody{display:block;width:100%}.items tbody tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:9px;padding:12px;margin:0 0 12px;border:1px solid #dfe8e0;border-radius:9px;background:#fff;box-shadow:0 2px 7px #152b1b0a}.items tbody td{display:flex;flex-direction:column;justify-content:flex-start;gap:5px;min-width:0;padding:0;border:0!important;font-size:11px}.items tbody td:before{content:attr(data-label);display:block;color:#68776d;font-size:10px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}.items input,.items select{display:block;width:100%;min-width:0!important;max-width:100%;height:34px!important;padding:6px 8px!important;border:1px solid #d5e0d7;border-radius:5px;font-size:12px!important;background:#fff}.items .name{min-width:0!important}.items td.gstAmount,.items td.amount,.items td.profit{justify-content:center;min-height:54px;padding:7px 9px!important;background:#f5f8f5;border:1px solid #e6eee7!important;border-radius:6px;font-size:12px;font-weight:700;white-space:normal}.items td.gstAmount:before,.items td.amount:before,.items td.profit:before{margin-bottom:3px}.items td:last-child{justify-content:flex-end;align-items:flex-start}.items td:last-child:before{content:"Action"}.items td:last-child .remove{min-width:38px;height:34px;padding:5px 12px}.tablewrap.purchase-items-scroll{width:100%;max-width:100%;overflow:visible!important}.purchase-items-hint{font-size:11px;color:#637268;margin:0 0 9px;padding:8px 10px;background:#f3f8f3;border-radius:6px}@media(max-width:760px){.items tbody tr{grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:8px;padding:9px}.items tbody td{gap:4px}.items input,.items select{height:36px!important;font-size:12px!important}.tablewrap.purchase-items-scroll{overflow:visible!important}}.panel{padding:11px;margin-bottom:9px}.wrap{padding:14px}.formhead{margin-bottom:8px}.sum{gap:12px;padding:8px 2px;font-size:11px}.field input,.field select,.field textarea{padding:7px;font-size:11px}.grid .field label{margin-bottom:3px;font-size:10px}.sum{display:flex;justify-content:flex-end;gap:24px;padding:14px 4px;font-weight:700}.purchase-sticky-summary{position:sticky;top:0;z-index:15;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:7px 10px;margin:0 0 9px;background:#f3f8f3;border:1px solid #dce8dd;border-radius:7px;box-shadow:0 2px 7px #152b1b12}.purchase-sticky-summary .sum{justify-content:flex-start;flex-wrap:wrap;gap:10px 20px;padding:4px 0;margin:0}.purchase-sticky-summary .sum{gap:8px 14px}.purchase-sticky-summary .sum span:first-child{color:#176b4b}.purchase-sticky-summary .sum span{white-space:nowrap}.purchase-sticky-summary button{white-space:nowrap}@media(max-width:760px){.purchase-sticky-summary{top:0;gap:7px;padding:8px;align-items:stretch}.purchase-sticky-summary .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;font-size:10px}.purchase-sticky-summary .sum span{white-space:normal}.purchase-sticky-summary .sum b{display:block;font-size:12px}.purchase-sticky-summary button{width:100%;min-height:42px}}.actions{display:flex;gap:8px;align-items:center}.settings-backdrop{position:fixed;inset:0;background:rgba(15,28,21,.42);z-index:1000;opacity:0;visibility:hidden;transition:.22s}.settings-backdrop.open{opacity:1;visibility:visible}.settings-drawer{position:fixed;z-index:1001;right:0;top:0;height:100vh;width:min(390px,92vw);background:#fff;box-shadow:-8px 0 28px rgba(0,0,0,.16);transform:translateX(105%);transition:transform .25s ease;display:flex;flex-direction:column}.settings-drawer.open{transform:translateX(0)}.settings-head{padding:18px;border-bottom:1px solid #e5ebe6;display:flex;align-items:center;justify-content:space-between}.settings-body{padding:16px;overflow:auto;flex:1}.settings-list{display:grid;grid-template-columns:1fr 1fr;gap:13px 10px}.settings-list label{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:#405047;cursor:pointer}.settings-list input{accent-color:#176b4b;margin:1px 0 0}.settings-foot{padding:14px 16px;border-top:1px solid #e5ebe6;display:flex;gap:8px;justify-content:flex-end}@media(max-width:700px){.purchase-full{top:auto;bottom:auto;height:auto;min-height:calc(100vh - 100px);overflow:visible;padding:8px}.purchase-form-panel{min-height:calc(100vh - 145px)}.wrap{padding:13px}.grid{grid-template-columns:1fr 1fr}.filters{grid-template-columns:1fr}.head{align-items:flex-start;flex-direction:column}.nav{padding:0 6px}.nav a{padding:0 9px}}
 
@@ -188,7 +178,9 @@ Purchase | BillKendra</title><link href="https://cdn.jsdelivr.net/npm/bootstrap-
 #purchaseInvoiceTable td:nth-last-child(2)>.row-export{display:block!important}
 #purchaseInvoiceTable td:nth-last-child(2) .row-export-options{width:100%;min-width:0}
 #purchaseInvoiceTable td:nth-last-child(2) .purchase-export-option{width:100%}
-</style><style>
+
+
+
 /* Separate Excel and CSV export buttons */
 #purchaseInvoiceTable td .purchase-export-button{width:100%;min-height:44px;white-space:normal}
 @media(max-width:760px){
@@ -211,7 +203,9 @@ Purchase | BillKendra</title><link href="https://cdn.jsdelivr.net/npm/bootstrap-
   padding:6px 3px!important;font-size:10px!important;white-space:normal!important;overflow-wrap:anywhere!important
  }
 }
-</style><style>
+
+
+
 /* Three compact purchase actions on mobile */
 @media(max-width:760px){
  #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(3),
@@ -233,8 +227,9 @@ Purchase | BillKendra</title><link href="https://cdn.jsdelivr.net/npm/bootstrap-
  #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2)>.row-export{display:block!important;width:100%!important}
  #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2) .row-export-options{right:0!important;left:auto!important;width:100%!important}
 }
-</style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
-<style>
+
+
+
 /* Purchase list: stable mobile invoice cards and two equal action buttons */
 @media(max-width:760px){
  #purchaseInvoiceTable.bk-mobile-cards{display:block!important;width:100%!important;min-width:0!important;border-collapse:separate!important}
@@ -306,8 +301,9 @@ Purchase | BillKendra</title><link href="https://cdn.jsdelivr.net/npm/bootstrap-
   box-shadow:0 8px 22px #172b2520!important
  }
 }
-</style>
-<style>
+
+
+
 /* Purchase action buttons: Excel, CSV and Print stay separate */
 #purchaseInvoiceTable td .purchase-export-button{display:flex!important;width:100%!important;min-height:44px!important;align-items:center!important;justify-content:center!important;white-space:normal!important}
 @media(max-width:760px){
@@ -331,7 +327,9 @@ Purchase | BillKendra</title><link href="https://cdn.jsdelivr.net/npm/bootstrap-
   white-space:normal!important;overflow-wrap:anywhere!important
  }
 }
-</style><style>
+
+
+
 /* Compact purchase action buttons */
 #purchaseInvoiceTable td .btn,
 #purchaseInvoiceTable td .purchase-export-button{
@@ -358,45 +356,111 @@ Purchase | BillKendra</title><link href="https://cdn.jsdelivr.net/npm/bootstrap-
 }
 
 /* Responsive product cards are defined in the main stylesheet above; remove legacy horizontal-scroll overrides. */
-</style><style id="bk-purchase-gst-split-cells">
+
+
+
 .purchase-form-panel .items td.tax-cell{display:flex!important;flex-direction:column!important;justify-content:center!important;min-height:64px!important;padding:9px!important;background:#dceef8!important;border:1px solid #a9cddd!important;border-radius:4px!important;color:#172b20!important;font:700 14px "Segoe UI",Tahoma,Arial,sans-serif!important;white-space:normal!important}
 .purchase-form-panel .items td.tax-cell:before{margin-bottom:4px!important;color:#263f4d!important;font-size:12px!important;font-weight:700!important}
 
 .purchase-form-panel .items td.tax-input{background:#f5fbff!important;border:1px solid #a9cddd!important;border-radius:4px!important;padding:7px!important}
 .purchase-form-panel .items td.tax-input input{width:100%!important;min-width:0!important;min-height:44px!important;padding:7px!important;border:1px solid #8fb6ca!important;border-radius:4px!important;background:#fff!important;color:#111!important;font:14px "Segoe UI",Tahoma,Arial,sans-serif!important}
+
+
+
+/* Make all four purchase action buttons identical */
+#purchaseInvoiceTable td:nth-last-child(4)>.btn,
+#purchaseInvoiceTable td:nth-last-child(3)>.purchase-export-button,
+#purchaseInvoiceTable td:nth-last-child(2)>.purchase-export-button,
+#purchaseInvoiceTable td:last-child>.print-purchase-invoice{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;min-width:0!important;max-width:100%!important;
+ height:32px!important;min-height:32px!important;max-height:32px!important;
+ box-sizing:border-box!important;padding:4px 5px!important;margin:0!important;
+ font-size:10px!important;line-height:1!important;font-weight:600!important;
+ gap:4px!important;border-radius:4px!important;white-space:nowrap!important
+}
+#purchaseInvoiceTable td:nth-last-child(4)>.btn i,
+#purchaseInvoiceTable td:nth-last-child(3)>.purchase-export-button i,
+#purchaseInvoiceTable td:nth-last-child(2)>.purchase-export-button i,
+#purchaseInvoiceTable td:last-child>.print-purchase-invoice i{font-size:11px!important}
+@media(max-width:760px){
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(4),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(3),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2),
+ #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child{
+  display:flex!important;flex:0 0 50%!important;width:50%!important;max-width:50%!important;
+  min-width:0!important;padding:4px!important;box-sizing:border-box!important
+ }
+ #purchaseInvoiceTable td:nth-last-child(4)>.btn,
+ #purchaseInvoiceTable td:nth-last-child(3)>.purchase-export-button,
+ #purchaseInvoiceTable td:nth-last-child(2)>.purchase-export-button,
+ #purchaseInvoiceTable td:last-child>.print-purchase-invoice{
+  height:30px!important;min-height:30px!important;max-height:30px!important;
+  font-size:9px!important;padding:3px 2px!important
+ }
+}
+
+
+
+/* Consolidated Add Purchase Invoice — Classic Sky Blue billing UI */
+html,body{min-height:100%;background:#dceef7!important;color:#172b20!important;font-family:Tahoma,"Segoe UI",Arial,sans-serif!important}
+body:has(main.purchase-full){background:#dceef7!important;color:#172b20!important}
+body>main.wrap.purchase-full{width:100%!important;max-width:none!important;min-height:calc(100vh - 100px)!important;margin:0!important;padding:12px 16px 22px!important;background:#dceef7!important}
+body>main.wrap.purchase-full>.head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;padding:9px 12px!important;margin:0 0 10px!important;background:#c5e2f1!important;border:1px solid #9fc5da!important;border-radius:5px!important;box-shadow:none!important}
+body>main.wrap.purchase-full>.head h1{margin:0!important;color:#172b20!important;font:700 20px Tahoma,"Segoe UI",Arial,sans-serif!important}
+body>main.wrap.purchase-full>.head .muted{color:#344e5b!important;font-size:11px!important}
+.purchase-form-panel{width:100%!important;min-height:0!important;margin:0!important;padding:10px!important;overflow:visible!important;background:#eaf5fb!important;border:1px solid #9fc5da!important;border-radius:5px!important;box-shadow:none!important;color:#172b20!important}
+.purchase-form-panel>.formhead{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;margin:0 0 9px!important;padding:7px 9px!important;background:#c5e2f1!important;border:1px solid #9fc5da!important;border-radius:4px!important}
+.purchase-form-panel>.formhead h2{margin:0!important;color:#172b20!important;font:700 15px Tahoma,"Segoe UI",Arial,sans-serif!important}
+.purchase-form-panel>.formhead .muted{color:#344e5b!important;font-size:11px!important}
+.purchase-form-panel #purchaseForm{display:block!important;width:100%!important;padding:9px!important;background:#eaf5fb!important;border:1px solid #b4d2e2!important;border-radius:4px!important}
+.purchase-form-panel #purchaseForm>.grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:9px!important;margin:0 0 12px!important;padding:10px!important;background:#dceef8!important;border:1px solid #b4d2e2!important;border-radius:4px!important}
+.purchase-form-panel .field{display:flex!important;flex-direction:column!important;gap:4px!important;min-width:0!important}
+.purchase-form-panel .field label,.purchase-form-panel label{display:block!important;margin:0!important;color:#172b20!important;font:700 11px Tahoma,"Segoe UI",Arial,sans-serif!important}
+.purchase-form-panel .field input,.purchase-form-panel .field select,.purchase-form-panel .field textarea{width:100%!important;min-width:0!important;min-height:34px!important;height:34px!important;padding:5px 7px!important;background:#fff!important;color:#111!important;border:1px solid #8fb6ca!important;border-radius:3px!important;font:12px Tahoma,"Segoe UI",Arial,sans-serif!important}
+.purchase-form-panel .field input[readonly]{background:#edf5f9!important;color:#425762!important}
+.purchase-form-panel .purchase-items-hint{margin:0 0 8px!important;padding:7px 9px!important;background:#e2f1f8!important;border:1px solid #b4d2e2!important;border-radius:4px!important;color:#294653!important;font-size:11px!important}
+.purchase-form-panel #bulkBox{background:#e2f1f8!important;border:1px solid #a9cddd!important;border-radius:5px!important;color:#172b20!important}
+.purchase-form-panel #bulkBox textarea{min-height:85px!important;background:#fff!important;color:#111!important;border:1px solid #8fb6ca!important;font-size:12px!important}
+.purchase-form-panel .tablewrap,.purchase-form-panel .purchase-items-scroll{width:100%!important;max-width:100%!important;overflow:visible!important}
+.purchase-form-panel .items{width:100%!important;min-width:0!important;table-layout:fixed!important;border-collapse:separate!important;border-spacing:0!important}
+.purchase-form-panel .items thead{display:none!important}
+.purchase-form-panel .items tbody{display:block!important;width:100%!important}
+.purchase-form-panel .items tbody tr{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr))!important;gap:8px!important;margin:0 0 9px!important;padding:9px!important;background:#f5fbff!important;border:1px solid #a9cddd!important;border-radius:5px!important;box-shadow:none!important}
+.purchase-form-panel .items tbody td{display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:4px!important;min-width:0!important;padding:0!important;border:0!important;color:#172b20!important;font-size:11px!important}
+.purchase-form-panel .items tbody td:before{display:block!important;color:#263f4d!important;font-size:10px!important;font-weight:700!important;line-height:1.25!important}
+.purchase-form-panel .items input,.purchase-form-panel .items select{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;min-height:34px!important;height:34px!important;padding:5px 6px!important;background:#fff!important;color:#111!important;border:1px solid #8fb6ca!important;border-radius:3px!important;font:12px Tahoma,"Segoe UI",Arial,sans-serif!important}
+.purchase-form-panel .items td.gstAmount,.purchase-form-panel .items td.amount,.purchase-form-panel .items td.profit,.purchase-form-panel .items td.tax-cell{justify-content:center!important;min-height:48px!important;padding:6px!important;background:#dceef8!important;border:1px solid #a9cddd!important;border-radius:4px!important;color:#172b20!important;font-weight:700!important}
+.purchase-form-panel .items .remove{min-width:34px!important;min-height:32px!important;height:32px!important;padding:4px 10px!important;background:#fde2e0!important;border:1px solid #e4aaa5!important;color:#8b241e!important;font-size:16px!important}
+.purchase-form-panel .sum,.purchase-form-panel .purchase-sticky-summary{display:flex!important;justify-content:flex-end!important;gap:8px 16px!important;flex-wrap:wrap!important;margin:10px 0!important;padding:9px!important;background:#dceef8!important;border:1px solid #a9cddd!important;border-radius:5px!important;color:#172b20!important;font-size:12px!important}
+.purchase-form-panel .sum b{font-size:14px!important}
+body>main.wrap.purchase-full .btn,body>main.wrap.purchase-full button.btn,body>main.wrap.purchase-full a.btn,body>main.wrap.purchase-full input.btn{min-height:32px!important;padding:6px 10px!important;background:#cfe7f4!important;background-image:none!important;border:1px solid #8fb9d1!important;border-radius:4px!important;color:#173447!important;font:600 11px Tahoma,"Segoe UI",Arial,sans-serif!important;box-shadow:0 1px 2px #244b5b18!important}
+body>main.wrap.purchase-full .btn:hover,body>main.wrap.purchase-full button.btn:hover,body>main.wrap.purchase-full a.btn:hover{background:#b9dced!important;border-color:#76a9c4!important;color:#102d3d!important}
+.purchase-form-panel .primary{background:#cfe7f4!important;border:1px solid #8fb9d1!important;color:#173447!important}
+.purchase-form-panel .secondary{background:#e4f1f8!important;border:1px solid #9fc5da!important;color:#172b20!important}
+.purchase-full>.alert{margin:0 0 10px!important;padding:9px 11px!important;background:#e4f4e9!important;border:1px solid #a9d0b5!important;border-radius:4px!important;color:#174d2d!important;font-size:12px!important}
+.purchase-full>.alert.err{background:#fff0ed!important;border-color:#e4b7af!important;color:#8e261c!important}
+.purchase-form-panel input:focus-visible,.purchase-form-panel select:focus-visible,.purchase-form-panel textarea:focus-visible,.purchase-form-panel button:focus-visible,.purchase-form-panel a:focus-visible{outline:2px solid #267da8!important;outline-offset:1px!important}
+body>main.wrap.purchase-full i,body>main.wrap.purchase-full .bi,body>main.wrap.purchase-full svg{color:#000!important;fill:currentColor!important}
+@media(max-width:900px){.purchase-form-panel #purchaseForm>.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:620px){
+ body>main.wrap.purchase-full{padding:8px!important}
+ body>main.wrap.purchase-full>.head{align-items:flex-start!important;flex-wrap:wrap!important;padding:8px!important}
+ body>main.wrap.purchase-full>.head h1{font-size:18px!important}
+ .purchase-form-panel{padding:7px!important}
+ .purchase-form-panel #purchaseForm{padding:7px!important}
+ .purchase-form-panel #purchaseForm>.grid{grid-template-columns:1fr!important;gap:8px!important;padding:8px!important}
+ .purchase-form-panel .items tbody tr{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;padding:8px!important}
+ .purchase-form-panel .items tbody td{min-width:0!important}
+ .purchase-form-panel .sum{justify-content:space-between!important}
+}
+@media(max-width:380px){.purchase-form-panel .items tbody tr{grid-template-columns:1fr!important}}
+
 </style>
-<style id="bk-purchase-invoice-overall-look">
-/* Purchase Invoice — compact classic billing screen */
-html body{background:#dceef7!important;color:#111!important;font-family:Tahoma,"Segoe UI",Arial,sans-serif!important}
-html body main.wrap{max-width:none!important;padding:16px 20px!important;background:#dceef7!important}
-html body main.wrap>.head{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px!important;padding:11px 14px!important;background:linear-gradient(#fafdff,#d8ebf6)!important;border:1px solid #9fc5da!important;border-radius:5px!important;box-shadow:inset 0 1px #fff,0 1px 3px #365d7020!important}
-html body main.wrap>.head h1{margin:0!important;color:#102b3b!important;font:700 20px Tahoma,"Segoe UI",Arial,sans-serif!important;letter-spacing:.1px}
-html body main.wrap .panel{background:#f7fbfe!important;border:1px solid #9fc5da!important;border-radius:5px!important;padding:13px!important;box-shadow:0 2px 5px #31576c18!important}
-html body main.wrap .field label{color:#17384a!important;font-size:12px!important;font-weight:700!important}
-html body main.wrap input:not([type=checkbox]):not([type=radio]):not([type=hidden]),html body main.wrap select,html body main.wrap textarea{background:#fff!important;color:#111!important;border:1px solid #8fb6ca!important;border-radius:3px!important;min-height:36px!important;font:13px Tahoma,"Segoe UI",Arial,sans-serif!important;box-shadow:inset 0 1px 2px #18394b0c!important}
-html body main.wrap input:focus,html body main.wrap select:focus,html body main.wrap textarea:focus{outline:2px solid #78b9df!important;outline-offset:1px!important;border-color:#438eb8!important}
-html body main.wrap .btn,html body main.wrap button.btn,html body main.wrap a.btn{min-height:34px!important;padding:7px 12px!important;background:linear-gradient(#fafdff,#cfe7f4)!important;border:1px solid #82afc8!important;border-radius:4px!important;color:#102b3b!important;font:700 12px Tahoma,"Segoe UI",Arial,sans-serif!important;box-shadow:inset 0 1px #fff,0 1px 2px #254a601c!important}
-html body main.wrap .btn:hover,html body main.wrap button.btn:hover,html body main.wrap a.btn:hover{background:linear-gradient(#fff,#b9dced)!important;border-color:#5796b8!important;color:#071d2a!important}
-html body main.wrap .btn.primary,html body main.wrap button.primary{background:linear-gradient(#dff1fb,#acd6eb)!important;border-color:#6d9fba!important;color:#102b3b!important}
-html body main.wrap .btn.secondary{background:linear-gradient(#fff,#e5f0f6)!important}
-html body main.wrap .actions{gap:7px!important;flex-wrap:wrap}
-html body main.wrap .filters{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))!important;align-items:end!important;gap:10px!important}
-html body main.wrap .tablewrap{border:1px solid #a9c8d9!important;border-radius:4px!important;background:#fff!important}
-html body main.wrap table:not(.items){width:100%!important;min-width:900px!important;border-collapse:collapse!important;background:#fff!important}
-html body main.wrap table:not(.items) thead th{background:linear-gradient(#e7f3fa,#cfe5f1)!important;color:#102b3b!important;border:1px solid #a9c8d9!important;font:700 12px Tahoma,"Segoe UI",Arial,sans-serif!important;padding:9px 8px!important;white-space:nowrap!important}
-html body main.wrap table:not(.items) tbody td{background:#fff!important;color:#111!important;border-bottom:1px solid #d5e4ec!important;padding:8px!important;font:12px Tahoma,"Segoe UI",Arial,sans-serif!important;vertical-align:middle!important}
-html body main.wrap table:not(.items) tbody tr:nth-child(even) td{background:#f1f8fc!important}
-html body main.wrap table:not(.items) tbody tr:hover td{background:#e2f1f9!important}
-html body main.wrap .empty{padding:32px 12px!important;color:#435c69!important;font-size:13px!important}
-html body main.wrap .alert{border:1px solid #a9c8d9!important;border-radius:4px!important;background:#e7f4fb!important;color:#17384a!important}
-html body main.wrap .alert.err{background:#fff0ef!important;border-color:#dfa7a2!important;color:#842d27!important}
-html body main.wrap i.bi,html body main.wrap .bi,html body main.wrap [class^="bi-"],html body main.wrap [class*=" bi-"],html body main.wrap svg{color:#000!important;fill:#000!important;stroke:#000!important;-webkit-text-fill-color:#000!important}
-html body main.wrap .items tbody tr{background:#fafdff!important;border:1px solid #a9c8d9!important;border-radius:5px!important;box-shadow:0 1px 3px #24495c12!important}
-html body main.wrap .items tbody td:before{color:#17384a!important;font-size:11px!important}
-html body main.wrap .items input,html body main.wrap .items select{min-height:36px!important}
-@media(max-width:760px){html body main.wrap{padding:9px!important}html body main.wrap>.head{padding:10px!important}html body main.wrap .panel{padding:9px!important}html body main.wrap .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}html body main.wrap .filters{grid-template-columns:1fr!important}}
-@media(max-width:440px){html body main.wrap .grid{grid-template-columns:1fr!important}}
-</style>
+Purchase | BillKendra</title><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
+
+
+
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap <?=$show?'purchase-full':''?>"><div class="head"><div><h1><?=$show?'Add Purchase Invoice':'Purchase Invoice'?></h1></div><div class="actions"></div></div>
 <?php if($notice):?><div class="alert"><?=bk_e($notice)?></div><?php endif;?><?php if($error):?><div class="alert err"><?=bk_e($error)?></div><?php endif;?>
@@ -574,416 +638,32 @@ if($bkPurchaseGlobal['visible']!==null){$bkMissing=array_diff(array_keys($bkPurc
 })();
 </script><script src="/includes/analytics.js" defer></script>  <script src="/assets/js/mobile-nav.js?v=1" defer></script>
   <script src="/assets/js/mobile-cards.js?v=2" defer></script>
-<style>
-/* Make all four purchase action buttons identical */
-#purchaseInvoiceTable td:nth-last-child(4)>.btn,
-#purchaseInvoiceTable td:nth-last-child(3)>.purchase-export-button,
-#purchaseInvoiceTable td:nth-last-child(2)>.purchase-export-button,
-#purchaseInvoiceTable td:last-child>.print-purchase-invoice{
- display:flex!important;align-items:center!important;justify-content:center!important;
- width:100%!important;min-width:0!important;max-width:100%!important;
- height:32px!important;min-height:32px!important;max-height:32px!important;
- box-sizing:border-box!important;padding:4px 5px!important;margin:0!important;
- font-size:10px!important;line-height:1!important;font-weight:600!important;
- gap:4px!important;border-radius:4px!important;white-space:nowrap!important
-}
-#purchaseInvoiceTable td:nth-last-child(4)>.btn i,
-#purchaseInvoiceTable td:nth-last-child(3)>.purchase-export-button i,
-#purchaseInvoiceTable td:nth-last-child(2)>.purchase-export-button i,
-#purchaseInvoiceTable td:last-child>.print-purchase-invoice i{font-size:11px!important}
-@media(max-width:760px){
- #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(4),
- #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(3),
- #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-last-child(2),
- #purchaseInvoiceTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child{
-  display:flex!important;flex:0 0 50%!important;width:50%!important;max-width:50%!important;
-  min-width:0!important;padding:4px!important;box-sizing:border-box!important
- }
- #purchaseInvoiceTable td:nth-last-child(4)>.btn,
- #purchaseInvoiceTable td:nth-last-child(3)>.purchase-export-button,
- #purchaseInvoiceTable td:nth-last-child(2)>.purchase-export-button,
- #purchaseInvoiceTable td:last-child>.print-purchase-invoice{
-  height:30px!important;min-height:30px!important;max-height:30px!important;
-  font-size:9px!important;padding:3px 2px!important
- }
-}
-</style>
-<style id="bk-purchase-accessibility">
-/* Accessible purchase form: larger type, strong contrast, clear field boundaries */
-body{font-size:16px!important;line-height:1.55!important;color:#17251c!important;background:#f4f7f4!important}
-.purchase-full{padding:18px 20px 28px!important;background:#f4f7f4!important}
-.purchase-form-panel{padding:22px!important;border:2px solid #cbd8cd!important;border-radius:14px!important;box-shadow:0 4px 18px rgba(20,48,29,.07)!important}
-.purchase-full .head h1,.purchase-form-panel h2{font-size:clamp(22px,2.5vw,29px)!important;line-height:1.25!important;color:#14291d!important;font-weight:800!important}
-.purchase-form-panel .formhead{padding-bottom:15px!important;margin-bottom:18px!important;border-bottom:2px solid #e1e9e2!important}
-.purchase-form-panel .muted,.purchase-full .muted{font-size:14px!important;line-height:1.5!important;color:#46584b!important}
-.purchase-form-panel .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))!important;gap:16px!important;margin:14px 0 24px!important}
-.purchase-form-panel .field label,.purchase-form-panel label{font-size:15px!important;line-height:1.4!important;font-weight:750!important;color:#1d3525!important;margin-bottom:8px!important}
-.purchase-form-panel .field input,.purchase-form-panel .field select,.purchase-form-panel .field textarea,
-.purchase-form-panel .items input,.purchase-form-panel .items select{
- min-height:46px!important;height:auto!important;padding:10px 12px!important;border:2px solid #aebfb1!important;border-radius:8px!important;
- background:#fff!important;color:#17251c!important;font-size:16px!important;line-height:1.35!important;box-shadow:none!important
-}
-.purchase-form-panel .items tbody tr{gap:12px!important;padding:16px!important;margin-bottom:16px!important;border:2px solid #cbd9cd!important;border-radius:12px!important;box-shadow:0 2px 8px rgba(20,48,29,.06)!important}
-.purchase-form-panel .items tbody td{gap:7px!important}
-.purchase-form-panel .items tbody td:before{font-size:13px!important;line-height:1.4!important;color:#263f2d!important;font-weight:800!important}
-.purchase-form-panel .items td.gstAmount,.purchase-form-panel .items td.amount,.purchase-form-panel .items td.profit{font-size:15px!important;line-height:1.45!important;color:#14291d!important;background:#edf4ee!important;border:1px solid #b9cbbb!important}
-.purchase-form-panel .items td.gstAmount:before,.purchase-form-panel .items td.amount:before,.purchase-form-panel .items td.profit:before{font-size:13px!important}
-.purchase-form-panel .btn{min-height:44px!important;padding:10px 16px!important;font-size:15px!important;line-height:1.25!important;border-radius:8px!important}
-.purchase-form-panel .primary{background:#125b3c!important;color:#fff!important}
-.purchase-form-panel .secondary{background:#e8efe9!important;color:#193c28!important;border:1px solid #a9bbaa!important}
-.purchase-form-panel .purchase-items-hint{font-size:14px!important;line-height:1.5!important;color:#263f2d!important;padding:11px 13px!important;border:1px solid #c8d8ca!important}
-.purchase-form-panel .purchase-sticky-summary{background:#eaf3eb!important;border:2px solid #b9cdbb!important;border-radius:10px!important;padding:12px 14px!important}
-.purchase-form-panel .purchase-sticky-summary .sum{font-size:14px!important;color:#193c28!important}
-.purchase-form-panel .purchase-sticky-summary .sum b{font-size:17px!important}
-.purchase-form-panel input:focus-visible,.purchase-form-panel select:focus-visible,.purchase-form-panel textarea:focus-visible,
-.purchase-form-panel button:focus-visible,.purchase-form-panel a:focus-visible{
- outline:3px solid #1769aa!important;outline-offset:3px!important;border-color:#1769aa!important
-}
-.purchase-form-panel input::placeholder,.purchase-form-panel textarea::placeholder{color:#65756a!important;opacity:1!important}
-.purchase-form-panel .items .remove{min-width:46px!important;min-height:44px!important;font-size:21px!important}
-#openPurchaseSettings{font-size:15px!important;min-height:44px!important}
-@media(max-width:760px){
- .purchase-full{padding:10px!important}
- .purchase-form-panel{padding:14px!important}
- .purchase-form-panel .grid{grid-template-columns:1fr!important;gap:13px!important}
- .purchase-form-panel .items tbody tr{grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:12px!important;gap:10px!important}
- .purchase-form-panel .items tbody td{min-width:0!important}
- .purchase-form-panel .items tbody td:before{font-size:12px!important}
- .purchase-form-panel .items input,.purchase-form-panel .items select{font-size:16px!important;min-height:46px!important}
- .purchase-form-panel .formhead{align-items:flex-start!important}
-}
-@media(prefers-contrast:more){
- .purchase-form-panel{border-color:#526957!important}
- .purchase-form-panel .field input,.purchase-form-panel .field select,.purchase-form-panel .items input,.purchase-form-panel .items select{border-color:#526957!important}
-}
-</style>
-
-<style id="bk-purchase-sky-green-background">
-/* Consistent soft sky-green surfaces throughout the purchase invoice page */
-body,.wrap,.purchase-full{background:#dff3e9!important}
-.purchase-form-panel,.panel,.settings-drawer,.settings-body{background:#eaf8f1!important}
-.purchase-form-panel .items tbody tr,
-.purchase-form-panel .field input,.purchase-form-panel .field select,.purchase-form-panel .field textarea,
-.purchase-form-panel .items input,.purchase-form-panel .items select{background:#f7fcf9!important}
-.purchase-form-panel .purchase-sticky-summary,
-.purchase-form-panel .purchase-items-hint,
-.purchase-form-panel .items td.gstAmount,.purchase-form-panel .items td.amount,.purchase-form-panel .items td.profit{background:#d5eee1!important}
-.purchase-form-panel .secondary,.settings-drawer .secondary{background:#d3ecdf!important}
-.purchase-form-panel .primary{background:#176b4b!important}
-.alert{background:#d8f0e1!important}
-.alert.err{background:#ffe9e5!important}
-.settings-head,.settings-foot{background:#e2f3e9!important}
-</style>
-
-<style id="bk-purchase-sky-green-complete">
-body{background:#dff3e8!important;color:#172b20!important}
-.purchase-full{background:#dff3e8!important}
-.purchase-full>.panel,.purchase-form-panel,.purchase-full section.panel{background:#effaf3!important;border-color:#b5d9c0!important}
-.purchase-form-panel .items tbody tr{background:#f8fff9!important;border-color:#b5d9c0!important}
-.purchase-form-panel .purchase-items-hint,.purchase-form-panel .purchase-sticky-summary{background:#d9f1e2!important;border-color:#a8d1b4!important}
-.purchase-form-panel .items td.gstAmount,.purchase-form-panel .items td.amount,.purchase-form-panel .items td.profit{background:#e4f6e9!important;border-color:#b5d9c0!important}
-.purchase-form-panel .field input,.purchase-form-panel .field select,.purchase-form-panel .field textarea,.purchase-form-panel .items input,.purchase-form-panel .items select{background:#fff!important}
-.purchase-form-panel .secondary{background:#d8eee0!important;border-color:#a8cdb2!important;color:#193c28!important}
-.purchase-form-panel .primary{background:#125b3c!important;color:#fff!important}
-.purchase-form-panel .field label,.purchase-form-panel .items tbody td:before{color:#1d3827!important}
-.purchase-form-panel .formhead{border-bottom-color:#c5e1cd!important}
-</style>
-
-<style id="bk-add-purchase-csharp-window">
-/* Add Purchase Invoice: classic C# desktop form window on a dark-green page canvas. */
-html,body{min-height:100%!important}
-body{background:#244b3a!important;color:#172b20!important}
-body>main.wrap.purchase-full{
- width:100%!important;max-width:none!important;min-height:calc(100vh - 101px)!important;
- margin:0!important;padding:16px 18px 28px!important;background:linear-gradient(145deg,#315b49 0%,#244b3a 58%,#193d2e 100%)!important;
-}
-body>main.wrap.purchase-full>.head{padding:10px 13px!important;margin:0 0 12px!important;background:linear-gradient(180deg,#47765d,#28513e)!important;border:1px solid #173d2c!important;border-radius:5px!important;box-shadow:inset 0 1px rgba(255,255,255,.18),0 2px 5px rgba(0,0,0,.18)!important}
-body>main.wrap.purchase-full>.head h1{color:#fff!important;font-family:"Segoe UI",Tahoma,Arial,sans-serif!important;font-size:22px!important;font-weight:700!important}
-body>main.wrap.purchase-full>.head .muted{color:#e1f1e5!important}
-body>main.wrap.purchase-full>.head .btn{border:1px solid #a8c8b2!important;border-radius:3px!important;box-shadow:inset 0 1px rgba(255,255,255,.5)!important}
-body>main.wrap.purchase-full>.head .secondary{background:linear-gradient(#f8fff9,#dcebe0)!important;color:#234431!important}
-.purchase-form-panel{
- min-height:0!important;height:auto!important;width:100%!important;margin:0!important;padding:0!important;
- overflow:visible!important;background:linear-gradient(180deg,#e5f3e9,#cfe6d6)!important;
- border:2px solid #163e2d!important;border-radius:5px!important;
- box-shadow:0 5px 18px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.65)!important;
-}
-.purchase-form-panel>.formhead{
- min-height:58px!important;padding:11px 15px!important;margin:0 0 14px!important;
- background:linear-gradient(180deg,#47775d,#28513e)!important;border-bottom:2px solid #173d2c!important;
-}
-.purchase-form-panel>.formhead h2{color:#fff!important;font-family:"Segoe UI",Tahoma,Arial,sans-serif!important;font-size:20px!important}
-.purchase-form-panel>.formhead .muted{color:#e3f2e7!important}
-.purchase-form-panel>.formhead .btn{border:1px solid #a8c8b2!important;border-radius:3px!important;background:linear-gradient(#f8fff9,#dcebe0)!important;color:#234431!important}
-.purchase-form-panel>#purchaseForm{padding:0 15px 16px!important}
-.purchase-form-panel .grid{padding:12px!important;margin:0 0 14px!important;background:#edf8f0!important;border:1px solid #b4d1bc!important;border-radius:4px!important}
-.purchase-form-panel .items tbody tr{background:#f8fff9!important;border:1px solid #9fbea8!important;border-radius:4px!important;box-shadow:inset 0 1px #fff,0 1px 3px rgba(20,48,29,.1)!important}
-.purchase-form-panel .items tbody td:before{color:#244b35!important}
-.purchase-form-panel .field input,.purchase-form-panel .field select,.purchase-form-panel .field textarea,
-.purchase-form-panel .items input,.purchase-form-panel .items select{background:#fff!important;color:#17251c!important;border:1px solid #8eaa96!important;border-radius:3px!important}
-.purchase-form-panel .btn{border-radius:3px!important;font-family:"Segoe UI",Tahoma,Arial,sans-serif!important}
-.purchase-form-panel .primary{background:linear-gradient(#39845d,#17613f)!important;border:1px solid #145436!important;color:#fff!important}
-.purchase-form-panel .secondary{background:linear-gradient(#f8fff9,#dcebe0)!important;border:1px solid #9bb9a2!important;color:#234431!important}
-.purchase-form-panel .purchase-sticky-summary{background:#d5ebdc!important;border:1px solid #9fbea8!important;border-radius:4px!important}
-.purchase-form-panel .purchase-items-hint{background:#eaf6ed!important;border:1px solid #b4d1bc!important;border-radius:4px!important}
-.purchase-form-panel .items td.gstAmount,.purchase-form-panel .items td.amount,.purchase-form-panel .items td.profit{background:#e2f1e6!important;border:1px solid #b0cbb7!important;border-radius:3px!important}
-.purchase-full>.alert{border:1px solid #b9d8c1!important}
-@media(max-width:760px){
- body>main.wrap.purchase-full{padding:10px!important;min-height:calc(100vh - 58px)!important}
- .purchase-form-panel>.formhead{padding:10px!important;gap:8px!important}
- .purchase-form-panel>#purchaseForm{padding:0 9px 12px!important}
- .purchase-form-panel .grid{padding:10px!important}
-}
-</style>
-
-
-<style id="bk-add-purchase-csharp-soft-final">
-/* C# Soft desktop form: one page title and one Close action only. */
-body>main.wrap.purchase-full>.head{background:linear-gradient(180deg,#dce9e1,#c8dbce)!important;border:1px solid #8fae99!important;border-radius:4px!important;box-shadow:inset 0 1px #fff,0 1px 3px rgba(20,48,29,.12)!important;padding:10px 14px!important}
-body>main.wrap.purchase-full>.head h1{color:#244b35!important;font-family:"Segoe UI",Tahoma,Arial,sans-serif!important;font-size:21px!important;font-weight:700!important}
-body>main.wrap.purchase-full>.head .muted{color:#425d4b!important}
-body>main.wrap.purchase-full>.head .btn{min-height:34px!important;padding:7px 13px!important;font-size:13px!important}
-.purchase-form-panel{background:#e8f2eb!important;border:1px solid #91b39b!important;border-radius:4px!important;padding:14px!important;box-shadow:inset 0 1px #fff,0 2px 6px rgba(20,48,29,.12)!important}
-.purchase-form-panel>.formhead{display:none!important}
-.purchase-form-panel>#purchaseForm{padding:0!important}
-.purchase-form-panel .grid{background:#f1f7f2!important;border:1px solid #c0d5c5!important;border-radius:4px!important;padding:12px!important}
-.purchase-form-panel .field label,.purchase-form-panel label{color:#294735!important;font-family:"Segoe UI",Tahoma,Arial,sans-serif!important}
-.purchase-form-panel .field input,.purchase-form-panel .field select,.purchase-form-panel .field textarea,
-.purchase-form-panel .items input,.purchase-form-panel .items select{background:#fff!important;border:1px solid #9eb7a4!important;border-radius:3px!important;color:#1d3024!important}
-.purchase-form-panel .items tbody tr{background:#f8fcf9!important;border:1px solid #b2cbb8!important;border-radius:4px!important;box-shadow:inset 0 1px #fff!important}
-.purchase-form-panel .primary{background:linear-gradient(#4b9a6c,#28734a)!important;border:1px solid #1e603b!important;color:#fff!important}
-.purchase-form-panel .secondary{background:linear-gradient(#fff,#e0ebe3)!important;border:1px solid #9bb6a1!important;color:#294735!important}
-.purchase-form-panel .purchase-sticky-summary{background:#dcebe0!important;border:1px solid #a9c6b0!important;border-radius:4px!important}
-.purchase-form-panel .purchase-items-hint{background:#f1f7f2!important;border:1px solid #bfd4c4!important;border-radius:4px!important}
-@media(max-width:760px){.purchase-form-panel{padding:9px!important}}
-
-/* Purchase Invoice list - C# Soft desktop theme */
-html,body{min-height:100%!important;background:#075037!important}
-body{background:linear-gradient(145deg,#063d2c 0%,#0b563d 48%,#073b2c 100%)!important;color:#183b2b!important;font-family:"Segoe UI",Tahoma,Arial,sans-serif!important}
-main.wrap:not(.purchase-full){width:100%!important;max-width:none!important;margin:0!important;padding:14px 16px 24px!important;background:transparent!important}
-main.wrap:not(.purchase-full)>.head{padding:10px 12px!important;margin:0 0 10px!important;background:linear-gradient(#e9f6ec,#cfe8d5)!important;border:1px solid #8bb99a!important;border-radius:5px!important;box-shadow:inset 0 1px #fff,0 2px 5px #001d1433!important}
-main.wrap:not(.purchase-full)>.head h1{color:#174d34!important;font:700 20px "Segoe UI",Tahoma,sans-serif!important}
-main.wrap:not(.purchase-full)>.head .muted{color:#42634d!important}
-main.wrap:not(.purchase-full)>.head .btn{border:1px solid #77a889!important;border-radius:4px!important;background:linear-gradient(#f9fffa,#dcefe1)!important;color:#174d34!important;box-shadow:inset 0 1px #fff!important}
-main.wrap:not(.purchase-full)>.panel{background:linear-gradient(180deg,#effaf1,#dcefe1)!important;border:1px solid #83b493!important;border-radius:6px!important;padding:14px!important;box-shadow:inset 0 1px #fff,0 3px 10px #001d1433!important}
-main.wrap:not(.purchase-full)>.panel .field label{color:#214832!important}
-main.wrap:not(.purchase-full)>.panel input,main.wrap:not(.purchase-full)>.panel select,main.wrap:not(.purchase-full)>.panel textarea{background:#fff!important;color:#183b2b!important;border:1px solid #8eae97!important;border-radius:3px!important}
-main.wrap:not(.purchase-full)>.panel table{background:#fff!important;border:1px solid #a9c7af!important}
-main.wrap:not(.purchase-full)>.panel table th{background:linear-gradient(#e4f4e7,#c6e4ce)!important;color:#174d34!important;border:1px solid #a1c9aa!important}
-main.wrap:not(.purchase-full)>.panel table td{background:#fff!important;color:#294735!important;border-bottom:1px solid #dce8dd!important}
-main.wrap:not(.purchase-full)>.panel .btn{border-radius:4px!important}
-main.wrap:not(.purchase-full)>.panel .btn.primary{background:linear-gradient(#2f8a55,#176b3d)!important;color:#fff!important;border:1px solid #10562f!important}
-main.wrap:not(.purchase-full)>.panel .btn.secondary{background:linear-gradient(#fff,#e5f1e7)!important;color:#174d34!important;border:1px solid #9bbda3!important}
-@media(max-width:760px){main.wrap:not(.purchase-full){padding:9px!important}main.wrap:not(.purchase-full)>.head{align-items:flex-start!important}}
-
-</style>
-
-
-<style id="bk-purchase-invoice-csharp-soft">
-/* Purchase Invoice list: classic C# Soft desktop application appearance */
-body:has(main.wrap:not(.purchase-full)){background:linear-gradient(180deg,#315b49 0%,#214a38 100%)!important;color:#203b2a!important;font-family:"Segoe UI",Tahoma,Arial,sans-serif!important}
-main.wrap:not(.purchase-full){min-height:calc(100vh - 101px)!important;padding:14px 18px 24px!important}
-main.wrap:not(.purchase-full)>.head{min-height:54px!important;display:flex!important;align-items:center!important;padding:9px 13px!important;background:linear-gradient(180deg,#eaf4ec,#cbded0)!important;border:1px solid #91ad98!important;border-radius:4px!important;box-shadow:inset 0 1px #fff,0 2px 4px #102c1d55!important}
-main.wrap:not(.purchase-full)>.head h1{font:700 20px "Segoe UI",Tahoma,Arial,sans-serif!important;color:#244b35!important}
-main.wrap:not(.purchase-full)>.head .muted{color:#405b48!important;font-size:12px!important}
-main.wrap:not(.purchase-full)>.panel{background:linear-gradient(180deg,#e8f1e9,#d7e6da)!important;border:1px solid #8eaa95!important;border-radius:4px!important;padding:12px!important;box-shadow:inset 0 1px #fff,0 2px 5px #102c1d44!important}
-main.wrap:not(.purchase-full)>.panel .field label{font:600 12px "Segoe UI",Tahoma,Arial,sans-serif!important;color:#294735!important}
-main.wrap:not(.purchase-full)>.panel input,main.wrap:not(.purchase-full)>.panel select{min-height:34px!important;padding:6px 9px!important;background:#fff!important;border:1px solid #8ea995!important;border-radius:3px!important;color:#203b2a!important;font:13px "Segoe UI",Tahoma,Arial,sans-serif!important;box-shadow:inset 0 1px 2px #0000000c!important}
-main.wrap:not(.purchase-full)>.panel input:focus,main.wrap:not(.purchase-full)>.panel select:focus{outline:2px solid #4c91c5!important;outline-offset:1px!important}
-main.wrap:not(.purchase-full) .invoice-search-wrap{display:flex!important;align-items:flex-end!important;gap:9px!important;flex-wrap:wrap!important;padding:9px!important;margin:0 0 10px!important;background:#d2e3d6!important;border:1px solid #a5bdaa!important;border-radius:3px!important}
-main.wrap:not(.purchase-full)>.panel table{border:1px solid #879f8c!important;border-collapse:collapse!important;background:#fff!important}
-main.wrap:not(.purchase-full)>.panel table th{padding:9px 8px!important;background:linear-gradient(180deg,#e7eee8,#cbd9ce)!important;color:#244b35!important;border:1px solid #a2b5a6!important;font:700 11px "Segoe UI",Tahoma,Arial,sans-serif!important}
-main.wrap:not(.purchase-full)>.panel table td{padding:8px!important;background:#fbfdfb!important;color:#263d2d!important;border:1px solid #d4dfd6!important;font:12px "Segoe UI",Tahoma,Arial,sans-serif!important}
-main.wrap:not(.purchase-full)>.panel table tbody tr:nth-child(even) td{background:#eff5f0!important}
-main.wrap:not(.purchase-full)>.panel table tbody tr:hover td{background:#e1f0e5!important}
-main.wrap:not(.purchase-full)>.panel .btn{min-height:30px!important;padding:6px 9px!important;border-radius:3px!important;font:600 11px "Segoe UI",Tahoma,Arial,sans-serif!important;box-shadow:inset 0 1px #ffffffa8!important}
-main.wrap:not(.purchase-full)>.panel .btn.secondary{background:linear-gradient(#fff,#e0eae2)!important;color:#294735!important;border:1px solid #9aafa0!important}
-main.wrap:not(.purchase-full)>.panel .btn.primary{background:linear-gradient(#4a9568,#287449)!important;color:#fff!important;border:1px solid #1d603a!important}
-main.wrap:not(.purchase-full) .empty{color:#496451!important;padding:22px!important}
-@media(max-width:760px){main.wrap:not(.purchase-full){padding:9px!important}main.wrap:not(.purchase-full)>.head{gap:8px!important;align-items:flex-start!important}main.wrap:not(.purchase-full)>.panel{padding:9px!important}main.wrap:not(.purchase-full) .invoice-search-wrap{align-items:stretch!important}main.wrap:not(.purchase-full) .invoice-search-wrap .btn{min-height:38px!important}}
-</style>
-
-<style id="bk-add-purchase-invoice-sky-blue">
-/* Add Purchase Invoice form: match the Sky Blue Master pages */
-body:has(main.purchase-full){background:#dceef7!important;color:#172b20!important}
-body>main.wrap.purchase-full{
- background:#dceef7!important;
- background-image:none!important;
- min-height:calc(100vh - 101px)!important;
- padding:14px 16px 22px!important;
-}
-body>main.wrap.purchase-full>.head{
- background:#c5e2f1!important;border:1px solid #9fc5da!important;
- border-radius:6px!important;box-shadow:none!important;
-}
-body>main.wrap.purchase-full>.head h1{color:#172b20!important;font-size:24px!important}
-body>main.wrap.purchase-full>.head .muted{color:#263f4d!important}
-.purchase-form-panel{
- background:#eaf5fb!important;border:1px solid #9fc5da!important;
- border-radius:7px!important;box-shadow:none!important;
-}
-.purchase-form-panel>.formhead{background:#c5e2f1!important;border-bottom:1px solid #9fc5da!important}
-.purchase-form-panel>.formhead h2{color:#172b20!important}
-.purchase-form-panel>.formhead .muted{color:#263f4d!important}
-.purchase-form-panel .grid{background:#dceef8!important;border:1px solid #b4d2e2!important}
-.purchase-form-panel .items tbody tr{background:#f5fbff!important;border:1px solid #b4d2e2!important;box-shadow:none!important}
-.purchase-form-panel .field label,.purchase-form-panel label,
-.purchase-form-panel .items tbody td:before{color:#172b20!important}
-.purchase-form-panel .field input,.purchase-form-panel .field select,
-.purchase-form-panel .field textarea,.purchase-form-panel .items input,
-.purchase-form-panel .items select{
- background:#fff!important;color:#111!important;border:1px solid #8fb6ca!important;
-}
-.purchase-form-panel .purchase-sticky-summary,
-.purchase-form-panel .purchase-items-hint,
-.purchase-form-panel .items td.gstAmount,
-.purchase-form-panel .items td.amount,.purchase-form-panel .items td.profit{
- background:#dceef8!important;border-color:#a9cddd!important;color:#172b20!important;
-}
-.purchase-form-panel .primary{background:#267da8!important;border:1px solid #1c668d!important;color:#fff!important}
-.purchase-form-panel .secondary{background:#e4f1f8!important;border:1px solid #9fc5da!important;color:#172b20!important}
-.purchase-full>.alert{background:#e4f4e9!important;color:#174d2d!important;border:1px solid #a9d0b5!important}
-.purchase-full>.alert.err{background:#fff0ed!important;color:#8e261c!important;border-color:#e4b7af!important}
-@media(max-width:760px){
- body>main.wrap.purchase-full{padding:9px!important}
- .purchase-form-panel{padding:10px!important}
-}
-</style>
-
-
-<style id="bk-add-purchase-inner-form-sky-blue">
-/* Make the actual form canvas Sky Blue too, not just its outer panel */
-.purchase-form-panel #purchaseForm{
- display:block!important;
- background:#eaf5fb!important;
- color:#172b20!important;
- border:1px solid #b4d2e2!important;
- border-radius:6px!important;
- padding:14px!important;
-}
-.purchase-form-panel #purchaseForm>.grid{
- background:#dceef8!important;
-}
-.purchase-form-panel #purchaseForm #bulkBox{
- background:#dceef8!important;
- border-color:#a9cddd!important;
- color:#172b20!important;
-}
-.purchase-form-panel #purchaseForm #bulkBox .muted,
-.purchase-form-panel #purchaseForm #bulkBox div{color:#172b20!important}
-@media(max-width:760px){
- .purchase-form-panel #purchaseForm{padding:9px!important}
-}
-</style>
-
-
-<style id="bk-purchase-invoice-final-polish">
-/* Unified Add Purchase Invoice screen — Sky Blue billing application */
-html,body{min-height:100%;background:#dceef7!important;color:#172b20!important}
-body:has(main.purchase-full){background:#dceef7!important;color:#172b20!important;font-family:"Segoe UI",Tahoma,Arial,sans-serif!important}
-body>main.wrap.purchase-full{width:100%!important;max-width:none!important;min-height:calc(100vh - 100px)!important;margin:0!important;padding:16px 18px 28px!important;background:#dceef7!important}
-body>main.wrap.purchase-full>.head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;padding:12px 16px!important;margin:0 0 14px!important;background:#c5e2f1!important;border:1px solid #9fc5da!important;border-radius:6px!important;box-shadow:0 1px 3px #244b5b12!important}
-body>main.wrap.purchase-full>.head h1{margin:0!important;color:#172b20!important;font:700 24px "Segoe UI",Tahoma,Arial,sans-serif!important}
-body>main.wrap.purchase-full>.head .muted{margin-top:4px!important;color:#344e5b!important;font-size:13px!important}
-body>main.wrap.purchase-full>.head .actions{display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important}
-.purchase-form-panel{width:100%!important;min-height:0!important;margin:0!important;padding:14px!important;overflow:visible!important;background:#eaf5fb!important;border:1px solid #9fc5da!important;border-radius:7px!important;box-shadow:0 2px 8px #244b5b12!important}
-.purchase-form-panel #purchaseForm{display:block!important;width:100%!important;padding:14px!important;background:#eaf5fb!important;border:1px solid #b4d2e2!important;border-radius:6px!important}
-.purchase-form-panel #purchaseForm>.grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important;margin:0 0 18px!important;padding:16px!important;background:#dceef8!important;border:1px solid #b4d2e2!important;border-radius:6px!important}
-.purchase-form-panel .field{display:flex!important;flex-direction:column!important;gap:6px!important;min-width:0!important}
-.purchase-form-panel .field label,.purchase-form-panel label{display:block!important;color:#172b20!important;font:600 14px "Segoe UI",Tahoma,Arial,sans-serif!important}
-.purchase-form-panel .field input,.purchase-form-panel .field select,.purchase-form-panel .field textarea{width:100%!important;min-width:0!important;min-height:44px!important;padding:9px 11px!important;background:#fff!important;color:#111!important;border:1px solid #8fb6ca!important;border-radius:4px!important;font:14px "Segoe UI",Tahoma,Arial,sans-serif!important}
-.purchase-form-panel .field input[readonly]{background:#edf5f9!important;color:#425762!important}
-.purchase-form-panel #purchaseForm>div[style*="justify-content:space-between"]{margin:18px 0 10px!important;padding:10px 12px!important;background:#c5e2f1!important;border:1px solid #9fc5da!important;border-radius:5px!important}
-.purchase-form-panel #purchaseForm>div[style*="justify-content:space-between"] strong{color:#172b20!important;font-size:17px!important}
-.purchase-form-panel .purchase-items-hint{margin:0 0 10px!important;padding:10px 12px!important;background:#e2f1f8!important;border:1px solid #b4d2e2!important;border-radius:5px!important;color:#294653!important;font-size:13px!important}
-.purchase-form-panel #bulkBox{background:#e2f1f8!important;border:1px solid #a9cddd!important;border-radius:6px!important}
-.purchase-form-panel #bulkBox textarea{min-height:110px!important;background:#fff!important;color:#111!important;border:1px solid #8fb6ca!important;font-size:14px!important}
-.purchase-form-panel .tablewrap,.purchase-form-panel .purchase-items-scroll{width:100%!important;max-width:100%!important;overflow:visible!important}
-.purchase-form-panel .items{width:100%!important;min-width:0!important;table-layout:fixed!important;border-collapse:separate!important;border-spacing:0!important}
-.purchase-form-panel .items thead{display:none!important}
-.purchase-form-panel .items tbody{display:block!important;width:100%!important}
-.purchase-form-panel .items tbody tr{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))!important;gap:11px!important;margin:0 0 13px!important;padding:14px!important;background:#f5fbff!important;border:1px solid #a9cddd!important;border-radius:6px!important;box-shadow:none!important}
-.purchase-form-panel .items tbody td{display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:6px!important;min-width:0!important;padding:0!important;border:0!important;color:#172b20!important;font-size:13px!important}
-.purchase-form-panel .items tbody td:before{display:block!important;color:#263f4d!important;font-size:12px!important;font-weight:700!important;line-height:1.3!important}
-.purchase-form-panel .items input,.purchase-form-panel .items select{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;min-height:44px!important;height:auto!important;padding:8px 9px!important;background:#fff!important;color:#111!important;border:1px solid #8fb6ca!important;border-radius:4px!important;font:14px "Segoe UI",Tahoma,Arial,sans-serif!important}
-.purchase-form-panel .items td.gstAmount,.purchase-form-panel .items td.amount,.purchase-form-panel .items td.profit{justify-content:center!important;min-height:64px!important;padding:9px!important;background:#dceef8!important;border:1px solid #a9cddd!important;border-radius:4px!important;color:#172b20!important;font-weight:700!important}
-.purchase-form-panel .items .remove{min-width:48px!important;min-height:44px!important;padding:7px 14px!important;background:#fde2e0!important;border:1px solid #e4aaa5!important;color:#8b241e!important;font-size:20px!important}
-.purchase-form-panel .sum{display:flex!important;justify-content:flex-end!important;gap:12px 22px!important;flex-wrap:wrap!important;margin:14px 0!important;padding:14px!important;background:#dceef8!important;border:1px solid #a9cddd!important;border-radius:6px!important;color:#172b20!important;font-size:15px!important}
-.purchase-form-panel .sum b{font-size:18px!important}
-.purchase-form-panel .btn{min-height:42px!important;padding:9px 15px!important;border-radius:4px!important;font:600 14px "Segoe UI",Tahoma,Arial,sans-serif!important;cursor:pointer!important}
-.purchase-form-panel .primary{background:#cfe7f4!important;border:1px solid #8fb9d1!important;color:#172b20!important}
-.purchase-form-panel .primary:hover{background:#b9dced!important}
-.purchase-form-panel .secondary,.purchase-full>.head .secondary{background:#e4f1f8!important;border:1px solid #9fc5da!important;color:#172b20!important}
-.purchase-form-panel .secondary:hover,.purchase-full>.head .secondary:hover{background:#cfe7f4!important}
-.purchase-form-panel input:focus-visible,.purchase-form-panel select:focus-visible,.purchase-form-panel textarea:focus-visible,.purchase-form-panel button:focus-visible,.purchase-form-panel a:focus-visible{outline:3px solid #267da8!important;outline-offset:2px!important}
-.purchase-full>.alert{margin:0 0 12px!important;padding:11px 14px!important;background:#e4f4e9!important;border:1px solid #a9d0b5!important;border-radius:5px!important;color:#174d2d!important;font-size:14px!important}
-.purchase-full>.alert.err{background:#fff0ed!important;border-color:#e4b7af!important;color:#8e261c!important}
-@media(max-width:900px){.purchase-form-panel #purchaseForm>.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-@media(max-width:620px){
- body>main.wrap.purchase-full{padding:9px!important}
- body>main.wrap.purchase-full>.head{align-items:flex-start!important;padding:10px!important}
- body>main.wrap.purchase-full>.head h1{font-size:20px!important}
- body>main.wrap.purchase-full>.head .actions{width:100%!important}
- .purchase-form-panel{padding:8px!important}
- .purchase-form-panel #purchaseForm{padding:9px!important}
- .purchase-form-panel #purchaseForm>.grid{grid-template-columns:1fr!important;gap:12px!important;padding:10px!important}
- .purchase-form-panel .items tbody tr{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;padding:10px!important}
- .purchase-form-panel .items tbody td{min-width:0!important}
- .purchase-form-panel .items tbody td:before{overflow-wrap:anywhere!important}
- .purchase-form-panel .sum{justify-content:space-between!important;font-size:13px!important}
-}
-@media(max-width:380px){.purchase-form-panel .items tbody tr{grid-template-columns:1fr!important}}
-
-/* Purchase form panel: match the BillKendra Sky Blue surface theme */
-.purchase-form-panel{background:#eaf5fb!important;border-color:#9fc5da!important;color:#17251c!important}
-.purchase-form-panel .formhead{background:transparent!important}
-
-/* Purchase Invoice main panel — BillKendra Sky Blue theme */
-body>main.wrap.purchase-full>.panel{background:#eaf5fb!important;border:1px solid #9fc5da!important;border-radius:7px!important;color:#172b20!important;box-shadow:0 2px 8px #244b5b12!important}
-</style>
 
 
 
 
 
-<style id="bk-purchase-button-override-last">
-/* Highest-priority final override: Purchase Invoice */
-body>main.wrap.purchase-full .btn,
-body>main.wrap.purchase-full .btn.primary,
-body>main.wrap.purchase-full .btn.secondary,
-body>main.wrap.purchase-full button.btn,
-body>main.wrap.purchase-full a.btn,
-body>main.wrap.purchase-full input.btn,
-body>main.wrap:not(.purchase-full) .btn,
-body>main.wrap:not(.purchase-full) .btn.primary,
-body>main.wrap:not(.purchase-full) .btn.secondary,
-body>main.wrap:not(.purchase-full) button.btn,
-body>main.wrap:not(.purchase-full) a.btn,
-body>main.wrap:not(.purchase-full) input.btn,
-body>main.wrap #purchaseInvoiceTable .purchase-export-button,
-body>main.wrap #purchaseInvoiceTable .print-purchase-invoice{
- background:#cfe7f4!important;background-color:#cfe7f4!important;background-image:none!important;
- border:1px solid #8fb9d1!important;color:#173447!important;
- border-radius:5px!important;font-weight:600!important;box-shadow:0 1px 2px #244b5b18!important;
-}
-body>main.wrap.purchase-full .btn:hover,
-body>main.wrap.purchase-full .btn.primary:hover,
-body>main.wrap.purchase-full .btn.secondary:hover,
-body>main.wrap.purchase-full button.btn:hover,
-body>main.wrap.purchase-full a.btn:hover,
-body>main.wrap:not(.purchase-full) .btn:hover,
-body>main.wrap:not(.purchase-full) .btn.primary:hover,
-body>main.wrap:not(.purchase-full) .btn.secondary:hover,
-body>main.wrap:not(.purchase-full) button.btn:hover,
-body>main.wrap:not(.purchase-full) a.btn:hover,
-body>main.wrap #purchaseInvoiceTable .purchase-export-button:hover,
-body>main.wrap #purchaseInvoiceTable .print-purchase-invoice:hover{
- background:#b9dced!important;background-color:#b9dced!important;background-image:none!important;
- border-color:#76a9c4!important;color:#102d3d!important;
-}
-body>main.wrap .btn:focus-visible,body>main.wrap button.btn:focus-visible,
-body>main.wrap a.btn:focus-visible,body>main.wrap input.btn:focus-visible{
- outline:3px solid #267da8!important;outline-offset:2px!important;
-}
-</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 </body></html>
