@@ -354,7 +354,7 @@ th{background:var(--bk-head)!important;color:#172b20!important}td{color:#172b20!
    <label class="bk-menu-show"><input type="checkbox" name="menu_enabled[<?=$e($mk)?>]" value="1" <?=((int)($mi['is_enabled']??1)===1)?'checked':''?>> Show</label>
    <input type="hidden" name="menu_order[]" value="<?=$e($mk)?>">
   </div>
-  <?php $items=[];foreach($submenuCatalog as $defaultParent=>$defaultItems){foreach($defaultItems as $subKey=>$defaultLabel){$actualParent=(string)($submenuRows['_by_key'][$subKey]['parent_key']??$defaultParent);if($actualParent===$mk)$items[$subKey]=$defaultLabel;}}foreach(($submenuRows[$mk]??[]) as $savedKey=>$savedRow){if(!isset($items[$savedKey]))$items[$savedKey]=(string)$savedRow['item_label'];}$subKeys=array_keys($items);usort($subKeys,static fn($x,$y)=>(int)($submenuRows[$mk][$x]['sort_order']??0)<=>(int)($submenuRows[$mk][$y]['sort_order']??0));?>
+  <?php if(true):$items=[];foreach($submenuCatalog as $defaultParent=>$defaultItems){foreach($defaultItems as $subKey=>$defaultLabel){$actualParent=(string)($submenuRows['_by_key'][$subKey]['parent_key']??$defaultParent);if($actualParent===$mk)$items[$subKey]=$defaultLabel;}}foreach(($submenuRows[$mk]??[]) as $savedKey=>$savedRow){if(!isset($items[$savedKey]))$items[$savedKey]=(string)$savedRow['item_label'];}$subKeys=array_keys($items);usort($subKeys,static fn($x,$y)=>(int)($submenuRows[$mk][$x]['sort_order']??0)<=>(int)($submenuRows[$mk][$y]['sort_order']??0));?>
   <div class="bk-submenu-tree" data-parent="<?=$e($mk)?>">
    <?php foreach($subKeys as $sk):$sub=$submenuRows['_by_key'][$sk]??[];?>
    <div class="bk-submenu-edit-row" draggable="true">
