@@ -139,10 +139,64 @@ body .msg{border:1px solid #b9d3c1!important;border-radius:3px!important}
 <main class="wrap"><div class="head"><div><h1>Customer Master</h1><div class="muted"><?=$totalCustomers?> customers · <?=bk_e($owned[$businessId])?> / <?=bk_e($valid[$branchId]??'')?></div></div></div><?php if($notice):?><div class="msg"><?=bk_e($notice)?></div><?php endif;?><?php if($error):?><div class="msg err"><?=bk_e($error)?></div><?php endif;?>
 
 <section class="panel"><form method="get" class="customer-tools"><input type="hidden" name="business_id" value="<?=$businessId?>"><input type="hidden" name="branch_id" value="<?=$branchId?>"><input name="q" value="<?=bk_e($search)?>" placeholder="Search customer name or mobile number"><input type="date" name="date_from" value="<?=bk_e($dateFrom)?>" aria-label="From date" title="From date"><input type="date" name="date_to" value="<?=bk_e($dateTo)?>" aria-label="To date" title="To date"><select name="bill_status"><option value="all" <?=$billFilter==='all'?'selected':''?>>All Customers</option><option value="billed" <?=$billFilter==='billed'?'selected':''?>>With Bills</option><option value="new" <?=$billFilter==='new'?'selected':''?>>Without Bills</option></select><button type="submit" class="btn"><i class="bi bi-search"></i> Search</button><a class="btn alt" href="/customers.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-arrow-counterclockwise"></i> Reset</a><a class="btn alt" href="/customers.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>&q=<?=urlencode($search)?>&bill_status=<?=urlencode($billFilter)?>&export=csv"><i class="bi bi-file-earmark-spreadsheet"></i> Export CSV</a></form><div class="muted" style="margin-top:8px">Showing <?=$shownCustomers?> of <?=$totalCustomers?> customers</div></section>
-<?php if($editing||($error!==''&&!isset($_POST['delete_id'])&&!isset($_GET['delete_error']))):?><section class="panel"><form method="post"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="business_id" value="<?=$businessId?>"><input type="hidden" name="branch_id" value="<?=$branchId?>"><input type="hidden" name="id" value="<?=(int)($editing['id']??0)?>"><div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="field"><label>Customer Name *</label><input name="customer_name" required value="<?=bk_e($editing['customer_name']??$_POST['customer_name']??'')?>"></div><div class="field"><label>Mobile Number</label><input name="phone" inputmode="numeric" value="<?=bk_e($editing['phone']??$_POST['phone']??'')?>"></div><div style="align-self:end"><button type="submit" class="btn"><i class="bi bi-check-circle"></i> <?=!empty($editing['id'])?'Update Customer':'Save Customer'?></button> <a class="btn alt" href="/customers.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-x-circle"></i> Cancel</a></div></div></form></section><?php endif;?>
+<?php if($editing||($error!==''&&!isset($_POST['delete_id'])&&!isset($_GET['delete_error']))):?><section class="panel customer-edit-panel"><form method="post"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="business_id" value="<?=$businessId?>"><input type="hidden" name="branch_id" value="<?=$branchId?>"><input type="hidden" name="id" value="<?=(int)($editing['id']??0)?>"><div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="field"><label>Customer Name *</label><input name="customer_name" required value="<?=bk_e($editing['customer_name']??$_POST['customer_name']??'')?>"></div><div class="field"><label>Mobile Number</label><input name="phone" inputmode="numeric" value="<?=bk_e($editing['phone']??$_POST['phone']??'')?>"></div><div style="align-self:end"><button type="submit" class="btn"><i class="bi bi-check-circle"></i> <?=!empty($editing['id'])?'Update Customer':'Save Customer'?></button> <a class="btn alt" href="/customers.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-x-circle"></i> Cancel</a></div></div></form></section><?php endif;?>
 <style>
 .customer-list{display:grid;gap:7px}.customer-row{display:grid;grid-template-columns:minmax(150px,1.2fr) minmax(120px,1fr) minmax(115px,.8fr) minmax(135px,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid #e1e9e2;border-radius:6px;background:#fff}.customer-row .customer-name{font-weight:700;color:#26372c}.customer-row .customer-phone{color:#176b4b;font-weight:600}.customer-row .customer-date,.customer-row .customer-total{color:#526157;font-size:12px}.customer-row .customer-total{font-weight:700;color:#176b4b}.customer-row .customer-actions{display:flex;gap:7px;align-items:center}.customer-row .customer-actions .btn{font-size:11px;padding:7px 10px}.customer-empty{padding:18px;text-align:center;color:#77847b}
 @media(max-width:750px){.customer-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px;padding:10px}.customer-row .customer-name{grid-column:1}.customer-row .customer-phone{grid-column:2}.customer-row .customer-date{grid-column:1}.customer-row .customer-total{grid-column:2}.customer-row .customer-actions{grid-column:1/-1;grid-row:auto;flex-direction:row;align-items:center}}
+
+/* Customer Master — same accessible full-width Sky Blue design */
+html,body{min-height:100%!important;background:#dceef7!important;color:#000!important}
+body{min-height:100vh!important;display:flex!important;flex-direction:column!important;background:#dceef7!important;background-image:none!important;color:#000!important;font:16px/1.5 "Segoe UI",Tahoma,Arial,sans-serif!important}
+body>.top{flex:0 0 auto!important;background:#cfe7f4!important;color:#000!important}
+body>.top .logo{color:#000!important}
+body>main.wrap{flex:1 0 auto!important;width:100%!important;max-width:none!important;min-height:calc(100vh - 101px)!important;margin:0!important;padding:22px 24px!important;background:#dceef7!important;background-image:none!important;color:#000!important}
+body>main.wrap>.head{background:#eaf5fb!important;border:1px solid #9fc5da!important;border-radius:5px!important;padding:15px 17px!important;box-shadow:none!important}
+body>main.wrap>.head h1{font-size:27px!important;color:#000!important}
+body>main.wrap>.head .muted{font-size:16px!important;color:#000!important}
+body>main.wrap>.panel{background:#eaf5fb!important;color:#000!important;border:1px solid #9fc5da!important;border-radius:6px!important;padding:18px!important;box-shadow:none!important}
+body .muted{font-size:15px!important;color:#000!important}
+body .stats-grid .stat-card{background:#f5fbff!important;border:1px solid #9fc5da!important;border-radius:5px!important}
+body .stat-card small{font-size:15px!important;color:#000!important}
+body .stat-card strong{font-size:22px!important;color:#000!important}
+body .customer-tools{gap:10px!important}
+body .customer-tools input,body .customer-tools select,body .field input,body .field textarea{min-height:50px!important;padding:11px 13px!important;background:#f5fbff!important;border:1px solid #8fb8ce!important;border-radius:5px!important;color:#000!important;font:16px "Segoe UI",Tahoma,Arial,sans-serif!important}
+body .customer-tools input::placeholder{color:#4c5960!important;opacity:1!important}
+body .customer-tools .btn,body .btn{font:700 16px "Segoe UI",Tahoma,Arial,sans-serif!important;min-height:46px!important;padding:10px 16px!important;border-radius:5px!important;box-shadow:none!important}
+body .btn:not(.alt):not(.danger){background:#287da8!important;border:1px solid #1e668d!important;color:#fff!important}
+body .btn.alt{background:#e1eff7!important;border:1px solid #9fc5da!important;color:#000!important;-webkit-text-fill-color:#000!important}
+body .btn.danger{background:#a8322b!important;border:1px solid #862c27!important;color:#fff!important}
+body .customer-row{background:#f5fbff!important;border:1px solid #c8dfea!important;border-radius:5px!important;color:#000!important;padding:14px!important}
+body .customer-row[style]{background:#c5e2f1!important;color:#000!important}
+body .customer-row .customer-name,body .customer-row .customer-phone,body .customer-row .customer-total,body .customer-row .customer-date{color:#000!important;font-size:16px!important}
+body .customer-row .customer-name{font-size:18px!important}
+body .customer-row .customer-actions .btn{font-size:15px!important}
+body .customer-empty{background:#f5fbff!important;color:#000!important;font-size:17px!important;padding:25px!important}
+body .msg{background:#e1f2e8!important;color:#000!important;border:1px solid #9fc5da!important;font-size:16px!important;padding:13px!important}
+body .msg.err{background:#fff0ee!important;color:#7d211b!important}
+body .field label{font-size:17px!important;color:#000!important}
+body .customer-edit-panel{position:fixed!important;inset:0!important;z-index:99999!important;width:100vw!important;height:100vh!important;height:100dvh!important;min-height:100vh!important;margin:0!important;padding:28px!important;overflow:auto!important;background:#eaf5fb!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+body .customer-edit-panel form{max-width:1500px!important;margin:20px auto!important}
+body .customer-edit-panel .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px!important}
+body .customer-edit-panel .field label{font-size:18px!important}
+body .customer-edit-panel .field input{min-height:54px!important;font-size:18px!important}
+body .customer-edit-panel .btn{min-height:50px!important;font-size:18px!important}
+@media(max-width:750px){
+ body{display:block!important}
+ body>main.wrap{min-height:calc(100vh - 58px)!important;padding:14px 10px!important}
+ body>main.wrap>.head h1{font-size:23px!important}
+ body>main.wrap>.panel{padding:13px!important}
+ body .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body .customer-tools{display:grid!important;grid-template-columns:1fr 1fr!important}
+ body .customer-tools input{grid-column:1/-1!important;min-width:0!important}
+ body .customer-tools .btn{width:100%!important;text-align:center!important}
+ body .customer-row{background:#f5fbff!important;padding:11px!important}
+ body .customer-row .customer-name{font-size:16px!important}
+ body .customer-row .customer-phone,body .customer-row .customer-date,body .customer-row .customer-total{font-size:14px!important}
+ body .customer-edit-panel{padding:14px!important}
+ body .customer-edit-panel form{margin:8px auto!important}
+ body .customer-edit-panel .grid{grid-template-columns:1fr!important}
+}
+
 </style>
 <section class="panel"><div class="customer-list"><div class="customer-row" style="background:#f4f8f4;font-weight:700;color:#536158"><div>Customer Name</div><div>Mobile Number</div><div>Last Bill Date</div><div>Total Bill Amount</div><div>Action</div></div><?php foreach($filteredRows as $x):?><div class="customer-row"><div class="customer-name"><?=bk_e($x['customer_name'])?></div><div class="customer-phone"><i class="bi bi-telephone"></i> <?=bk_e($x['phone']?:'—')?></div><div class="customer-date"><?=!empty($x['last_bill_date'])?bk_e(date('d-m-Y',strtotime((string)$x['last_bill_date']))):'—'?></div><div class="customer-total">₹<?=number_format((float)($x['total_bill_amount']??0),2)?></div><div class="customer-actions"><?php if((int)$x['id']>0):?><a class="btn alt" href="/customers.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>&edit=<?=(int)$x['id']?>"><i class="bi bi-pencil-square"></i> Edit</a><?php endif;?></div></div><?php endforeach;?><?php if(!$filteredRows):?><div class="customer-empty">No customers match this search. Clear filters or add a customer.</div><?php endif;?></div></section></main>  <script src="/assets/js/mobile-nav.js?v=1" defer></script>
   <script src="/assets/js/mobile-cards.js?v=1" defer></script>
