@@ -235,14 +235,7 @@ a{color:inherit;text-decoration:none}.appbar{height:58px;background:var(--navy);
       <div class="week-chart"><?php foreach($weekSales as $i=>$amount): $day=date('D',strtotime('-'.(6-$i).' days')); ?><div class="week-col"><div class="week-value"><?= $amount>0?'₹'.number_format($amount,0):' ' ?></div><div class="week-track"><div class="week-bar" style="height:<?=max(3,(int)round(($amount/$weekMax)*100))?>%"></div></div><div class="week-day"><?=bk_e($day)?></div></div><?php endforeach; ?></div><div class="chart-foot">Last 7 days · <?=bk_e($businessName)?> / <?=bk_e($branchName ?: 'All branches')?></div>
       <div class="pulse-strip"><div><span>7-day sales</span><strong>₹<?=number_format($weekSalesTotal,2)?></strong></div><div><span>Average bill today</span><strong>₹<?=number_format($averageBillToday,2)?></strong></div><div><span>Active sales days</span><strong><?=$weekSalesDays?> / 7</strong></div></div>
     </section>
-    <section class="panel">
-      <div class="panel-head"><div><h2>Quick Actions</h2><div class="panel-sub">Common tasks in your workspace</div></div></div>
-      <div class="actions dashboard-tiles">
-        <?php foreach($tileCatalog as $tileKey=>$tile):if(($enabledTiles[$tileKey]??0)!==1)continue;$separator=str_contains($tile[3],'?')?'&':'?';$tileUrl=$tile[3].$separator.'business_id='.$businessId.'&branch_id='.$branchId;?>
-        <a class="action" href="<?=bk_e($tileUrl)?>"><span class="ico"><i class="bi bi-<?=bk_e($tile[2])?>"></i></span><span><strong><?=bk_e($tile[0])?></strong><small><?=bk_e($tile[1])?></small></span></a>
-        <?php endforeach;?>
-      </div>
-    </section>
+
   </div>
 
   
