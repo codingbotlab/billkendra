@@ -124,9 +124,17 @@ function bk_subscription_schema(mysqli $db): void {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     $db->query("CREATE TABLE IF NOT EXISTS bk_subscription_settings (
       setting_key VARCHAR(80) NOT NULL PRIMARY KEY,
-      setting_value VARCHAR(255) NOT NULL,
+      setting_value LONGTEXT NOT NULL,
       updated_at DATETIME DEFAULT NULL
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    // Purchase column configuration is a JSON document larger than VARCHAR(255).
+    // Upgrade existing installations as well as creating the table with LONGTEXT.
+    $settingsColumn = $db->query("SHOW COLUMNS FROM bk_subscription_settings LIKE 'setting_value'");
+    if ($settingsColumn && ($settingsMeta = $settingsColumn->fetch_assoc()) && strtolower((string)($settingsMeta['Type'] ?? '')) !== 'longtext') {
+        if (!$db->query("ALTER TABLE bk_subscription_settings MODIFY setting_value LONGTEXT NOT NULL")) {
+            error_log('BillKendra subscription settings column upgrade failed: '.$db->error);
+        }
+    }
     $db->query("INSERT IGNORE INTO bk_subscription_settings (setting_key,setting_value) VALUES ('half_year_discount','10'),('yearly_discount','20')");
 
     $seeds = [
