@@ -1008,6 +1008,44 @@ html,body{font-family:Tahoma,Arial,sans-serif!important;font-size:11px!important
 #invoiceForm .row-product-search-wrap{position:relative!important;display:block!important;width:100%!important;max-width:230px!important;margin-top:4px!important;z-index:40!important}
 #invoiceForm .row-product-search{width:100%!important;height:23px!important;min-height:23px!important;box-sizing:border-box!important;padding:2px 5px!important;border:1px solid #9aaab7!important;border-radius:0!important;background:#fff!important;font:9px Tahoma,Arial,sans-serif!important}
 #invoiceForm .row-product-results{display:none;position:absolute!important;top:100%!important;left:0!important;width:min(340px,75vw)!important;max-height:220px!important;overflow-y:auto!important;background:#fff!important;border:1px solid #9aaab7!important;z-index:9999!important;box-shadow:0 3px 8px #0002!important}
+
+/* Compact classic billing-location panel above invoice date */
+#invoiceForm .bill-summary>.billing-location-note{
+ display:grid!important;grid-template-columns:1fr!important;gap:0!important;
+ width:100%!important;box-sizing:border-box!important;
+ margin:0 0 5px!important;padding:0!important;
+ border:1px solid #aebdca!important;border-radius:2px!important;
+ background:#edf3f8!important;overflow:hidden!important;
+}
+#invoiceForm .bill-summary>.billing-location-note>div{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:8px!important;min-width:0!important;padding:4px 6px!important;
+}
+#invoiceForm .bill-summary>.billing-location-note>div+div{
+ border-top:1px solid #c6d2dc!important;
+}
+#invoiceForm .bill-summary>.billing-location-note strong{
+ flex:0 0 auto!important;color:#45627a!important;
+ font:600 9px Tahoma,Arial,sans-serif!important;
+}
+#invoiceForm .bill-summary>.billing-location-note span{
+ min-width:0!important;text-align:right!important;overflow-wrap:anywhere!important;
+ color:#1e3d57!important;font:600 10px Tahoma,Arial,sans-serif!important;
+}
+#invoiceForm .bill-summary> .field:has(input[name="invoice_date"]){
+ margin:0 0 5px!important;padding:4px 6px!important;
+ border:1px solid #b7c5d1!important;background:#f7f9fb!important;
+}
+#invoiceForm .bill-summary> .field:has(input[name="invoice_date"]) label{
+ display:block!important;margin:0 0 3px!important;
+ color:#45627a!important;font:600 9px Tahoma,Arial,sans-serif!important;
+}
+#invoiceForm .bill-summary> .field input[name="invoice_date"]{
+ width:100%!important;height:24px!important;min-height:24px!important;
+ box-sizing:border-box!important;padding:2px 5px!important;
+ border:1px solid #9aaab7!important;border-radius:0!important;
+ background:#fff!important;color:#24384d!important;font:10px Tahoma,Arial,sans-serif!important;
+}
 </style>
 </head><body>
 <div id="bkClearBillModal" aria-hidden="true" role="presentation"><div class="bk-alert-card" role="alertdialog" aria-modal="true" aria-labelledby="bkClearBillTitle" aria-describedby="bkClearBillText"><div class="bk-alert-icon"><i class="bi bi-exclamation-circle"></i></div><h3 id="bkClearBillTitle">Clear this bill?</h3><p id="bkClearBillText">All products and entered bill details will be removed. This action cannot be undone.</p><div class="bk-alert-actions"><button type="button" id="bkKeepBill">Keep Bill</button><button type="button" id="bkConfirmClearBill">Yes, Clear Bill</button></div></div></div>
