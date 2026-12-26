@@ -260,10 +260,10 @@ if($branchId){
 .head h1{font-size:23px;font-weight:800;letter-spacing:-.4px;color:#20372a}
 .panel{border-color:#dce6de;box-shadow:0 3px 12px #19332609}
 .filters{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-.cards{grid-template-columns:repeat(4,minmax(0,1fr));}
-.metric{border:1px solid #dce6de;border-radius:7px;box-shadow:0 2px 7px #19332608;min-height:86px}
-.metric span{font-weight:700;color:#718078}
-.metric strong{font-size:19px;font-weight:800;color:#20372a;font-variant-numeric:tabular-nums}
+.cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.metric{border:1px solid #dce6de;border-radius:6px;box-shadow:0 1px 4px #19332608;min-height:64px;padding:9px 11px;gap:3px}
+.metric span{font-size:11px;font-weight:700;color:#718078;line-height:1.2}
+.metric strong{font-size:16px;font-weight:800;color:#20372a;font-variant-numeric:tabular-nums;line-height:1.25}
 .metric.tax-cgst{border-top:3px solid #3985c6}.metric.tax-sgst{border-top:3px solid #2f9869}.metric.tax-igst{border-top:3px solid #d49a42}.metric.tax-pending{border-top:3px solid #b45c45}
 #reportPrintArea .tablewrap{border:1px solid #d5e0d7;border-radius:7px;overflow:auto!important}
 #reportPrintArea table{min-width:900px;border-collapse:separate;border-spacing:0}
