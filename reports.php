@@ -154,8 +154,11 @@ if($branchId){
   else{if(!$q->bind_param('iiiss',$uid,$businessId,$branchId,$from,$to)||!$q->execute()){error_log('BillKendra purchase return report query failed: '.$q->error);$error='Purchase Return Report is temporarily unavailable. Please contact support if this continues.';}else{$rs=$q->get_result();while($x=$rs->fetch_assoc())$rows[]=$x;}$q->close();}
   $columns=['return_no'=>'Return No.','return_date'=>'Date','party'=>'Supplier','original_invoice'=>'Purchase Invoice','subtotal'=>'Taxable','tax_total'=>'GST','grand_total'=>'Return Amount','reason'=>'Reason'];foreach($rows as $x){$total+=(float)$x['grand_total'];$secondaryTotal+=(float)$x['tax_total'];}
  }elseif($type==='gst'){
-  try {
+  // Initialise every GST metric before queries so the error fallback can render safely.
+  $salesDocs=0;$salesTaxable=0.0;$salesGst=0.0;$salesTotal=0.0;$salesCgst=0.0;$salesSgst=0.0;$salesIgst=0.0;$salesPending=0.0;
+  $purchaseDocs=0;$purchaseTaxable=0.0;$purchaseGst=0.0;$purchaseTotal=0.0;
   $gstBuckets=[];
+  try {
   $stateMatch=static function(string $partyGstin,string $partyState,string $recipientGstin,string $recipientState): ?bool {
    $partyCode=preg_match('/^([0-9]{2})/',$partyGstin,$m)?$m[1]:'';
    $recipientCode=preg_match('/^([0-9]{2})/',$recipientGstin,$m)?$m[1]:'';
@@ -166,7 +169,6 @@ if($branchId){
   };
   $sq=$db->prepare("SELECT s.id,s.subtotal,s.grand_total,s.customer_state,s.customer_gstin,COALESCE(br.gstin,b.gstin,'') recipient_gstin,COALESCE(br.state,b.state,'') recipient_state FROM bk_sales s LEFT JOIN bk_branches br ON br.id=s.branch_id AND br.user_id=s.user_id AND br.business_id=s.business_id LEFT JOIN bk_businesses b ON b.id=s.business_id AND b.user_id=s.user_id WHERE s.user_id=? AND s.business_id=? AND s.branch_id=? AND s.invoice_date BETWEEN ? AND ?");
   $sq->bind_param('iiiss',$uid,$businessId,$branchId,$from,$to);$sq->execute();$sr=$sq->get_result();
-  $salesDocs=0;$salesTaxable=0.0;$salesGst=0.0;$salesTotal=0.0;$salesCgst=0.0;$salesSgst=0.0;$salesIgst=0.0;$salesPending=0.0;
   $saleIds=[];$saleMeta=[];
   while($x=$sr->fetch_assoc()){$saleIds[]=(int)$x['id'];$saleMeta[(int)$x['id']]=$x;}
   $sq->close();
@@ -184,7 +186,6 @@ if($branchId){
   $salesDocs=count($saleIds);
   $sq=$db->prepare("SELECT COALESCE(SUM(grand_total),0) total FROM bk_sales WHERE user_id=? AND business_id=? AND branch_id=? AND invoice_date BETWEEN ? AND ?");
   $sq->bind_param('iiiss',$uid,$businessId,$branchId,$from,$to);$sq->execute();$salesTotal=(float)($sq->get_result()->fetch_assoc()['total']??0);$sq->close();
-  $purchaseDocs=0;$purchaseTaxable=0.0;$purchaseGst=0.0;$purchaseTotal=0.0;
   $pq=$db->prepare("SELECT p.id,p.subtotal,p.grand_total,s.gstin party_gstin,s.state party_state,COALESCE(br.gstin,b.gstin,'') recipient_gstin,COALESCE(br.state,b.state,'') recipient_state FROM bk_purchases p LEFT JOIN bk_suppliers s ON s.id=p.supplier_id AND s.user_id=p.user_id AND s.business_id=p.business_id AND s.branch_id=p.branch_id LEFT JOIN bk_branches br ON br.id=p.branch_id AND br.user_id=p.user_id AND br.business_id=p.business_id LEFT JOIN bk_businesses b ON b.id=p.business_id AND b.user_id=p.user_id WHERE p.user_id=? AND p.business_id=? AND p.branch_id=? AND p.invoice_date BETWEEN ? AND ?");
   $pq->bind_param('iiiss',$uid,$businessId,$branchId,$from,$to);$pq->execute();$pr=$pq->get_result();$purchaseMeta=[];while($x=$pr->fetch_assoc()){$purchaseMeta[(int)$x['id']]=$x;$purchaseDocs++;$purchaseTaxable+=(float)$x['subtotal'];$purchaseTotal+=(float)$x['grand_total'];}$pq->close();
   if($purchaseMeta){
@@ -203,9 +204,11 @@ if($branchId){
   $columns=['source'=>'Type','documents'=>'Documents','taxable'=>'Taxable Value','cgst'=>'CGST','sgst'=>'SGST','igst'=>'IGST','pending_gst'=>'GST Pending','gst'=>'GST Amount','total'=>'Invoice Total'];
   $total=$salesGst+$purchaseGst;$secondaryTotal=$salesTaxable+$purchaseTaxable;$footerTotal=$salesTotal+$purchaseTotal;$count=$salesDocs+$purchaseDocs;
   } catch (Throwable $gstError) {
-   error_log('BillKendra GST Summary error: '.$gstError->getMessage());
+   error_log('BillKendra GST Summary error: '.$gstError->getMessage().' in '.$gstError->getFile().':'.$gstError->getLine());
    $error='GST Summary could not be loaded. Please check the selected date range and try again. If the issue continues, contact support.';
    $rows=[];$columns=[];$total=0.0;$secondaryTotal=0.0;$footerTotal=0.0;$count=0;
+   $salesCgst=$salesSgst=$salesIgst=$salesPending=0.0;
+   $purchaseCgstTotal=$purchaseSgstTotal=$purchaseIgstTotal=$purchasePendingTotal=0.0;
   }
  }elseif(in_array($type,['parties','customer-ledger','supplier-ledger'],true)){
   $sql="SELECT 'Customer' party_type,x.party_name,x.party_mobile,COUNT(*) documents,SUM(x.billed) billed,SUM(x.returned) returned,SUM(x.billed)-SUM(x.returned) net FROM (
