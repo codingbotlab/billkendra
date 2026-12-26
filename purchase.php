@@ -882,6 +882,9 @@ body>main.wrap.purchase-full>.head .actions{display:flex!important;align-items:c
 /* Purchase form panel: match the BillKendra Sky Blue surface theme */
 .purchase-form-panel{background:#eaf5fb!important;border-color:#9fc5da!important;color:#17251c!important}
 .purchase-form-panel .formhead{background:transparent!important}
+
+/* Purchase Invoice main panel — BillKendra Sky Blue theme */
+body>main.wrap.purchase-full>.panel{background:#eaf5fb!important;border:1px solid #9fc5da!important;border-radius:7px!important;color:#172b20!important;box-shadow:0 2px 8px #244b5b12!important}
 </style>
 
 </body></html>
