@@ -587,6 +587,38 @@ html,body,body .wrap,body main.wrap{
   color:#000!important;
 }
 
+
+/* Business Master list: larger, easy-to-read table text */
+body .tablewrap table{
+  font-size:18px!important;
+}
+body .tablewrap thead th{
+  font-size:17px!important;
+  font-weight:750!important;
+  padding:13px 12px!important;
+  line-height:1.5!important;
+}
+body .tablewrap tbody td{
+  font-size:17px!important;
+  padding:13px 12px!important;
+  line-height:1.55!important;
+  vertical-align:middle!important;
+}
+body .tablewrap tbody td strong{
+  font-size:18px!important;
+  font-weight:750!important;
+}
+body .tablewrap .row-action{
+  font-size:16px!important;
+  min-height:42px!important;
+  padding:8px 12px!important;
+}
+@media(max-width:760px){
+  body .tablewrap table{font-size:16px!important}
+  body .tablewrap thead th{font-size:16px!important}
+  body .tablewrap tbody td{font-size:16px!important;padding:11px 10px!important}
+  body .tablewrap tbody td strong{font-size:17px!important}
+}
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Business Master</h1></div><div><span class="muted"><?=count($items)?> businesses</span> &nbsp; <a class="btn primary" href="/businesses.php?add=1"><i class="bi bi-plus-lg"></i> Add Business</a></div></div>
