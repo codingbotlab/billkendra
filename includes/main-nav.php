@@ -244,7 +244,7 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
 .bk-split-launcher{display:none}
 @media(min-width:761px){
  body:has(> .bk-main-nav){padding-left:264px!important}
- .bk-split-launcher{display:block;position:fixed;z-index:950;left:0;top:58px;bottom:0;width:264px;overflow-y:auto;overflow-x:hidden;padding:5px 4px 12px;background:#dceef7;border-right:2px solid #8fb5c9;box-shadow:2px 0 9px #27495b20}
+ .bk-split-launcher{display:block;position:fixed;z-index:950;left:0;top:0;bottom:0;width:264px;overflow-y:auto;overflow-x:hidden;padding:5px 4px 12px;background:#dceef7;border-right:2px solid #8fb5c9;box-shadow:2px 0 9px #27495b20}
  .bk-split-brand{height:85px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;background:#c5e2f1;border:1px solid #9fc5da;border-radius:4px;color:#174f70;font:800 17px Tahoma,"Segoe UI",Arial;letter-spacing:.7px}
  .bk-split-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:82px;gap:5px}
  .bk-split-tile{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;min-width:0;padding:6px 3px;border:1px solid #a9c9da;border-radius:4px;background:linear-gradient(180deg,#fafdff,#e4f1f8);color:#173e54;text-align:center;text-decoration:none;font:700 11px Tahoma,"Segoe UI",Arial;box-shadow:inset 0 1px #fff,0 1px 2px #294e6020}
