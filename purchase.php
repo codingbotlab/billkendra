@@ -347,7 +347,7 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
 
 /* Responsive product cards are defined in the main stylesheet above; remove legacy horizontal-scroll overrides. */
 </style></head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?>
-<main class="wrap <?=$show?'purchase-full':''?>"><div class="head"><div><h1><?=$show?'Add Purchase Invoice':'Purchase Invoice'?></h1><div class="muted"><?=bk_e($businessName)?> / <?=bk_e($branchName)?> · <?=bk_e($businessType?:'General Business')?><?= $show?'':' · '.count($rows).' purchase invoices' ?></div></div><div class="actions"><?php if($show):?><a class="btn secondary" href="/purchase.php?business_id=<?=$businessId?>&amp;branch_id=<?=$branchId?>"><i class="bi bi-x-lg"></i> Close</a><button type="button" class="btn secondary" id="openPurchaseSettings"><i class="bi bi-gear"></i> Settings</button><?php endif;?></div></div>
+<main class="wrap <?=$show?'purchase-full':''?>"><div class="head"><div><h1><?=$show?'Add Purchase Invoice':'Purchase Invoice'?></h1><div class="muted"><?=bk_e($businessName)?> / <?=bk_e($branchName)?> · <?=bk_e($businessType?:'General Business')?><?= $show?'':' · '.count($rows).' purchase invoices' ?></div></div><div class="actions"></div></div>
 <?php if($notice):?><div class="alert"><?=bk_e($notice)?></div><?php endif;?><?php if($error):?><div class="alert err"><?=bk_e($error)?></div><?php endif;?>
 <?php if($show):?><section class="panel purchase-form-panel">
 <form method="post" id="purchaseForm"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="business_id" value="<?=$businessId?>"><input type="hidden" name="branch_id" value="<?=$branchId?>">
@@ -415,74 +415,29 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
  });
 })();</script>
 <?php endif;?></main>
-<div class="settings-backdrop" id="settingsBackdrop"></div><aside class="settings-drawer" id="settingsDrawer" aria-hidden="true"><div class="settings-head"><div><strong>Purchase Settings</strong><div class="muted">Choose the columns shown in the purchase form</div></div><button type="button" class="btn secondary" id="closePurchaseSettings" aria-label="Close">×</button></div><div class="settings-body"><div class="settings-list" id="columnChooser"></div></div><div class="settings-foot"><button type="button" class="btn secondary" id="cancelPurchaseSettings">Cancel</button><button type="button" class="btn primary" id="savePurchaseSettings">Save Settings</button></div></aside>
+<?php endif;?></main>
+<?php
+$bkPurchaseDefaults=['Product Name *','SKU','Barcode','HSN','Category','Brand','Color','Size','Unit','Qty','Purchase Rate (before GST)','Sale Rate','GST %','MRP',...array_map(fn($f)=>$f[1],$extraFields),'Description','Image URL','Tags','Minimum Stock','Reorder Level','Opening Stock','Rack / Shelf','Fabric','Pattern','Fit','Gender','Season','Design No.','Wholesale Rate','Discount %','GST Amount (Auto)','Net Amount (Auto)','Est. Profit (Auto)','Remove'];
+$bkPurchaseGlobal=['visible'=>null,'labels'=>null,'order'=>null];
+$bkps=$db->query("SELECT setting_value FROM bk_subscription_settings WHERE setting_key='purchase_columns_global' LIMIT 1");
+if($bkps&&($bkpr=$bkps->fetch_assoc())){$bkdecoded=json_decode((string)$bkpr['setting_value'],true);if(is_array($bkdecoded))$bkPurchaseGlobal=array_merge($bkPurchaseGlobal,$bkdecoded);}
+$bkFixedDefaults=['Product Name *','SKU','Barcode','HSN','Category','Brand','Color','Size','Unit','Qty','Purchase Rate (before GST)','Sale Rate','GST %','MRP','Extra Field 1','Extra Field 2','Extra Field 3','Description','Image URL','Tags','Minimum Stock','Reorder Level','Opening Stock','Rack / Shelf','Fabric','Pattern','Fit','Gender','Season','Design No.','Wholesale Rate','Discount %','GST Amount (Auto)','Net Amount (Auto)','Est. Profit (Auto)','Remove'];
+$bkMapIndex=function($i)use($extraFields){return $i<14?$i:($i<17?($i-14<count($extraFields)?14+$i-14:null):$i-3+count($extraFields));};
+$bkVisible=[];$bkLabels=$bkPurchaseDefaults;$bkOrder=[];
+if(is_array($bkPurchaseGlobal['visible']))foreach($bkPurchaseGlobal['visible'] as $ix){$mapped=$bkMapIndex((int)$ix);if($mapped!==null&&$mapped<count($bkPurchaseDefaults))$bkVisible[]=$mapped;}
+if(is_array($bkPurchaseGlobal['labels']))foreach($bkPurchaseGlobal['labels'] as $ix=>$label){$mapped=$bkMapIndex((int)$ix);if($mapped!==null&&$mapped<count($bkPurchaseDefaults)&&is_string($label)&&trim($label)!=='')$bkLabels[$mapped]=mb_substr(trim($label),0,80);}
+if(is_array($bkPurchaseGlobal['order']))foreach($bkPurchaseGlobal['order'] as $ix){$mapped=$bkMapIndex((int)$ix);if($mapped!==null&&$mapped<count($bkPurchaseDefaults)&&!in_array($mapped,$bkOrder,true))$bkOrder[]=$mapped;}
+if($bkPurchaseGlobal['visible']===null)$bkVisible=array_keys($bkPurchaseDefaults);
+if(!$bkOrder)$bkOrder=array_keys($bkPurchaseDefaults);
+if($bkPurchaseGlobal['visible']!==null){$bkMissing=array_diff(array_keys($bkPurchaseDefaults),$bkOrder);foreach($bkMissing as $ix)$bkOrder[]=$ix;}
+?>
 <script>
 (function(){
- const chooser=document.getElementById('columnChooser');
- const key='bkPurchaseColumnsV2_user<?=$uid?>_business<?=$businessId?>';
- const labelsKey=key+'_labels',orderKey=key+'_order';
- const defaults=['Product Name *','SKU','Barcode','HSN','Category','Brand','Color','Size','Unit','Qty','Purchase Rate (before GST)','Sale Rate','GST %','MRP',...<?=json_encode(array_map(fn($f)=>$f[1],$extraFields))?>,'Description','Image URL','Tags','Minimum Stock','Reorder Level','Opening Stock','Rack / Shelf','Fabric','Pattern','Fit','Gender','Season','Design No.','Wholesale Rate','Discount %','GST Amount (Auto)','Net Amount (Auto)','Est. Profit (Auto)','Remove'];
- const all=defaults.map((_,i)=>i);
- const read=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v===null?d:v;}catch(e){return d;}};
- let labels=read(labelsKey,defaults.slice());if(!Array.isArray(labels)||labels.length!==all.length)labels=defaults.slice();
- let visible=read(key,all.slice());if(!Array.isArray(visible))visible=all.slice();
- visible=visible.filter(i=>all.includes(i));
- let order=read(orderKey,all.slice());if(!Array.isArray(order)||order.length!==all.length||new Set(order).size!==all.length||!order.every(i=>all.includes(i)))order=all.slice();
- let searchText='';
+ const defaults=<?=json_encode($bkPurchaseDefaults,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)?>;
+ const visible=<?=json_encode($bkVisible)?>, labels=<?=json_encode($bkLabels,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)?>, order=<?=json_encode($bkOrder)?>;
  window.bkPurchaseSavedColumns=visible.slice();window.bkPurchaseColumnLabels=labels.slice();
- const drawer=document.getElementById('settingsDrawer'),backdrop=document.getElementById('settingsBackdrop');
- const settingsCss=document.createElement('style');settingsCss.textContent='.settings-drawer{width:min(520px,96vw)}.settings-list{display:block}.settings-body{background:#f8faf8}.settings-list [data-column-row]{transition:background .15s,border-color .15s}.settings-list [data-column-row]:hover{border-color:#b7cbbb!important;background:#f1f7f2!important}.settings-list [data-column-row].dragging{opacity:.45}.settings-list [data-column-row].drag-over{border:1px dashed #176b4b!important;background:#edf7ef!important}.settings-list button:disabled{opacity:.35;cursor:not-allowed}';document.head.appendChild(settingsCss);
- function render(){
-  chooser.innerHTML='';
-  const intro=document.createElement('div');intro.style.cssText='font-size:12px;color:#68766d;margin:0 0 10px';intro.textContent='Rename columns, choose what appears, and change their order. Changes apply after Save Settings.';chooser.appendChild(intro);
-  const search=document.createElement('input');search.type='search';search.placeholder='Search columns…';search.value=searchText;search.style.cssText='width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #dce4dd;border-radius:7px;margin-bottom:8px;font-size:13px';search.addEventListener('input',()=>{searchText=search.value;filterRows();});chooser.appendChild(search);
-  const count=document.createElement('div');count.id='purchaseColumnCount';count.style.cssText='font-size:11px;font-weight:700;color:#526057;margin:0 0 10px';chooser.appendChild(count);
-  const tools=document.createElement('div');tools.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;position:sticky;top:0;background:#fff;padding:5px 0;z-index:2';
-  const addTool=(title,fn)=>{const b=document.createElement('button');b.type='button';b.className='btn secondary';b.textContent=title;b.style.padding='7px 9px';b.addEventListener('click',()=>{fn();render();});tools.appendChild(b);};
-  addTool('Show All',()=>visible=all.slice());
-  addTool('Hide All',()=>visible=[]);
-  addTool('Reset Order',()=>order=all.slice());
-  addTool('Restore Defaults',()=>{labels=defaults.slice();visible=all.slice();order=all.slice();searchText='';});
-  chooser.appendChild(tools);
-  const list=document.createElement('div');list.id='purchaseColumnRows';chooser.appendChild(list);
-  order.forEach((idx,pos)=>{
-   const row=document.createElement('div');row.dataset.columnRow='1';row.draggable=true;row.dataset.columnSearch=(defaults[idx]+' '+labels[idx]).toLowerCase();row.addEventListener('dragstart',e=>{row.classList.add('dragging');e.dataTransfer.setData('text/plain',String(idx));e.dataTransfer.effectAllowed='move';});row.addEventListener('dragend',()=>{row.classList.remove('dragging');chooser.querySelectorAll('.drag-over').forEach(x=>x.classList.remove('drag-over'));});row.addEventListener('dragover',e=>{e.preventDefault();row.classList.add('drag-over');e.dataTransfer.dropEffect='move';});row.addEventListener('dragleave',()=>row.classList.remove('drag-over'));row.addEventListener('drop',e=>{e.preventDefault();row.classList.remove('drag-over');const from=Number(e.dataTransfer.getData('text/plain'));const to=order.indexOf(idx);const at=order.indexOf(from);if(at<0||to<0||at===to)return;order.splice(at,1);order.splice(to,0,from);render();});row.style.cssText='display:grid;grid-template-columns:22px minmax(0,1fr) 30px 30px;gap:7px;align-items:center;padding:7px 6px;margin-bottom:5px;border:1px solid #e5ebe6;border-radius:7px;background:#fbfcfb';
-   const check=document.createElement('input');check.type='checkbox';check.checked=visible.includes(idx);check.title='Show or hide this column';check.style.cssText='width:16px;height:16px;accent-color:#176b4b';check.addEventListener('change',()=>{visible=check.checked?[...visible,idx]:visible.filter(x=>x!==idx);updateCount();});
-   const name=document.createElement('input');name.type='text';name.value=labels[idx];name.setAttribute('aria-label','Rename '+defaults[idx]);name.placeholder=defaults[idx];name.style.cssText='width:100%;min-width:0;padding:8px;border:1px solid #dce4dd;border-radius:5px;font-size:12px;background:#fff';name.addEventListener('input',()=>{labels[idx]=name.value;row.dataset.columnSearch=(defaults[idx]+' '+name.value).toLowerCase();filterRows();});
-   const drag=document.createElement('span');drag.textContent='⠿';drag.title='Drag to reorder';drag.style.cssText='color:#849188;font-size:18px;cursor:grab;text-align:center';row.style.gridTemplateColumns='22px minmax(0,1fr) 22px 30px 30px';const up=document.createElement('button');up.type='button';up.className='btn secondary';up.textContent='↑';up.title='Move up';up.disabled=pos===0;up.style.cssText='padding:6px 0';up.addEventListener('click',()=>{[order[pos-1],order[pos]]=[order[pos],order[pos-1]];render();});
-   const down=document.createElement('button');down.type='button';down.className='btn secondary';down.textContent='↓';down.title='Move down';down.disabled=pos===order.length-1;down.style.cssText='padding:6px 0';down.addEventListener('click',()=>{[order[pos+1],order[pos]]=[order[pos],order[pos+1]];render();});
-   row.append(check,name,drag,up,down);list.appendChild(row);
-  });
-  function updateCount(){count.textContent=visible.length+' of '+all.length+' columns visible';}
-  function filterRows(){const q=searchText.trim().toLowerCase();list.querySelectorAll('[data-column-search]').forEach(row=>row.style.display=!q||row.dataset.columnSearch.includes(q)?'':'none');}
-  updateCount();filterRows();
- }
- function apply(){
-  const table=document.querySelector('.items');if(!table)return;
-  table.querySelectorAll('tr').forEach(tr=>{
-   const cells=Array.from(tr.children);
-   cells.forEach((cell,i)=>{if(cell.dataset.originalCol===undefined)cell.dataset.originalCol=String(i);});
-   const map=new Map(cells.map(cell=>[Number(cell.dataset.originalCol),cell]));
-   order.forEach(i=>{const cell=map.get(i);if(cell)tr.appendChild(cell);});
-   cells.forEach(cell=>{const i=Number(cell.dataset.originalCol);cell.style.display=visible.includes(i)?'':'none';});
-  });
-  const heads=table.querySelectorAll('thead th');
-  heads.forEach(th=>{if(th.dataset.originalCol===undefined)return;const i=Number(th.dataset.originalCol);th.textContent=labels[i]===undefined?th.textContent:labels[i];});
- }
- window.bkPurchaseApplyRowSettings=function(tr){Array.from(tr.children).forEach((cell,i)=>cell.dataset.originalCol=String(i));apply();};
- function open(){render();drawer.classList.add('open');backdrop.classList.add('open');drawer.setAttribute('aria-hidden','false');}
- function close(){drawer.classList.remove('open');backdrop.classList.remove('open');drawer.setAttribute('aria-hidden','true');}
- document.getElementById('openPurchaseSettings').addEventListener('click',open);
- document.getElementById('closePurchaseSettings').addEventListener('click',close);
- document.getElementById('cancelPurchaseSettings').addEventListener('click',close);
- backdrop.addEventListener('click',close);
- document.getElementById('savePurchaseSettings').addEventListener('click',()=>{
-  if(!visible.length){alert('At least one column must remain visible.');return;}
-  try{localStorage.setItem(key,JSON.stringify(visible));localStorage.setItem(labelsKey,JSON.stringify(labels));localStorage.setItem(orderKey,JSON.stringify(order));}
-  catch(e){alert('Settings could not be saved in this browser.');return;}
-  window.bkPurchaseSavedColumns=visible.slice();window.bkPurchaseColumnLabels=labels.slice();apply();close();
- });
- apply();
+ function apply(){const table=document.querySelector('.items');if(!table)return;table.querySelectorAll('tr').forEach(tr=>{const cells=Array.from(tr.children);cells.forEach((cell,i)=>{if(cell.dataset.originalCol===undefined)cell.dataset.originalCol=String(i);});const map=new Map(cells.map(cell=>[Number(cell.dataset.originalCol),cell]));order.forEach(i=>{const cell=map.get(i);if(cell)tr.appendChild(cell);});cells.forEach(cell=>{const i=Number(cell.dataset.originalCol);cell.style.display=visible.includes(i)?'':'none';});});table.querySelectorAll('thead th').forEach(th=>{if(th.dataset.originalCol===undefined)return;const i=Number(th.dataset.originalCol);if(labels[i]!==undefined)th.textContent=labels[i];});}
+ window.bkPurchaseApplyRowSettings=function(tr){Array.from(tr.children).forEach((cell,i)=>cell.dataset.originalCol=String(i));apply();};apply();
 })();
 </script>
 </script>
