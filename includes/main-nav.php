@@ -267,6 +267,10 @@ $bkSplitDb->query("CREATE TABLE IF NOT EXISTS bk_app_tile_settings (tile_key VAR
 $bkSplitEnabled=[];
 $bkSplitResult=$bkSplitDb->query("SELECT tile_key,is_enabled FROM bk_app_tile_settings");
 if($bkSplitResult){while($r=$bkSplitResult->fetch_assoc())$bkSplitEnabled[(string)$r['tile_key']]=(int)$r['is_enabled'];}
+$bkSubmenuConfig=[];
+$bkSplitDb->query("CREATE TABLE IF NOT EXISTS bk_app_submenu_settings (item_key VARCHAR(60) NOT NULL PRIMARY KEY,parent_key VARCHAR(40) NOT NULL,item_label VARCHAR(80) NOT NULL,sort_order INT NOT NULL DEFAULT 0,is_enabled TINYINT(1) NOT NULL DEFAULT 1,updated_by BIGINT UNSIGNED DEFAULT NULL,updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+$bkSubResult=$bkSplitDb->query("SELECT item_key,parent_key,item_label,sort_order,is_enabled FROM bk_app_submenu_settings ORDER BY parent_key,sort_order,item_key");
+if($bkSubResult){while($sr=$bkSubResult->fetch_assoc())$bkSubmenuConfig[(string)$sr['item_key']]=['parent'=>(string)$sr['parent_key'],'label'=>(string)$sr['item_label'],'order'=>(int)$sr['sort_order'],'enabled'=>(int)$sr['is_enabled']];}
 $bkMenuConfig=[];
 $bkSplitDb->query("CREATE TABLE IF NOT EXISTS bk_app_menu_settings (item_key VARCHAR(40) NOT NULL PRIMARY KEY,item_label VARCHAR(60) NOT NULL,sort_order INT NOT NULL DEFAULT 0,is_enabled TINYINT(1) NOT NULL DEFAULT 1,updated_by BIGINT UNSIGNED DEFAULT NULL,updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 $bkMenuResult=$bkSplitDb->query("SELECT item_key,item_label,sort_order,is_enabled FROM bk_app_menu_settings ORDER BY sort_order,item_key");
@@ -821,6 +825,36 @@ html body .bk-main-nav .bk-nav-parent.is-active{
  var nav=document.getElementById('bk-main-nav');
  if(!nav)return;
  var config=<?=json_encode($bkMenuConfig,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)?>;
+ var subConfig=<?=json_encode($bkSubmenuConfig,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)?>;
+ var subDefaults={
+ masters:{business_master:'Business Master',branch_master:'Branch Master',supplier_master:'Supplier Master',customer_master:'Customer Master'},
+ purchase:{purchase_add:'Add Purchase',purchase_invoice:'Purchase Invoice',purchase_products:'Purchase Product List',purchase_report:'Purchase Report'},
+ purchase_returns:{return_add:'Add Purchase Return',return_invoice:'Purchase Return Invoice',return_products:'Purchase Return Product List',return_report:'Purchase Return Report'},
+ sales:{sale_pos:'Sale POS',sale_register:'Sale Register',sales_report:'Sales Report',sales_settings:'Sales POS Settings'},
+ exchanges:{exchange_pos:'Exchange POS',exchange_register:'Exchange Register',exchange_report:'Exchange Report',exchange_settings:'Exchange POS Settings'},
+ expenses:{expense_add:'Add Expense',expense_register:'Expense Register',expense_categories:'Expense Categories',expense_report:'Expense Report'},
+ inventory:{stock_summary:'Stock Summary',stock_verification:'Stock Verification',barcode_print:'Barcode Print',barcode_settings:'Barcode Settings'},
+ ledgers:{customer_ledger:'Customer Ledger Summary',supplier_ledger:'Supplier Ledger Summary',party_ledger:'Party Ledger Summary'},
+ staff:{staff_master:'Staff Master',attendance:'Attendance',leave_management:'Leave Management',staff_advance:'Staff Advance',payroll:'Payroll',roles_permissions:'Roles & Permissions'},
+ reports:{gst_summary:'GST Summary'},settings:{themes:'Themes & Appearance',print_settings:'Print Settings',billing:'Plan & Billing',devices:'Manage Devices'},
+ help:{help_assistant:'Help Assistant',new_ticket:'New Ticket',my_requests:'My Requests',feedback:'Feedback',user_manual:'User Manual',about:'About BillKendra'},
+ app:{install_app:'Install App'}
+ };
+ var parentLabels={masters:'Masters',purchase:'Purchase',purchase_returns:'Purchase Return',sales:'Sales',exchanges:'Exchange',expenses:'Expenses',inventory:'Inventory',ledgers:'Ledgers',staff:'Staff',reports:'Reports',settings:'Settings',help:'Help',app:'App'};
+ Object.keys(subDefaults).forEach(function(parentKey){
+  var group=Array.from(nav.querySelectorAll('.bk-nav-group')).find(function(g){var p=g.querySelector(':scope > .bk-nav-parent');return p&&p.textContent.replace(/\\s+/g,' ').trim().startsWith(parentLabels[parentKey]);});
+  if(!group)return;
+  var menu=group.querySelector(':scope > .bk-submenu');if(!menu)return;
+  var links=Array.from(menu.querySelectorAll(':scope > a, :scope > button'));
+  var found={};
+  links.forEach(function(link){var label=link.textContent.replace(/\\s+/g,' ').trim();Object.keys(subDefaults[parentKey]).forEach(function(key){if(label.startsWith(subDefaults[parentKey][key]))found[key]=link;});});
+  Object.keys(subDefaults[parentKey]).sort(function(x,y){var a=subConfig[x]?Number(subConfig[x].order):Object.keys(subDefaults[parentKey]).indexOf(x);var b=subConfig[y]?Number(subConfig[y].order):Object.keys(subDefaults[parentKey]).indexOf(y);return a-b;}).forEach(function(key){
+   var el=found[key],setting=subConfig[key];if(!el)return;
+   if(setting&&Number(setting.enabled)===0){el.style.display='none';return;}
+   if(setting&&setting.label){var textNode=Array.from(el.childNodes).find(function(node){return node.nodeType===3&&node.nodeValue.trim()!=='';});if(textNode)textNode.nodeValue=textNode.nodeValue.replace(textNode.nodeValue.trim(),String(setting.label));}
+   menu.appendChild(el);
+  });
+ });
  var defaults={dashboard:'Dashboard',masters:'Masters',purchase:'Purchase',purchase_returns:'Purchase Return',sales:'Sales',exchanges:'Exchange',expenses:'Expenses',inventory:'Inventory',ledgers:'Ledgers',staff:'Staff',reports:'Reports',settings:'Settings',help:'Help',app:'App',super_admin:'Super Admin'};
  var elements={};
  Array.from(nav.children).forEach(function(el){
