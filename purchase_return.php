@@ -241,4 +241,31 @@ async function runScan(){
 find?.addEventListener('click',runScan);scan?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();runScan();}});
 })();</script><script src="/includes/analytics.js" defer></script>  <script src="/assets/js/mobile-nav.js?v=1" defer></script>
   <script src="/assets/js/mobile-cards.js?v=2" defer></script>
-<?php if($viewReturn && isset($_GET['download'])): ?><script>window.addEventListener('load',function(){setTimeout(function(){window.print();},350);});</script><?php endif; ?></body></html>
+<?php if($viewReturn && isset($_GET['download'])): ?><script>window.addEventListener('load',function(){setTimeout(function(){window.print();},350);});</script><?php endif; ?>
+<style id="bk-purchase-return-button-override-last">
+/* Highest-priority final override: Purchase Return */
+body>main.wrap .btn,
+body>main.wrap .btn.primary,
+body>main.wrap .btn.secondary,
+body>main.wrap button.btn,
+body>main.wrap a.btn,
+body>main.wrap input.btn,
+body>main.wrap .return-history-panel .btn.secondary,
+body>main.wrap .return-print-actions .btn{
+ background:#cfe7f4!important;background-color:#cfe7f4!important;background-image:none!important;
+ border:1px solid #8fb9d1!important;color:#173447!important;
+ border-radius:5px!important;font-weight:600!important;box-shadow:0 1px 2px #244b5b18!important;
+}
+body>main.wrap .btn:hover,body>main.wrap .btn.primary:hover,
+body>main.wrap .btn.secondary:hover,body>main.wrap button.btn:hover,
+body>main.wrap a.btn:hover,body>main.wrap .return-history-panel .btn.secondary:hover,
+body>main.wrap .return-print-actions .btn:hover{
+ background:#b9dced!important;background-color:#b9dced!important;background-image:none!important;
+ border-color:#76a9c4!important;color:#102d3d!important;
+}
+body>main.wrap .btn:focus-visible,body>main.wrap button.btn:focus-visible,
+body>main.wrap a.btn:focus-visible,body>main.wrap input.btn:focus-visible{
+ outline:3px solid #267da8!important;outline-offset:2px!important;
+}
+</style>
+</body></html>
