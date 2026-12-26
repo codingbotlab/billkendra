@@ -669,6 +669,30 @@ body .form-screen .actions .btn{font-size:18px!important;min-height:50px!importa
   body .form-screen .actions .btn{flex:1 1 140px;text-align:center}
 }
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
+<style id="business-master-primary-button-sky-blue">
+/* Final override: Business Master primary actions must stay Sky Blue. */
+body a.btn.primary,
+body button.btn.primary,
+body .form-screen a.btn.primary,
+body .form-screen button.btn.primary {
+  background: #cfe7f4 !important;
+  background-color: #cfe7f4 !important;
+  background-image: none !important;
+  border: 1px solid #8fb9d1 !important;
+  color: #000 !important;
+  box-shadow: inset 0 1px #fff, 0 1px 2px rgba(30,75,100,.12) !important;
+}
+body a.btn.primary:hover,
+body button.btn.primary:hover,
+body .form-screen a.btn.primary:hover,
+body .form-screen button.btn.primary:hover {
+  background: #b9dced !important;
+  background-color: #b9dced !important;
+  background-image: none !important;
+  color: #000 !important;
+  border-color: #7eafc8 !important;
+}
+</style>
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Business Master</h1></div><div><span class="muted"><?=count($items)?> businesses</span> &nbsp; <a class="btn primary" href="/businesses.php?add=1"><i class="bi bi-plus-lg"></i> Add Business</a></div></div>
 <?php if($notice):?><div class="alert"><?=bk_e($notice)?></div><?php endif;?><?php if($error):?><div class="alert err"><?=bk_e($error)?></div><?php endif;?>
