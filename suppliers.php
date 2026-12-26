@@ -206,6 +206,63 @@ body>main.wrap{background:linear-gradient(135deg,#315b49 0%,#244a3a 52%,#173d2d 
 html{min-height:100%!important;background:#173d2d!important}
 html body{min-height:100vh!important;background:#173d2d!important;background-image:linear-gradient(135deg,#315b49 0%,#244a3a 48%,#173d2d 100%)!important;background-repeat:no-repeat!important;background-attachment:fixed!important}
 html body>main.wrap{min-height:calc(100vh - 101px)!important;background-color:#244a3a!important;background-image:linear-gradient(135deg,#315b49 0%,#244a3a 48%,#173d2d 100%)!important;background-repeat:repeat-y!important}
+
+/* Supplier Master — same accessible full-width Sky Blue design as Business/Branch Master */
+html,body{min-height:100%!important;background:#dceef7!important;color:#000!important}
+body{min-height:100vh!important;display:flex!important;flex-direction:column!important;background:#dceef7!important;background-image:none!important;color:#000!important;font:16px/1.5 "Segoe UI",Tahoma,Arial,sans-serif!important}
+body>.top{flex:0 0 auto!important;background:#cfe7f4!important;color:#000!important}
+body>.top .logo,body>.top .right{color:#000!important}
+body>main.wrap{flex:1 0 auto!important;width:100%!important;max-width:none!important;min-height:calc(100vh - 101px)!important;margin:0!important;padding:22px 24px!important;background:#dceef7!important;background-image:none!important;color:#000!important}
+body>main.wrap>.head{background:#eaf5fb!important;border:1px solid #9fc5da!important;border-radius:5px!important;padding:15px 17px!important;box-shadow:none!important}
+body>main.wrap>.head h1{font-size:27px!important;color:#000!important}
+body>main.wrap>.head .muted{font-size:16px!important;color:#000!important}
+body>main.wrap>section.panel{height:auto!important;min-height:0!important;flex:0 0 auto!important;margin-bottom:15px!important;padding:18px!important;background:#eaf5fb!important;color:#000!important;border:1px solid #9fc5da!important;border-radius:6px!important;box-shadow:none!important}
+body>main.wrap>section.panel th{background:#c5e2f1!important;color:#000!important;font:700 17px "Segoe UI",Tahoma,Arial,sans-serif!important;padding:12px 10px!important;border-color:#9fc5da!important}
+body>main.wrap>section.panel td{background:#f5fbff!important;color:#000!important;font:16px "Segoe UI",Tahoma,Arial,sans-serif!important;padding:13px 10px!important;border-color:#c8dfea!important}
+body>main.wrap>section.panel tbody tr:nth-child(even) td{background:#dceef8!important}
+body>main.wrap>section.panel tbody tr:hover td{background:#cfe7f4!important}
+body>main.wrap>section.panel td strong{font-size:18px!important;color:#000!important}
+body>main.wrap>section.panel td a{font-size:16px!important;color:#064f79!important}
+body .btn{font:700 16px "Segoe UI",Tahoma,Arial,sans-serif!important;min-height:46px!important;padding:10px 16px!important;border-radius:5px!important;box-shadow:none!important}
+body .primary{background:#287da8!important;border:1px solid #1e668d!important;color:#fff!important}
+body .secondary{background:#e1eff7!important;border:1px solid #9fc5da!important;color:#000!important}
+body #supplierScope .field label,body .field label{font-size:17px!important;color:#000!important}
+body #supplierScope select,body .field input,body .field select,body .field textarea{min-height:52px!important;padding:11px 13px!important;background:#f5fbff!important;border:1px solid #8fb8ce!important;border-radius:5px!important;color:#000!important;font:17px "Segoe UI",Tahoma,Arial,sans-serif!important}
+body .field textarea{min-height:130px!important}
+body .alert{font-size:16px!important}
+body .empty{font-size:18px!important;color:#000!important}
+body .form-screen{position:fixed!important;inset:0!important;z-index:99999!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;min-height:100vh!important;margin:0!important;padding:0!important;overflow:auto!important;background:#dceef7!important;background-image:none!important;backdrop-filter:none!important}
+body .form-screen>div:first-child{width:100%!important;max-width:none!important;min-height:76px!important;margin:0!important;padding:14px 24px!important;flex:0 0 auto!important;display:flex!important;align-items:center!important;justify-content:space-between!important;background:#cfe7f4!important;border:0!important;border-bottom:1px solid #9fc5da!important;border-radius:0!important;box-shadow:none!important}
+body .form-screen>div:first-child h2{font:700 26px "Segoe UI",Tahoma,Arial,sans-serif!important;color:#000!important}
+body .form-screen>div:first-child .muted{font-size:16px!important;color:#000!important}
+body .form-screen>div:first-child .btn{min-height:42px!important}
+body .form-screen>section.panel{width:100%!important;max-width:none!important;max-height:none!important;min-height:calc(100dvh - 76px)!important;height:auto!important;flex:1 0 auto!important;margin:0!important;padding:26px 28px!important;overflow:visible!important;background:#eaf5fb!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#000!important}
+body .form-screen .form-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 22px!important;max-width:1500px!important;margin:0 auto!important}
+body .form-screen .field label{font-size:18px!important;color:#000!important}
+body .form-screen .field input,body .form-screen .field select,body .form-screen .field textarea{min-height:54px!important;padding:12px 14px!important;background:#f5fbff!important;border:1px solid #8fb8ce!important;border-radius:5px!important;color:#000!important;font:18px "Segoe UI",Tahoma,Arial,sans-serif!important}
+body .form-screen .field textarea{min-height:140px!important}
+body .form-screen .actions{align-items:center!important;gap:12px!important;padding:8px 0 18px!important}
+body .form-screen .actions .btn{min-height:50px!important;font-size:18px!important}
+@media(max-width:750px){
+ body{display:block!important}
+ body>main.wrap{min-height:calc(100vh - 58px)!important;padding:14px 10px!important}
+ body>main.wrap>.head{align-items:flex-start!important}
+ body>main.wrap>section.panel{padding:13px!important}
+ body #supplierScope{grid-template-columns:1fr!important}
+ body .form-screen>div:first-child{min-height:66px!important;padding:10px 13px!important}
+ body .form-screen>div:first-child h2{font-size:21px!important}
+ body .form-screen>section.panel{min-height:calc(100dvh - 66px)!important;padding:16px 13px!important}
+ body .form-screen .form-grid{grid-template-columns:1fr!important;gap:0!important}
+ body .form-screen .span2{grid-column:auto!important}
+ body .form-screen .field label{font-size:17px!important}
+ body .form-screen .field input,body .form-screen .field select,body .form-screen .field textarea{min-height:50px!important;font-size:17px!important}
+ body .form-screen .actions{flex-wrap:wrap!important}
+ body>main.wrap>section.panel .tablewrap{overflow:visible!important}
+ body>main.wrap>section.panel table{min-width:0!important}
+ body>main.wrap>section.panel td{font-size:15px!important}
+ body>main.wrap>section.panel td:before{color:#000!important;font-size:14px!important}
+}
+
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Supplier Master</h1><div class="muted"><?=count($rows)?> suppliers</div></div><a class="btn primary" href="/suppliers.php?add=1&business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-plus-lg"></i> Add Supplier</a></div><section class="panel" style="margin-bottom:15px"><form method="get" id="supplierScope" style="display:grid;grid-template-columns:repeat(2,minmax(220px,320px));gap:14px;align-items:end"><div class="field" style="margin:0"><label>Business</label><select name="business_id" id="scopeBusiness" style="width:100%;padding:11px;border:1px solid #dce4dd;border-radius:5px"><?php foreach($businesses as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$businessId?'selected':'')?>><?=bk_e($b['business_name'])?></option><?php endforeach;?></select></div><div class="field" style="margin:0"><label>Branch</label><select name="branch_id" id="scopeBranch" style="width:100%;padding:11px;border:1px solid #dce4dd;border-radius:5px"><?php foreach($branches as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$branchId?'selected':'')?>><?=bk_e($b['branch_name'])?></option><?php endforeach;?></select></div></form><div class="muted" style="margin-top:10px">Showing suppliers for <?=bk_e($business['business_name'])?> / <?=bk_e($branch['branch_name'])?></div></section>
