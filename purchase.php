@@ -347,7 +347,7 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
 
 /* Responsive product cards are defined in the main stylesheet above; remove legacy horizontal-scroll overrides. */
 </style></head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?>
-<main class="wrap <?=$show?'purchase-full':''?>"><div class="head"><div><h1><?=$show?'Add Purchase Invoice':'Purchase Invoice'?></h1><div class="muted"><?=bk_e($businessName)?> / <?=bk_e($branchName)?> · <?=bk_e($businessType?:'General Business')?><?= $show?'':' · '.count($rows).' purchase invoices' ?></div></div><div class="actions"></div></div>
+<main class="wrap <?=$show?'purchase-full':''?>"><div class="head"><div><h1><?=$show?'Add Purchase Invoice':'Purchase Invoice'?></h1></div><div class="actions"></div></div>
 <?php if($notice):?><div class="alert"><?=bk_e($notice)?></div><?php endif;?><?php if($error):?><div class="alert err"><?=bk_e($error)?></div><?php endif;?>
 <?php if($show):?><section class="panel">
 <form method="post" id="purchaseForm"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="business_id" value="<?=$businessId?>"><input type="hidden" name="branch_id" value="<?=$branchId?>">
