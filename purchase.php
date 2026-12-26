@@ -315,6 +315,50 @@ body.purchase-entry-window .purchase-list-filters .field select{
  body.purchase-entry-window #purchaseInvoiceTable td{display:table-cell!important}
 }
 
+
+/* Purchase register: Excel-like grid, readable text, compact action buttons */
+#purchaseInvoiceTable{
+  display:table!important;width:100%!important;min-width:1180px!important;
+  table-layout:auto!important;border-collapse:collapse!important;
+  border:1px solid #789bb3!important;background:#fff!important;
+  font:12px Tahoma,"Segoe UI",Arial,sans-serif!important;
+}
+#purchaseInvoiceTable thead{display:table-header-group!important}
+#purchaseInvoiceTable tbody{display:table-row-group!important}
+#purchaseInvoiceTable tr{display:table-row!important}
+#purchaseInvoiceTable th{
+  display:table-cell!important;padding:8px 9px!important;
+  background:linear-gradient(#f5faff,#c8deed)!important;
+  color:#18364b!important;border:1px solid #8faec2!important;
+  font:700 12px Tahoma,"Segoe UI",Arial,sans-serif!important;
+  text-align:left!important;white-space:nowrap!important;
+}
+#purchaseInvoiceTable td{
+  display:table-cell!important;padding:8px 9px!important;
+  background:#fff!important;color:#172b3a!important;
+  border:1px solid #c3d2dd!important;
+  font:12px Tahoma,"Segoe UI",Arial,sans-serif!important;
+  vertical-align:middle!important;white-space:nowrap!important;
+}
+#purchaseInvoiceTable tbody tr:nth-child(even) td{background:#f1f6fa!important}
+#purchaseInvoiceTable tbody tr:hover td{background:#e4f1fa!important}
+#purchaseInvoiceTable td strong{font-size:12px!important;color:#163b55!important}
+#purchaseInvoiceTable td .btn{
+  display:inline-flex!important;min-height:23px!important;height:23px!important;
+  padding:2px 6px!important;margin:0!important;
+  font:700 9px Tahoma,Arial,sans-serif!important;
+  line-height:1!important;border-radius:2px!important;
+  white-space:nowrap!important;box-shadow:none!important;
+}
+#purchaseInvoiceTable td .btn i{font-size:10px!important}
+@media(max-width:760px){
+ #purchaseInvoiceTable{min-width:1180px!important}
+ #purchaseInvoiceTable thead{display:table-header-group!important}
+ #purchaseInvoiceTable tbody{display:table-row-group!important}
+ #purchaseInvoiceTable tr{display:table-row!important}
+ #purchaseInvoiceTable th,#purchaseInvoiceTable td{display:table-cell!important}
+}
+
 </style><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
 
 
