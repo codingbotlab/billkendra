@@ -334,6 +334,32 @@ body.report-purchase .metric strong{
 /* Purchase GST note: white text on the green page background */
 body.report-purchase main.wrap > p.muted{color:#fff!important}
 
+
+/* Purchase Return Report — sky blue buttons */
+body.report-purchase-returns .btn,
+body.report-purchase-returns button.btn{
+ background:linear-gradient(180deg,#e8f7ff 0%,#a9dcf7 100%)!important;
+ color:#075985!important;
+ border:1px solid #63b8e8!important;
+ border-radius:4px!important;
+ font-weight:700!important;
+ box-shadow:inset 0 1px #fff!important;
+}
+body.report-purchase-returns .btn:hover,
+body.report-purchase-returns button.btn:hover{
+ background:linear-gradient(180deg,#f4fbff 0%,#8fcff2 100%)!important;
+ color:#064e75!important;
+}
+body.report-purchase-returns .col-settings-tools button{
+ background:#e8f7ff!important;color:#075985!important;border:1px solid #8acced!important;
+}
+body.report-purchase-returns .col-settings-foot .save{
+ background:#55b6e8!important;color:#fff!important;border:1px solid #329bd2!important;
+}
+body.report-purchase-returns .col-settings-foot .reset{
+ background:#e8f7ff!important;color:#075985!important;border:1px solid #8acced!important;
+}
+
 </style><link rel="stylesheet" href="/assets/css/responsive.css?v=3"></head><body class="report-page report-<?=bk_e($type)?>">
 <header class="top"><a href="/dashboard.php">BillKendra · Reports</a><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header>
 <?php require __DIR__.'/includes/main-nav.php';?>
