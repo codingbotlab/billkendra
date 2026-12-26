@@ -1267,3 +1267,11 @@ restoreCart();
 </script><script src="/includes/analytics.js" defer></script>  <script src="/assets/js/mobile-nav.js?v=1" defer></script>
   <script src="/assets/js/mobile-cards.js?v=1" defer></script>
 </body></html>
+
+<style>
+/* Clear bill confirmation: keep is Sky Blue, destructive action is Red */
+#bkClearBillModal #bkKeepBill{background:#38bdf8!important;border:1px solid #0ea5e9!important;color:#082f49!important;}
+#bkClearBillModal #bkKeepBill:hover{background:#0ea5e9!important;color:#fff!important;}
+#bkClearBillModal #bkConfirmClearBill{background:#dc3545!important;border:1px solid #b02a37!important;color:#fff!important;}
+#bkClearBillModal #bkConfirmClearBill:hover{background:#bb2d3b!important;}
+</style>
