@@ -497,14 +497,23 @@ td input,td select{border:1px solid #cfd9d0;border-radius:4px;padding:5px}
  </div>
  <div class="bill-items">
   <table class="bill-table" id="newTable">
-   <thead><tr><th>Product</th><th>Brand</th><th>Available Stock</th><th><?=$priceBasis==='mrp'?'MRP':'Sale Rate'?></th><?php if($allowItemDiscount):?><th>Disc %</th><th>Disc ₹</th><?php endif;?><th>GST</th><th>Qty</th><?php if($showSoldByStaff):?><th>Sold By</th><?php endif;?><th>Total</th><th>Action</th></tr></thead>
+   <thead><tr><th style="width:42px">Sr. No.</th><th>Product</th><th>Qty</th><th><?=$priceBasis==='mrp'?'MRP':'Sale Rate'?></th><th style="<?=$allowItemDiscount?'':'display:none'?>">Disc %</th><th>Total</th><?php if($showSoldByStaff):?><th>Sold By</th><?php endif;?><th>Action</th></tr></thead>
    <tbody id="replacementRows"></tbody>
   </table>
-  <div id="emptyReplacement">Search and select products to add them to the exchange bill.</div>
+  <div id="emptyReplacement">Select products to add them to this exchange bill.</div>
  </div>
 </section>
 
-<div class="bill-summary exchange-bill-summary"><div><span>Subtotal</span><strong id="replacementSubtotal">₹0.00</strong></div><div style="<?=$allowItemDiscount||$allowBillDiscount?'':'display:none'?>"><span>Discount</span><strong id="replacementDiscountTotal">-₹0.00</strong></div><?php if($allowBillDiscount):?><div><span>Bill Discount (₹)</span><input id="replacementBillDiscount" name="replacement_bill_discount" type="number" min="0" step="0.01" value="0" style="width:105px;height:28px;border:1px solid #cfd9d0;border-radius:4px;padding:3px;text-align:right"></div><?php else:?><input type="hidden" id="replacementBillDiscount" name="replacement_bill_discount" value="0"><?php endif;?><div><span>GST (auto)</span><strong id="replacementTax">₹0.00</strong></div><div class="grand"><b>Replacement Grand Total</b><b id="replacementGrand">₹0.00</b></div></div>
+<div class="bill-summary exchange-bill-summary">
+ <div class="billing-location-note"><div><strong>Sales Business</strong><span><?=bk_e($businessName??'')?></span></div><div><strong>Sales Branch</strong><span><?=bk_e($branchName??'')?></span></div></div>
+ <?php if($showInvoiceDate):?><div class="field"><label>Invoice Date (Today)</label><input type="date" name="exchange_date" value="<?=bk_e(date('Y-m-d'))?>" readonly aria-readonly="true" tabindex="-1" required></div><?php endif;?>
+ <?php if($showCustomerName||$showCustomerPhone):?><div class="customer-entry" style="grid-template-columns:repeat(<?=($showCustomerName?1:0)+($showCustomerPhone?1:0)?>,minmax(0,1fr))"><?php if($showCustomerName):?><div class="field"><label>Customer Name</label><input name="customer_name" value="<?=bk_e((string)($_POST['customer_name']??($chosen['customer_name']??'')))?>" placeholder="Walk-in Customer" <?=$requireCustomerName?'required':''?>><small style="font-size:9px;color:#a33e35"><?=$requireCustomerName?'Required':'Optional'?></small></div><?php endif;?><?php if($showCustomerPhone):?><div class="field"><label>Mobile Number</label><input name="customer_phone" inputmode="numeric" value="<?=bk_e((string)($_POST['customer_phone']??($chosen['customer_phone']??'')))?>" placeholder="Customer mobile" <?=$requireCustomerPhone?'required':''?>></div><?php endif;?></div><?php endif;?>
+ <?php if($showPaymentMode):?><div class="payment-mode-field"><label>Payment Mode</label><div class="payment-methods"><?php foreach($allowedPaymentModes as $mode):?><label class="payment-option"><input type="radio" name="payment_mode" value="<?=bk_e($mode)?>" <?=$mode===$defaultPaymentMode?'checked':''?>><span><?=bk_e($mode)?></span></label><?php endforeach;?></div></div><?php else:?><input type="hidden" name="payment_mode" value="<?=bk_e($defaultPaymentMode)?>"><?php endif;?>
+ <div><span>Subtotal</span><strong id="replacementSubtotal">₹0.00</strong></div>
+ <div style="<?=$allowItemDiscount||$allowBillDiscount?'':'display:none'?>"><span>Discount</span><strong id="replacementDiscountTotal">-₹0.00</strong></div>
+ <?php if($allowBillDiscount):?><div><span>Bill Discount (₹)</span><input id="replacementBillDiscount" name="replacement_bill_discount" type="number" min="0" step="0.01" value="0" style="width:105px;height:25px;border:1px solid #cfd9d0;border-radius:4px;padding:3px;text-align:right;text-align:right"></div><?php else:?><input type="hidden" id="replacementBillDiscount" name="replacement_bill_discount" value="0"><?php endif;?>
+ <div><span>GST (auto)</span><strong id="replacementTax">₹0.00</strong></div><div class="grand"><b>Grand Total</b><b id="replacementGrand">₹0.00</b></div>
+</div>
 <div class="total-strip">
  <div><span>Returned Product Value</span><strong id="returnTotal">₹0.00</strong></div>
  <div><span>Replacement Product Value</span><strong id="newTotal">₹0.00</strong></div>
@@ -568,12 +577,12 @@ td input,td select{border:1px solid #cfd9d0;border-radius:4px;padding:5px}
    const soldByCell=SHOW_SOLD_BY_STAFF?'<td><select class="new-sold-by" name="new_sold_by_staff_id['+pid+']" '+(REQUIRE_SOLD_BY_STAFF?'required':'')+' style="width:100%;min-width:82px;padding:5px;border:1px solid #d6dfd7;border-radius:4px;font-size:10px">'+soldOptions+'</select></td>':'';
    const soldByHidden=SHOW_SOLD_BY_STAFF?'':'<input type="hidden" name="new_sold_by_staff_id['+pid+']" value="0">';
    const metaHtml=SHOW_PRODUCT_META?'<small style="display:block;color:#7c897f">'+esc([p.color,p.size,p.sku].filter(Boolean).join(' · '))+'</small>':'';
-   tr.innerHTML='<td>'+soldByHidden+'<input type="hidden" name="new_qty['+pid+']" value="1" class="new-qty" max="'+Math.floor(Number(p.stock))+'"><b>'+esc(p.product_name)+'</b>'+metaHtml+'</td><td>'+esc(p.brand||'—')+'</td><td>'+Number(p.stock)+'</td><td>₹'+Number(p.exchange_rate).toFixed(2)+'</td><?php if($allowItemDiscount):?><td><input type="number" class="new-discount" name="new_discount['+pid+']" min="0" max="100" step="0.01" value="0" style="width:62px"></td><td class="new-discount-amount">₹0.00</td><?php endif;?><td>'+Number(p.gst_percent).toFixed(2)+'%</td><td><input type="number" class="qty-visible" min="1" max="'+Math.floor(Number(p.stock))+'" step="1" value="1"></td>'+soldByCell+'<td class="new-line">₹'+Number(p.exchange_rate).toFixed(2)+'</td><td><button type="button" class="remove">×</button></td>';
+   tr.innerHTML='<td class="row-number"></td><td>'+soldByHidden+'<input type="hidden" name="new_qty['+pid+']" value="1" class="new-qty" max="'+Math.floor(Number(p.stock))+'"><b>'+esc(p.product_name)+'</b>'+metaHtml+'</td><td><input type="number" class="qty-visible" min="1" max="'+Math.floor(Number(p.stock))+'" step="1" value="1"></td><td>₹'+Number(p.exchange_rate).toFixed(2)+'</td><td style="<?php if(!$allowItemDiscount):?>display:none<?php endif;?>"><?php if($allowItemDiscount):?><input type="number" class="new-discount" name="new_discount['+pid+']" min="0" max="100" step="0.01" value="0" style="width:55px"><?php else:?>0<?php endif;?></td><td class="new-line">₹'+Number(p.exchange_rate).toFixed(2)+'</td>'+soldByCell+'<td><button type="button" class="remove">×</button></td>';
    const hidden=tr.querySelector('.new-qty'),qty=tr.querySelector('.qty-visible');
    qty.addEventListener('input',()=>{hidden.value=Math.max(1,Math.min(Number(qty.max)||1,Math.round(Number(qty.value)||1)));qty.value=hidden.value;calculate();});
    tr.querySelector('.new-discount')?.addEventListener('input',calculate);
-   tr.querySelector('.remove').addEventListener('click',()=>{tr.remove();updateEmpty();calculate();});
-   document.getElementById('replacementRows').appendChild(tr);
+   tr.querySelector('.remove').addEventListener('click',()=>{tr.remove();[...document.querySelectorAll('#replacementRows tr')].forEach((r,i)=>{const n=r.querySelector('.row-number');if(n)n.textContent=i+1;});updateEmpty();calculate();});
+   document.getElementById('replacementRows').appendChild(tr);\n   [...document.querySelectorAll('#replacementRows tr')].forEach((r,i)=>{const n=r.querySelector('.row-number');if(n)n.textContent=i+1;});
   }
   updateEmpty();calculate();
  }
