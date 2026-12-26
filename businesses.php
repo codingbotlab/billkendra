@@ -476,6 +476,13 @@ body .form-screen{
  background:rgba(35,83,62,.42)!important;
 }
 
+
+/* Business Master page background — requested solid CFE5D9 */
+html,body,body .wrap{
+ background:#cfe5d9!important;
+ background-image:none!important;
+}
+
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Business Master</h1></div><div><span class="muted"><?=count($items)?> businesses</span> &nbsp; <a class="btn primary" href="/businesses.php?add=1"><i class="bi bi-plus-lg"></i> Add Business</a></div></div>
