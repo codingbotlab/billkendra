@@ -185,3 +185,32 @@ function bk_pos_settings_save(mysqli $db, int $userId, int $businessId, array $s
     } catch (Throwable $ignored) {}
     return $ok;
 }
+
+
+/** Super Admin controlled Sales POS defaults, applied after each business preference. */
+function bk_pos_global_settings_load(mysqli $db): array {
+    $defaults = bk_pos_settings_defaults();
+    $salesDefaults = [];
+    foreach ($defaults as $key => $value) {
+        if (strpos($key, 'exchange_') !== 0) $salesDefaults[$key] = $value;
+    }
+    $result = $db->query("SELECT setting_value FROM bk_subscription_settings WHERE setting_key='sales_pos_global' LIMIT 1");
+    if ($result && ($row = $result->fetch_assoc())) {
+        $saved = json_decode((string)$row['setting_value'], true);
+        if (is_array($saved)) $salesDefaults = array_merge($salesDefaults, $saved);
+    }
+    foreach ($salesDefaults as $key => $value) {
+        if (is_int($defaults[$key] ?? null)) $salesDefaults[$key] = !empty($value) ? 1 : 0;
+    }
+    if (!$salesDefaults['payment_cash'] && !$salesDefaults['payment_card'] && !$salesDefaults['payment_upi']) $salesDefaults['payment_cash'] = 1;
+    $enabled = [];
+    if (!empty($salesDefaults['payment_cash'])) $enabled[] = 'Cash';
+    if (!empty($salesDefaults['payment_upi'])) $enabled[] = 'UPI';
+    if (!empty($salesDefaults['payment_card'])) $enabled[] = 'Card';
+    if (!in_array($salesDefaults['default_payment_mode'], $enabled, true)) $salesDefaults['default_payment_mode'] = $enabled[0] ?? 'Cash';
+    foreach (['customer_name','customer_phone','billed_by_staff','sold_by_staff'] as $field) {
+        if (!empty($salesDefaults['require_'.$field])) $salesDefaults['show_'.$field] = 1;
+    }
+    if (!in_array($salesDefaults['price_basis'], ['mrp','sale_rate'], true)) $salesDefaults['price_basis'] = 'mrp';
+    return $salesDefaults;
+}
