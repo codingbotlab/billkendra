@@ -177,6 +177,26 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
 .bk-main-nav .bk-nav-parent.is-active{
  color:#fff!important;
 }
+
+/* Main menu and dropdowns: matching sky-blue palette */
+.bk-main-nav,.bk-main-nav .bk-submenu,.bk-main-nav .bk-mobile-install-app,.bk-nav-toggle{
+  background:#cfe7f4!important;
+  background-color:#cfe7f4!important;
+  color:#000!important;
+}
+.bk-main-nav>.bk-nav-link,.bk-main-nav .bk-nav-parent,
+.bk-main-nav>.bk-nav-link i,.bk-main-nav .bk-nav-parent i,
+.bk-main-nav .bk-submenu a,.bk-main-nav .bk-submenu a i,
+.bk-nav-toggle i{color:#000!important}
+.bk-main-nav>.bk-nav-link:hover,.bk-main-nav .bk-nav-parent:hover,
+.bk-main-nav .bk-submenu a:hover,.bk-main-nav .bk-mobile-install-app:hover,
+.bk-main-nav .is-active,.bk-main-nav .bk-nav-parent.is-active{
+  background:#b9dced!important;color:#000!important;
+}
+@media(max-width:760px){
+ .bk-main-nav,.bk-main-nav .bk-submenu{background:#cfe7f4!important}
+}
+
 </style>
 <button type="button" class="bk-nav-toggle" aria-expanded="false" aria-controls="bk-main-nav"><i class="bi bi-list"></i> Menu</button>
 <?php if(!empty($_SESSION['bk_impersonation']['admin_user']) && is_array($_SESSION['bk_impersonation']['admin_user'])): ?><div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:9px 12px;background:#fff3d9;color:#714d08;border-bottom:1px solid #ead39d;font:700 12px system-ui,Arial"> <i class="bi bi-eye"></i> View as user: <?=bk_e(bk_user()['email']??'Customer')?> <form method="post" action="/admin/view-as.php" style="margin:0"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="action" value="stop"><button type="submit" style="border:0;border-radius:5px;padding:6px 10px;background:#714d08;color:#fff;font-weight:800;cursor:pointer">Exit View As</button></form></div><?php endif; ?>
