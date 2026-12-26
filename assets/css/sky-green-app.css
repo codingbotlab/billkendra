@@ -302,3 +302,20 @@ html body button[value="add"]:hover{
   border-color:#7eafc8!important;
   color:#000!important;
 }
+
+ 
+/* BillKendra-wide icon color: Sky Blue across all pages */
+html body i.bi,
+html body .bi,
+html body [class^="bi-"],
+html body [class*=" bi-"],
+html body i.fa,
+html body .fa,
+html body [class^="fa-"],
+html body [class*=" fa-"],
+html body .material-icons,
+html body .material-symbols-outlined,
+html body .lucide {
+  color:#38bdf8!important;
+  -webkit-text-fill-color:#38bdf8!important;
+}
