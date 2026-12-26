@@ -455,6 +455,16 @@ body .nav .submenu a.active{
  color:#fff!important;
  background:#34785e!important;
 }
+
+/* Business Master heading banner background */
+body .head{
+ background:linear-gradient(180deg,#d9eee4 0%,#bcdccc 100%)!important;
+ border:1px solid #7fae96!important;
+ border-left:5px solid #34785e!important;
+ box-shadow:inset 0 1px #f7fffa,0 2px 6px rgba(0,35,20,.18)!important;
+}
+body .head h1,body .head .muted{color:#000!important}
+
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Business Master</h1><div class="muted">One account can manage multiple businesses. Each new business gets a main branch.</div></div><div><span class="muted"><?=count($items)?> businesses</span> &nbsp; <a class="btn primary" href="/businesses.php?add=1"><i class="bi bi-plus-lg"></i> Add Business</a></div></div>
