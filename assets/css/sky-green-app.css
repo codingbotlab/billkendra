@@ -351,3 +351,28 @@ html body .submenu .bi {
   stroke:#38bdf8!important;
   -webkit-text-fill-color:#38bdf8!important;
 }
+
+
+/* Global icon color override: all icons black across the application */
+html body i,
+html body .bi,
+html body [class^="bi-"],
+html body [class*=" bi-"],
+html body .fa,
+html body [class^="fa-"],
+html body [class*=" fa-"],
+html body .material-icons,
+html body .material-symbols-outlined,
+html body .lucide,
+html body svg,
+html body svg path,
+html body svg line,
+html body svg polyline,
+html body svg polygon,
+html body svg circle,
+html body svg rect {
+  color:#000!important;
+  fill:#000!important;
+  stroke:#000!important;
+  -webkit-text-fill-color:#000!important;
+}
