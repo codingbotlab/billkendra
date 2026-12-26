@@ -238,7 +238,7 @@ a{color:inherit;text-decoration:none}.appbar{height:58px;background:var(--navy);
     <section class="panel">
       <div class="panel-head"><div><h2>Quick Actions</h2><div class="panel-sub">Common tasks in your workspace</div></div></div>
       <div class="actions dashboard-tiles">
-        <?php foreach($tileCatalog as $tileKey=>$tile):if(($enabledTiles[$tileKey]??1)!==1)continue;$separator=str_contains($tile[3],'?')?'&':'?';$tileUrl=$tile[3].$separator.'business_id='.$businessId.'&branch_id='.$branchId;?>
+        <?php foreach($tileCatalog as $tileKey=>$tile):if(($enabledTiles[$tileKey]??0)!==1)continue;$separator=str_contains($tile[3],'?')?'&':'?';$tileUrl=$tile[3].$separator.'business_id='.$businessId.'&branch_id='.$branchId;?>
         <a class="action" href="<?=bk_e($tileUrl)?>"><span class="ico"><i class="bi bi-<?=bk_e($tile[2])?>"></i></span><span><strong><?=bk_e($tile[0])?></strong><small><?=bk_e($tile[1])?></small></span></a>
         <?php endforeach;?>
       </div>
