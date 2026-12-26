@@ -21,7 +21,7 @@ else{$settlementLabel='Settlement';$settlementDetail='No difference';}
 @page{size:A4 landscape;margin:8mm}
 @media print{
  html,body{width:100%!important;margin:0!important;padding:0!important;background:#fff!important;color:#111!important;font-family:Arial,sans-serif!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- .top,.bk-main-nav,.bk-nav-toggle,.no-print{display:none!important}
+ .top,.bk-main-nav,#bk-main-nav,.bk-nav-toggle,.bk-split-launcher,.bk-split-grid,.no-print,nav[aria-label="Main menu"],aside[aria-label="BillKendra shortcuts"]{display:none!important;visibility:hidden!important;height:0!important;overflow:hidden!important}
  .wrap{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
  .head{display:none!important}
  .panel{width:100%!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important}
