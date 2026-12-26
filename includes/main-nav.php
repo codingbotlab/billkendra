@@ -562,6 +562,56 @@ html body .bk-main-nav .bk-nav-parent.is-active{
  html body .bk-main-nav .bk-submenu{background:#cfe7f4!important}
 }
 
+
+/* Main BillKendra app: permanent split workspace with a fixed shortcut rail */
+@media(min-width:761px){
+ body:has(> .bk-main-nav){padding-left:238px!important}
+ body:has(> .bk-main-nav)>.bk-main-nav{
+  position:fixed!important;left:0!important;top:58px!important;bottom:0!important;
+  width:238px!important;height:calc(100vh - 58px)!important;max-height:none!important;
+  overflow-y:auto!important;overflow-x:hidden!important;display:flex!important;
+  flex-direction:column!important;align-items:stretch!important;flex-wrap:nowrap!important;
+  gap:3px!important;padding:12px 10px 18px!important;
+  border:0!important;border-right:1px solid #9fc5da!important;
+  box-shadow:2px 0 9px #27495b18!important;z-index:900!important;
+ }
+ body:has(> .bk-main-nav)>.bk-main-nav>.bk-nav-link,
+ body:has(> .bk-main-nav)>.bk-main-nav>.bk-nav-group,
+ body:has(> .bk-main-nav)>.bk-main-nav>.bk-nav-group>.bk-nav-parent{
+  width:100%!important;min-width:0!important;min-height:42px!important;
+  justify-content:flex-start!important;align-self:stretch!important;
+ }
+ body:has(> .bk-main-nav)>.bk-main-nav>.bk-nav-group{display:flex!important;flex-direction:column!important;align-items:stretch!important}
+ body:has(> .bk-main-nav)>.bk-main-nav .bk-submenu{
+  display:block!important;position:static!important;min-width:0!important;width:auto!important;
+  margin:0 0 5px 13px!important;padding:3px 5px!important;
+  border:0!important;border-left:2px solid #8fb9d1!important;border-radius:0!important;
+  box-shadow:none!important;background:#eaf5fb!important;
+ }
+ body:has(> .bk-main-nav)>.bk-main-nav .bk-submenu a{
+  min-height:36px!important;white-space:normal!important;padding:8px 9px!important;
+ }
+ body:has(> .bk-main-nav)>.bk-main-nav .bk-nav-sale-shortcut{margin:5px 0 0!important;align-self:stretch!important}
+ body:has(> .bk-main-nav)>.bk-nav-toggle{display:none!important}
+ body:has(> .bk-main-nav)>main,
+ body:has(> .bk-main-nav)>.page,
+ body:has(> .bk-main-nav)>.wrap,
+ body:has(> .bk-main-nav)>.container,
+ body:has(> .bk-main-nav)>.container-fluid,
+ body:has(> .bk-main-nav)>.content-wrapper,
+ body:has(> .bk-main-nav)>.page-wrapper,
+ body:has(> .bk-main-nav)>.app-content{
+  width:auto!important;max-width:none!important;margin-left:0!important;
+ }
+}
+@media(max-width:760px){
+ body:has(> .bk-main-nav){padding-left:0!important}
+ body:has(> .bk-main-nav)>.bk-main-nav{
+  position:relative!important;top:auto!important;left:auto!important;bottom:auto!important;
+  width:auto!important;height:auto!important;max-height:42vh!important;overflow-y:auto!important;
+ }
+}
+
 </style>
 <script>
 (function(){
