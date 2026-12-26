@@ -2,6 +2,9 @@
 declare(strict_types=1);
 require_once __DIR__ . '/includes/bootstrap.php';
 
+// Dashboard shortcuts must always reflect the latest Super Admin tile settings.
+if (!headers_sent()) { header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0'); header('Pragma: no-cache'); }
+
 $user = bk_require_login();
 $uid = (int)$user['id'];
 require_once __DIR__ . '/includes/subscriptions.php';
