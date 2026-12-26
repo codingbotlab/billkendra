@@ -841,15 +841,23 @@ html body .bk-main-nav .bk-nav-parent.is-active{
  app:{install_app:'Install App'}
  };
  var parentLabels={masters:'Masters',purchase:'Purchase',purchase_returns:'Purchase Return',sales:'Sales',exchanges:'Exchange',expenses:'Expenses',inventory:'Inventory',ledgers:'Ledgers',staff:'Staff',reports:'Reports',settings:'Settings',help:'Help',app:'App'};
- Object.keys(subDefaults).forEach(function(parentKey){
-  var group=Array.from(nav.querySelectorAll('.bk-nav-group')).find(function(g){var p=g.querySelector(':scope > .bk-nav-parent');return p&&p.textContent.replace(/\\s+/g,' ').trim().startsWith(parentLabels[parentKey]);});
+ var allSubLinks={};
+ Object.keys(subDefaults).forEach(function(defaultParent){
+  var group=Array.from(nav.querySelectorAll('.bk-nav-group')).find(function(g){var p=g.querySelector(':scope > .bk-nav-parent');return p&&p.textContent.replace(/\\s+/g,' ').trim().startsWith(parentLabels[defaultParent]);});
   if(!group)return;
   var menu=group.querySelector(':scope > .bk-submenu');if(!menu)return;
-  var links=Array.from(menu.querySelectorAll(':scope > a, :scope > button'));
-  var found={};
-  links.forEach(function(link){var label=link.textContent.replace(/\\s+/g,' ').trim();Object.keys(subDefaults[parentKey]).forEach(function(key){if(label.startsWith(subDefaults[parentKey][key]))found[key]=link;});});
-  Object.keys(subDefaults[parentKey]).sort(function(x,y){var a=subConfig[x]?Number(subConfig[x].order):Object.keys(subDefaults[parentKey]).indexOf(x);var b=subConfig[y]?Number(subConfig[y].order):Object.keys(subDefaults[parentKey]).indexOf(y);return a-b;}).forEach(function(key){
-   var el=found[key],setting=subConfig[key];if(!el)return;
+  Array.from(menu.querySelectorAll(':scope > a, :scope > button')).forEach(function(link){
+   var label=link.textContent.replace(/\\s+/g,' ').trim();
+   Object.keys(subDefaults[defaultParent]).forEach(function(key){if(label.startsWith(subDefaults[defaultParent][key]))allSubLinks[key]=link;});
+  });
+ });
+ Object.keys(subDefaults).forEach(function(defaultParent){
+  Object.keys(subDefaults[defaultParent]).forEach(function(key){
+   var el=allSubLinks[key],setting=subConfig[key];if(!el)return;
+   var targetParent=setting&&setting.parent?String(setting.parent):defaultParent;
+   var targetLabel=parentLabels[targetParent];
+   var group=targetLabel?Array.from(nav.querySelectorAll('.bk-nav-group')).find(function(g){var p=g.querySelector(':scope > .bk-nav-parent');return p&&p.textContent.replace(/\\s+/g,' ').trim().startsWith(targetLabel);}):null;
+   var menu=group&&group.querySelector(':scope > .bk-submenu');if(!menu)return;
    if(setting&&Number(setting.enabled)===0){el.style.display='none';return;}
    if(setting&&setting.label){var textNode=Array.from(el.childNodes).find(function(node){return node.nodeType===3&&node.nodeValue.trim()!=='';});if(textNode)textNode.nodeValue=textNode.nodeValue.replace(textNode.nodeValue.trim(),String(setting.label));}
    menu.appendChild(el);
