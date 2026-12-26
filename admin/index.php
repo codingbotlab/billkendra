@@ -64,19 +64,19 @@ foreach($tileCatalog as $k=>$label){$q=$db->prepare("INSERT IGNORE INTO bk_app_t
 
 /* WordPress-style global menu editor: order, labels and visibility. */
 $submenuCatalog=[
- 'masters'=>{"business_master":"Business Master","branch_master":"Branch Master","supplier_master":"Supplier Master","customer_master":"Customer Master"},
- 'purchase'=>{"purchase_add":"Add Purchase","purchase_invoice":"Purchase Invoice","purchase_products":"Purchase Product List","purchase_report":"Purchase Report"},
- 'purchase_returns'=>{"return_add":"Add Purchase Return","return_invoice":"Purchase Return Invoice","return_products":"Purchase Return Product List","return_report":"Purchase Return Report"},
- 'sales'=>{"sale_pos":"Sale POS","sale_register":"Sale Register","sales_report":"Sales Report","sales_settings":"Sales POS Settings"},
- 'exchanges'=>{"exchange_pos":"Exchange POS","exchange_register":"Exchange Register","exchange_report":"Exchange Report","exchange_settings":"Exchange POS Settings"},
- 'expenses'=>{"expense_add":"Add Expense","expense_register":"Expense Register","expense_categories":"Expense Categories","expense_report":"Expense Report"},
- 'inventory'=>{"stock_summary":"Stock Summary","stock_verification":"Stock Verification","barcode_print":"Barcode Print","barcode_settings":"Barcode Settings"},
- 'ledgers'=>{"customer_ledger":"Customer Ledger Summary","supplier_ledger":"Supplier Ledger Summary","party_ledger":"Party Ledger Summary"},
- 'staff'=>{"staff_master":"Staff Master","attendance":"Attendance","leave_management":"Leave Management","staff_advance":"Staff Advance","payroll":"Payroll","roles_permissions":"Roles & Permissions"},
- 'reports'=>{"gst_summary":"GST Summary"},
- 'settings'=>{"themes":"Themes & Appearance","print_settings":"Print Settings","billing":"Plan & Billing","devices":"Manage Devices"},
- 'help'=>{"help_assistant":"Help Assistant","new_ticket":"New Ticket","my_requests":"My Requests","feedback":"Feedback","user_manual":"User Manual","about":"About BillKendra"},
- 'app'=>{"install_app":"Install App"},
+ 'masters'=>['business_master'=>'Business Master','branch_master'=>'Branch Master','supplier_master'=>'Supplier Master','customer_master'=>'Customer Master'],
+ 'purchase'=>['purchase_add'=>'Add Purchase','purchase_invoice'=>'Purchase Invoice','purchase_products'=>'Purchase Product List','purchase_report'=>'Purchase Report'],
+ 'purchase_returns'=>['return_add'=>'Add Purchase Return','return_invoice'=>'Purchase Return Invoice','return_products'=>'Purchase Return Product List','return_report'=>'Purchase Return Report'],
+ 'sales'=>['sale_pos'=>'Sale POS','sale_register'=>'Sale Register','sales_report'=>'Sales Report','sales_settings'=>'Sales POS Settings'],
+ 'exchanges'=>['exchange_pos'=>'Exchange POS','exchange_register'=>'Exchange Register','exchange_report'=>'Exchange Report','exchange_settings'=>'Exchange POS Settings'],
+ 'expenses'=>['expense_add'=>'Add Expense','expense_register'=>'Expense Register','expense_categories'=>'Expense Categories','expense_report'=>'Expense Report'],
+ 'inventory'=>['stock_summary'=>'Stock Summary','stock_verification'=>'Stock Verification','barcode_print'=>'Barcode Print','barcode_settings'=>'Barcode Settings'],
+ 'ledgers'=>['customer_ledger'=>'Customer Ledger Summary','supplier_ledger'=>'Supplier Ledger Summary','party_ledger'=>'Party Ledger Summary'],
+ 'staff'=>['staff_master'=>'Staff Master','attendance'=>'Attendance','leave_management'=>'Leave Management','staff_advance'=>'Staff Advance','payroll'=>'Payroll','roles_permissions'=>'Roles & Permissions'],
+ 'reports'=>['gst_summary'=>'GST Summary'],
+ 'settings'=>['themes'=>'Themes & Appearance','print_settings'=>'Print Settings','billing'=>'Plan & Billing','devices'=>'Manage Devices'],
+ 'help'=>['help_assistant'=>'Help Assistant','new_ticket'=>'New Ticket','my_requests'=>'My Requests','feedback'=>'Feedback','user_manual'=>'User Manual','about'=>'About BillKendra'],
+ 'app'=>['install_app'=>'Install App'],
 ];
 $db->query("CREATE TABLE IF NOT EXISTS bk_app_submenu_settings (item_key VARCHAR(60) NOT NULL PRIMARY KEY,parent_key VARCHAR(40) NOT NULL,item_label VARCHAR(80) NOT NULL,sort_order INT NOT NULL DEFAULT 0,is_enabled TINYINT(1) NOT NULL DEFAULT 1,updated_by BIGINT UNSIGNED DEFAULT NULL,updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 $submenuRows=[];$subPos=0;
