@@ -328,7 +328,8 @@ $bkSplitTiles=[
    $allowed=$bkNavCanPage($page);
    if($qk!==null && (string)($_GET[$qk]??(['type'=>'sales','tab'=>'attendance','view'=>'summary'][$qk]??''))===$qv) { /* active state only */ }
    $isMasterTile=in_array($key,['businesses','branches','suppliers','customers'],true);
-   if(!$allowed || ($isMasterTile && (int)($bkSplitEnabled['masters']??1)!==1) || (int)($bkSplitEnabled[$key]??($key==='dashboard'?0:1))!==1) continue;
+   $tileEnabled=$isMasterTile ? (int)($bkSplitEnabled['masters']??1)===1 : (int)($bkSplitEnabled[$key]??($key==='dashboard'?0:1))===1;
+   if(!$allowed || !$tileEnabled) continue;
  ?>
  <a class="bk-split-tile<?=($bkNavPage===$page && ($qk===null || (string)($_GET[$qk]??'')===$qv))?' is-active':''?>" href="<?=bk_e($href)?>">
   <i class="bi bi-<?=bk_e($icon)?>"></i><span><?=bk_e($label)?></span>
