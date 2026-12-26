@@ -376,3 +376,19 @@ html body svg rect {
   stroke:#000!important;
   -webkit-text-fill-color:#000!important;
 }
+
+
+/* Final high-specificity override: force every icon glyph and SVG to black */
+html body .bk-main-nav i, html body .bk-main-nav .bi, html body .bk-main-nav [class^="bi-"], html body .bk-main-nav [class*=" bi-"], html body .bk-main-nav svg,
+html body .stat-icon i, html body .stat-icon .bi, html body .stat-icon svg,
+html body .tile i, html body .tile .bi, html body .tile svg,
+html body [class*="tile"] > i, html body [class*="tile"] > .bi, html body [class*="tile"] svg,
+html body .shortcut i, html body .shortcut .bi, html body .shortcut svg,
+html body .menu-parent i, html body .menu-parent .bi, html body .submenu i, html body .submenu .bi,
+html body i.bi, html body .bi, html body [class^="bi-"], html body [class*=" bi-"],
+html body i.fa, html body .fa, html body [class^="fa-"], html body [class*=" fa-"],
+html body .material-icons, html body .material-symbols-outlined, html body .lucide,
+html body svg, html body svg * {
+ color:#000!important; fill:#000!important; stroke:#000!important;
+ -webkit-text-fill-color:#000!important;
+}
