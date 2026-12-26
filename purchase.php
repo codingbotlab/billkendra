@@ -175,6 +175,37 @@ body.purchase-entry-window .purchase-form-panel .items td.gstAmount,body.purchas
 body.purchase-entry-window .alert{border-radius:2px!important}
 @media(max-width:760px){body.purchase-entry-window .purchase-full{padding:6px!important}body.purchase-entry-window .purchase-form-panel #purchaseForm>.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:420px){body.purchase-entry-window .purchase-form-panel #purchaseForm>.grid{grid-template-columns:1fr!important}}
+
+/* Compact supplier and invoice detail inputs */
+body.purchase-entry-window .purchase-form-panel #purchaseForm>.grid{
+  grid-template-columns:repeat(7,minmax(105px,1fr))!important;
+  gap:6px 8px!important;
+  padding:7px!important;
+  margin-bottom:9px!important;
+}
+body.purchase-entry-window .purchase-form-panel #purchaseForm>.grid .field label{
+  margin-bottom:3px!important;
+  font-size:10px!important;
+  line-height:1.2!important;
+}
+body.purchase-entry-window .purchase-form-panel #purchaseForm>.grid .field input,
+body.purchase-entry-window .purchase-form-panel #purchaseForm>.grid .field select{
+  width:100%!important;
+  height:28px!important;
+  min-height:28px!important;
+  padding:3px 6px!important;
+  font-size:11px!important;
+}
+@media(max-width:1100px){
+ body.purchase-entry-window .purchase-form-panel #purchaseForm>.grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+@media(max-width:760px){
+ body.purchase-entry-window .purchase-form-panel #purchaseForm>.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:420px){
+ body.purchase-entry-window .purchase-form-panel #purchaseForm>.grid{grid-template-columns:1fr!important}
+}
+
 </style><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
 
 
