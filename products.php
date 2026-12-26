@@ -66,6 +66,44 @@ $businessName='';foreach($businesses as $b)if((int)$b['id']===$businessId)$busin
 .nav .submenu a:hover{background:#eef5ef;color:#176b4b}
 .nav .submenu a.active{color:#176b4b;background:#f2f7f2;border:0}
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
+<style id="bk-purchase-product-overall-look">
+/* Purchase Product — classic compact billing software theme */
+html body{background:#dceef7!important;color:#111!important;font-family:Tahoma,"Segoe UI",Arial,sans-serif!important}
+html body main.wrap{max-width:none!important;width:100%!important;padding:16px 20px!important;background:#dceef7!important}
+html body main.wrap>.head{padding:11px 14px!important;margin:0 0 12px!important;background:linear-gradient(#fafdff,#d8ebf6)!important;border:1px solid #9fc5da!important;border-radius:5px!important;box-shadow:inset 0 1px #fff,0 1px 3px #365d7020!important}
+html body main.wrap>.head h1{font:700 20px Tahoma,"Segoe UI",Arial,sans-serif!important;color:#102b3b!important;margin:0!important}
+html body main.wrap>.head .muted{display:none!important}
+html body main.wrap .panel{background:#f7fbfe!important;border:1px solid #9fc5da!important;border-radius:5px!important;padding:12px!important;margin-bottom:10px!important;box-shadow:0 2px 5px #31576c18!important}
+html body main.wrap .filters{display:flex!important;align-items:end!important;gap:9px!important;flex-wrap:wrap!important}
+html body main.wrap .field{min-width:150px!important}
+html body main.wrap .field label{color:#17384a!important;font:700 12px Tahoma,"Segoe UI",Arial,sans-serif!important}
+html body main.wrap .field input,html body main.wrap .field select,html body main.wrap .field textarea,html body .detail-form input,html body .detail-form textarea,html body .detail-form select{background:#fff!important;color:#111!important;border:1px solid #8fb6ca!important;border-radius:3px!important;min-height:35px!important;font:13px Tahoma,"Segoe UI",Arial,sans-serif!important;box-shadow:inset 0 1px 2px #18394b0c!important}
+html body main.wrap input:focus,html body main.wrap select:focus,html body .detail-form input:focus,html body .detail-form select:focus,html body .detail-form textarea:focus{outline:2px solid #78b9df!important;outline-offset:1px!important;border-color:#438eb8!important}
+html body main.wrap .btn,html body main.wrap button.btn,html body main.wrap a.btn{min-height:34px!important;padding:7px 12px!important;background:linear-gradient(#fafdff,#cfe7f4)!important;border:1px solid #82afc8!important;border-radius:4px!important;color:#102b3b!important;font:700 12px Tahoma,"Segoe UI",Arial,sans-serif!important;box-shadow:inset 0 1px #fff,0 1px 2px #254a601c!important}
+html body main.wrap .btn:hover,html body main.wrap button.btn:hover,html body main.wrap a.btn:hover{background:linear-gradient(#fff,#b9dced)!important;border-color:#5796b8!important;color:#071d2a!important}
+html body main.wrap .stats{gap:16px!important;align-items:center!important;padding:3px 8px!important;color:#29495b!important}
+html body main.wrap .stats strong{font:700 17px Tahoma,Arial,sans-serif!important;color:#102b3b!important}
+html body main.wrap .tablewrap{max-height:calc(100vh - 260px)!important;overflow:auto!important;border:1px solid #a9c8d9!important;border-radius:4px!important;background:#fff!important}
+html body main.wrap #productTable{width:100%!important;min-width:1250px!important;border-collapse:collapse!important;background:#fff!important;white-space:nowrap!important}
+html body main.wrap #productTable thead th{position:sticky!important;top:0!important;z-index:3!important;background:linear-gradient(#e7f3fa,#cfe5f1)!important;color:#102b3b!important;border:1px solid #a9c8d9!important;padding:9px 8px!important;font:700 12px Tahoma,"Segoe UI",Arial,sans-serif!important}
+html body main.wrap #productTable tbody td{background:#fff!important;color:#111!important;border-bottom:1px solid #d5e4ec!important;padding:8px!important;font:12px Tahoma,"Segoe UI",Arial,sans-serif!important;vertical-align:middle!important}
+html body main.wrap #productTable tbody tr:nth-child(even) td{background:#f1f8fc!important}
+html body main.wrap #productTable tbody tr:hover td{background:#e2f1f9!important}
+html body main.wrap .thumb{width:34px!important;height:34px!important;border:1px solid #a9c8d9!important;border-radius:3px!important}
+html body main.wrap .empty{padding:34px 12px!important;color:#435c69!important;font-size:13px!important}
+html body main.wrap .low{color:#9a4d00!important;font-weight:700!important}
+html body .settings-drawer{background:#f7fbfe!important;border-left:1px solid #9fc5da!important}
+html body .settings-head,html body .settings-foot{border-color:#b8d2e0!important;background:#eaf5fb!important}
+html body .settings-list label{color:#17384a!important;font:12px Tahoma,"Segoe UI",Arial,sans-serif!important}
+html body .detail-row.open{background:#dceef7!important;padding:12px!important}
+html body .detail-row.open td{background:#f7fbfe!important;border:1px solid #9fc5da!important;border-radius:5px!important}
+html body .detail-row.open td:before{color:#102b3b!important;font:700 20px Tahoma,"Segoe UI",Arial,sans-serif!important}
+html body .detail-form{gap:10px!important}
+html body .detail-form label{color:#17384a!important;font:700 11px Tahoma,"Segoe UI",Arial,sans-serif!important}
+html body .detail-actions{padding-top:10px!important}
+html body main.wrap i.bi,html body main.wrap .bi,html body main.wrap [class^="bi-"],html body main.wrap [class*=" bi-"],html body main.wrap svg,html body .settings-drawer i.bi,html body .settings-drawer .bi{color:#000!important;fill:#000!important;stroke:#000!important;-webkit-text-fill-color:#000!important}
+@media(max-width:760px){html body main.wrap{padding:9px!important}html body main.wrap>.head{padding:10px!important}html body main.wrap .panel{padding:9px!important}html body main.wrap .filters{align-items:stretch!important}html body main.wrap .field{width:100%!important}html body main.wrap .field input,html body main.wrap .field select{width:100%!important}html body main.wrap .tablewrap{max-height:none!important}html body .detail-row.open{padding:8px!important}}
+</style>
 </head><body>
 <header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><?=bk_e($businessName)?> · <?=bk_e($branchName)?></span></header>
 <?php require __DIR__.'/includes/main-nav.php'; ?>
