@@ -767,6 +767,50 @@ html body .bk-main-nav .bk-nav-parent.is-active{
  body:has(> .bk-main-nav)>.bk-main-nav{max-height:48vh!important}
 }
 
+/* Keep the common menu as a horizontal bar directly below the shared page header.
+   The left desktop shortcut launcher remains separate. */
+@media(min-width:761px){
+ body:has(> .bk-main-nav){padding-left:264px!important}
+ body:has(> .bk-main-nav)>.bk-main-nav{
+  position:relative!important;inset:auto!important;
+  display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;
+  align-items:stretch!important;align-content:center!important;
+  width:100%!important;height:auto!important;min-height:48px!important;max-height:none!important;
+  overflow:visible!important;grid-template-columns:none!important;grid-auto-rows:auto!important;
+  gap:3px!important;padding:0 12px!important;margin:0!important;
+  background:#cfe7f4!important;border:0!important;border-bottom:1px solid #9fc5da!important;
+  box-shadow:0 2px 4px rgba(25,65,85,.08)!important;z-index:900!important;
+ }
+ body:has(> .bk-main-nav)>.bk-main-nav:before{display:none!important;content:none!important}
+ body:has(> .bk-main-nav)>.bk-main-nav>.bk-nav-link,
+ body:has(> .bk-main-nav)>.bk-main-nav>.bk-nav-group>.bk-nav-parent{
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:center!important;width:auto!important;height:auto!important;min-height:47px!important;
+  margin:0!important;padding:0 12px!important;border:0!important;border-radius:4px!important;
+  background:transparent!important;color:#000!important;font:650 14px system-ui,Arial,sans-serif!important;
+  white-space:nowrap!important;box-shadow:none!important;
+ }
+ body:has(> .bk-main-nav)>.bk-main-nav>.bk-nav-group{display:flex!important;flex-direction:row!important;align-items:stretch!important;width:auto!important}
+ body:has(> .bk-main-nav)>.bk-main-nav .bk-submenu{display:none!important;position:absolute!important;top:100%!important;left:0!important;min-width:220px!important;width:auto!important;margin:0!important;padding:5px!important;background:#cfe7f4!important;border:1px solid #9fc5da!important;border-radius:0 0 6px 6px!important;box-shadow:0 6px 16px rgba(25,65,85,.14)!important}
+ body:has(> .bk-main-nav)>.bk-main-nav .bk-nav-group{position:relative!important}
+ body:has(> .bk-main-nav)>.bk-main-nav .bk-nav-group:hover>.bk-submenu,
+ body:has(> .bk-main-nav)>.bk-main-nav .bk-nav-group:focus-within>.bk-submenu,
+ body:has(> .bk-main-nav)>.bk-main-nav .bk-nav-group.bk-sub-open>.bk-submenu{display:block!important}
+ body:has(> .bk-main-nav)>.bk-main-nav .bk-submenu a,
+ body:has(> .bk-main-nav)>.bk-main-nav .bk-mobile-install-app{
+  display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;
+  width:100%!important;height:auto!important;min-height:38px!important;margin:0!important;padding:8px 11px!important;
+  border:0!important;border-radius:4px!important;background:transparent!important;color:#000!important;
+  font:600 13px system-ui,Arial,sans-serif!important;text-align:left!important;white-space:nowrap!important;box-shadow:none!important;
+ }
+ body:has(> .bk-main-nav)>.bk-main-nav a i,
+ body:has(> .bk-main-nav)>.bk-main-nav .bk-mobile-install-app i{font-size:16px!important;line-height:1!important}
+ body:has(> .bk-main-nav)>.bk-nav-toggle{display:none!important}
+}
+@media(max-width:760px){
+ body:has(> .bk-main-nav)>.bk-main-nav{position:relative!important;inset:auto!important;width:auto!important;height:auto!important}
+}
+
 </style>
 <script>
 (function(){
