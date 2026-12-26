@@ -88,7 +88,7 @@ html body main.wrap .meta>div+div{border-left:0!important;border-top:1px solid #
 html body main.wrap .totals{width:100%!important}
 }
 </style></head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a></header><?php require __DIR__.'/includes/main-nav.php';?><main class="wrap">
-<div class="head"><div><h1>Sale Exchange Invoice</h1><div class="muted">Separate exchange document · <?=bk_e($exchange['business_name'])?> · <?=bk_e($exchange['branch_name'])?></div></div><div class="no-print"><button class="btn" onclick="window.print()"><i class="bi bi-printer"></i> Print Invoice</button> <a class="btn alt" href="/sale_exchanges.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Back to Register</a></div></div>
+<div class="head"><div><h1>Sale Exchange Invoice</h1></div><div class="no-print"><button class="btn" onclick="window.print()"><i class="bi bi-printer"></i> Print Invoice</button> <a class="btn alt" href="/sale_exchanges.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Back to Register</a></div></div>
 <section class="panel">
 <div style="text-align:center"><h2 style="margin:0 0 4px"><?=bk_e($exchange['business_name'])?></h2><b>SALE EXCHANGE BILL</b></div>
 <div class="meta"><div><b>Exchange No.:</b> <?=bk_e($exchange['exchange_no'])?><br><b>Exchange Date:</b> <?=bk_e($exchange['exchange_date'])?><br><b>Original Sale Invoice:</b> <?=bk_e($exchange['original_invoice_no'])?></div><div><b>Customer:</b> <?=bk_e($exchange['customer_name']?:'Cash Customer')?><br><b>Mobile:</b> <?=bk_e($exchange['customer_phone']??'')?><br><b>Branch:</b> <?=bk_e($exchange['branch_name'])?><br><b>Billed By:</b> <?=bk_e($exchange['billed_by_staff_name']??'Owner / Admin')?></div></div>
