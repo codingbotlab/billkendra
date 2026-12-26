@@ -218,3 +218,48 @@ html body .page-wrapper{
  background-image:none!important;
  color:#000!important;
 }
+
+
+/* Global action colors: Edit = green, Delete = red */
+html body .edit-action,
+html body .row-action.edit-action,
+html body .btn-edit,
+html body .edit-btn,
+html body a[title="Edit"],
+html body button[title="Edit"]{
+  background:#d9f0df!important;
+  background-color:#d9f0df!important;
+  border:1px solid #83bd91!important;
+  color:#176b35!important;
+}
+html body .edit-action:hover,
+html body .row-action.edit-action:hover,
+html body .btn-edit:hover,
+html body .edit-btn:hover,
+html body a[title="Edit"]:hover,
+html body button[title="Edit"]:hover{
+  background:#c5e8ce!important;
+  border-color:#65a978!important;
+  color:#105629!important;
+}
+html body .delete-action,
+html body .row-action.delete-action,
+html body .btn-delete,
+html body .delete-btn,
+html body a[title="Delete"],
+html body button[title="Delete"]{
+  background:#fde2e0!important;
+  background-color:#fde2e0!important;
+  border:1px solid #e4a09a!important;
+  color:#a32620!important;
+}
+html body .delete-action:hover,
+html body .row-action.delete-action:hover,
+html body .btn-delete:hover,
+html body .delete-btn:hover,
+html body a[title="Delete"]:hover,
+html body button[title="Delete"]:hover{
+  background:#f9ceca!important;
+  border-color:#d77e76!important;
+  color:#861b16!important;
+}
