@@ -694,7 +694,8 @@ body{background:#e9eff4!important;color:#24384d!important;font-family:Tahoma,Ari
    qty.addEventListener('input',()=>{hidden.value=Math.max(1,Math.min(Number(qty.max)||1,Math.round(Number(qty.value)||1)));qty.value=hidden.value;calculate();});
    tr.querySelector('.new-discount')?.addEventListener('input',calculate);
    tr.querySelector('.remove').addEventListener('click',()=>{tr.remove();[...document.querySelectorAll('#replacementRows tr')].forEach((r,i)=>{const n=r.querySelector('.row-number');if(n)n.textContent=i+1;});updateEmpty();calculate();});
-   document.getElementById('replacementRows').appendChild(tr);\n   [...document.querySelectorAll('#replacementRows tr')].forEach((r,i)=>{const n=r.querySelector('.row-number');if(n)n.textContent=i+1;});
+   document.getElementById('replacementRows').appendChild(tr);
+   [...document.querySelectorAll('#replacementRows tr')].forEach((r,i)=>{const n=r.querySelector('.row-number');if(n)n.textContent=i+1;});
   }
   updateEmpty();calculate();
  }
