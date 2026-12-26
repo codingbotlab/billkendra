@@ -285,7 +285,6 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
  </div></div><?php endif;?>
  <div class="bk-nav-group bk-mobile-install-group"><a class="bk-nav-parent" href="#" aria-haspopup="true"><i class="bi bi-grid"></i> App <i class="bi bi-chevron-down"></i></a><div class="bk-submenu"><button type="button" id="bk-install-app" class="bk-mobile-install-app" aria-label="Install BillKendra app"><i class="bi bi-download"></i> Install App</button></div></div>
 <?php if(bk_is_super_admin()):?><a class="bk-nav-link<?=$bkNavPage==='index.php' && str_contains((string)($_SERVER['REQUEST_URI']??''),'/admin/')?' is-active':''?>" href="/admin/"><i class="bi bi-shield-lock"></i> Super Admin</a><?php endif;?>
- <?php if($bkNavCanPage('sales.php')):?><a class="bk-nav-link bk-nav-sale-shortcut" href="/sales.php<?=$bkNavContext?>" title="Sale POS"><i class="bi bi-calculator"></i> Sale POS</a><?php endif;?>
 </nav>
 
 <style>.bk-support-unread{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 5px;border-radius:20px;background:#c33e35;color:#fff;font:800 10px system-ui,Arial}
