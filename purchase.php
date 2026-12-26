@@ -347,7 +347,7 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
 
 /* Responsive product cards are defined in the main stylesheet above; remove legacy horizontal-scroll overrides. */
 </style></head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?>
-<main class="wrap <?=$show?'purchase-full':''?>"><div class="head"><div><h1><?=$show?'Add Purchase Invoice':'Purchase Invoice'?></h1><div class="muted"><?=bk_e($businessName)?> / <?=bk_e($branchName)?> · <?=bk_e($businessType?:'General Business')?><?= $show?'':' · '.count($rows).' purchase invoices' ?></div></div><div class="actions"><?php if($show):?><button type="button" class="btn secondary" id="openPurchaseSettings"><i class="bi bi-gear"></i> Settings</button><?php endif;?></div></div>
+<main class="wrap <?=$show?'purchase-full':''?>"><div class="head"><div><h1><?=$show?'Add Purchase Invoice':'Purchase Invoice'?></h1><div class="muted"><?=bk_e($businessName)?> / <?=bk_e($branchName)?> · <?=bk_e($businessType?:'General Business')?><?= $show?'':' · '.count($rows).' purchase invoices' ?></div></div><div class="actions"><?php if($show):?><a class="btn secondary" href="/purchase.php?business_id=<?=$businessId?>&amp;branch_id=<?=$branchId?>"><i class="bi bi-x-lg"></i> Close</a><button type="button" class="btn secondary" id="openPurchaseSettings"><i class="bi bi-gear"></i> Settings</button><?php endif;?></div></div>
 <?php if($notice):?><div class="alert"><?=bk_e($notice)?></div><?php endif;?><?php if($error):?><div class="alert err"><?=bk_e($error)?></div><?php endif;?>
 <?php if($show):?><section class="panel purchase-form-panel">
 <form method="post" id="purchaseForm"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="business_id" value="<?=$businessId?>"><input type="hidden" name="branch_id" value="<?=$branchId?>">
@@ -866,6 +866,65 @@ body>main.wrap.purchase-full>.head .muted{color:#263f4d!important}
 @media(max-width:760px){
  .purchase-form-panel #purchaseForm{padding:9px!important}
 }
+</style>
+
+
+<style id="bk-purchase-invoice-final-polish">
+/* Unified Add Purchase Invoice screen — Sky Blue billing application */
+html,body{min-height:100%;background:#dceef7!important;color:#172b20!important}
+body:has(main.purchase-full){background:#dceef7!important;color:#172b20!important;font-family:"Segoe UI",Tahoma,Arial,sans-serif!important}
+body>main.wrap.purchase-full{width:100%!important;max-width:none!important;min-height:calc(100vh - 100px)!important;margin:0!important;padding:16px 18px 28px!important;background:#dceef7!important}
+body>main.wrap.purchase-full>.head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;padding:12px 16px!important;margin:0 0 14px!important;background:#c5e2f1!important;border:1px solid #9fc5da!important;border-radius:6px!important;box-shadow:0 1px 3px #244b5b12!important}
+body>main.wrap.purchase-full>.head h1{margin:0!important;color:#172b20!important;font:700 24px "Segoe UI",Tahoma,Arial,sans-serif!important}
+body>main.wrap.purchase-full>.head .muted{margin-top:4px!important;color:#344e5b!important;font-size:13px!important}
+body>main.wrap.purchase-full>.head .actions{display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important}
+.purchase-form-panel{width:100%!important;min-height:0!important;margin:0!important;padding:14px!important;overflow:visible!important;background:#eaf5fb!important;border:1px solid #9fc5da!important;border-radius:7px!important;box-shadow:0 2px 8px #244b5b12!important}
+.purchase-form-panel #purchaseForm{display:block!important;width:100%!important;padding:14px!important;background:#eaf5fb!important;border:1px solid #b4d2e2!important;border-radius:6px!important}
+.purchase-form-panel #purchaseForm>.grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important;margin:0 0 18px!important;padding:16px!important;background:#dceef8!important;border:1px solid #b4d2e2!important;border-radius:6px!important}
+.purchase-form-panel .field{display:flex!important;flex-direction:column!important;gap:6px!important;min-width:0!important}
+.purchase-form-panel .field label,.purchase-form-panel label{display:block!important;color:#172b20!important;font:600 14px "Segoe UI",Tahoma,Arial,sans-serif!important}
+.purchase-form-panel .field input,.purchase-form-panel .field select,.purchase-form-panel .field textarea{width:100%!important;min-width:0!important;min-height:44px!important;padding:9px 11px!important;background:#fff!important;color:#111!important;border:1px solid #8fb6ca!important;border-radius:4px!important;font:14px "Segoe UI",Tahoma,Arial,sans-serif!important}
+.purchase-form-panel .field input[readonly]{background:#edf5f9!important;color:#425762!important}
+.purchase-form-panel #purchaseForm>div[style*="justify-content:space-between"]{margin:18px 0 10px!important;padding:10px 12px!important;background:#c5e2f1!important;border:1px solid #9fc5da!important;border-radius:5px!important}
+.purchase-form-panel #purchaseForm>div[style*="justify-content:space-between"] strong{color:#172b20!important;font-size:17px!important}
+.purchase-form-panel .purchase-items-hint{margin:0 0 10px!important;padding:10px 12px!important;background:#e2f1f8!important;border:1px solid #b4d2e2!important;border-radius:5px!important;color:#294653!important;font-size:13px!important}
+.purchase-form-panel #bulkBox{background:#e2f1f8!important;border:1px solid #a9cddd!important;border-radius:6px!important}
+.purchase-form-panel #bulkBox textarea{min-height:110px!important;background:#fff!important;color:#111!important;border:1px solid #8fb6ca!important;font-size:14px!important}
+.purchase-form-panel .tablewrap,.purchase-form-panel .purchase-items-scroll{width:100%!important;max-width:100%!important;overflow:visible!important}
+.purchase-form-panel .items{width:100%!important;min-width:0!important;table-layout:fixed!important;border-collapse:separate!important;border-spacing:0!important}
+.purchase-form-panel .items thead{display:none!important}
+.purchase-form-panel .items tbody{display:block!important;width:100%!important}
+.purchase-form-panel .items tbody tr{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))!important;gap:11px!important;margin:0 0 13px!important;padding:14px!important;background:#f5fbff!important;border:1px solid #a9cddd!important;border-radius:6px!important;box-shadow:none!important}
+.purchase-form-panel .items tbody td{display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:6px!important;min-width:0!important;padding:0!important;border:0!important;color:#172b20!important;font-size:13px!important}
+.purchase-form-panel .items tbody td:before{display:block!important;color:#263f4d!important;font-size:12px!important;font-weight:700!important;line-height:1.3!important}
+.purchase-form-panel .items input,.purchase-form-panel .items select{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;min-height:44px!important;height:auto!important;padding:8px 9px!important;background:#fff!important;color:#111!important;border:1px solid #8fb6ca!important;border-radius:4px!important;font:14px "Segoe UI",Tahoma,Arial,sans-serif!important}
+.purchase-form-panel .items td.gstAmount,.purchase-form-panel .items td.amount,.purchase-form-panel .items td.profit{justify-content:center!important;min-height:64px!important;padding:9px!important;background:#dceef8!important;border:1px solid #a9cddd!important;border-radius:4px!important;color:#172b20!important;font-weight:700!important}
+.purchase-form-panel .items .remove{min-width:48px!important;min-height:44px!important;padding:7px 14px!important;background:#fde2e0!important;border:1px solid #e4aaa5!important;color:#8b241e!important;font-size:20px!important}
+.purchase-form-panel .sum{display:flex!important;justify-content:flex-end!important;gap:12px 22px!important;flex-wrap:wrap!important;margin:14px 0!important;padding:14px!important;background:#dceef8!important;border:1px solid #a9cddd!important;border-radius:6px!important;color:#172b20!important;font-size:15px!important}
+.purchase-form-panel .sum b{font-size:18px!important}
+.purchase-form-panel .btn{min-height:42px!important;padding:9px 15px!important;border-radius:4px!important;font:600 14px "Segoe UI",Tahoma,Arial,sans-serif!important;cursor:pointer!important}
+.purchase-form-panel .primary{background:#cfe7f4!important;border:1px solid #8fb9d1!important;color:#172b20!important}
+.purchase-form-panel .primary:hover{background:#b9dced!important}
+.purchase-form-panel .secondary,.purchase-full>.head .secondary{background:#e4f1f8!important;border:1px solid #9fc5da!important;color:#172b20!important}
+.purchase-form-panel .secondary:hover,.purchase-full>.head .secondary:hover{background:#cfe7f4!important}
+.purchase-form-panel input:focus-visible,.purchase-form-panel select:focus-visible,.purchase-form-panel textarea:focus-visible,.purchase-form-panel button:focus-visible,.purchase-form-panel a:focus-visible{outline:3px solid #267da8!important;outline-offset:2px!important}
+.purchase-full>.alert{margin:0 0 12px!important;padding:11px 14px!important;background:#e4f4e9!important;border:1px solid #a9d0b5!important;border-radius:5px!important;color:#174d2d!important;font-size:14px!important}
+.purchase-full>.alert.err{background:#fff0ed!important;border-color:#e4b7af!important;color:#8e261c!important}
+@media(max-width:900px){.purchase-form-panel #purchaseForm>.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:620px){
+ body>main.wrap.purchase-full{padding:9px!important}
+ body>main.wrap.purchase-full>.head{align-items:flex-start!important;padding:10px!important}
+ body>main.wrap.purchase-full>.head h1{font-size:20px!important}
+ body>main.wrap.purchase-full>.head .actions{width:100%!important}
+ .purchase-form-panel{padding:8px!important}
+ .purchase-form-panel #purchaseForm{padding:9px!important}
+ .purchase-form-panel #purchaseForm>.grid{grid-template-columns:1fr!important;gap:12px!important;padding:10px!important}
+ .purchase-form-panel .items tbody tr{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;padding:10px!important}
+ .purchase-form-panel .items tbody td{min-width:0!important}
+ .purchase-form-panel .items tbody td:before{overflow-wrap:anywhere!important}
+ .purchase-form-panel .sum{justify-content:space-between!important;font-size:13px!important}
+}
+@media(max-width:380px){.purchase-form-panel .items tbody tr{grid-template-columns:1fr!important}}
 </style>
 
 </body></html>
