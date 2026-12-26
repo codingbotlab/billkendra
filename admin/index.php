@@ -111,8 +111,40 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     $subSt=$db->prepare("INSERT INTO bk_app_submenu_settings (item_key,parent_key,item_label,sort_order,is_enabled,updated_by) VALUES (?,?,?,?,?,?) ON DUPLICATE KEY UPDATE item_label=VALUES(item_label),sort_order=VALUES(sort_order),is_enabled=VALUES(is_enabled),updated_by=VALUES(updated_by),updated_at=NOW()");
     if(!$subSt)throw new RuntimeException('Could not prepare submenu settings.');
     $allSubItems=[];foreach($submenuCatalog as $defaultParent=>$items){foreach($items as $key=>$defaultLabel)$allSubItems[$key]=['label'=>$defaultLabel,'parent'=>$defaultParent];}
-    $submittedSubKeys=[];foreach(($_POST['submenu_order']??[]) as $parentKey=>$keys){if(!isset($menuCatalog[$parentKey]))continue;foreach((array)$keys as $key){$key=(string)$key;if(isset($allSubItems[$key])&&!isset($submittedSubKeys[$key])){$submittedSubKeys[$key]=true;$selectedParent=(string)($_POST['submenu_parent'][$key]??$parentKey);if(!isset($menuCatalog[$selectedParent]))$selectedParent=$parentKey;$label=trim((string)($_POST['submenu_labels'][$key]??$allSubItems[$key]['label']));$label=function_exists('mb_substr')?mb_substr($label,0,80):substr($label,0,80);if($label==='')$label=$allSubItems[$key]['label'];$enabled=isset($_POST['submenu_enabled'][$key])?1:0;$aid=(int)$user['id'];$position=count($submittedSubKeys)-1;$subSt->bind_param('sssiii',$key,$selectedParent,$label,$position,$enabled,$aid);if(!$subSt->execute())throw new RuntimeException('Could not save submenu '.$key);}}}
-    foreach($allSubItems as $key=>$item){if(isset($submittedSubKeys[$key]))continue;$parentKey=(string)($_POST['submenu_parent'][$key]??$item['parent']);if(!isset($menuCatalog[$parentKey]))$parentKey=$item['parent'];$label=trim((string)($_POST['submenu_labels'][$key]??$item['label']));$label=function_exists('mb_substr')?mb_substr($label,0,80):substr($label,0,80);if($label==='')$label=$item['label'];$enabled=isset($_POST['submenu_enabled'][$key])?1:0;$aid=(int)$user['id'];$position=999;$subSt->bind_param('sssiii',$key,$parentKey,$label,$position,$enabled,$aid);if(!$subSt->execute())throw new RuntimeException('Could not save submenu '.$key);}
+    // Save every submenu from its explicit Parent selector. The visual drag/drop order
+    // is optional; it must never override the selected destination parent.
+    $postedParents=is_array($_POST['submenu_parent']??null)?$_POST['submenu_parent']:[];
+    $parentOrders=[];
+    foreach(array_keys($menuCatalog) as $parentKey){$parentOrders[$parentKey]=[];}
+    foreach(($_POST['submenu_order']??[]) as $postedParent=>$keys){
+     if(!isset($parentOrders[$postedParent])||!is_array($keys))continue;
+     foreach($keys as $key){
+      $key=(string)$key;
+      if(!isset($allSubItems[$key]))continue;
+      $chosen=(string)($postedParents[$key]??$postedParent);
+      if(!isset($menuCatalog[$chosen])||$chosen!==$postedParent)continue;
+      if(!in_array($key,$parentOrders[$chosen],true))$parentOrders[$chosen][]=$key;
+     }
+    }
+    // Include all remaining items under the selected parent, even if a browser
+    // did not submit a renamed drag-order field after a move.
+    foreach($allSubItems as $key=>$item){
+     $chosen=(string)($postedParents[$key]??$item['parent']);
+     if(!isset($menuCatalog[$chosen]))$chosen=$item['parent'];
+     if(!in_array($key,$parentOrders[$chosen],true))$parentOrders[$chosen][]=$key;
+    }
+    foreach($parentOrders as $parentKey=>$keys){
+     foreach($keys as $position=>$key){
+      $item=$allSubItems[$key];
+      $label=trim((string)($_POST['submenu_labels'][$key]??$item['label']));
+      $label=function_exists('mb_substr')?mb_substr($label,0,80):substr($label,0,80);
+      if($label==='')$label=$item['label'];
+      $enabled=isset($_POST['submenu_enabled'][$key])?1:0;
+      $aid=(int)$user['id'];
+      $subSt->bind_param('sssiii',$key,$parentKey,$label,$position,$enabled,$aid);
+      if(!$subSt->execute())throw new RuntimeException('Could not save submenu '.$key);
+     }
+    }
     $subSt->close();$db->commit();$notice='Main menu and all submenus saved together. Changes apply across the app.';$logAction('app_menu_updated','Updated global app menu order, labels and visibility.');
     $submenuRows=[];$sr=$db->query("SELECT item_key,parent_key,item_label,sort_order,is_enabled FROM bk_app_submenu_settings ORDER BY parent_key,sort_order,item_key");if($sr){while($row=$sr->fetch_assoc()){$submenuRows[$row['parent_key']][$row['item_key']]=$row;$submenuRows['_by_key'][$row['item_key']]=$row;}}
     $menuRows=[];$mr=$db->query("SELECT item_key,item_label,sort_order,is_enabled FROM bk_app_menu_settings ORDER BY sort_order,item_key");if($mr){while($row=$mr->fetch_assoc())$menuRows[$row['item_key']]=$row;}
