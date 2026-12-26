@@ -319,3 +319,35 @@ html body .lucide {
   color:#38bdf8!important;
   -webkit-text-fill-color:#38bdf8!important;
 }
+
+
+/* Sky Blue icons in every navigation menu, submenu and dashboard/tile shortcut */
+html body .bk-main-nav i,
+html body .bk-main-nav .bi,
+html body .bk-main-nav [class^="bi-"],
+html body .bk-main-nav [class*=" bi-"],
+html body .bk-main-nav svg,
+html body .bk-main-nav .material-icons,
+html body .bk-main-nav .material-symbols-outlined,
+html body .bk-main-nav .lucide,
+html body .stat-icon i,
+html body .stat-icon .bi,
+html body .stat-icon svg,
+html body .tile i,
+html body .tile .bi,
+html body .tile svg,
+html body [class*="tile"] > i,
+html body [class*="tile"] > .bi,
+html body [class*="tile"] svg,
+html body .shortcut i,
+html body .shortcut .bi,
+html body .shortcut svg,
+html body .menu-parent i,
+html body .menu-parent .bi,
+html body .submenu i,
+html body .submenu .bi {
+  color:#38bdf8!important;
+  fill:#38bdf8!important;
+  stroke:#38bdf8!important;
+  -webkit-text-fill-color:#38bdf8!important;
+}
