@@ -37,282 +37,63 @@ $show=isset($_GET['add'])||$editId>0||($error!==''&&(string)($_POST['action']??'
 $q=$db->prepare('SELECT id,supplier_name,contact_person,phone,email,gstin,address,state,opening_balance FROM bk_suppliers WHERE user_id=? AND business_id=? AND branch_id=? ORDER BY supplier_name,id');
 $q->bind_param('iii',$uid,$businessId,$branchId);$q->execute();$rs=$q->get_result();$rows=[];while($r=$rs->fetch_assoc())$rows[]=$r;$q->close();
 ?><!doctype html><html lang="en"><head><?php require_once __DIR__.'/includes/theme-runtime.php'; ?><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Suppliers | BillKendra</title><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"><style>
-*{box-sizing:border-box}body{margin:0;background:#f3f6f3;color:#243129;font:13px Inter,system-ui,Arial}.top{height:58px;background:#172b25;color:#fff;display:flex;align-items:center;padding:0 22px}.logo{font-size:19px;font-weight:800;color:#fff;text-decoration:none}.logo b{color:#b7e47d}.right{margin-left:auto;color:#fff;text-decoration:none}.nav{min-height:43px;height:auto;background:#fff;border-bottom:1px solid #e3e9e4;display:flex;align-items:stretch;align-content:flex-start;flex-wrap:wrap;padding:0 20px;gap:3px;overflow:visible}.nav a{display:flex;align-items:center;min-height:43px;flex:0 0 auto;padding:0 14px;color:#536158;text-decoration:none;font-weight:600;white-space:nowrap}.nav a.active{color:#176b4b;border-bottom:2px solid #176b4b}.wrap{width:100%;padding:24px}.head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:18px}.head h1{font-size:21px;margin:0 0 5px}.muted{font-size:11px;color:#7d8981}.btn{display:inline-block;border:0;border-radius:5px;padding:10px 14px;font-size:11px;font-weight:700;text-decoration:none;cursor:pointer}.primary{background:#176b4b;color:#fff}.secondary{background:#edf2ed;color:#526057}.panel{background:#fff;border:1px solid #e1e8e2;border-radius:8px;padding:17px;width:100%}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:900px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid #edf1ed;font-size:11px}th{background:#f8faf8;color:#78847d}td strong{font-size:12px}td a{color:#176b4b;font-weight:700}.empty{text-align:center;padding:35px;color:#87938a}.alert{padding:10px 12px;background:#edf7ed;color:#286443;border-radius:5px;margin-bottom:12px}.alert.err{background:#fff1ef;color:#a33e35}.form-screen{position:fixed;z-index:20;inset:101px 0 0;background:#f3f6f3;padding:22px 24px;overflow:auto}.form-screen .panel{min-height:calc(100% - 50px);padding:24px}.form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px}.field{margin-bottom:14px}.field label{display:block;font-size:11px;font-weight:700;margin-bottom:6px;color:#526057}.field input,.field textarea{width:100%;border:1px solid #dce4dd;border-radius:5px;padding:11px;font:12px Arial}.field textarea{min-height:85px}.span2{grid-column:span 2}.actions{display:flex;gap:9px;align-items:end;padding-bottom:14px}@media(max-width:750px){.wrap{padding:15px 12px}.head{align-items:flex-start;flex-direction:column}.form-screen{padding:12px}.form-grid{grid-template-columns:1fr 1fr}.span2{grid-column:span 2}.top{padding:0 13px}.nav{padding:0 7px}.nav a{min-height:40px;padding:0 11px}}
-
-.nav .menu-group{position:relative;display:flex;align-items:stretch}.nav .menu-parent{display:flex;align-items:center;gap:7px}.nav .menu-parent .bi-chevron-down{font-size:10px;margin-left:2px}.nav .submenu{display:none;position:absolute;z-index:100;top:100%;left:0;min-width:175px;background:#fff;border:1px solid #e3e9e4;border-radius:0 0 6px 6px;box-shadow:0 8px 20px #14251b20;padding:5px}.nav .menu-group:hover .submenu,.nav .menu-group:focus-within .submenu{display:block}.nav .submenu a{display:flex;align-items:center;gap:9px;padding:10px 12px;white-space:nowrap;border-radius:4px}.nav .submenu a:hover{background:#eef5ef;color:#176b4b}
-
-/* Shared BillKendra navigation: match dashboard menu on every module page */
-.nav{min-height:43px;height:auto;background:#fff;border-bottom:1px solid #e3e9e4;display:flex;align-items:stretch;align-content:flex-start;flex-wrap:wrap;padding:0 20px;gap:3px;overflow:visible;white-space:normal}
-.nav>a,.nav>.menu-group>.menu-parent{display:flex;align-items:center;gap:8px;min-height:43px;flex:0 0 auto;padding:0 15px;color:#536158;text-decoration:none;font-weight:600;border-bottom:2px solid transparent;white-space:nowrap}
-.nav>a:hover,.nav>.menu-group>.menu-parent:hover{color:#176b4b;background:#f8fbf8}
-.nav .menu-group{position:relative;display:flex;align-items:stretch}
-.nav .menu-parent{cursor:pointer}
-.nav .menu-parent .bi-chevron-down{font-size:10px;margin-left:2px}
-.nav .submenu{display:none;position:absolute;z-index:100;top:100%;left:0;min-width:190px;background:#fff;border:1px solid #e3e9e4;border-radius:0 0 6px 6px;box-shadow:0 8px 20px #14251b20;padding:5px}
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0;background:#dceef7;color:#000;font:14px/1.45 Tahoma,"Segoe UI",Arial,sans-serif}
+body{min-height:100vh;display:flex;flex-direction:column}
+.top{height:58px;flex:0 0 58px;display:flex;align-items:center;padding:0 22px;background:#cfe7f4;border-bottom:1px solid #9fc5da}
+.logo{font-size:19px;font-weight:800;color:#111;text-decoration:none}.logo b{color:#176b4b}.right{margin-left:auto;color:#111;text-decoration:none}
+.nav{min-height:43px;background:#cfe7f4;border-bottom:1px solid #9fc5da;display:flex;align-items:stretch;flex-wrap:wrap;padding:0 20px;gap:3px;overflow:visible}
+.nav>a,.nav>.menu-group>.menu-parent{display:flex;align-items:center;gap:8px;min-height:43px;padding:0 15px;color:#111;text-decoration:none;font-weight:600;border-bottom:2px solid transparent;white-space:nowrap}
+.nav>a:hover,.nav>.menu-group>.menu-parent:hover{background:#b9dced;color:#111}
+.nav .menu-group{position:relative;display:flex;align-items:stretch}.nav .menu-parent{cursor:pointer}.nav .menu-parent .bi-chevron-down{font-size:10px}
+.nav .submenu{display:none;position:absolute;z-index:100;top:100%;left:0;min-width:190px;padding:5px;background:#f7fbfe;border:1px solid #9fc5da;box-shadow:0 8px 20px #14251b20}
 .nav .menu-group:hover .submenu,.nav .menu-group:focus-within .submenu{display:block}
-.nav .submenu a{display:flex;align-items:center;gap:9px;min-height:0;padding:10px 12px;color:#536158;font-size:12px;font-weight:600;border:0;border-radius:4px;white-space:nowrap;text-decoration:none}
-.nav .submenu a:hover{background:#eef5ef;color:#176b4b}
-.nav .submenu a.active{color:#176b4b;background:#f2f7f2;border:0}
-
-/* Supplier Master — accessible Sky Green appearance */
-body{background:#eaf6ef;color:#18372a;font-size:15px;line-height:1.5}
-.top{background:#176b4b;min-height:62px}
-.logo{font-size:21px}
-.wrap{padding:26px;max-width:1600px;margin:0 auto}
-.head h1{font-size:26px;color:#173f2d}
-.muted{font-size:13px;color:#526b5c}
-.btn{font-size:14px;min-height:44px;padding:11px 17px;border-radius:7px}
-.primary{background:#176b4b;color:#fff}
-.primary:hover{background:#10583d}
-.secondary{background:#edf5ef;color:#294c38;border:1px solid #cbded0}
-.panel{background:#fff;border:1px solid #cfe2d4;border-radius:12px;padding:21px;box-shadow:0 3px 12px rgba(25,75,48,.05)}
-th{background:#e6f3e9;color:#244b35;font-size:13px;font-weight:800}
-td{font-size:14px;color:#263d30;padding:13px 10px}
-td strong{font-size:15px;color:#173f2d}
-td a{font-size:14px}
-.field label{font-size:14px;color:#294c38}
-.field input,.field textarea,.field select,
-#supplierScope select{min-height:48px;width:100%;border:1px solid #b9d3c1;border-radius:7px;padding:11px 13px;background:#fff;color:#18372a;font:16px Arial,sans-serif}
-.field textarea{min-height:100px}
-.field input:focus,.field textarea:focus,.field select:focus,#supplierScope select:focus{outline:3px solid rgba(36,130,82,.2);border-color:#247f50}
-.form-screen{background:#eaf6ef;inset:105px 0 0;padding:24px}
-.form-screen .panel{min-height:calc(100% - 50px);padding:26px}
-.form-screen h2{font-size:24px;color:#173f2d}
-.alert{font-size:14px;padding:13px 15px}
-.alert.err{color:#8d2923}
-.empty{font-size:16px;padding:48px 20px}
-button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #176b4b;outline-offset:3px}
+.nav .submenu a{display:flex;align-items:center;gap:9px;padding:10px 12px;color:#111;font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap}
+.nav .submenu a:hover,.nav .submenu a.active{background:#dceef7;color:#111}
+.wrap{flex:1 0 auto;width:100%;max-width:none;min-height:calc(100vh - 101px);margin:0;padding:18px 20px;background:#dceef7}
+.head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:12px 15px;margin:0 0 14px;background:linear-gradient(#fafdff,#d8ebf6);border:1px solid #9fc5da;border-radius:4px;box-shadow:inset 0 1px #fff,0 2px 5px #31576c18}
+.head h1{margin:0 0 4px;color:#102b3b;font:700 23px Tahoma,"Segoe UI",Arial,sans-serif}.muted{color:#405968;font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 13px;border:1px solid #8fb9d1;border-radius:4px;font:700 13px Tahoma,"Segoe UI",Arial,sans-serif;text-decoration:none;cursor:pointer}
+.primary{background:#cfe7f4;color:#000}.secondary{background:#edf6fb;color:#000}.btn:hover{background:#b9dced;border-color:#5796b8;color:#071d2a}
+.panel{width:100%;height:auto;min-height:0;margin-bottom:14px;padding:13px;background:#f7fbfe;color:#111;border:1px solid #9fc5da;border-radius:4px;box-shadow:inset 0 1px #fff,0 1px 2px #254a601c}
+#supplierScope{display:grid;grid-template-columns:repeat(2,minmax(220px,320px));gap:14px;align-items:end}
+.field{min-width:0;margin:0 0 12px}.field label{display:block;margin:0 0 7px;color:#17384a;font:700 14px Tahoma,"Segoe UI",Arial,sans-serif}
+.field input,.field select,.field textarea,#supplierScope select{width:100%;min-height:40px;padding:9px 11px;background:#fff;color:#111;border:1px solid #8fb6ca;border-radius:4px;font:14px Tahoma,"Segoe UI",Arial,sans-serif}
+.field textarea{min-height:90px}.field input:focus,.field select:focus,.field textarea:focus,#supplierScope select:focus{outline:2px solid #438eb8;outline-offset:1px}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:900px}th,td{text-align:left;padding:10px 9px;border:1px solid #d8e8f1;font-size:12px;overflow-wrap:anywhere}th{background:#c5e2f1;color:#17384a;font-weight:700}td{background:#fff;color:#111}tbody tr:nth-child(even) td{background:#eef7fc}tbody tr:hover td{background:#dceef8}td strong{font-size:13px;color:#000}
+.row-actions{display:flex;align-items:center;gap:7px;white-space:nowrap}.row-actions form{display:inline-flex;margin:0}
+.row-action{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:6px 9px;border-radius:4px;font:700 12px Tahoma,Arial,sans-serif;text-decoration:none;cursor:pointer}
+.edit-action{background:#d9f0df;border:1px solid #83bd91;color:#176b35}.delete-action{background:#fde2e0;border:1px solid #e4a09a;color:#a32620}
+.row-action i,body .bi{color:#111!important}.empty{text-align:center;padding:36px 14px;color:#435c69;font-size:14px}
+.alert{padding:11px 13px;margin-bottom:12px;background:#eaf5fb;color:#111;border:1px solid #9fc5da;border-radius:4px;font-size:13px}.alert.err{background:#fff1ef;border-color:#e6b8b2;color:#8a2d25}
+.form-screen{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;width:100vw;height:100vh;height:100dvh;min-height:100vh;min-height:100dvh;overflow:auto;padding:0;background:#dceef7}
+.form-screen>div:first-child{width:100%;min-height:70px;flex:0 0 auto;margin:0;padding:13px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#cfe7f4;border-bottom:1px solid #8fb9d1}
+.form-screen>div:first-child h2{margin:0 0 3px;color:#102b3b;font:700 22px Tahoma,"Segoe UI",Arial,sans-serif}.form-screen>div:first-child .muted{color:#29495b;font-size:13px}
+.form-screen>section.panel{width:100%;max-width:none;min-height:calc(100dvh - 70px);height:auto;flex:1 0 auto;margin:0;padding:24px clamp(14px,3vw,42px);overflow:visible;background:#eaf5fb;border:0;border-radius:0;box-shadow:none}
+.form-screen .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 22px;width:100%;max-width:1500px;margin:0 auto}
+.form-screen .field{margin:0 0 16px}.form-screen .field label{font-size:15px;color:#17384a}
+.form-screen .field input,.form-screen .field select,.form-screen .field textarea{min-height:44px;padding:10px 12px;background:#f5fbff;border:1px solid #8fb8ce;border-radius:4px;color:#000;font:15px Tahoma,"Segoe UI",Arial,sans-serif}
+.form-screen .field textarea{min-height:110px}.form-screen .span2{grid-column:span 2}
+.form-screen .actions{display:flex;align-items:center;gap:10px;padding:8px 0}.form-screen .actions .btn{min-height:42px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #438eb8;outline-offset:2px}
 @media(max-width:750px){
- .wrap{padding:16px 12px}
- .head h1{font-size:23px}
- .panel{padding:15px;border-radius:10px}
- .form-screen{inset:100px 0 0;padding:12px}
- .form-screen .panel{padding:16px;min-height:auto}
- .form-grid{grid-template-columns:1fr}
- .span2{grid-column:auto}
- .form-grid>div:empty{display:none}
- #supplierScope{grid-template-columns:1fr!important}
- .tablewrap{overflow:visible}
- table{min-width:0;width:100%}
- table thead{display:none}
- table,tbody,tr,td{display:block;width:100%}
- tbody tr{border:1px solid #d5e5d9;border-radius:9px;padding:8px 12px;margin-bottom:12px;background:#fff}
- td{display:grid;grid-template-columns:minmax(105px,36%) minmax(0,1fr);gap:8px;padding:8px 2px;border-bottom:1px solid #edf3ee;overflow-wrap:anywhere}
+ body{display:block}.top{padding:0 13px}.nav{padding:0 7px}.nav>a,.nav>.menu-group>.menu-parent{min-height:40px;padding:0 11px}
+ .wrap{min-height:calc(100vh - 58px);padding:10px}.head{align-items:flex-start;padding:10px}.head>div:last-child{width:100%}.head h1{font-size:21px}
+ .panel{padding:9px}#supplierScope{grid-template-columns:1fr;gap:8px}
+ .tablewrap{overflow:visible}table{min-width:0;width:100%}table thead{display:none}table,tbody,tr,td{display:block;width:100%}
+ tbody tr{margin-bottom:12px;padding:8px 12px;background:#fff;border:1px solid #b9d5e4;border-radius:5px}
+ td{display:grid;grid-template-columns:minmax(105px,36%) minmax(0,1fr);gap:8px;padding:8px 2px;border:0;border-bottom:1px solid #e1edf3;font-size:13px}
  td:last-child{border-bottom:0}
- td:nth-child(1):before{content:"Supplier"}
- td:nth-child(2):before{content:"Contact Person"}
- td:nth-child(3):before{content:"Phone"}
- td:nth-child(4):before{content:"Email"}
- td:nth-child(5):before{content:"GSTIN"}
- td:nth-child(6):before{content:"Address"}
- td:nth-child(7):before{content:"State"}
- td:nth-child(8):before{content:"Opening Balance"}
- td:nth-child(9):before{content:"Actions"}
- td:before{font-size:12px;font-weight:800;color:#52715d}
+ td:nth-child(1):before{content:"Supplier"}td:nth-child(2):before{content:"Contact Person"}td:nth-child(3):before{content:"Phone"}td:nth-child(4):before{content:"Email"}td:nth-child(5):before{content:"GSTIN"}td:nth-child(6):before{content:"Address"}td:nth-child(7):before{content:"State"}td:nth-child(8):before{content:"Opening Balance"}td:nth-child(9):before{content:"Actions"}
+ td:before{font-size:12px;font-weight:700;color:#17384a}
+ .row-actions{flex-wrap:wrap}.row-action{min-height:36px;padding:7px 9px}
+ .form-screen>div:first-child{min-height:62px;padding:10px 12px}.form-screen>div:first-child h2{font-size:19px}
+ .form-screen>section.panel{min-height:calc(100dvh - 62px);padding:14px}
+ .form-screen .form-grid{grid-template-columns:1fr;gap:2px}.form-screen .span2{grid-column:auto}
+ .form-screen .field label{font-size:14px}.form-screen .field input,.form-screen .field select,.form-screen .field textarea{font-size:14px;min-height:42px}
+ .form-screen .actions{flex-wrap:wrap}.form-screen .actions .btn{flex:1 1 130px}
 }
-@media print{body{background:#fff!important;color:#000}.top,.nav,.btn,.form-screen{display:none!important}.wrap{padding:0;max-width:none}.panel{box-shadow:none;border:0}}
-
-
-/* Supplier Master — natural list height; page may fill viewport without stretching panels */
-html,body{min-height:100vh!important}
-body{min-height:100vh!important;display:flex!important;flex-direction:column!important;font-family:"Segoe UI",Tahoma,Arial,sans-serif!important}
-body>.top{flex:0 0 auto!important}
-body>main.wrap{
- flex:1 0 auto!important;width:100%!important;max-width:none!important;
- min-height:calc(100vh - 101px)!important;margin:0!important;
- display:block!important;
-}
-body>main.wrap>.head{
- background:linear-gradient(#34785e,#245d49)!important;
- border:1px solid #638b73!important;border-radius:3px!important;
- box-shadow:inset 0 1px rgba(255,255,255,.18),0 1px 3px rgba(0,0,0,.2)!important;
-}
-body>main.wrap>.head h1,body>main.wrap>.head .muted{color:#fff!important}
-body>main.wrap>section.panel{
- flex:0 0 auto!important;min-height:0!important;height:auto!important;
- background:#f5faf7!important;color:#263c35!important;
- border:1px solid #8ca99a!important;border-radius:3px!important;
- box-shadow:inset 0 1px #fff,0 1px 3px rgba(0,0,0,.18)!important;
-}
-body>main.wrap>section.panel th{
- background:linear-gradient(#f4f8f6,#dce9e4)!important;color:#294d43!important;
- border-bottom:1px solid #aabdb4!important;
- font:600 13px "Segoe UI",Tahoma,Arial,sans-serif!important;
-}
-body>main.wrap>section.panel td{
- background:#fff!important;color:#263c35!important;
- border-bottom:1px solid #dce5e1!important;
- font:13px "Segoe UI",Tahoma,Arial,sans-serif!important;
-}
-body>main.wrap>section.panel tbody tr:nth-child(even) td{background:#f1f7f4!important}
-body>main.wrap>section.panel tbody tr:hover td{background:#e2f1e9!important}
-body .btn{font:600 13px "Segoe UI",Tahoma,Arial,sans-serif!important;border-radius:3px!important}
-body .primary{background:linear-gradient(#268b76,#176b59)!important;border:1px solid #145847!important;color:#fff!important}
-body .secondary{background:linear-gradient(#fff,#e7efeb)!important;border:1px solid #aabdb4!important;color:#294b40!important}
-body .form-screen>section.panel{min-height:0!important;height:auto!important;flex:0 0 auto!important}
-@media(max-width:750px){
- body{display:block!important}
- body>main.wrap{min-height:calc(100vh - 58px)!important}
- body>main.wrap>section.panel{min-height:0!important;height:auto!important;flex:0 0 auto!important}
-}
-
-
-/* Supplier Master — C# desktop finish, dark-green canvas, compact content-height panels */
-html,body{min-height:100vh!important;height:auto!important}
-body{min-height:100vh!important;display:flex!important;flex-direction:column!important;font-family:"Segoe UI",Tahoma,Arial,sans-serif!important;background:#173d2d!important;background-image:linear-gradient(145deg,#315b49 0%,#244a3a 48%,#173d2d 100%)!important;background-attachment:fixed!important;color:#f3faf5!important}
-body>.top{flex:0 0 58px!important;min-height:58px!important;background:linear-gradient(#34785e,#245d49)!important}
-body>main.wrap{flex:1 0 auto!important;width:100%!important;max-width:none!important;min-height:calc(100vh - 101px)!important;margin:0!important;padding:20px 24px!important;display:block!important;background:transparent!important}
-body>main.wrap>.head{background:linear-gradient(#34785e,#245d49)!important;border:1px solid #638b73!important;border-radius:3px!important;padding:13px 15px!important;box-shadow:inset 0 1px rgba(255,255,255,.18),0 1px 3px rgba(0,0,0,.2)!important}
-body>main.wrap>.head h1,body>main.wrap>.head .muted{color:#fff!important;font-family:"Segoe UI",Tahoma,Arial,sans-serif!important}
-body>main.wrap>section.panel{flex:0 0 auto!important;min-height:0!important;height:auto!important;margin-bottom:14px!important;padding:13px!important;border:1px solid #8ca99a!important;border-radius:3px!important;background:#f5faf7!important;color:#263c35!important;box-shadow:inset 0 1px #fff,0 1px 3px rgba(0,0,0,.18)!important}
-body>main.wrap>section.panel th{background:linear-gradient(#f4f8f6,#dce9e4)!important;color:#294d43!important;border-right:1px solid #c4d2cc!important;border-bottom:1px solid #aabdb4!important;font:600 13px "Segoe UI",Tahoma,Arial,sans-serif!important;padding:9px 10px!important}
-body>main.wrap>section.panel td{background:#fff!important;color:#263c35!important;border-right:1px solid #edf1ef!important;border-bottom:1px solid #dce5e1!important;font:13px "Segoe UI",Tahoma,Arial,sans-serif!important;padding:9px 10px!important}
-body>main.wrap>section.panel tbody tr:nth-child(even) td{background:#f1f7f4!important}
-body>main.wrap>section.panel tbody tr:hover td{background:#e2f1e9!important}
-body>main.wrap>section.panel .field label{color:#294c38!important}
-body>main.wrap>section.panel select{font:13px "Segoe UI",Tahoma,Arial,sans-serif!important;border:1px solid #9eafa8!important;border-radius:2px!important;min-height:34px!important;background:#fff!important;color:#263c35!important}
-body .btn{font:600 13px "Segoe UI",Tahoma,Arial,sans-serif!important;border-radius:3px!important;min-height:34px!important;padding:7px 13px!important;box-shadow:inset 0 1px rgba(255,255,255,.6),0 1px 1px rgba(0,0,0,.12)!important}
-body .primary{background:linear-gradient(#268b76,#176b59)!important;border:1px solid #145847!important;color:#fff!important}
-body .secondary{background:linear-gradient(#fff,#e7efeb)!important;border:1px solid #aabdb4!important;color:#294b40!important}
-/* Separate C#-style Add/Edit dialog */
-body .form-screen{position:fixed!important;inset:0!important;z-index:9999!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:0!important;padding:28px 18px!important;min-height:100vh!important;height:100vh!important;overflow:auto!important;background:rgba(12,31,24,.72)!important;backdrop-filter:blur(2px)!important}
-body .form-screen>div:first-child{width:min(920px,100%)!important;max-width:920px!important;min-height:54px!important;margin:0!important;padding:11px 14px!important;flex:0 0 auto!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;background:linear-gradient(180deg,#34785e 0%,#1d4937 100%)!important;border:1px solid #638b73!important;border-radius:5px 5px 0 0!important;box-shadow:0 14px 36px rgba(0,0,0,.28)!important}
-body .form-screen>div:first-child h2{margin:0 0 2px!important;color:#fff!important;font:600 18px "Segoe UI",Tahoma,Arial,sans-serif!important}
-body .form-screen>div:first-child .muted{color:#e0f0e6!important;font:12px "Segoe UI",Tahoma,Arial,sans-serif!important}
-body .form-screen>section.panel{width:min(920px,100%)!important;max-width:920px!important;max-height:calc(100vh - 112px)!important;min-height:0!important;height:auto!important;flex:0 0 auto!important;margin:0!important;padding:20px 22px!important;overflow:auto!important;background:linear-gradient(145deg,#285b45 0%,#1d4937 55%,#173d2d 100%)!important;border:1px solid #638b73!important;border-top:0!important;border-radius:0 0 5px 5px!important;box-shadow:0 14px 36px rgba(0,0,0,.28)!important;color:#f4fbf6!important}
-body .form-screen .field label{color:#f1faf4!important}
-body .form-screen .field input,body .form-screen .field select,body .form-screen .field textarea{min-height:37px!important;padding:7px 9px!important;font:14px "Segoe UI",Tahoma,Arial,sans-serif!important;background:#f8fcf9!important;border:1px solid #8eb69a!important;color:#183b2d!important}
-body .form-screen .field textarea{min-height:76px!important}
-body .form-screen .actions{align-items:center!important;padding:5px 0 2px!important}
-@media(max-width:750px){
- body{display:block!important}
- body>main.wrap{min-height:calc(100vh - 58px)!important;padding:15px 12px!important}
- body>main.wrap>section.panel{min-height:0!important;height:auto!important;flex:0 0 auto!important}
- body .form-screen{padding:10px!important;justify-content:center!important}
- body .form-screen>div:first-child,body .form-screen>section.panel{width:100%!important;max-width:100%!important}
- body .form-screen>section.panel{max-height:calc(100vh - 82px)!important;padding:14px!important}
- body .form-screen .form-grid{grid-template-columns:1fr!important}
- body .form-screen .span2{grid-column:auto!important}
- body .form-screen .actions{flex-wrap:wrap!important}
-}
-
-
-/* Force the Supplier Master page canvas itself to green; keep data panels readable */
-html,body{background-color:#244a3a!important}
-body{background-image:linear-gradient(135deg,#315b49 0%,#244a3a 52%,#173d2d 100%)!important;background-attachment:fixed!important}
-body>main.wrap{background:linear-gradient(135deg,#315b49 0%,#244a3a 52%,#173d2d 100%)!important;background-attachment:fixed!important}
-
-/* FINAL OVERRIDE: dark-green page background across the full viewport */
-html{min-height:100%!important;background:#173d2d!important}
-html body{min-height:100vh!important;background:#173d2d!important;background-image:linear-gradient(135deg,#315b49 0%,#244a3a 48%,#173d2d 100%)!important;background-repeat:no-repeat!important;background-attachment:fixed!important}
-html body>main.wrap{min-height:calc(100vh - 101px)!important;background-color:#244a3a!important;background-image:linear-gradient(135deg,#315b49 0%,#244a3a 48%,#173d2d 100%)!important;background-repeat:repeat-y!important}
-
-/* Supplier Master — same accessible full-width Sky Blue design as Business/Branch Master */
-html,body{min-height:100%!important;background:#dceef7!important;color:#000!important}
-body{min-height:100vh!important;display:flex!important;flex-direction:column!important;background:#dceef7!important;background-image:none!important;color:#000!important;font:16px/1.5 "Segoe UI",Tahoma,Arial,sans-serif!important}
-body>.top{flex:0 0 auto!important;background:#cfe7f4!important;color:#000!important}
-body>.top .logo,body>.top .right{color:#000!important}
-body>main.wrap{flex:1 0 auto!important;width:100%!important;max-width:none!important;min-height:calc(100vh - 101px)!important;margin:0!important;padding:22px 24px!important;background:#dceef7!important;background-image:none!important;color:#000!important}
-body>main.wrap>.head{background:#eaf5fb!important;border:1px solid #9fc5da!important;border-radius:5px!important;padding:15px 17px!important;box-shadow:none!important}
-body>main.wrap>.head h1{font-size:27px!important;color:#000!important}
-body>main.wrap>.head .muted{font-size:16px!important;color:#000!important}
-body>main.wrap>section.panel{height:auto!important;min-height:0!important;flex:0 0 auto!important;margin-bottom:15px!important;padding:18px!important;background:#eaf5fb!important;color:#000!important;border:1px solid #9fc5da!important;border-radius:6px!important;box-shadow:none!important}
-body>main.wrap>section.panel th{background:#c5e2f1!important;color:#000!important;font:700 17px "Segoe UI",Tahoma,Arial,sans-serif!important;padding:12px 10px!important;border-color:#9fc5da!important}
-body>main.wrap>section.panel td{background:#f5fbff!important;color:#000!important;font:16px "Segoe UI",Tahoma,Arial,sans-serif!important;padding:13px 10px!important;border-color:#c8dfea!important}
-body>main.wrap>section.panel tbody tr:nth-child(even) td{background:#dceef8!important}
-body>main.wrap>section.panel tbody tr:hover td{background:#cfe7f4!important}
-body>main.wrap>section.panel td strong{font-size:18px!important;color:#000!important}
-body>main.wrap>section.panel td a{font-size:16px!important;color:#064f79!important}
-body .btn{font:700 16px "Segoe UI",Tahoma,Arial,sans-serif!important;min-height:46px!important;padding:10px 16px!important;border-radius:5px!important;box-shadow:none!important}
-body .primary{background:#287da8!important;border:1px solid #1e668d!important;color:#fff!important}
-body .secondary{background:#e1eff7!important;border:1px solid #9fc5da!important;color:#000!important}
-body #supplierScope .field label,body .field label{font-size:17px!important;color:#000!important}
-body #supplierScope select,body .field input,body .field select,body .field textarea{min-height:52px!important;padding:11px 13px!important;background:#f5fbff!important;border:1px solid #8fb8ce!important;border-radius:5px!important;color:#000!important;font:17px "Segoe UI",Tahoma,Arial,sans-serif!important}
-body .field textarea{min-height:130px!important}
-body .alert{font-size:16px!important}
-body .empty{font-size:18px!important;color:#000!important}
-body .form-screen{position:fixed!important;inset:0!important;z-index:99999!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;min-height:100vh!important;margin:0!important;padding:0!important;overflow:auto!important;background:#dceef7!important;background-image:none!important;backdrop-filter:none!important}
-body .form-screen>div:first-child{width:100%!important;max-width:none!important;min-height:76px!important;margin:0!important;padding:14px 24px!important;flex:0 0 auto!important;display:flex!important;align-items:center!important;justify-content:space-between!important;background:#cfe7f4!important;border:0!important;border-bottom:1px solid #9fc5da!important;border-radius:0!important;box-shadow:none!important}
-body .form-screen>div:first-child h2{font:700 26px "Segoe UI",Tahoma,Arial,sans-serif!important;color:#000!important}
-body .form-screen>div:first-child .muted{font-size:16px!important;color:#000!important}
-body .form-screen>div:first-child .btn{min-height:42px!important}
-body .form-screen>section.panel{width:100%!important;max-width:none!important;max-height:none!important;min-height:calc(100dvh - 76px)!important;height:auto!important;flex:1 0 auto!important;margin:0!important;padding:26px 28px!important;overflow:visible!important;background:#eaf5fb!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#000!important}
-body .form-screen .form-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 22px!important;max-width:1500px!important;margin:0 auto!important}
-body .form-screen .field label{font-size:18px!important;color:#000!important}
-body .form-screen .field input,body .form-screen .field select,body .form-screen .field textarea{min-height:54px!important;padding:12px 14px!important;background:#f5fbff!important;border:1px solid #8fb8ce!important;border-radius:5px!important;color:#000!important;font:18px "Segoe UI",Tahoma,Arial,sans-serif!important}
-body .form-screen .field textarea{min-height:140px!important}
-body .form-screen .actions{align-items:center!important;gap:12px!important;padding:8px 0 18px!important}
-body .form-screen .actions .btn{min-height:50px!important;font-size:18px!important}
-@media(max-width:750px){
- body{display:block!important}
- body>main.wrap{min-height:calc(100vh - 58px)!important;padding:14px 10px!important}
- body>main.wrap>.head{align-items:flex-start!important}
- body>main.wrap>section.panel{padding:13px!important}
- body #supplierScope{grid-template-columns:1fr!important}
- body .form-screen>div:first-child{min-height:66px!important;padding:10px 13px!important}
- body .form-screen>div:first-child h2{font-size:21px!important}
- body .form-screen>section.panel{min-height:calc(100dvh - 66px)!important;padding:16px 13px!important}
- body .form-screen .form-grid{grid-template-columns:1fr!important;gap:0!important}
- body .form-screen .span2{grid-column:auto!important}
- body .form-screen .field label{font-size:17px!important}
- body .form-screen .field input,body .form-screen .field select,body .form-screen .field textarea{min-height:50px!important;font-size:17px!important}
- body .form-screen .actions{flex-wrap:wrap!important}
- body>main.wrap>section.panel .tablewrap{overflow:visible!important}
- body>main.wrap>section.panel table{min-width:0!important}
- body>main.wrap>section.panel td{font-size:15px!important}
- body>main.wrap>section.panel td:before{color:#000!important;font-size:14px!important}
-}
-
-
-/* Supplier Master row actions — same green Edit and red Delete controls */
-.row-actions{display:flex;align-items:center;gap:7px;white-space:nowrap}
-.row-actions form{display:inline-flex;margin:0}
-.row-action{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:8px 12px;border-radius:5px;font:700 16px "Segoe UI",Tahoma,Arial,sans-serif;text-decoration:none;cursor:pointer;line-height:1.2;box-shadow:none!important}
-.row-action.edit-action{background:#d9f0df!important;border:1px solid #83bd91!important;color:#176b35!important}
-.row-action.edit-action:hover{background:#c5e8ce!important;border-color:#65a978!important;color:#105629!important}
-.row-action.delete-action{background:#fde2e0!important;border:1px solid #e4a09a!important;color:#a32620!important}
-.row-action.delete-action:hover{background:#f9ceca!important;border-color:#d77e76!important;color:#861b16!important}
-.row-action i{font-size:15px}
-@media(max-width:750px){.row-action{min-height:40px;padding:7px 10px;font-size:15px}}
-
-
-/* Final Supplier Master form polish: Sky Blue Add, Save and Update buttons */
-body .btn.primary,
-body a.btn.primary,
-body button.btn.primary,
-body .form-screen .actions .btn.primary{
-  background:#cfe7f4!important;
-  background-color:#cfe7f4!important;
-  background-image:none!important;
-  border:1px solid #8fb9d1!important;
-  color:#000!important;
-  font:700 17px "Segoe UI",Tahoma,Arial,sans-serif!important;
-  box-shadow:inset 0 1px #fff,0 1px 2px rgba(30,75,100,.12)!important;
-}
-body .btn.primary:hover,
-body a.btn.primary:hover,
-body button.btn.primary:hover,
-body .form-screen .actions .btn.primary:hover{
-  background:#b9dced!important;
-  background-color:#b9dced!important;
-  border-color:#7eafc8!important;
-  color:#000!important;
-}
-/* Keep the supplier form spacious and consistently aligned */
-body .form-screen>section.panel{background:#eaf5fb!important;color:#000!important}
-body .form-screen .form-grid{row-gap:5px!important}
-body .form-screen .field{min-width:0!important;margin-bottom:18px!important}
-body .form-screen .field label{display:block!important;margin:0 0 8px!important;font-weight:700!important;line-height:1.4!important}
-body .form-screen .field input,
-body .form-screen .field select,
-body .form-screen .field textarea{
-  width:100%!important;box-sizing:border-box!important;
-}
-body .form-screen .actions{align-self:start!important;margin-top:4px!important}
-@media(max-width:750px){
- body .form-screen>section.panel{padding:16px 13px!important}
- body .form-screen .field{margin-bottom:15px!important}
-}
+@media print{html,body{background:#fff!important}.top,.nav,.btn,.form-screen{display:none!important}.wrap{padding:0}.panel{box-shadow:none;border:0}}
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Supplier Master</h1></div><a class="btn primary" href="/suppliers.php?add=1&business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-plus-lg"></i> Add Supplier</a></div><section class="panel" style="margin-bottom:15px"><form method="get" id="supplierScope" style="display:grid;grid-template-columns:repeat(2,minmax(220px,320px));gap:14px;align-items:end"><div class="field" style="margin:0"><label>Business</label><select name="business_id" id="scopeBusiness" style="width:100%;padding:11px;border:1px solid #dce4dd;border-radius:5px"><?php foreach($businesses as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$businessId?'selected':'')?>><?=bk_e($b['business_name'])?></option><?php endforeach;?></select></div><div class="field" style="margin:0"><label>Branch</label><select name="branch_id" id="scopeBranch" style="width:100%;padding:11px;border:1px solid #dce4dd;border-radius:5px"><?php foreach($branches as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$branchId?'selected':'')?>><?=bk_e($b['branch_name'])?></option><?php endforeach;?></select></div></form></section>
