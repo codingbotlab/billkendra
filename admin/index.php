@@ -352,7 +352,7 @@ th{background:var(--bk-head)!important;color:#172b20!important}td{color:#172b20!
  </div>
  <?php endforeach;?>
  </div>
- <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px"><button class="btn">Save Main Menu</button><span class="muted">Drag using the grip icon. Hidden menu items can be restored anytime.</span></div>
+ <div class="muted" style="margin-top:16px">Drag using the grip icon to reorder. Hidden menu items can be restored anytime. Save all main menu and submenu changes using the single button at the bottom.</div>
  </section>
 <style>
 .bk-menu-edit-row{background:#eaf5fb;border:1px solid #9fc5da;transition:opacity .15s}
