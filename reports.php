@@ -3,7 +3,6 @@ declare(strict_types=1);
 require_once __DIR__ . '/includes/bootstrap.php';
 require_once __DIR__ . '/includes/sale-exchange.php';
 $user=bk_require_login();$uid=(int)$user['id'];$db=bk_db();
-bk_sale_exchange_ensure_schema($db);
 
 /* Report pages can be opened before POS/expense pages have been visited. */
 $db->query("CREATE TABLE IF NOT EXISTS bk_sales (
@@ -28,6 +27,7 @@ $_SESSION['bk_business_id']=$businessId;$_SESSION['bk_branch_id']=$branchId;
 
 $types=['sales'=>'Sales Report','purchase'=>'Purchase Report','exchanges'=>'Exchange Report','purchase-returns'=>'Purchase Return Report','expenses'=>'Expense Register','gst'=>'GST Summary','gstr1'=>'GSTR-1 · Outward Supplies','gstr2b'=>'GSTR-2B · Purchase Reconciliation','gstr3b'=>'GSTR-3B · Tax Summary','parties'=>'Party Ledger Summary','customer-ledger'=>'Customer Ledger Summary','supplier-ledger'=>'Supplier Ledger Summary','daybook'=>'Transaction Day Book'];
 $type=(string)($_GET['type']??'sales');if($type==='returns'||$type==='sale-returns')$type='exchanges';if(!isset($types[$type]))$type='sales';
+if($type==='exchanges')bk_sale_exchange_ensure_schema($db);
 $from=(string)($_GET['from']??date('Y-m-01'));$to=(string)($_GET['to']??date('Y-m-d'));
 if(!preg_match('/^\\d{4}-\\d{2}-\\d{2}$/',$from))$from=date('Y-m-01');
 if(!preg_match('/^\\d{4}-\\d{2}-\\d{2}$/',$to))$to=date('Y-m-d');
