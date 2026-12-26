@@ -41,7 +41,7 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
     return false;
 };
 ?>
-<link rel="stylesheet" href="/assets/css/sky-green-app.css?v=4">
+<link rel="stylesheet" href="/assets/css/sky-green-app.css?v=5">
 <style id="bk-shared-nav-css">
 .bk-nav-toggle{display:none;align-items:center;gap:8px;border:1px solid #d5dfd7;background:var(--bk-surface,#fff);color:var(--bk-text,#26372c);border-radius:5px;padding:9px 12px;margin:7px 12px;font-family:inherit;font-size:13px;font-weight:650;cursor:pointer}
 .bk-main-nav{position:relative;z-index:90;display:flex;align-items:stretch;gap:3px;flex-wrap:wrap;padding:0 18px;min-height:44px;background:var(--bk-surface,#fff);border-bottom:1px solid #dfe7e1;color:var(--bk-text,#26372c);font:600 13px var(--bk-font,system-ui,Arial)}
@@ -213,6 +213,31 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
  background:#b9dced!important;color:#000!important;
 }
 @media(max-width:760px){.bk-main-nav,.bk-main-nav .bk-submenu{background:#cfe7f4!important}}
+
+
+/* Final menu palette: Sky Blue on desktop, dropdown and mobile */
+.bk-nav-toggle,.bk-main-nav,.bk-main-nav .bk-submenu,
+.bk-main-nav .bk-mobile-install-app{
+ background:#cfe7f4!important;
+ background-image:none!important;
+ color:#000!important;
+ border-color:#9fc5da!important;
+}
+.bk-main-nav>.bk-nav-link,.bk-main-nav .bk-nav-parent,
+.bk-main-nav>.bk-nav-link i,.bk-main-nav .bk-nav-parent i,
+.bk-main-nav .bk-submenu a,.bk-main-nav .bk-submenu a i,
+.bk-main-nav .bk-mobile-install-app i,.bk-nav-toggle i{
+ color:#000!important;
+}
+.bk-main-nav>.bk-nav-link:hover,.bk-main-nav .bk-nav-parent:hover,
+.bk-main-nav .bk-submenu a:hover,.bk-main-nav .bk-mobile-install-app:hover,
+.bk-main-nav .is-active,.bk-main-nav .bk-nav-parent.is-active{
+ background:#b9dced!important;
+ color:#000!important;
+}
+@media(max-width:760px){
+ .bk-main-nav,.bk-main-nav .bk-submenu{background:#cfe7f4!important}
+}
 
 </style>
 <button type="button" class="bk-nav-toggle" aria-expanded="false" aria-controls="bk-main-nav"><i class="bi bi-list"></i> Menu</button>
