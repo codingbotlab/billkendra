@@ -112,7 +112,56 @@ $weekSalesDays = count(array_filter($weekSales, static fn($v): bool => $v > 0));
 
 // Global dashboard tiles: visibility can be changed only from Super Admin.
 $db->query("CREATE TABLE IF NOT EXISTS bk_app_tile_settings (tile_key VARCHAR(60) NOT NULL PRIMARY KEY,is_enabled TINYINT(1) NOT NULL DEFAULT 1,updated_by BIGINT UNSIGNED DEFAULT NULL,updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-$tileCatalog=[['sale_pos','Sale POS','Create customer bill','calculator','/sales.php'],['exchange_pos','Exchange POS','Return and exchange','arrow-left-right','/sale_return.php'],['new_purchase','New Purchase','Record supplier invoice','cart-plus','/purchase.php'],['sale_register','Sale Register','Find and view bills','journal-text','/sale_invoices.php'],['products','Products & Stock','View product catalogue','box-seam','/products.php'],['customers','Customers','Manage customer details','people','/customers.php']];
+$tileCatalog=[
+ 'sale_pos'=>['Sale POS','Create customer bill','calculator','/sales.php'],
+ 'exchange_pos'=>['Exchange POS','Process sale exchange','arrow-left-right','/sale_return.php'],
+ 'new_purchase'=>['New Purchase','Add supplier invoice','cart-plus','/purchase.php?add=1'],
+ 'sale_register'=>['Sale Register','View sales invoices','receipt','/sale_invoices.php'],
+ 'products'=>['Products & Stock','Product master and stock','boxes','/products.php'],
+ 'customers'=>['Customer Master','Manage customers','people','/customers.php'],
+ 'businesses'=>['Business Master','Manage businesses','building','/businesses.php'],
+ 'branches'=>['Branch Master','Manage business branches','diagram-3','/branches.php'],
+ 'suppliers'=>['Supplier Master','Manage suppliers','truck','/suppliers.php'],
+ 'purchase_register'=>['Purchase Register','View purchase invoices','journal-text','/purchase.php'],
+ 'purchase_return_invoice'=>['Purchase Return Invoice','Create supplier return','reply','/purchase_return.php?add=1'],
+ 'purchase_return_products'=>['Purchase Return Products','Return individual products','box-arrow-up','/purchase_return_products.php'],
+ 'purchase_return_register'=>['Purchase Return Register','View purchase returns','journal-minus','/purchase_return.php'],
+ 'purchase_report'=>['Purchase Report','Purchase summary and GST','bar-chart','/reports.php?type=purchase'],
+ 'sales_report'=>['Sales Report','Sales summary and GST','graph-up','/reports.php?type=sales'],
+ 'purchase_return_report'=>['Purchase Return Report','Purchase return summary','clipboard2-data','/reports.php?type=purchase-returns'],
+ 'sale_return'=>['Sale Return','Record customer return','arrow-return-left','/sale_return.php'],
+ 'sale_exchanges'=>['Sale Exchanges','View exchange records','arrow-left-right','/sale_exchanges.php'],
+ 'exchange_report'=>['Exchange Report','Exchange summary','clipboard-data','/reports.php?type=exchanges'],
+ 'expenses_add'=>['Add Expense','Record a new expense','cash-coin','/expenses.php?add=1'],
+ 'expenses'=>['Expense Register','View expenses','wallet2','/expenses.php'],
+ 'expense_categories'=>['Expense Categories','Manage expense heads','tags','/expense-categories.php'],
+ 'expense_report'=>['Expense Report','Expense summary','pie-chart','/reports.php?type=expenses'],
+ 'inventory'=>['Inventory Summary','Current stock overview','boxes','/inventory.php?view=summary'],
+ 'stock_audit'=>['Stock Verification','Verify physical stock','clipboard-check','/stock-audit.php'],
+ 'barcode_qr'=>['Barcode & QR','Print product codes','upc-scan','/barcode-qr.php'],
+ 'barcode_settings'=>['Barcode Settings','Configure barcode labels','sliders','/barcode-settings.php'],
+ 'customer_ledger'=>['Customer Ledger','Customer account statements','person-lines-fill','/reports.php?type=customer-ledger'],
+ 'supplier_ledger'=>['Supplier Ledger','Supplier account statements','truck-flatbed','/reports.php?type=supplier-ledger'],
+ 'party_report'=>['Party Report','Customer and supplier summary','people','/reports.php?type=parties'],
+ 'staff'=>['Staff Master','Manage staff members','person-badge','/staff.php'],
+ 'staff_attendance'=>['Staff Attendance','Attendance register','calendar-check','/staff_management.php?tab=attendance'],
+ 'staff_leave'=>['Staff Leave','Manage staff leave','calendar2-week','/staff_management.php?tab=leave'],
+ 'staff_advance'=>['Staff Advance','Staff advance records','cash-stack','/staff_management.php?tab=advance'],
+ 'staff_salary'=>['Staff Salary','Salary records','currency-rupee','/staff_management.php?tab=salary'],
+ 'staff_access'=>['Staff Access','Staff permissions','shield-lock','/staff_management.php?tab=access'],
+ 'gst_report'=>['GST Report','GST summary and details','file-earmark-spreadsheet','/reports.php?type=gst'],
+ 'themes'=>['Appearance & Themes','Change app appearance','palette','/themes.php'],
+ 'print_settings'=>['Print Settings','Configure invoice printing','printer','/print-settings.php'],
+ 'subscription'=>['Subscription','Plan and billing details','credit-card','/subscription.php'],
+ 'devices'=>['My Devices','Manage signed-in devices','laptop','/devices.php'],
+ 'help_assistant'=>['Help Assistant','Get help using BillKendra','question-circle','/help-assistant.php'],
+ 'new_ticket'=>['New Support Ticket','Contact BillKendra support','chat-square-text','/new-ticket.php'],
+ 'my_requests'=>['My Requests','Track support requests','inbox','/my-requests.php'],
+ 'feedback'=>['Feedback','Share app feedback','chat-left-dots','/feedback.php'],
+ 'user_manual'=>['User Manual','Read app instructions','book','/user-manual.php'],
+ 'about'=>['About BillKendra','App information','info-circle','/about.php']
+];
+foreach($tileCatalog as $tileKey=>$tile){$st=$db->prepare("INSERT IGNORE INTO bk_app_tile_settings (tile_key,is_enabled) VALUES (?,1)");if($st){$st->bind_param('s',$tileKey);$st->execute();$st->close();}}
 $enabledTiles=[];$tileResult=$db->query("SELECT tile_key,is_enabled FROM bk_app_tile_settings");if($tileResult){while($tileRow=$tileResult->fetch_assoc())$enabledTiles[(string)$tileRow['tile_key']]=(int)$tileRow['is_enabled'];}
 
 ?>
@@ -186,8 +235,8 @@ a{color:inherit;text-decoration:none}.appbar{height:58px;background:var(--navy);
     <section class="panel">
       <div class="panel-head"><div><h2>Quick Actions</h2><div class="panel-sub">Common tasks in your workspace</div></div></div>
       <div class="actions dashboard-tiles">
-        <?php foreach($tileCatalog as $tile):if(($enabledTiles[$tile[0]]??1)!==1)continue;$tileUrl=$tile[4].'?business_id='.$businessId.'&branch_id='.$branchId;if($tile[0]==='new_purchase')$tileUrl.='&add=1';?>
-        <a class="action" href="<?=bk_e($tileUrl)?>"><span class="ico"><i class="bi bi-<?=bk_e($tile[3])?>"></i></span><span><strong><?=bk_e($tile[1])?></strong><small><?=bk_e($tile[2])?></small></span></a>
+        <?php foreach($tileCatalog as $tileKey=>$tile):if(($enabledTiles[$tileKey]??1)!==1)continue;$separator=str_contains($tile[3],'?')?'&':'?';$tileUrl=$tile[3].$separator.'business_id='.$businessId.'&branch_id='.$branchId;?>
+        <a class="action" href="<?=bk_e($tileUrl)?>"><span class="ico"><i class="bi bi-<?=bk_e($tile[2])?>"></i></span><span><strong><?=bk_e($tile[0])?></strong><small><?=bk_e($tile[1])?></small></span></a>
         <?php endforeach;?>
       </div>
     </section>
