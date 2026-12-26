@@ -465,6 +465,17 @@ body .head{
 }
 body .head h1,body .head .muted{color:#000!important}
 
+
+/* Business Master page background — light Sky Green */
+html,body{
+ background:linear-gradient(135deg,#d9eee4 0%,#c5e2d5 52%,#b7d9c9 100%)!important;
+ background-attachment:fixed!important;
+}
+body .wrap{background:transparent!important}
+body .form-screen{
+ background:rgba(35,83,62,.42)!important;
+}
+
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Business Master</h1></div><div><span class="muted"><?=count($items)?> businesses</span> &nbsp; <a class="btn primary" href="/businesses.php?add=1"><i class="bi bi-plus-lg"></i> Add Business</a></div></div>
