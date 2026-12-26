@@ -813,6 +813,89 @@ html,body{font-family:Tahoma,Arial,sans-serif!important;font-size:11px!important
  #invoiceForm .pos-bill>.pos-title>.btn,#invoiceForm .pos-bill>.pos-title>#clearCart{flex:1 1 calc(33.33% - 4px)!important}
 }
 
+
+/* C# / Windows Forms inspired complete Sales POS workspace */
+:root{--win-blue:#0b5a91;--win-blue-dark:#073b63;--win-border:#8da9bf;--win-face:#e7edf3;--win-light:#fff;--win-text:#172b3b}
+html,body{font-family:"Segoe UI",Tahoma,Arial,sans-serif!important;font-size:12px!important;color:var(--win-text)!important;background:#b9c9d8!important}
+body{background:linear-gradient(135deg,#d9e3ec 0%,#b9c9d8 100%)!important}
+.top{height:34px!important;min-height:34px!important;flex:0 0 34px!important;padding:0 10px!important;background:linear-gradient(180deg,#287db4 0%,#075184 55%,#06416d 100%)!important;border-bottom:1px solid #033354!important;box-shadow:inset 0 1px #77b5df!important;color:#fff!important}
+.logo{font-size:14px!important;font-weight:700!important;letter-spacing:.1px!important;color:#fff!important}
+.top span,.top a{color:#eaf6ff!important}
+.nav{height:29px!important;min-height:29px!important;flex:0 0 29px!important;padding:0 7px!important;gap:2px!important;background:linear-gradient(#f7fafc,#dce6ef)!important;border-bottom:1px solid #91a9bc!important;box-shadow:0 1px 2px #fff inset!important}
+.nav>a,.navparent{height:27px!important;min-height:27px!important;padding:0 10px!important;border:1px solid transparent!important;border-radius:2px!important;color:#193b56!important;font-size:11px!important}
+.nav>a:hover,.navparent:hover{background:linear-gradient(#fff,#dcebf7)!important;border-color:#9abbd3!important;color:#073e68!important}
+.page{gap:5px!important;padding:6px 8px!important;background:transparent!important}
+.head{min-height:34px!important;padding:5px 9px!important;margin:0!important;border:1px solid #8ea9bf!important;border-radius:2px!important;background:linear-gradient(#fff,#e3edf5)!important;box-shadow:inset 0 1px #fff,0 1px 2px #8099ad!important}
+.head h1{font-size:15px!important;line-height:20px!important;font-weight:600!important;color:#17496f!important}
+.head>div>div{font-size:10px!important;color:#5b7183!important}
+#invoiceForm .pos-shell{padding:6px!important;border:1px solid #7899b3!important;border-radius:3px!important;background:linear-gradient(#edf3f8,#d9e4ed)!important;box-shadow:inset 0 1px #fff,0 2px 5px #6c879d55!important}
+#invoiceForm .pos-topline{padding:5px 7px!important;margin:0 0 6px!important;border:1px solid #9db4c7!important;border-radius:2px!important;background:linear-gradient(#fff,#e4edf4)!important;box-shadow:inset 0 1px #fff!important}
+#invoiceForm .pos-topline strong{font-size:10px!important;color:#285675!important}
+#invoiceForm .pos-topline span{font-size:11px!important;color:#183f5d!important}
+#invoiceForm .pos-bill{padding:7px!important;gap:6px!important;border:1px solid #7899b3!important;border-radius:2px!important;background:#f5f8fb!important;box-shadow:inset 0 1px #fff!important}
+#invoiceForm .pos-bill>.pos-title{min-height:29px!important;margin:-7px -7px 5px!important;padding:5px 8px!important;border:0!important;border-bottom:1px solid #8caac0!important;border-radius:2px 2px 0 0!important;background:linear-gradient(#dcebf6,#b9d1e3)!important;color:#17496f!important;font-size:12px!important;font-weight:700!important}
+#invoiceForm .pos-bill>.pos-title>span{font-size:12px!important;color:#17496f!important}
+#invoiceForm .pos-bill>.pos-title .btn,#invoiceForm .pos-bill>.pos-title #clearCart{height:24px!important;min-height:24px!important;padding:2px 9px!important;border:1px solid #8aa9c0!important;border-radius:2px!important;background:linear-gradient(#fff,#dce8f1)!important;color:#17496f!important;font-size:10px!important;box-shadow:inset 0 1px #fff!important}
+#invoiceForm .pos-entry-row{gap:7px!important;padding:6px!important;border:1px solid #b0c2d1!important;border-radius:2px!important;background:#eaf1f6!important}
+#invoiceForm .pos-entry-row .field label,#invoiceForm .payment-mode-field>label{margin:0 0 3px!important;color:#31546e!important;font-size:10px!important;font-weight:600!important}
+#invoiceForm .pos-entry-row input,#invoiceForm .pos-entry-row select,#invoiceForm .pos-notes input,#invoiceForm .bill-summary input{height:27px!important;min-height:27px!important;padding:3px 7px!important;border:1px solid #8fa9bd!important;border-radius:2px!important;background:#fff!important;color:#172b3b!important;font:11px "Segoe UI",Tahoma,sans-serif!important;box-shadow:inset 0 1px 2px #00000012!important}
+#invoiceForm input:focus,#invoiceForm select:focus{outline:1px solid #3187bd!important;border-color:#3187bd!important;box-shadow:0 0 0 2px #4c9bd322!important}
+#invoiceForm .customer-entry{gap:6px!important}
+#invoiceForm .payment-mode-field{margin:4px 0!important;padding:5px 6px!important;border:1px solid #b0c2d1!important;background:#edf3f7!important}
+#invoiceForm .payment-methods{gap:5px!important}
+#invoiceForm .payment-option span{min-height:25px!important;min-width:76px!important;padding:3px 9px!important;border:1px solid #9ab2c5!important;border-radius:2px!important;background:linear-gradient(#fff,#e3edf4)!important;color:#254c68!important;font-size:10px!important}
+#invoiceForm .payment-option input:checked+span{border-color:#347da9!important;background:linear-gradient(#d9edf9,#b9d9ed)!important;color:#064c7b!important;box-shadow:inset 0 0 0 1px #6da6ca!important}
+#invoiceForm .bill-items{margin:4px 0!important;border:1px solid #8fa9bd!important;border-radius:2px!important;background:#fff!important}
+#invoiceForm .bill-table{border-collapse:collapse!important;background:#fff!important;font-size:10px!important}
+#invoiceForm .bill-table thead{display:table-header-group!important}
+#invoiceForm .bill-table th{height:25px!important;padding:4px 6px!important;border:1px solid #9bb1c3!important;background:linear-gradient(#f8fbfd,#d9e5ee)!important;color:#244b67!important;font-size:10px!important;font-weight:700!important;white-space:nowrap!important}
+#invoiceForm .bill-table td{padding:3px 5px!important;border:1px solid #d0dce5!important;background:#fff!important;color:#213c50!important;font-size:10px!important}
+#invoiceForm .bill-table tbody tr:nth-child(even) td{background:#f3f7fa!important}
+#invoiceForm .bill-table tbody tr:hover td{background:#eaf5fc!important}
+#invoiceForm .bill-table td:before{display:none!important;content:none!important}
+#invoiceForm .bill-table td input,#invoiceForm .bill-table td select{height:24px!important;min-height:24px!important;padding:2px 5px!important;border:1px solid #a3b7c7!important;border-radius:2px!important;font-size:10px!important}
+#invoiceForm .bill-table td .remove{height:22px!important;min-height:22px!important;padding:0 7px!important;border:1px solid #a3b7c7!important;border-radius:2px!important;background:linear-gradient(#fff,#dce8f1)!important;color:#17496f!important}
+#invoiceForm .bill-summary{display:grid!important;grid-template-columns:1fr!important;gap:3px!important;padding:6px!important;border:1px solid #9bb2c5!important;border-radius:2px!important;background:#eaf1f6!important;line-height:1.25!important}
+#invoiceForm .bill-summary>div{min-height:25px!important;padding:4px 7px!important;border:1px solid #c1cfda!important;border-radius:2px!important;background:linear-gradient(#fff,#f0f5f8)!important;color:#294b63!important;font-size:11px!important}
+#invoiceForm .bill-summary>div strong{font-size:11px!important;color:#173e5c!important}
+#invoiceForm .bill-summary .grand{min-height:34px!important;border-color:#6f9dbb!important;background:linear-gradient(#e3f2fb,#c4dfef)!important;color:#064c7b!important;font-size:14px!important}
+#invoiceForm .bill-summary .grand b{font-size:14px!important;color:#064c7b!important}
+#invoiceForm .bill-summary #billDiscount{height:23px!important;min-height:23px!important}
+#invoiceForm .pos-footer-row{gap:7px!important;margin-top:5px!important;padding:6px!important;border:1px solid #b0c2d1!important;border-radius:2px!important;background:#eaf1f6!important}
+#invoiceForm .pos-footer-row .pos-notes label{font-size:10px!important;color:#31546e!important}
+#invoiceForm .pos-footer-row .save-bill{height:34px!important;min-height:34px!important;padding:5px 14px!important;border:1px solid #075184!important;border-radius:2px!important;background:linear-gradient(#3695ca,#08639b 55%,#064c7b)!important;color:#fff!important;font-size:11px!important;font-weight:700!important;box-shadow:inset 0 1px #8bc9ec,0 1px 2px #7893a8!important}
+#invoiceForm .pos-footer-row .save-bill:hover{background:linear-gradient(#4aa6d8,#0874ae 55%,#075887)!important}
+#invoiceForm .btn,#invoiceForm button{font-family:"Segoe UI",Tahoma,Arial,sans-serif!important}
+.product-search-results,.customer-results{border:1px solid #86a7bf!important;border-radius:2px!important;box-shadow:0 5px 14px #27445b35!important}
+.product-search-result,.customer-option{padding:7px 9px!important;border-bottom:1px solid #e0e9ef!important;font-size:11px!important}
+.product-search-result:hover,.customer-option:hover{background:#e6f3fb!important}
+.msg{border-radius:2px!important}
+@media screen and (min-width:1100px){
+ #invoiceForm .pos-bill{grid-template-columns:minmax(0,1fr) 225px!important;grid-template-rows:auto auto minmax(110px,1fr) auto!important;align-items:start!important}
+ #invoiceForm .pos-bill>.bill-items{grid-row:3/5!important;align-self:stretch!important}
+ #invoiceForm .pos-bill>.bill-summary{grid-column:2!important;grid-row:3!important;align-self:start!important}
+ #invoiceForm .pos-bill>.pos-footer-row{grid-column:1/-1!important;grid-row:4!important}
+}
+@media screen and (max-width:1099px){
+ #invoiceForm .pos-bill{display:flex!important;flex-direction:column!important}
+ #invoiceForm .pos-bill>.bill-items{order:3!important;min-height:120px!important}
+ #invoiceForm .pos-bill>.bill-summary{order:4!important;display:grid!important}
+ #invoiceForm .pos-bill>.pos-footer-row{order:5!important}
+}
+@media screen and (max-width:650px){
+ .top{height:36px!important;min-height:36px!important;flex-basis:36px!important}
+ .nav{height:auto!important;min-height:29px!important;flex-basis:auto!important;flex-wrap:wrap!important}
+ .page{padding:5px!important}
+ #invoiceForm .pos-bill>.pos-title{display:flex!important;flex-wrap:wrap!important;gap:5px!important}
+ #invoiceForm .pos-bill>.pos-title>span{flex:1 0 100%!important}
+ #invoiceForm .bill-table thead{display:none!important}
+ #invoiceForm .bill-table tbody{display:block!important}
+ #invoiceForm .bill-table tbody tr{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:0!important;padding:9px!important;border-bottom:2px solid #b9cbd9!important}
+ #invoiceForm .bill-table tbody td{display:flex!important;flex-direction:column!important;min-width:0!important;border:0!important;padding:2px!important}
+ #invoiceForm .bill-table tbody td:before{display:block!important;content:attr(data-label)!important;margin-bottom:3px!important;color:#526f84!important;font-size:9px!important;font-weight:700!important}
+ #invoiceForm .bill-table tbody td:first-child{grid-column:1/-1!important}
+ #invoiceForm .bill-table tbody td:last-child{align-items:flex-start!important}
+}
 </style>
 </head><body>
 <div id="bkClearBillModal" aria-hidden="true" role="presentation"><div class="bk-alert-card" role="alertdialog" aria-modal="true" aria-labelledby="bkClearBillTitle" aria-describedby="bkClearBillText"><div class="bk-alert-icon"><i class="bi bi-exclamation-circle"></i></div><h3 id="bkClearBillTitle">Clear this bill?</h3><p id="bkClearBillText">All products and entered bill details will be removed. This action cannot be undone.</p><div class="bk-alert-actions"><button type="button" id="bkKeepBill">Keep Bill</button><button type="button" id="bkConfirmClearBill">Yes, Clear Bill</button></div></div></div>
