@@ -128,7 +128,6 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    if(!$st)$error='Could not prepare global Sales POS settings.';
    else{$st->bind_param('s',$json);if($st->execute()){$notice='Global Sales POS settings saved. These settings now apply to all users and businesses.';$logAction('sales_pos_global_updated','Updated global Sales POS fields, requirements, price and payment methods.');}else$error='Could not save global Sales POS settings.';$st->close();}
   }elseif($action==='save_app_menu'){
-  if($action==='save_app_menu'){
    try{
     $db->begin_transaction();
     $submitted=array_values(array_unique(array_filter(array_map('strval',$_POST['menu_order']??[]),static fn($k)=>isset($menuCatalog[$k]))));
