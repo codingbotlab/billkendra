@@ -443,6 +443,45 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
 .bk-main-nav .is-active,.bk-main-nav .bk-nav-parent.is-active{
  background:#e4f1e9!important;
 }
+
+/* Highest-priority final override: menu + dropdown sky blue */
+html body .bk-main-nav,
+html body .bk-main-nav .bk-submenu,
+html body .bk-main-nav .bk-mobile-install-app,
+html body .bk-nav-toggle{
+ background:#cfe7f4!important;
+ background-image:none!important;
+ background-color:#cfe7f4!important;
+ color:#000!important;
+ border-color:#9fc5da!important;
+}
+html body .bk-main-nav a,
+html body .bk-main-nav a *,
+html body .bk-main-nav .bk-nav-parent,
+html body .bk-main-nav .bk-nav-parent *,
+html body .bk-nav-toggle,
+html body .bk-nav-toggle *{
+ color:#000!important;
+ text-shadow:none!important;
+}
+html body .bk-main-nav>.bk-nav-link:hover,
+html body .bk-main-nav .bk-nav-parent:hover,
+html body .bk-main-nav .bk-submenu a:hover,
+html body .bk-main-nav .bk-mobile-install-app:hover,
+html body .bk-main-nav .is-active,
+html body .bk-main-nav .bk-nav-parent.is-active{
+ background:#b9dced!important;
+ background-image:none!important;
+ color:#000!important;
+}
+@media(max-width:760px){
+ html body .bk-main-nav,
+ html body .bk-main-nav .bk-submenu{
+  background:#cfe7f4!important;
+  background-image:none!important;
+ }
+}
+
 </style>
 <script>
 (function(){
