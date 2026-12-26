@@ -128,12 +128,30 @@ html,body{min-height:100%;margin:0;background:#dceef7;color:#172b20;font:13px Ta
 @media(max-width:620px){.purchase-form-panel .items tbody tr{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:380px){.purchase-form-panel .items tbody tr{grid-template-columns:1fr}}
 
+
+/* Standalone C# Soft Purchase Entry Window */
+body.purchase-entry-window{width:100%;min-width:320px;min-height:100vh;margin:0;padding:0;overflow-x:hidden;background:#d7e9f5!important;color:#172b3a!important;font-family:Tahoma,"Segoe UI",Arial,sans-serif!important}
+body.purchase-entry-window .purchase-full{display:block;width:100%!important;max-width:none!important;min-height:100vh!important;height:auto!important;margin:0!important;padding:10px 12px 18px!important;background:#d7e9f5!important;box-sizing:border-box!important}
+body.purchase-entry-window .purchase-full>.head{position:sticky;top:0;z-index:30;min-height:46px;margin:0 0 9px!important;padding:7px 10px!important;background:linear-gradient(#f8fcff,#c9e2f2)!important;border:1px solid #789bb3!important;border-radius:2px!important;box-shadow:inset 0 1px #fff!important}
+body.purchase-entry-window .purchase-full>.head h1{font:700 16px Tahoma,Arial,sans-serif!important;color:#18364b!important}
+body.purchase-entry-window .purchase-form-panel{width:100%!important;min-height:calc(100vh - 76px)!important;margin:0!important;padding:8px!important;background:#e8f3fa!important;border:1px solid #789bb3!important;border-radius:2px!important;box-shadow:inset 0 1px #fff!important}
+body.purchase-entry-window .purchase-form-panel #purchaseForm{width:100%!important;min-height:calc(100vh - 96px)!important;padding:9px!important;background:#edf6fc!important;border:1px solid #9bb8cc!important;border-radius:2px!important}
+body.purchase-entry-window .purchase-form-panel #purchaseForm>.grid{background:#dcebf5!important;border:1px solid #a6bfd0!important;border-radius:2px!important;padding:9px!important}
+body.purchase-entry-window .purchase-form-panel .items tbody tr{background:#f8fcff!important;border:1px solid #9bb8cc!important;border-radius:2px!important;box-shadow:inset 0 1px #fff!important}
+body.purchase-entry-window .field input,body.purchase-entry-window .field select,body.purchase-entry-window .field textarea,body.purchase-entry-window .purchase-form-panel .items input,body.purchase-entry-window .purchase-form-panel .items select{border:1px solid #829fb3!important;border-radius:2px!important;background:#fff!important;color:#172b3a!important;font:12px Tahoma,Arial,sans-serif!important;box-shadow:inset 0 1px 2px #0000000d!important}
+body.purchase-entry-window .btn{min-height:30px!important;padding:5px 10px!important;border:1px solid #789bb3!important;border-radius:2px!important;background:linear-gradient(#fff,#d7e9f5)!important;color:#18364b!important;font:700 11px Tahoma,Arial,sans-serif!important;box-shadow:inset 0 1px #fff!important}
+body.purchase-entry-window .btn.primary{background:linear-gradient(#e6f5ff,#b9dced)!important;color:#123b55!important}
+body.purchase-entry-window .btn:hover{filter:brightness(.97)}
+body.purchase-entry-window .purchase-form-panel .items td.gstAmount,body.purchase-entry-window .purchase-form-panel .items td.amount,body.purchase-entry-window .purchase-form-panel .items td.profit,body.purchase-entry-window .purchase-form-panel .items td.tax-cell{border:1px solid #9bb8cc!important;border-radius:2px!important;background:#e1eef7!important}
+body.purchase-entry-window .alert{border-radius:2px!important}
+@media(max-width:760px){body.purchase-entry-window .purchase-full{padding:6px!important}body.purchase-entry-window .purchase-form-panel #purchaseForm>.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:420px){body.purchase-entry-window .purchase-form-panel #purchaseForm>.grid{grid-template-columns:1fr!important}}
 </style><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
 
 
 
-</head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?>
-<main class="wrap <?=$show?'purchase-full':''?>"><div class="head"><div><h1><?=$show?'Add Purchase Invoice':'Purchase Invoice'?></h1></div><div class="actions"><?php if(!$show):?><a class="btn primary" href="/purchase.php?add=1&amp;business_id=<?=$businessId?>&amp;branch_id=<?=$branchId?>"><i class="bi bi-plus-lg"></i> Add Purchase</a><?php else:?><a class="btn secondary" href="/purchase.php?business_id=<?=$businessId?>&amp;branch_id=<?=$branchId?>"><i class="bi bi-arrow-left"></i> Back to Purchase Invoice</a><?php endif;?></div></div>
+</head><body class="<?=$show?'purchase-entry-window':''?>"><?php if(!$show):?><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?><?php endif;?>
+<main class="wrap <?=$show?'purchase-full':''?>"><div class="head"><div><h1><?=$show?'Add Purchase Invoice':'Purchase Invoice'?></h1></div><div class="actions"><?php if(!$show):?><a class="btn primary" target="_blank" rel="noopener" href="/purchase.php?add=1&amp;business_id=<?=$businessId?>&amp;branch_id=<?=$branchId?>"><i class="bi bi-plus-lg"></i> Add Purchase</a><?php else:?><a class="btn secondary" href="/purchase.php?business_id=<?=$businessId?>&amp;branch_id=<?=$branchId?>"><i class="bi bi-arrow-left"></i> Back to Purchase Invoice</a><?php endif;?></div></div>
 <?php if($notice):?><div class="alert"><?=bk_e($notice)?></div><?php endif;?><?php if($error):?><div class="alert err"><?=bk_e($error)?></div><?php endif;?>
 <?php if($show):?><section class="panel purchase-form-panel">
 <form method="post" id="purchaseForm"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="business_id" value="<?=$businessId?>"><input type="hidden" name="branch_id" value="<?=$branchId?>">
