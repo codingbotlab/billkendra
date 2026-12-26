@@ -47,6 +47,46 @@ else{$settlementLabel='Settlement';$settlementDetail='No difference';}
  .note{margin-top:3mm!important;padding:2.5mm!important;font-size:8pt!important;background:#f5f7f5!important;border:0.2mm solid #ccd4ce!important;page-break-inside:avoid;break-inside:avoid}
  .muted{font-size:7pt!important;color:#444!important}
 }
+
+</style>
+<style id="bk-sale-exchange-invoice-csharp-soft">
+/* Sale Exchange Invoice — Classic C# Soft Sky Blue */
+@media screen{
+html body{background:#dceef7!important;color:#111!important;font-family:Tahoma,"Segoe UI",Arial,sans-serif!important}
+html body main.wrap{width:100%!important;max-width:1180px!important;padding:14px 18px!important}
+html body main.wrap>.head{padding:11px 14px!important;margin:0 0 11px!important;background:linear-gradient(#fafdff,#d8ebf6)!important;border:1px solid #9fc5da!important;border-radius:5px!important;box-shadow:inset 0 1px #fff,0 1px 3px #365d7020!important}
+html body main.wrap>.head h1{font:700 20px Tahoma,"Segoe UI",Arial,sans-serif!important;color:#102b3b!important}
+html body main.wrap>.head .muted{color:#526879!important;font-size:11px!important;margin-top:4px!important}
+html body main.wrap>.head .btn{min-height:34px!important;padding:7px 12px!important;background:linear-gradient(#fafdff,#cfe7f4)!important;border:1px solid #82afc8!important;border-radius:4px!important;color:#102b3b!important;font:700 12px Tahoma,Arial,sans-serif!important;box-shadow:inset 0 1px #fff,0 1px 2px #254a601c!important;text-decoration:none!important}
+html body main.wrap>.head .btn.alt{background:linear-gradient(#fff,#e4f0f6)!important}
+html body main.wrap .panel{background:#f7fbfe!important;border:1px solid #9fc5da!important;border-radius:5px!important;padding:18px!important;box-shadow:0 2px 5px #31576c18!important}
+html body main.wrap .panel>div:first-child h2{font:700 21px Tahoma,Arial,sans-serif!important;color:#102b3b!important}
+html body main.wrap .panel>div:first-child>b{display:inline-block!important;margin-top:3px!important;padding:4px 12px!important;background:#e1f0f8!important;border:1px solid #a9c8d9!important;border-radius:3px!important;color:#17384a!important;font-size:12px!important;letter-spacing:.5px!important}
+html body main.wrap .meta{background:#fff!important;border:1px solid #b8d1df!important;border-radius:4px!important;padding:11px 13px!important;margin:13px 0!important;gap:12px!important;color:#111!important;line-height:1.8!important;font-size:12px!important}
+html body main.wrap .meta>div+div{border-left:1px solid #d5e4ec!important;padding-left:14px!important}
+html body main.wrap h3{color:#102b3b!important;font:700 14px Tahoma,Arial,sans-serif!important;margin:16px 0 8px!important;padding:7px 10px!important;background:linear-gradient(#eaf5fb,#d7eaf5)!important;border:1px solid #b0ccdc!important;border-radius:3px!important}
+html body main.wrap .tablewrap{width:100%!important;overflow:auto!important;border:1px solid #a9c8d9!important;border-radius:4px!important;background:#fff!important}
+html body main.wrap table{width:100%!important;min-width:850px!important;border-collapse:collapse!important;background:#fff!important;white-space:nowrap!important}
+html body main.wrap table thead th{background:linear-gradient(#e7f3fa,#cfe5f1)!important;color:#102b3b!important;border:1px solid #a9c8d9!important;padding:9px 7px!important;font:700 11px Tahoma,Arial,sans-serif!important}
+html body main.wrap table tbody td{background:#fff!important;color:#111!important;border-bottom:1px solid #d5e4ec!important;padding:8px 7px!important;font:11px Tahoma,Arial,sans-serif!important;vertical-align:middle!important}
+html body main.wrap table tbody tr:nth-child(even) td{background:#f1f8fc!important}
+html body main.wrap table tbody tr:hover td{background:#e2f1f9!important}
+html body main.wrap .totals{width:min(100%,430px)!important;margin:14px 0 0 auto!important;padding:10px 13px!important;background:#fff!important;border:1px solid #a9c8d9!important;border-radius:4px!important}
+html body main.wrap .totals div{padding:7px 0!important;border-bottom:1px solid #dce9f0!important;color:#182c38!important;font:12px Tahoma,Arial,sans-serif!important;gap:12px!important}
+html body main.wrap .totals .grand{margin-top:4px!important;padding-top:10px!important;border-top:2px solid #82afc8!important;font-size:15px!important;color:#102b3b!important}
+html body main.wrap .note{background:#eaf5fb!important;border:1px solid #a9c8d9!important;border-radius:4px!important;padding:11px 13px!important;margin-top:13px!important;color:#17384a!important;font-size:12px!important;line-height:1.6!important}
+html body main.wrap>section>p.muted{color:#526879!important;font-size:11px!important;margin:16px 0 0!important}
+html body main.wrap i.bi,html body main.wrap .bi,html body main.wrap [class^="bi-"],html body main.wrap [class*=" bi-"],html body main.wrap svg{color:#000!important;fill:#000!important;stroke:#000!important}
+}
+@media screen and (max-width:760px){
+html body main.wrap{padding:8px!important}
+html body main.wrap>.head{align-items:flex-start!important;gap:8px!important;padding:10px!important}
+html body main.wrap>.head>div:last-child{display:flex!important;flex-wrap:wrap!important;gap:6px!important}
+html body main.wrap .panel{padding:9px!important}
+html body main.wrap .meta{grid-template-columns:1fr!important;gap:6px!important}
+html body main.wrap .meta>div+div{border-left:0!important;border-top:1px solid #d5e4ec!important;padding:7px 0 0!important}
+html body main.wrap .totals{width:100%!important}
+}
 </style></head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a></header><?php require __DIR__.'/includes/main-nav.php';?><main class="wrap">
 <div class="head"><div><h1>Sale Exchange Invoice</h1><div class="muted">Separate exchange document · <?=bk_e($exchange['business_name'])?> · <?=bk_e($exchange['branch_name'])?></div></div><div class="no-print"><button class="btn" onclick="window.print()"><i class="bi bi-printer"></i> Print Invoice</button> <a class="btn alt" href="/sale_exchanges.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">Back to Register</a></div></div>
 <section class="panel">
