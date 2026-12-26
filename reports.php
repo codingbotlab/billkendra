@@ -154,11 +154,53 @@ if($branchId){
   else{if(!$q->bind_param('iiiss',$uid,$businessId,$branchId,$from,$to)||!$q->execute()){error_log('BillKendra purchase return report query failed: '.$q->error);$error='Purchase Return Report is temporarily unavailable. Please contact support if this continues.';}else{$rs=$q->get_result();while($x=$rs->fetch_assoc())$rows[]=$x;}$q->close();}
   $columns=['return_no'=>'Return No.','return_date'=>'Date','party'=>'Supplier','original_invoice'=>'Purchase Invoice','subtotal'=>'Taxable','tax_total'=>'GST','grand_total'=>'Return Amount','reason'=>'Reason'];foreach($rows as $x){$total+=(float)$x['grand_total'];$secondaryTotal+=(float)$x['tax_total'];}
  }elseif($type==='gst'){
-  $sql="SELECT 'Sales' source,COUNT(*) documents,COALESCE(SUM(subtotal),0) taxable,COALESCE(SUM(tax_total),0) gst,COALESCE(SUM(grand_total),0) total FROM bk_sales WHERE user_id=? AND business_id=? AND branch_id=? AND invoice_date BETWEEN ? AND ?
-  UNION ALL
-  SELECT 'Purchase',COUNT(*),COALESCE(SUM(subtotal),0),COALESCE(SUM(tax_total),0),COALESCE(SUM(grand_total),0) FROM bk_purchases WHERE user_id=? AND business_id=? AND branch_id=? AND invoice_date BETWEEN ? AND ?";
-  $q=$db->prepare($sql);$q->bind_param('iiissiiiss',$uid,$businessId,$branchId,$from,$to,$uid,$businessId,$branchId,$from,$to);$q->execute();$rs=$q->get_result();while($x=$rs->fetch_assoc())$rows[]=$x;$q->close();
-  $columns=['source'=>'Type','documents'=>'Documents','taxable'=>'Taxable Value','gst'=>'GST Amount','total'=>'Invoice Total'];foreach($rows as $x){$total+=(float)$x['gst'];$secondaryTotal+=(float)$x['taxable'];$footerTotal+=(float)$x['total'];}
+  $gstBuckets=[];
+  $stateMatch=static function(string $partyGstin,string $partyState,string $recipientGstin,string $recipientState): ?bool {
+   $partyCode=preg_match('/^([0-9]{2})/',$partyGstin,$m)?$m[1]:'';
+   $recipientCode=preg_match('/^([0-9]{2})/',$recipientGstin,$m)?$m[1]:'';
+   if($partyCode!==''&&$recipientCode!=='')return $partyCode===$recipientCode;
+   $partyState=strtolower(trim($partyState));$recipientState=strtolower(trim($recipientState));
+   if($partyState!==''&&$recipientState!=='')return $partyState===$recipientState;
+   return null;
+  };
+  $sq=$db->prepare("SELECT s.id,s.subtotal,s.grand_total,s.customer_state,s.customer_gstin,COALESCE(br.gstin,b.gstin,'') recipient_gstin,COALESCE(br.state,b.state,'') recipient_state FROM bk_sales s LEFT JOIN bk_branches br ON br.id=s.branch_id AND br.user_id=s.user_id AND br.business_id=s.business_id LEFT JOIN bk_businesses b ON b.id=s.business_id AND b.user_id=s.user_id WHERE s.user_id=? AND s.business_id=? AND s.branch_id=? AND s.invoice_date BETWEEN ? AND ?");
+  $sq->bind_param('iiiss',$uid,$businessId,$branchId,$from,$to);$sq->execute();$sr=$sq->get_result();
+  $salesDocs=0;$salesTaxable=0.0;$salesGst=0.0;$salesTotal=0.0;$salesCgst=0.0;$salesSgst=0.0;$salesIgst=0.0;$salesPending=0.0;
+  $saleIds=[];$saleMeta=[];
+  while($x=$sr->fetch_assoc()){$saleIds[]=(int)$x['id'];$saleMeta[(int)$x['id']]=$x;}
+  $sq->close();
+  if($saleIds){
+   $idList=implode(',',array_map('intval',$saleIds));
+   $iq=$db->prepare("SELECT sale_id,qty,sale_rate,gst_percent,discount_percent,line_total FROM bk_sale_items WHERE sale_id IN ($idList)");
+   if($iq){$iq->execute();$ir=$iq->get_result();while($it=$ir->fetch_assoc()){
+    $sid=(int)$it['sale_id'];$meta=$saleMeta[$sid]??[];$rate=(float)$it['gst_percent'];$line=(float)$it['line_total'];
+    $gst=$rate>0?$line*$rate/(100+$rate):0.0;$taxable=$line-$gst;
+    $salesTaxable+=$taxable;$salesGst+=$gst;
+    $intra=$stateMatch((string)($meta['recipient_gstin']??''),(string)($meta['recipient_state']??''),(string)($meta['customer_gstin']??''),(string)($meta['customer_state']??''));
+    if($intra===true){$salesCgst+=$gst/2;$salesSgst+=$gst/2;}elseif($intra===false){$salesIgst+=$gst;}else{$salesPending+=$gst;}
+   }$iq->close();}
+  }
+  $salesDocs=count($saleIds);
+  $sq=$db->prepare("SELECT COALESCE(SUM(grand_total),0) total FROM bk_sales WHERE user_id=? AND business_id=? AND branch_id=? AND invoice_date BETWEEN ? AND ?");
+  $sq->bind_param('iiiss',$uid,$businessId,$branchId,$from,$to);$sq->execute();$salesTotal=(float)($sq->get_result()->fetch_assoc()['total']??0);$sq->close();
+  $purchaseDocs=0;$purchaseTaxable=0.0;$purchaseGst=0.0;$purchaseTotal=0.0;
+  $pq=$db->prepare("SELECT p.id,p.subtotal,p.grand_total,s.gstin party_gstin,s.state party_state,COALESCE(br.gstin,b.gstin,'') recipient_gstin,COALESCE(br.state,b.state,'') recipient_state FROM bk_purchases p LEFT JOIN bk_suppliers s ON s.id=p.supplier_id AND s.user_id=p.user_id AND s.business_id=p.business_id AND s.branch_id=p.branch_id LEFT JOIN bk_branches br ON br.id=p.branch_id AND br.user_id=p.user_id AND br.business_id=p.business_id LEFT JOIN bk_businesses b ON b.id=p.business_id AND b.user_id=p.user_id WHERE p.user_id=? AND p.business_id=? AND p.branch_id=? AND p.invoice_date BETWEEN ? AND ?");
+  $pq->bind_param('iiiss',$uid,$businessId,$branchId,$from,$to);$pq->execute();$pr=$pq->get_result();$purchaseMeta=[];while($x=$pr->fetch_assoc()){$purchaseMeta[(int)$x['id']]=$x;$purchaseDocs++;$purchaseTaxable+=(float)$x['subtotal'];$purchaseTotal+=(float)$x['grand_total'];}$pq->close();
+  if($purchaseMeta){
+   $pids=implode(',',array_map('intval',array_keys($purchaseMeta)));
+   $iq=$db->prepare("SELECT purchase_id,qty,purchase_rate,gst_percent FROM bk_purchase_items WHERE purchase_id IN ($pids)");
+   if($iq){$iq->execute();$ir=$iq->get_result();while($it=$ir->fetch_assoc()){
+    $pid=(int)$it['purchase_id'];$meta=$purchaseMeta[$pid]??[];$base=(float)$it['qty']*(float)$it['purchase_rate'];$gst=$base*(float)$it['gst_percent']/100;$purchaseGst+=$gst;
+    $intra=$stateMatch((string)($meta['recipient_gstin']??''),(string)($meta['recipient_state']??''),(string)($meta['party_gstin']??''),(string)($meta['party_state']??''));
+    if($intra===true){$purchaseCgstTotal+=$gst/2;$purchaseSgstTotal+=$gst/2;}elseif($intra===false){$purchaseIgstTotal+=$gst;}else{$purchasePendingTotal+=$gst;}
+   }$iq->close();}
+  }
+  $rows=[
+   ['source'=>'Sales','documents'=>$salesDocs,'taxable'=>$salesTaxable,'cgst'=>$salesCgst,'sgst'=>$salesSgst,'igst'=>$salesIgst,'pending_gst'=>$salesPending,'gst'=>$salesGst,'total'=>$salesTotal],
+   ['source'=>'Purchase','documents'=>$purchaseDocs,'taxable'=>$purchaseTaxable,'cgst'=>$purchaseCgstTotal,'sgst'=>$purchaseSgstTotal,'igst'=>$purchaseIgstTotal,'pending_gst'=>$purchasePendingTotal,'gst'=>$purchaseGst,'total'=>$purchaseTotal]
+  ];
+  $columns=['source'=>'Type','documents'=>'Documents','taxable'=>'Taxable Value','cgst'=>'CGST','sgst'=>'SGST','igst'=>'IGST','pending_gst'=>'GST Pending','gst'=>'GST Amount','total'=>'Invoice Total'];
+  $total=$salesGst+$purchaseGst;$secondaryTotal=$salesTaxable+$purchaseTaxable;$footerTotal=$salesTotal+$purchaseTotal;$count=$salesDocs+$purchaseDocs;
  }elseif(in_array($type,['parties','customer-ledger','supplier-ledger'],true)){
   $sql="SELECT 'Customer' party_type,x.party_name,x.party_mobile,COUNT(*) documents,SUM(x.billed) billed,SUM(x.returned) returned,SUM(x.billed)-SUM(x.returned) net FROM (
     SELECT s.id,COALESCE(NULLIF(TRIM(s.customer_name),''),'Cash Customer') party_name,COALESCE(NULLIF(TRIM(s.customer_phone),''),'') party_mobile,s.grand_total billed,COALESCE((SELECT SUM(sr.grand_total) FROM bk_sale_returns sr WHERE sr.sale_id=s.id AND sr.return_date BETWEEN ? AND ?),0) returned
