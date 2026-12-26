@@ -369,7 +369,7 @@ $bkSplitTiles=[
 
  <?php $purchaseReturnPages=['purchase_return.php','purchase_return_products.php'];if($bkNavGroupHas($purchaseReturnPages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='purchase-returns'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-arrow-return-left"></i> Purchase Return <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
-  <?php if($bkNavCanPage('purchase_return.php')):?><a class="<?=$bkNavActive('purchase_return.php','add','1')?>" href="/purchase_return.php?add=1&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-plus-circle"></i> Add Purchase Return</a><a class="<?=$bkNavActive('purchase_return.php','add','')?>" href="/purchase_return.php<?=$bkNavContext?>"><i class="bi bi-receipt"></i> Purchase Return Invoice</a><?php endif;?>
+  <?php if($bkNavCanPage('purchase_return.php')):?><a class="<?=$bkNavActive('purchase_return.php','add','')?>" href="/purchase_return.php<?=$bkNavContext?>"><i class="bi bi-receipt"></i> Purchase Return Invoice</a><?php endif;?>
   <?php if($bkNavCanPage('purchase_return_products.php')):?><a class="<?=$bkNavActive('purchase_return_products.php')?>" href="/purchase_return_products.php<?=$bkNavContext?>"><i class="bi bi-box-seam"></i> Purchase Return Product List</a><?php endif;?>
   <a class="<?=$bkNavActive('reports.php','type','purchase-returns')?>" href="/reports.php?type=purchase-returns&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-bar-chart-line"></i> Purchase Return Report</a>
  </div></div><?php endif;?>
