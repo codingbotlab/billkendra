@@ -285,7 +285,7 @@ $bkSplitTiles=[
 ['suppliers','Supplier Master','truck','/suppliers.php'.$bkNavContext,'suppliers.php',null,null],
 ['customers','Customer Master','people','/customers.php'.$bkNavContext,'customers.php',null,null],
 ['new_purchase','Purchase','bag','/purchase.php'.$bkNavContext,'purchase.php',null,null],
-['new_purchase','Add Purchase','plus-circle','/purchase.php?add=1&business_id='.$bkNavBusiness.'&branch_id='.$bkNavBranch,'purchase.php','add','1'],
+
 ['purchase_register','Purchase Invoice','receipt','/purchase.php'.$bkNavContext,'purchase.php','add',''],
 ['products','Purchase Product List','box-seam','/products.php'.$bkNavContext,'products.php',null,null],
 ['purchase_report','Purchase Report','bar-chart-line','/reports.php?type=purchase&business_id='.$bkNavBusiness.'&branch_id='.$bkNavBranch,'reports.php','type','purchase'],
@@ -362,7 +362,7 @@ $bkSplitTiles=[
 
  <?php $purchasePages=['purchase.php','products.php'];if($bkNavGroupHas($purchasePages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='purchase'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-bag"></i> Purchase <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
-  <?php if($bkNavCanPage('purchase.php')):?><a class="<?=$bkNavActive('purchase.php','add','1')?>" href="/purchase.php?add=1&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-plus-circle"></i> Add Purchase</a><a class="<?=$bkNavActive('purchase.php','add','')?>" href="/purchase.php<?=$bkNavContext?>"><i class="bi bi-receipt"></i> Purchase Invoice</a><?php endif;?>
+  <?php if($bkNavCanPage('purchase.php')):?><a class="<?=$bkNavActive('purchase.php','add','')?>" href="/purchase.php<?=$bkNavContext?>"><i class="bi bi-receipt"></i> Purchase Invoice</a><?php endif;?>
   <?php if($bkNavCanPage('products.php')):?><a class="<?=$bkNavActive('products.php')?>" href="/products.php<?=$bkNavContext?>"><i class="bi bi-box-seam"></i> Purchase Product List</a><?php endif;?>
   <a class="<?=$bkNavActive('reports.php','type','purchase')?>" href="/reports.php?type=purchase&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-bar-chart-line"></i> Purchase Report</a>
  </div></div><?php endif;?>
@@ -830,7 +830,7 @@ html body .bk-main-nav .bk-nav-parent.is-active{
  var subConfig=<?=json_encode($bkSubmenuConfig,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)?>;
  var subDefaults={
  masters:{business_master:'Business Master',branch_master:'Branch Master',supplier_master:'Supplier Master',customer_master:'Customer Master'},
- purchase:{purchase_add:'Add Purchase',purchase_invoice:'Purchase Invoice',purchase_products:'Purchase Product List',purchase_report:'Purchase Report'},
+ purchase:{purchase_invoice:'Purchase Invoice',purchase_products:'Purchase Product List',purchase_report:'Purchase Report'},
  purchase_returns:{return_add:'Add Purchase Return',return_invoice:'Purchase Return Invoice',return_products:'Purchase Return Product List',return_report:'Purchase Return Report'},
  sales:{sale_pos:'Sale POS',sale_register:'Sale Register',sales_report:'Sales Report'},
  exchanges:{exchange_pos:'Exchange POS',exchange_register:'Exchange Register',exchange_report:'Exchange Report',exchange_settings:'Exchange POS Settings'},
