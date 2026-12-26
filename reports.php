@@ -264,6 +264,16 @@ if($branchId){
 }
 
 /* Purchase Report — isolated Classic Sky Blue layout */
+
+body.report-purchase{background:#dceefa!important}
+body.report-purchase .top{background:#d9efff!important;color:#17394d!important;border-bottom:1px solid #9fc6dc!important}
+body.report-purchase .top a{color:#17394d!important}
+body.report-purchase .wrap{background:transparent!important}
+body.report-purchase .panel,body.report-purchase .metric{background:#fff!important}
+body.report-purchase .tabs a{background:#c7e7fa!important;color:#17415a!important;border:1px solid #a9d3e9!important;border-radius:3px!important}
+body.report-purchase .tabs a.active{background:#8ed0f3!important;color:#12384e!important}
+body.report-purchase .report-output-heading{background:#eaf6ff!important}
+
 body.report-purchase{background:#eaf3f9!important;color:#202a33!important;font-family:Tahoma,Arial,sans-serif!important;font-size:13px!important}
 body.report-purchase .wrap{width:100%!important;max-width:none!important;padding:12px 16px!important}
 body.report-purchase .head{margin:0 0 10px!important;align-items:center!important}
