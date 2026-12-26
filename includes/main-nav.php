@@ -256,6 +256,9 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
 }
 @media(max-width:760px){.bk-split-launcher{display:none!important}}
 
+
+/* Keep the configurable main menu visible on desktop as well as mobile. */
+@media(min-width:761px){body:has(> .bk-main-nav)>.bk-main-nav{display:flex!important}}
 </style>
 <button type="button" class="bk-nav-toggle" aria-expanded="false" aria-controls="bk-main-nav"><i class="bi bi-list"></i> Menu</button>
 <?php if(!empty($_SESSION['bk_impersonation']['admin_user']) && is_array($_SESSION['bk_impersonation']['admin_user'])): ?><div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:9px 12px;background:#fff3d9;color:#714d08;border-bottom:1px solid #ead39d;font:700 12px system-ui,Arial"> <i class="bi bi-eye"></i> View as user: <?=bk_e(bk_user()['email']??'Customer')?> <form method="post" action="/admin/view-as.php" style="margin:0"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="action" value="stop"><button type="submit" style="border:0;border-radius:5px;padding:6px 10px;background:#714d08;color:#fff;font-weight:800;cursor:pointer">Exit View As</button></form></div><?php endif; ?>
@@ -862,6 +865,18 @@ html body .bk-main-nav .bk-nav-parent.is-active{
    if(setting&&setting.label){var textNode=Array.from(el.childNodes).find(function(node){return node.nodeType===3&&node.nodeValue.trim()!=='';});if(textNode)textNode.nodeValue=textNode.nodeValue.replace(textNode.nodeValue.trim(),String(setting.label));}
    menu.appendChild(el);
   });
+ });
+ // Apply the saved submenu order after moving items to their selected parent.
+ nav.querySelectorAll('.bk-nav-group > .bk-submenu').forEach(function(menu){
+  var links=Array.from(menu.children).filter(function(el){return el.matches('a,button');});
+  function keyOf(el){return Object.keys(allSubLinks).find(function(k){return allSubLinks[k]===el;})||'';}
+  links.sort(function(a,b){
+   var ak=keyOf(a),bk=keyOf(b);
+   var ao=subConfig[ak]&&Number.isFinite(Number(subConfig[ak].order))?Number(subConfig[ak].order):9999;
+   var bo=subConfig[bk]&&Number.isFinite(Number(subConfig[bk].order))?Number(subConfig[bk].order):9999;
+   return ao-bo;
+  });
+  links.forEach(function(el){menu.appendChild(el);});
  });
  var defaults={dashboard:'Dashboard',masters:'Masters',purchase:'Purchase',purchase_returns:'Purchase Return',sales:'Sales',exchanges:'Exchange',expenses:'Expenses',inventory:'Inventory',ledgers:'Ledgers',staff:'Staff',reports:'Reports',settings:'Settings',help:'Help',app:'App',super_admin:'Super Admin'};
  var elements={};
