@@ -244,6 +244,32 @@ body.purchase-entry-window .purchase-form-panel .items .remove{
   padding:2px 7px!important;
 }
 
+
+/* Extra-compact purchase product entry rows */
+body.purchase-entry-window .purchase-form-panel .items tbody tr{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr))!important;
+  gap:4px!important;
+  margin-bottom:5px!important;
+  padding:5px!important;
+}
+body.purchase-entry-window .purchase-form-panel .items tbody td{gap:2px!important}
+body.purchase-entry-window .purchase-form-panel .items tbody td:before{
+  font-size:8px!important;line-height:1.05!important;min-height:9px!important;
+}
+body.purchase-entry-window .purchase-form-panel .items input,
+body.purchase-entry-window .purchase-form-panel .items select{
+  height:23px!important;min-height:23px!important;padding:2px 4px!important;font-size:9px!important;
+}
+body.purchase-entry-window .purchase-form-panel .items td.gstAmount,
+body.purchase-entry-window .purchase-form-panel .items td.amount,
+body.purchase-entry-window .purchase-form-panel .items td.profit,
+body.purchase-entry-window .purchase-form-panel .items td.tax-cell{
+  min-height:30px!important;padding:3px!important;font-size:9px!important;
+}
+body.purchase-entry-window .purchase-form-panel .items .remove{
+  min-width:23px!important;width:23px!important;height:23px!important;min-height:23px!important;padding:0!important;font-size:13px!important;
+}
+
 </style><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
 
 
