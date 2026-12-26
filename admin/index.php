@@ -114,6 +114,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  if(!bk_verify_csrf())$error='Session expired. Refresh and try again.';
  else{
 
+  $action=(string)($_POST['action']??'');
   if($action==='save_global_sales_pos'){
    $allowedPosKeys=array_keys(bk_pos_settings_defaults());$payload=[];
    foreach($allowedPosKeys as $key){if(strpos($key,'exchange_')===0||in_array($key,['price_basis','default_payment_mode'],true))continue;$payload[$key]=isset($_POST['pos_global'][$key])?1:0;}
