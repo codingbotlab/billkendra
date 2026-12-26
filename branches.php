@@ -267,6 +267,84 @@ body .secondary{background:linear-gradient(#fff,#e7efeb)!important;border:1px so
  body>main.wrap>section.panel{min-height:0!important;height:auto!important;flex:0 0 auto!important}
 }
 
+
+/* Branch Master: match Business Master Sky Blue full-screen form and larger typography */
+html,body,body .wrap,body main.wrap{
+ background:#dceef7!important;background-image:none!important;color:#000!important;
+}
+body .head,body .panel:not(.form-screen .panel),body .tablewrap{
+ background:#eaf5fb!important;border-color:#9fc5da!important;color:#000!important;
+}
+body .head h1,body .head .muted,body .panel:not(.form-screen .panel) *{color:#000!important}
+body .head{border:1px solid #9fc5da!important;box-shadow:0 2px 7px rgba(30,75,100,.10)!important}
+body .top{background:#cfe7f4!important;border-color:#9fc5da!important}
+body .top .logo,body .top .right a{color:#000!important}
+body .nav,body .nav .submenu{background:#cfe7f4!important;border-color:#9fc5da!important}
+body .nav>a,body .nav>.menu-group>.menu-parent,body .nav .submenu a,body .nav i{color:#000!important}
+body .nav>a:hover,body .nav>.menu-group>.menu-parent:hover,body .nav .submenu a:hover{background:#b9dced!important;color:#000!important}
+body .panel:not(.form-screen .panel) thead th{background:#c5e2f1!important;color:#000!important;border-color:#9fc5da!important}
+body .panel:not(.form-screen .panel) tbody tr td{background:#eaf5fb!important;color:#000!important}
+body .panel:not(.form-screen .panel) tbody tr:nth-child(even) td{background:#dceef8!important}
+body .panel:not(.form-screen .panel) tbody tr:hover td{background:#cfe7f4!important}
+body .panel:not(.form-screen .panel) .select{background:#f5fbff!important;color:#000!important;border-color:#9fc5da!important}
+body .btn,body .panel .btn{font-size:16px!important;min-height:42px!important;padding:9px 15px!important}
+body .head h1{font-size:25px!important}
+body .picker label,body .muted{font-size:15px!important}
+body .select{font-size:16px!important;min-height:48px!important;padding:11px 14px!important}
+body .panel:not(.form-screen .panel) th{font-size:17px!important;padding:13px 12px!important;line-height:1.5!important}
+body .panel:not(.form-screen .panel) td{font-size:17px!important;padding:13px 12px!important;line-height:1.55!important;vertical-align:middle!important}
+body .panel:not(.form-screen .panel) td strong{font-size:18px!important}
+body .form-screen{
+ position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
+ min-height:100dvh!important;padding:0!important;gap:0!important;align-items:stretch!important;
+ justify-content:flex-start!important;overflow:auto!important;background:#dceef7!important;
+ backdrop-filter:none!important;z-index:9999!important;
+}
+body .form-screen>div:first-child{
+ width:100%!important;max-width:none!important;min-height:76px!important;flex:0 0 auto!important;
+ margin:0!important;padding:16px 28px!important;border:0!important;
+ border-bottom:2px solid #8fb9d1!important;border-radius:0!important;box-shadow:none!important;
+ background:#cfe7f4!important;
+}
+body .form-screen>div:first-child h2{font-size:26px!important;color:#000!important}
+body .form-screen>div:first-child .muted{font-size:17px!important;color:#000!important}
+body .form-screen>div:first-child .btn{font-size:17px!important;min-height:44px!important;padding:9px 18px!important}
+body .form-screen>section.panel{
+ width:100%!important;max-width:none!important;max-height:none!important;
+ min-height:calc(100dvh - 76px)!important;flex:1 0 auto!important;
+ margin:0!important;padding:32px clamp(20px,4vw,64px)!important;overflow:visible!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;background:#eaf5fb!important;color:#000!important;
+}
+body .form-screen>section.panel *{color:#000!important}
+body .form-screen .form-grid{
+ width:100%!important;max-width:1500px!important;margin:0 auto!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px 28px!important;
+}
+body .form-screen .field{margin-bottom:18px!important}
+body .form-screen .field label{font-size:18px!important;font-weight:750!important;margin-bottom:10px!important}
+body .form-screen .field input,body .form-screen .field select,body .form-screen .field textarea{
+ width:100%!important;min-height:54px!important;padding:13px 16px!important;
+ font:18px system-ui,Arial,sans-serif!important;border:1px solid #82b2cc!important;
+ border-radius:7px!important;background:#f5fbff!important;color:#000!important;
+}
+body .form-screen .field textarea{min-height:140px!important}
+body .form-screen .actions{gap:14px!important;padding-top:8px!important}
+body .form-screen .actions .btn{font-size:18px!important;min-height:50px!important;padding:12px 24px!important}
+body .alert,body .alert.err{font-size:16px!important;color:#000!important}
+@media(max-width:700px){
+ body .form-screen>div:first-child{padding:12px 14px!important;min-height:66px!important}
+ body .form-screen>div:first-child h2{font-size:22px!important}
+ body .form-screen>section.panel{min-height:calc(100dvh - 66px)!important;padding:20px 14px!important}
+ body .form-screen .form-grid{grid-template-columns:1fr!important;gap:4px!important}
+ body .form-screen .span2{grid-column:auto!important}
+ body .form-screen .field label{font-size:17px!important}
+ body .form-screen .field input,body .form-screen .field select,body .form-screen .field textarea{font-size:17px!important;min-height:50px!important}
+ body .form-screen .actions{flex-wrap:wrap!important}
+ body .form-screen .actions .btn{flex:1 1 140px;text-align:center}
+ body .panel:not(.form-screen .panel) th{font-size:16px!important}
+ body .panel:not(.form-screen .panel) td{font-size:16px!important;padding:11px 10px!important}
+ body .panel:not(.form-screen .panel) td strong{font-size:17px!important}
+}
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Branch Master</h1><div class="muted">Only branches belonging to the selected business are shown.</div></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><form method="get" class="picker"><label for="branchBusiness">Business</label><select id="branchBusiness" class="select" name="business_id" onchange="this.form.submit()"><?php foreach($businesses as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$businessId?'selected':'')?>><?=bk_e($b['business_name'])?></option><?php endforeach;?></select></form><span class="muted"><?=count($branches)?> branches</span><a class="btn primary" href="/branches.php?add=1<?=($businessId?'&business_id='.$businessId:'')?>"><i class="bi bi-plus-lg"></i> Add Branch</a></div></div>
