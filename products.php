@@ -160,4 +160,52 @@ body:has(main.wrap) .detail-row.open td{background:#eaf4ea!important;border:1px 
 body:has(main.wrap) .detail-row.open td:before{color:#183e28!important}
 @media(max-width:760px){body:has(main.wrap)>.wrap{padding:10px!important}body:has(main.wrap) .tablewrap{max-height:none!important}}
 </style>
+
+<style id="bk-purchase-product-buttons-sky-blue-final">
+/* Purchase Product — final Sky Blue button override after all page styles */
+body>main.wrap .btn,
+body>main.wrap .btn.primary,
+body>main.wrap .btn.secondary,
+body>main.wrap button.btn,
+body>main.wrap a.btn,
+body>main.wrap input.btn,
+body>main.wrap .primary,
+body>main.wrap .secondary,
+body>main.wrap button,
+body>main.wrap input[type="submit"],
+body>main.wrap input[type="button"]{
+ background:#cfe7f4!important;
+ background-color:#cfe7f4!important;
+ background-image:none!important;
+ border:1px solid #8fb9d1!important;
+ color:#173447!important;
+ border-radius:5px!important;
+ font-weight:600!important;
+ box-shadow:0 1px 2px #244b5b18!important;
+}
+body>main.wrap .btn:hover,
+body>main.wrap .btn.primary:hover,
+body>main.wrap .btn.secondary:hover,
+body>main.wrap button.btn:hover,
+body>main.wrap a.btn:hover,
+body>main.wrap input.btn:hover,
+body>main.wrap .primary:hover,
+body>main.wrap .secondary:hover,
+body>main.wrap button:hover,
+body>main.wrap input[type="submit"]:hover,
+body>main.wrap input[type="button"]:hover{
+ background:#b9dced!important;
+ background-color:#b9dced!important;
+ background-image:none!important;
+ border-color:#76a9c4!important;
+ color:#102d3d!important;
+}
+body>main.wrap .btn:focus-visible,
+body>main.wrap button:focus-visible,
+body>main.wrap a.btn:focus-visible,
+body>main.wrap input:focus-visible{
+ outline:3px solid #267da8!important;
+ outline-offset:2px!important;
+}
+</style>
 </body></html>
