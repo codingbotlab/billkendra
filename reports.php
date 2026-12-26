@@ -262,6 +262,51 @@ if($branchId){
  #reportPrintArea tr{break-inside:avoid!important;page-break-inside:avoid!important}
  .col-settings-backdrop,.report-actions{display:none!important}
 }
+
+/* Purchase Report — isolated Classic Sky Blue layout */
+body.report-purchase{background:#eaf3f9!important;color:#202a33!important;font-family:Tahoma,Arial,sans-serif!important;font-size:13px!important}
+body.report-purchase .wrap{width:100%!important;max-width:none!important;padding:12px 16px!important}
+body.report-purchase .head{margin:0 0 10px!important;align-items:center!important}
+body.report-purchase .head h1{font-size:21px!important;font-weight:700!important;color:#172b3a!important}
+body.report-purchase .panel,body.report-purchase .metric{background:#fff!important;border:1px solid #b9cbd8!important;border-radius:3px!important;box-shadow:none!important}
+body.report-purchase .panel{padding:12px!important;margin-bottom:10px!important}
+body.report-purchase .filters{grid-template-columns:1.2fr 1fr 1fr 1fr auto!important;gap:9px!important;align-items:end!important}
+body.report-purchase .field label{font-size:12px!important;color:#263746!important;margin-bottom:4px!important}
+body.report-purchase .field select,body.report-purchase .field input{height:34px!important;padding:5px 8px!important;border:1px solid #aebfcb!important;border-radius:2px!important;font:13px Tahoma,Arial,sans-serif!important}
+body.report-purchase .btn{min-height:30px!important;padding:6px 11px!important;border:1px solid #168ac0!important;border-radius:3px!important;background:#d9f0ff!important;color:#12384e!important;font-size:11px!important;font-weight:700!important;box-shadow:none!important}
+body.report-purchase .btn:hover{background:#bfe6fb!important}
+body.report-purchase .btn i{color:#111!important}
+body.report-purchase .report-actions{gap:6px!important}
+body.report-purchase .cards{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))!important;gap:8px!important;margin:0 0 10px!important}
+body.report-purchase .metric{padding:10px 12px!important}
+body.report-purchase .metric span{font-size:11px!important;color:#536575!important}
+body.report-purchase .metric strong{font-size:17px!important;margin-top:4px!important;color:#172b3a!important}
+body.report-purchase #reportPrintArea{padding:10px!important}
+body.report-purchase #reportPrintArea .tablewrap{width:100%!important;max-width:100%!important;overflow:auto!important;border:1px solid #9fb4c2!important;border-radius:2px!important;background:#fff!important}
+body.report-purchase #reportPrintArea table{width:max-content!important;min-width:100%!important;table-layout:auto!important;border-collapse:collapse!important}
+body.report-purchase #reportPrintArea th,body.report-purchase #reportPrintArea td{min-width:90px!important;padding:8px 10px!important;border:1px solid #d4dfe6!important;font-size:12px!important;white-space:nowrap!important;overflow-wrap:normal!important;color:#202a33!important}
+body.report-purchase #reportPrintArea thead th{position:sticky!important;top:0!important;z-index:3!important;background:#dff1fc!important;color:#17394d!important;font-weight:700!important}
+body.report-purchase #reportPrintArea tbody tr:nth-child(even) td{background:#f5faff!important}
+body.report-purchase #reportPrintArea tbody tr:hover td{background:#eaf6ff!important}
+body.report-purchase #reportPrintArea td.num,body.report-purchase #reportPrintArea th.num{text-align:right!important;font-variant-numeric:tabular-nums!important}
+body.report-purchase #reportPrintArea tfoot th{background:#dceefa!important;font-weight:800!important}
+body.report-purchase .muted{font-size:11px!important;color:#526879!important}
+@media(max-width:760px){
+ body.report-purchase .wrap{padding:9px!important}
+ body.report-purchase .filters{grid-template-columns:1fr 1fr!important}
+ body.report-purchase .filters>div:last-child{grid-column:1/-1}
+ body.report-purchase .filters .btn{width:100%!important}
+ body.report-purchase .cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body.report-purchase #reportPrintArea .tablewrap{overflow-x:auto!important}
+}
+@media(max-width:420px){body.report-purchase .filters{grid-template-columns:1fr!important}body.report-purchase .cards{grid-template-columns:1fr 1fr!important}}
+@media print{
+ body.report-purchase{background:#fff!important}
+ body.report-purchase #reportPrintArea .tablewrap{overflow:visible!important}
+ body.report-purchase #reportPrintArea table{width:100%!important;min-width:0!important}
+ body.report-purchase #reportPrintArea th,body.report-purchase #reportPrintArea td{font-size:8px!important;padding:4px!important;white-space:normal!important}
+ body.report-purchase #reportPrintArea thead th{position:static!important}
+}
 </style>
 <style id="bk-purchase-report-csharp-soft">
 /* Purchase Report — classic C# desktop billing layout */
