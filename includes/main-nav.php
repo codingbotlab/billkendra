@@ -41,7 +41,7 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
     return false;
 };
 ?>
-<link rel="stylesheet" href="/assets/css/sky-green-app.css?v=6">
+<link rel="stylesheet" href="/assets/css/sky-green-app.css?v=7">
 <style id="bk-shared-nav-css">
 .bk-nav-toggle{display:none;align-items:center;gap:8px;border:1px solid #d5dfd7;background:var(--bk-surface,#fff);color:var(--bk-text,#26372c);border-radius:5px;padding:9px 12px;margin:7px 12px;font-family:inherit;font-size:13px;font-weight:650;cursor:pointer}
 .bk-main-nav{position:relative;z-index:90;display:flex;align-items:stretch;gap:3px;flex-wrap:wrap;padding:0 18px;min-height:44px;background:var(--bk-surface,#fff);border-bottom:1px solid #dfe7e1;color:var(--bk-text,#26372c);font:600 13px var(--bk-font,system-ui,Arial)}
