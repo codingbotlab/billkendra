@@ -352,7 +352,7 @@ $bkSplitTiles=[
 <nav class="bk-main-nav" id="bk-main-nav" aria-label="Main menu">
  <?php if($bkNavCanPage('dashboard.php') && (int)($bkSplitEnabled['dashboard']??0)===1):?><a class="bk-nav-link<?=$bkNavActive('dashboard.php')?>" href="/dashboard.php"><i class="bi bi-grid-1x2"></i> Dashboard</a><?php endif;?>
 
- <?php $masters=['businesses.php','branches.php','suppliers.php','customers.php'];if((int)($bkSplitEnabled['masters']??1)===1 && $bkNavGroupHas($masters)):?>
+ <?php $masters=['businesses.php','branches.php','suppliers.php','customers.php'];if($bkNavGroupHas($masters)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='masters'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-database"></i> Masters <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <?php if($bkNavCanPage('businesses.php')):?><a class="<?=$bkNavActive('businesses.php')?>" href="/businesses.php"><i class="bi bi-building"></i> Business Master</a><?php endif;?>
   <?php if($bkNavCanPage('branches.php')):?><a class="<?=$bkNavActive('branches.php')?>" href="/branches.php<?=$bkNavBusinessContext?>"><i class="bi bi-diagram-3"></i> Branch Master</a><?php endif;?>
