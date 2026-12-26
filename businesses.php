@@ -508,6 +508,77 @@ body .form-screen .btn:hover{
   color:#000!important;
 }
 
+/* Business Master — complete Sky Blue color theme */
+html,body,body .wrap,body main.wrap{
+  background:#dceef7!important;
+  background-image:none!important;
+  color:#000!important;
+}
+body .head,
+body .panel,
+body .form-screen>div:first-child,
+body .form-screen>section.panel,
+body .tablewrap{
+  background:#eaf5fb!important;
+  background-image:none!important;
+  border-color:#9fc5da!important;
+  color:#000!important;
+}
+body .form-screen{
+  background:rgba(72,139,177,.30)!important;
+  backdrop-filter:blur(2px)!important;
+}
+body .nav,body .nav .submenu{
+  background:#cfe7f4!important;
+  border-color:#9fc5da!important;
+}
+body .nav>a,body .nav>.menu-group>.menu-parent,
+body .nav .submenu a,body .nav i{
+  color:#000!important;
+}
+body .nav>a:hover,body .nav>.menu-group>.menu-parent:hover,
+body .nav .submenu a:hover,body .nav .submenu a.active{
+  background:#b9dced!important;
+  color:#000!important;
+}
+body .top{
+  background:#cfe7f4!important;
+  border-color:#9fc5da!important;
+}
+body .top .logo,body .top .right a{color:#000!important}
+body .head h1,body .head .muted,
+body .panel *,body .form-screen>div:first-child *,
+body .form-screen>section.panel *{color:#000!important}
+body thead th,body th{
+  background:#c5e2f1!important;
+  color:#000!important;
+  border-color:#9fc5da!important;
+}
+body tbody tr td{background:#eaf5fb!important;color:#000!important}
+body tbody tr:nth-child(even) td{background:#dceef8!important}
+body tbody tr:hover td{background:#cfe7f4!important}
+body .btn,body .row-action,body .form-screen .btn{
+  background:#cfe7f4!important;
+  background-image:none!important;
+  border:1px solid #8fb9d1!important;
+  color:#000!important;
+  box-shadow:inset 0 1px #fff,0 1px 2px rgba(30,75,100,.12)!important;
+}
+body .btn:hover,body .row-action:hover,body .form-screen .btn:hover{
+  background:#b9dced!important;color:#000!important;
+}
+body .field input,body .field select,body .field textarea{
+  background:#f5fbff!important;
+  border-color:#9fc5da!important;
+  color:#000!important;
+}
+body .field label{color:#000!important}
+body .alert,body .alert.err{
+  background:#d7ecf7!important;
+  border-color:#9fc5da!important;
+  color:#000!important;
+}
+
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Business Master</h1></div><div><span class="muted"><?=count($items)?> businesses</span> &nbsp; <a class="btn primary" href="/businesses.php?add=1"><i class="bi bi-plus-lg"></i> Add Business</a></div></div>
