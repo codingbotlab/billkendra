@@ -1,4 +1,8 @@
 <?php
 declare(strict_types=1);
-const BK_POS_SETTINGS_PROFILE = 'sales';
-require __DIR__ . '/pos-settings.php';
+require_once __DIR__ . '/includes/bootstrap.php';
+bk_require_login();
+if (function_exists('bk_is_super_admin') && bk_is_super_admin()) {
+    bk_redirect('/admin/?tab=pos_settings');
+}
+bk_redirect('/dashboard.php');
