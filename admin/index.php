@@ -13,7 +13,55 @@ $notice='';$error='';
 
 // Global dashboard tile visibility is managed only by Super Admin.
 $db->query("CREATE TABLE IF NOT EXISTS bk_app_tile_settings (tile_key VARCHAR(60) NOT NULL PRIMARY KEY,is_enabled TINYINT(1) NOT NULL DEFAULT 1,updated_by BIGINT UNSIGNED DEFAULT NULL,updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-$tileCatalog=['sale_pos'=>'Sale POS','exchange_pos'=>'Exchange POS','new_purchase'=>'New Purchase','sale_register'=>'Sale Register','products'=>'Products & Stock','customers'=>'Customers'];
+$tileCatalog=[
+ 'sale_pos'=>['Sale POS','Create customer bill','calculator','/sales.php'],
+ 'exchange_pos'=>['Exchange POS','Process sale exchange','arrow-left-right','/sale_return.php'],
+ 'new_purchase'=>['New Purchase','Add supplier invoice','cart-plus','/purchase.php?add=1'],
+ 'sale_register'=>['Sale Register','View sales invoices','receipt','/sale_invoices.php'],
+ 'products'=>['Products & Stock','Product master and stock','boxes','/products.php'],
+ 'customers'=>['Customer Master','Manage customers','people','/customers.php'],
+ 'businesses'=>['Business Master','Manage businesses','building','/businesses.php'],
+ 'branches'=>['Branch Master','Manage business branches','diagram-3','/branches.php'],
+ 'suppliers'=>['Supplier Master','Manage suppliers','truck','/suppliers.php'],
+ 'purchase_register'=>['Purchase Register','View purchase invoices','journal-text','/purchase.php'],
+ 'purchase_return_invoice'=>['Purchase Return Invoice','Create supplier return','reply','/purchase_return.php?add=1'],
+ 'purchase_return_products'=>['Purchase Return Products','Return individual products','box-arrow-up','/purchase_return_products.php'],
+ 'purchase_return_register'=>['Purchase Return Register','View purchase returns','journal-minus','/purchase_return.php'],
+ 'purchase_report'=>['Purchase Report','Purchase summary and GST','bar-chart','/reports.php?type=purchase'],
+ 'sales_report'=>['Sales Report','Sales summary and GST','graph-up','/reports.php?type=sales'],
+ 'purchase_return_report'=>['Purchase Return Report','Purchase return summary','clipboard2-data','/reports.php?type=purchase-returns'],
+ 'sale_return'=>['Sale Return','Record customer return','arrow-return-left','/sale_return.php'],
+ 'sale_exchanges'=>['Sale Exchanges','View exchange records','arrow-left-right','/sale_exchanges.php'],
+ 'exchange_report'=>['Exchange Report','Exchange summary','clipboard-data','/reports.php?type=exchanges'],
+ 'expenses_add'=>['Add Expense','Record a new expense','cash-coin','/expenses.php?add=1'],
+ 'expenses'=>['Expense Register','View expenses','wallet2','/expenses.php'],
+ 'expense_categories'=>['Expense Categories','Manage expense heads','tags','/expense-categories.php'],
+ 'expense_report'=>['Expense Report','Expense summary','pie-chart','/reports.php?type=expenses'],
+ 'inventory'=>['Inventory Summary','Current stock overview','boxes','/inventory.php?view=summary'],
+ 'stock_audit'=>['Stock Verification','Verify physical stock','clipboard-check','/stock-audit.php'],
+ 'barcode_qr'=>['Barcode & QR','Print product codes','upc-scan','/barcode-qr.php'],
+ 'barcode_settings'=>['Barcode Settings','Configure barcode labels','sliders','/barcode-settings.php'],
+ 'customer_ledger'=>['Customer Ledger','Customer account statements','person-lines-fill','/reports.php?type=customer-ledger'],
+ 'supplier_ledger'=>['Supplier Ledger','Supplier account statements','truck-flatbed','/reports.php?type=supplier-ledger'],
+ 'party_report'=>['Party Report','Customer and supplier summary','people','/reports.php?type=parties'],
+ 'staff'=>['Staff Master','Manage staff members','person-badge','/staff.php'],
+ 'staff_attendance'=>['Staff Attendance','Attendance register','calendar-check','/staff_management.php?tab=attendance'],
+ 'staff_leave'=>['Staff Leave','Manage staff leave','calendar2-week','/staff_management.php?tab=leave'],
+ 'staff_advance'=>['Staff Advance','Staff advance records','cash-stack','/staff_management.php?tab=advance'],
+ 'staff_salary'=>['Staff Salary','Salary records','currency-rupee','/staff_management.php?tab=salary'],
+ 'staff_access'=>['Staff Access','Staff permissions','shield-lock','/staff_management.php?tab=access'],
+ 'gst_report'=>['GST Report','GST summary and details','file-earmark-spreadsheet','/reports.php?type=gst'],
+ 'themes'=>['Appearance & Themes','Change app appearance','palette','/themes.php'],
+ 'print_settings'=>['Print Settings','Configure invoice printing','printer','/print-settings.php'],
+ 'subscription'=>['Subscription','Plan and billing details','credit-card','/subscription.php'],
+ 'devices'=>['My Devices','Manage signed-in devices','laptop','/devices.php'],
+ 'help_assistant'=>['Help Assistant','Get help using BillKendra','question-circle','/help-assistant.php'],
+ 'new_ticket'=>['New Support Ticket','Contact BillKendra support','chat-square-text','/new-ticket.php'],
+ 'my_requests'=>['My Requests','Track support requests','inbox','/my-requests.php'],
+ 'feedback'=>['Feedback','Share app feedback','chat-left-dots','/feedback.php'],
+ 'user_manual'=>['User Manual','Read app instructions','book','/user-manual.php'],
+ 'about'=>['About BillKendra','App information','info-circle','/about.php']
+];
 foreach($tileCatalog as $k=>$label){$q=$db->prepare("INSERT IGNORE INTO bk_app_tile_settings (tile_key,is_enabled) VALUES (?,1)");if($q){$q->bind_param('s',$k);$q->execute();$q->close();}}
 
 $logAction=static function(string $action,string $details='',?int $target=null)use($db,$user):void{$st=$db->prepare("INSERT INTO bk_subscription_audit (admin_user_id,target_user_id,action,details) VALUES (?,?,?,?)");if($st){$aid=(int)$user['id'];$st->bind_param('iiss',$aid,$target,$action,$details);$st->execute();$st->close();}};
@@ -212,7 +260,22 @@ th{background:var(--bk-head)!important;color:#172b20!important}td{color:#172b20!
 <?php if($notice):?><div class="notice"><?=$e($notice)?></div><?php endif;?><?php if($error):?><div class="error"><?=$e($error)?></div><?php endif;?>
 <?php if($tab==='overview'):?><section class="cards"><?php foreach([['Total users',$totalUsers,'people'],['Active accounts',$activeUsers,'person-check'],['Active subscriptions',$activeSubs,'gem'],['Live collected payments',$money($paidTotal),'currency-rupee']] as $m):?><div class="card metric"><i class="bi bi-<?=$e($m[2])?>"></i><small><?=$e($m[0])?></small><strong><?=$e($m[1])?></strong></div><?php endforeach;?></section><div class="grid"><section class="card"><h2>Plan distribution</h2><?php $dist=$db->query("SELECT COALESCE(p.name,s.plan_name) AS plan_name,COUNT(*) total FROM bk_user_subscriptions s LEFT JOIN bk_plan_catalog p ON p.id=s.plan_id GROUP BY COALESCE(p.name,s.plan_name) ORDER BY total DESC");if($dist&&$dist->num_rows):while($d=$dist->fetch_assoc()):?><div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #edf1ed"><span><?=$e($d['plan_name'])?></span><strong><?=$e($d['total'])?></strong></div><?php endwhile;else:?><p class="muted">No subscription data yet.</p><?php endif;?></section><section class="card"><h2>Gateway readiness</h2><p><span class="pill <?=defined('BK_RAZORPAY_KEY_ID')&&defined('BK_RAZORPAY_KEY_SECRET')&&BK_RAZORPAY_KEY_ID!==''&&BK_RAZORPAY_KEY_SECRET!==''?'ok':'bad'?>"><?=defined('BK_RAZORPAY_KEY_ID')&&defined('BK_RAZORPAY_KEY_SECRET')&&BK_RAZORPAY_KEY_ID!==''&&BK_RAZORPAY_KEY_SECRET!==''?'Razorpay configured':'Gateway not configured'?></span></p><p class="note">API secrets are read only from the private Hostinger config.php. Never paste them into this panel or commit them to GitHub.</p><a class="btn secondary" href="/admin/?tab=gateway">Gateway settings</a></section></div>
 <?php elseif($tab==='tiles'):$tileRows=[];$tr=$db->query("SELECT tile_key,is_enabled FROM bk_app_tile_settings");if($tr){while($x=$tr->fetch_assoc())$tileRows[$x['tile_key']]=(int)$x['is_enabled'];}?>
-<section class="card"><h2>App Dashboard Tiles</h2><p class="note">Choose which shortcut tiles appear on the main BillKendra dashboard for every user. Only Super Admin can change these settings. The Top Menu remains unchanged.</p><form method="post"><input type="hidden" name="csrf_token" value="<?=$e(bk_csrf_token())?>"><input type="hidden" name="action" value="save_app_tiles"><div class="grid"><?php foreach($tileCatalog as $key=>$label):?><label class="card" style="display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer"><input type="checkbox" name="tiles[<?=$e($key)?>]" value="1" <?=($tileRows[$key]??1)?'checked':''?> style="width:20px;height:20px"><strong><?=$e($label)?></strong><span class="muted" style="margin-left:auto">Show on dashboard</span></label><?php endforeach;?></div><button class="btn" style="margin-top:14px">Save Tile Settings</button></form></section>
+<section class="card">
+ <h2>App Dashboard Tiles</h2>
+ <p class="note">Choose shortcuts from all BillKendra app pages. Checked tiles appear on the main dashboard for every user. Changes can be previewed instantly; only Super Admin can save them. The Top Menu remains unchanged.</p>
+ <form method="post" id="appTileForm"><input type="hidden" name="csrf_token" value="<?=$e(bk_csrf_token())?>"><input type="hidden" name="action" value="save_app_tiles">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0"><strong>Available app pages (<?=count($tileCatalog)?>)</strong><span class="muted" id="tileSelectedCount"></span></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:9px">
+   <?php foreach($tileCatalog as $key=>$tile):?><label class="card tile-option" data-tile-key="<?=$e($key)?>" style="display:flex;align-items:center;gap:11px;padding:12px;margin:0;cursor:pointer"><input class="tile-toggle" type="checkbox" name="tiles[<?=$e($key)?>]" value="1" <?=($tileRows[$key]??1)?'checked':''?> style="width:19px;height:19px;flex:0 0 auto"><span style="width:36px;height:36px;border-radius:8px;background:#e7f3ed;color:#176b4b;display:grid;place-items:center;font-size:17px"><i class="bi bi-<?=$e($tile[2])?>"></i></span><span style="min-width:0"><strong style="display:block"><?=$e($tile[0])?></strong><small class="muted"><?=$e($tile[1])?></small></span><span class="muted" style="margin-left:auto;font-size:11px">Show</span></label><?php endforeach;?>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:22px 0 10px"><div><h2 style="margin:0">Live Dashboard Preview</h2><p class="note" style="margin:4px 0 0">This preview updates as you select or clear tiles.</p></div><span id="previewCount" class="muted"></span></div>
+  <div id="tilePreview" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;background:#eaf5fb;border:1px solid #c8dfeb;border-radius:9px;padding:14px;min-height:80px"></div>
+  <button class="btn" style="margin-top:16px">Save Tile Settings</button>
+ </form>
+</section>
+<script>
+(()=>{const form=document.getElementById('appTileForm');if(!form)return;const preview=document.getElementById('tilePreview'),count=document.getElementById('tileSelectedCount'),pc=document.getElementById('previewCount');const update=()=>{const selected=[...form.querySelectorAll('.tile-toggle:checked')];count.textContent=selected.length+' selected';pc.textContent=selected.length+' tiles will appear';preview.innerHTML='';if(!selected.length){preview.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:20px;color:#64748b">No dashboard tiles selected</div>';return;}selected.forEach(input=>{const option=input.closest('.tile-option');const icon=option.querySelector('.bi').className;const title=option.querySelector('strong').textContent;const desc=option.querySelector('small').textContent;const card=document.createElement('div');card.style.cssText='display:flex;align-items:center;gap:10px;padding:12px;background:#fff;border:1px solid #d7e5e9;border-radius:8px;color:#24372b';const badge=document.createElement('span');badge.style.cssText='width:34px;height:34px;display:grid;place-items:center;border-radius:7px;background:#e7f3ed;color:#176b4b;font-size:17px';const ic=document.createElement('i');ic.className=icon;badge.appendChild(ic);const text=document.createElement('span');text.innerHTML='<strong style="display:block;font-size:13px"></strong><small style="color:#718096"></small>';text.querySelector('strong').textContent=title;text.querySelector('small').textContent=desc;card.append(badge,text);preview.appendChild(card);});};form.addEventListener('change',e=>{if(e.target.classList.contains('tile-toggle'))update();});update();})();
+</script>
 <?php elseif($tab==='plans'):$discounts=bk_subscription_discounts($db);?><section class="card"><h2>Billing term discounts</h2><form method="post"><input type="hidden" name="csrf_token" value="<?=$e(bk_csrf_token())?>"><input type="hidden" name="action" value="update_discounts"><div class="row2"><div class="field"><label>6-month discount (%)</label><input type="number" min="0" max="90" step="0.5" name="half_year_discount" value="<?=$e($discounts['half_yearly'])?>"></div><div class="field"><label>Yearly discount (%)</label><input type="number" min="0" max="90" step="0.5" name="yearly_discount" value="<?=$e($discounts['yearly'])?>"></div></div><button class="btn">Save term discounts</button></form></section><p class="note">Edit plan name, monthly price, feature limits, and feature list. These discounts apply at checkout; coupon discounts can also be added.</p><?php foreach($plans as $p):?><form class="card" method="post"><input type="hidden" name="csrf_token" value="<?=$e(bk_csrf_token())?>"><input type="hidden" name="action" value="update_plan"><input type="hidden" name="id" value="<?=(int)$p['id']?>"><div class="heading"><h2><?= $e($p['name']) ?> · <?=$e(strtoupper($p['code']))?></h2><label><input type="checkbox" name="is_active" <?=$p['is_active']?'checked':''?>> Active / available</label></div><div class="row2"><div class="field"><label>Plan name</label><input name="name" required value="<?=$e($p['name'])?>"></div><div class="field"><label>Monthly price (₹)</label><input type="number" min="0" step="1" name="monthly_price" required value="<?=number_format((int)$p['monthly_price_paise']/100,0,'.','')?>"></div></div><div class="field"><label>Description</label><input name="description" value="<?=$e($p['description'])?>"></div><div class="row2"><div class="field"><label>Max products (0 = unlimited)</label><input type="number" min="0" name="max_products" value="<?=(int)$p['max_products']?>"></div><div class="field"><label>Max staff (0 = unlimited)</label><input type="number" min="0" name="max_staff" value="<?=(int)$p['max_staff']?>"></div><div class="field"><label>Max branches (0 = unlimited)</label><input type="number" min="0" name="max_branches" value="<?=(int)$p['max_branches']?>"></div><div class="field"><label>Active devices (mobile / tablet / PC)</label><input type="number" min="1" max="100" name="max_devices" value="<?=(int)($p['max_devices']??1)?>"><small class="muted">Maximum simultaneously signed-in browsers for this account.</small></div><div class="field"><label>Monthly invoices (0 = unlimited)</label><input type="number" min="0" name="monthly_invoices" value="<?=(int)$p['monthly_invoices']?>"></div></div><div class="field"><label>Features (one per line)</label><textarea name="features"><?=$e(implode("\n",json_decode((string)$p['features_json'],true)?:[]))?></textarea></div><button class="btn">Save <?=$e($p['name'])?> Plan</button></form><?php endforeach;?>
 <?php elseif($tab==='logins'):?>
 <section class="cards">
