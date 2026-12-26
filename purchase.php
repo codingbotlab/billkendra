@@ -415,7 +415,6 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
  });
 })();</script>
 <?php endif;?></main>
-<?php endif;?></main>
 <?php
 $bkPurchaseDefaults=['Product Name *','SKU','Barcode','HSN','Category','Brand','Color','Size','Unit','Qty','Purchase Rate (before GST)','Sale Rate','GST %','MRP',...array_map(fn($f)=>$f[1],$extraFields),'Description','Image URL','Tags','Minimum Stock','Reorder Level','Opening Stock','Rack / Shelf','Fabric','Pattern','Fit','Gender','Season','Design No.','Wholesale Rate','Discount %','GST Amount (Auto)','Net Amount (Auto)','Est. Profit (Auto)','Remove'];
 $bkPurchaseGlobal=['visible'=>null,'labels'=>null,'order'=>null];
@@ -439,7 +438,6 @@ if($bkPurchaseGlobal['visible']!==null){$bkMissing=array_diff(array_keys($bkPurc
  function apply(){const table=document.querySelector('.items');if(!table)return;table.querySelectorAll('tr').forEach(tr=>{const cells=Array.from(tr.children);cells.forEach((cell,i)=>{if(cell.dataset.originalCol===undefined)cell.dataset.originalCol=String(i);});const map=new Map(cells.map(cell=>[Number(cell.dataset.originalCol),cell]));order.forEach(i=>{const cell=map.get(i);if(cell)tr.appendChild(cell);});cells.forEach(cell=>{const i=Number(cell.dataset.originalCol);cell.style.display=visible.includes(i)?'':'none';});});table.querySelectorAll('thead th').forEach(th=>{if(th.dataset.originalCol===undefined)return;const i=Number(th.dataset.originalCol);if(labels[i]!==undefined)th.textContent=labels[i];});}
  window.bkPurchaseApplyRowSettings=function(tr){Array.from(tr.children).forEach((cell,i)=>cell.dataset.originalCol=String(i));apply();};apply();
 })();
-</script>
 </script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
