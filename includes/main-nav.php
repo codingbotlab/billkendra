@@ -426,6 +426,9 @@ $bkSplitTiles=[
  <?php $reportPages=['reports.php'];if($bkNavGroupHas($reportPages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='reports'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-bar-chart-line"></i> Reports <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <a class="<?=$bkNavActive('reports.php','type','gst')?>" href="/reports.php?type=gst&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-file-earmark-spreadsheet"></i> GST Summary</a>
+  <a class="<?=$bkNavActive('reports.php','type','gstr1')?>" href="/reports.php?type=gstr1&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-file-earmark-arrow-up"></i> GSTR-1</a>
+  <a class="<?=$bkNavActive('reports.php','type','gstr2b')?>" href="/reports.php?type=gstr2b&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-file-earmark-arrow-down"></i> GSTR-2B Reconciliation</a>
+  <a class="<?=$bkNavActive('reports.php','type','gstr3b')?>" href="/reports.php?type=gstr3b&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-calculator"></i> GSTR-3B</a>
  </div></div><?php endif;?>
 
 
@@ -838,7 +841,7 @@ html body .bk-main-nav .bk-nav-parent.is-active{
  inventory:{stock_summary:'Stock Summary',stock_verification:'Stock Verification',barcode_print:'Barcode Print',barcode_settings:'Barcode Settings'},
  ledgers:{customer_ledger:'Customer Ledger Summary',supplier_ledger:'Supplier Ledger Summary',party_ledger:'Party Ledger Summary'},
  staff:{staff_master:'Staff Master',attendance:'Attendance',leave_management:'Leave Management',staff_advance:'Staff Advance',payroll:'Payroll',roles_permissions:'Roles & Permissions'},
- reports:{gst_summary:'GST Summary'},settings:{themes:'Themes & Appearance',print_settings:'Print Settings',billing:'Plan & Billing',devices:'Manage Devices'},
+ reports:{gst_summary:'GST Summary',gstr1:'GSTR-1',gstr2b:'GSTR-2B Reconciliation',gstr3b:'GSTR-3B'},settings:{themes:'Themes & Appearance',print_settings:'Print Settings',billing:'Plan & Billing',devices:'Manage Devices'},
  help:{help_assistant:'Help Assistant',new_ticket:'New Ticket',my_requests:'My Requests',feedback:'Feedback',user_manual:'User Manual',about:'About BillKendra'},
  app:{install_app:'Install App'}
  };
