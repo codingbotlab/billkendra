@@ -444,6 +444,47 @@ body.purchase-register-window .purchase-register-full .empty{
  body.purchase-register-window #purchaseInvoiceTable{min-width:1180px!important}
 }
 
+
+/* Add Purchase Invoice — larger, clearer typography and controls */
+body.purchase-entry-window .purchase-full>.head{min-height:54px!important;padding:10px 14px!important}
+body.purchase-entry-window .purchase-full>.head h1{font-size:22px!important;line-height:1.3!important}
+body.purchase-entry-window .purchase-full>.head .btn,
+body.purchase-entry-window .purchase-full>.head a{font-size:14px!important;min-height:38px!important;padding:8px 13px!important}
+body.purchase-entry-window .purchase-form-panel{padding:12px!important}
+body.purchase-entry-window .purchase-form-panel #purchaseForm{padding:13px!important}
+body.purchase-entry-window .purchase-form-panel #purchaseForm>.grid{gap:13px!important;padding:14px!important;margin-bottom:15px!important}
+body.purchase-entry-window .purchase-form-panel .field label{font-size:14px!important;line-height:1.35!important;margin-bottom:7px!important}
+body.purchase-entry-window .purchase-form-panel .field input,
+body.purchase-entry-window .purchase-form-panel .field select,
+body.purchase-entry-window .purchase-form-panel .field textarea{height:44px!important;min-height:44px!important;padding:8px 11px!important;font:15px Tahoma,Arial,sans-serif!important}
+body.purchase-entry-window .purchase-products-toolbar{min-height:54px!important;padding:11px 14px!important}
+body.purchase-entry-window .purchase-products-toolbar strong{font-size:18px!important}
+body.purchase-entry-window .purchase-products-toolbar .btn{min-height:39px!important;padding:8px 13px!important;font-size:14px!important}
+body.purchase-entry-window .purchase-form-panel .items tbody tr{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))!important;gap:11px!important;padding:13px!important;margin-bottom:12px!important}
+body.purchase-entry-window .purchase-form-panel .items tbody td{gap:6px!important;font-size:14px!important}
+body.purchase-entry-window .purchase-form-panel .items tbody td:before{font-size:13px!important;line-height:1.35!important;min-height:18px!important}
+body.purchase-entry-window .purchase-form-panel .items input,
+body.purchase-entry-window .purchase-form-panel .items select{height:44px!important;min-height:44px!important;padding:8px 10px!important;font:15px Tahoma,Arial,sans-serif!important}
+body.purchase-entry-window .purchase-form-panel .items td.gstAmount,
+body.purchase-entry-window .purchase-form-panel .items td.amount,
+body.purchase-entry-window .purchase-form-panel .items td.profit,
+body.purchase-entry-window .purchase-form-panel .items td.tax-cell{min-height:54px!important;padding:9px!important;font-size:15px!important}
+body.purchase-entry-window .purchase-form-panel .items .remove{min-width:40px!important;height:40px!important;font-size:20px!important}
+body.purchase-entry-window #bulkBox{padding:14px!important}
+body.purchase-entry-window #bulkBox>div{font-size:14px!important}
+body.purchase-entry-window #bulkBox textarea{font:14px Consolas,monospace!important}
+body.purchase-entry-window .purchase-form-actions{min-height:66px!important;padding:13px 15px!important}
+body.purchase-entry-window .purchase-form-actions .sum{gap:12px 25px!important}
+body.purchase-entry-window .purchase-form-actions .sum span{font-size:15px!important}
+body.purchase-entry-window .purchase-form-actions .sum b{font-size:18px!important}
+body.purchase-entry-window .purchase-form-actions .sum .purchase-grand-total{padding:8px 12px!important}
+body.purchase-entry-window .purchase-form-actions>button{min-width:200px!important;min-height:48px!important;font-size:16px!important}
+@media(max-width:620px){
+ body.purchase-entry-window .purchase-form-panel .items tbody tr{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body.purchase-entry-window .purchase-form-panel .items tbody td:before{font-size:12px!important}
+ body.purchase-entry-window .purchase-form-panel .items input,
+ body.purchase-entry-window .purchase-form-panel .items select{font-size:14px!important}
+}
 </style><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
 
 
