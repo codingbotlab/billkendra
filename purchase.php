@@ -842,4 +842,30 @@ body>main.wrap.purchase-full>.head .muted{color:#263f4d!important}
 }
 </style>
 
+
+<style id="bk-add-purchase-inner-form-sky-blue">
+/* Make the actual form canvas Sky Blue too, not just its outer panel */
+.purchase-form-panel #purchaseForm{
+ display:block!important;
+ background:#eaf5fb!important;
+ color:#172b20!important;
+ border:1px solid #b4d2e2!important;
+ border-radius:6px!important;
+ padding:14px!important;
+}
+.purchase-form-panel #purchaseForm>.grid{
+ background:#dceef8!important;
+}
+.purchase-form-panel #purchaseForm #bulkBox{
+ background:#dceef8!important;
+ border-color:#a9cddd!important;
+ color:#172b20!important;
+}
+.purchase-form-panel #purchaseForm #bulkBox .muted,
+.purchase-form-panel #purchaseForm #bulkBox div{color:#172b20!important}
+@media(max-width:760px){
+ .purchase-form-panel #purchaseForm{padding:9px!important}
+}
+</style>
+
 </body></html>
