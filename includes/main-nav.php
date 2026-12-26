@@ -482,6 +482,43 @@ html body .bk-main-nav .bk-nav-parent.is-active{
  }
 }
 
+
+/* BillKendra common top header: one consistent appearance across authenticated pages */
+body > header,
+body > header.top,
+body > header:not(.bk-main-nav),
+body > .top{
+ min-height:58px!important;height:58px!important;width:100%!important;
+ box-sizing:border-box!important;display:flex!important;align-items:center!important;
+ gap:14px!important;padding:0 22px!important;margin:0!important;
+ background:#c5e2f1!important;color:#172b20!important;
+ border:0!important;border-bottom:1px solid #9fc5da!important;
+ box-shadow:0 1px 3px rgba(25,65,85,.10)!important;
+ font-family:Inter,system-ui,"Segoe UI",Arial,sans-serif!important;
+}
+body > header a,body > header.top a,body > .top a{
+ color:#172b20!important;text-decoration:none!important;
+}
+body > header .logo,body > header.top .logo,body > .top .logo{
+ display:inline-flex!important;align-items:center!important;
+ color:#172b20!important;font-size:21px!important;font-weight:800!important;
+ letter-spacing:.1px!important;white-space:nowrap!important;
+}
+body > header .logo b,body > header.top .logo b,body > .top .logo b{
+ color:#176b4b!important;
+}
+body > header .right,body > header.top .right,body > .top .right,
+body > header a[href="/logout.php"],body > header.top a[href="/logout.php"]{
+ margin-left:auto!important;color:#172b20!important;font-size:14px!important;
+ font-weight:650!important;white-space:nowrap!important;
+}
+@media(max-width:600px){
+ body > header,body > header.top,body > header:not(.bk-main-nav),body > .top{
+  min-height:54px!important;height:54px!important;padding:0 12px!important;gap:8px!important;
+ }
+ body > header .logo,body > header.top .logo,body > .top .logo{font-size:18px!important}
+}
+
 </style>
 <script>
 (function(){
