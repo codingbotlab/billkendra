@@ -158,7 +158,7 @@ a{color:inherit;text-decoration:none}.appbar{height:58px;background:var(--navy);
 
 <main class="page">
   <div class="heading">
-    <div><div class="eyebrow"><i class="bi bi-speedometer2"></i> BUSINESS OVERVIEW</div><h1>Good <?=((int)date('G')<12?'morning':((int)date('G')<17?'afternoon':'evening'))?>, <?=bk_e($name ?: 'there')?>!</h1><div class="sub">Your daily operations, sales and purchase activity at a glance.</div></div>
+    <div><div class="eyebrow"><i class="bi bi-speedometer2"></i> DASHBOARD</div><h1>Good <?=((int)date('G')<12?'morning':((int)date('G')<17?'afternoon':'evening'))?>, <?=bk_e($name ?: 'there')?>!</h1></div>
     <div class="heading-meta"><span class="period"><i class="bi bi-calendar3"></i> <?=bk_e($today)?></span><span class="branch-chip"><i class="bi bi-geo-alt"></i> <?=bk_e($branchName ?: 'No branch selected')?></span></div>
   </div>
 
@@ -191,39 +191,16 @@ a{color:inherit;text-decoration:none}.appbar{height:58px;background:var(--navy);
   </div>
 
   
-  <section class="business-pulse">
-    <div class="pulse-title"><div><span class="eyebrow"><i class="bi bi-lightning-charge"></i> BUSINESS PULSE</span><h2>More insights for this branch</h2><p>Useful month-to-date and daily comparisons.</p></div><span class="pulse-live"><i class="bi bi-circle-fill"></i> Live from records</span></div>
-    <div class="pulse-metrics">
-      <div class="pulse-metric"><span>Sales bills this month</span><strong><?=number_format($monthSalesBills)?></strong><small>Invoices raised this month</small></div>
-      <div class="pulse-metric"><span>Purchase bills this month</span><strong><?=number_format($monthPurchaseBills)?></strong><small>Supplier invoices recorded</small></div>
-      <div class="pulse-metric"><span>Yesterday's sales</span><strong>₹<?=number_format($yesterdaySales,2)?></strong><small>Previous calendar day</small></div>
-      <div class="pulse-metric"><span>Today's sales vs yesterday</span><strong class="<?=($todayVsYesterday===null?'':($todayVsYesterday>=0?'positive':'negative'))?>"><?=$todayVsYesterday===null?'—':(($todayVsYesterday>=0?'+':'').number_format($todayVsYesterday,1).'%')?></strong><small><?=$todayVsYesterday===null?'No sales recorded yesterday':'Change in gross sales value'?></small></div>
-      <div class="pulse-metric"><span>Month sales − purchases</span><strong class="<?=($monthSalesPurchaseGap>=0?'positive':'negative')?>">₹<?=number_format($monthSalesPurchaseGap,2)?></strong><small>Not profit; excludes other costs and adjustments</small></div>
-    </div>
-  </section>
-<div class="bottom-grid">
-    <section class="panel"><div class="panel-head"><div><h2>Recent Transactions</h2><div class="panel-sub">Latest sales and purchase entries</div></div></div><?php if(!$recent):?><div class="empty-row">No transactions found for this branch.</div><?php else:?><div class="tablewrap"><table class="recent-table"><thead><tr><th>Type</th><th>Invoice</th><th>Date</th><th>Party</th><th style="text-align:right">Amount</th></tr></thead><tbody><?php foreach($recent as $tx):?><tr><td><span class="tx-type <?=($tx['entry_type']==='Sale'?'sale':'purchase')?>"><?=bk_e($tx['entry_type'])?></span></td><td><?=bk_e($tx['ref_no'])?></td><td><?=bk_e(date('d M Y',strtotime($tx['entry_date'])))?></td><td><?=bk_e($tx['party'])?></td><td style="text-align:right;font-weight:700">₹<?=number_format((float)$tx['amount'],2)?></td></tr><?php endforeach;?></tbody></table></div><?php endif;?></section>
-    <section class="panel"><div class="panel-head"><div><h2>Business Profile</h2><div class="panel-sub">Your registered business details</div></div><a class="soft-link" href="/subscription.php"><?=bk_e($currentPlanName)?> plan · Manage</a></div>
-      <div style="font-size:12px;font-weight:700"><?=bk_e($businessName)?></div>
-      <div class="panel-sub"><?=bk_e($business['business_type'] ?: 'Business type not added')?> · <?=bk_e($business['phone'] ?: 'Phone not added')?></div>
-      <div class="panel-sub" style="margin-top:7px"><i class="bi bi-envelope"></i> <?=bk_e($business['email'] ?: 'Email not added')?></div>
-      <div class="panel-sub" style="margin-top:5px"><i class="bi bi-geo-alt"></i> <?=bk_e($business['address'] ?: 'Business address not added')?></div>
-      <div style="border-top:1px solid #e8eee8;margin-top:13px;padding-top:12px">
-        <div style="font-size:12px;font-weight:800;margin-bottom:4px"><?=bk_e($currentPlanName)?> Plan details</div>
-        <?php if($currentPlanDescription!==''):?><div class="panel-sub"><?=bk_e($currentPlanDescription)?></div><?php endif;?><div class="panel-sub" style="margin-top:4px">Monthly base price: <strong>₹<?=number_format($currentPlanMonthlyPrice/100,2)?></strong><?= $currentPlanMonthlyPrice===0?' · Free forever':'' ?></div>
-        <div class="panel-sub" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:7px 14px">
-          <span>Products: <strong><?=bk_e($planLimitText($currentSubscription['max_products']??0))?></strong></span>
-          <span>Staff: <strong><?=bk_e($planLimitText($currentSubscription['max_staff']??0))?></strong></span>
-          <span>Branches: <strong><?=bk_e($planLimitText($currentSubscription['max_branches']??0))?></strong></span>
-          <span>Devices: <strong><?=bk_e($planLimitText($currentSubscription['max_devices']??1))?></strong></span>
-          <span>Invoices / month: <strong><?=bk_e($planLimitText($currentSubscription['monthly_invoices']??0))?></strong></span>
-        </div>
-        <?php if($currentPlanFeatures):?><div class="panel-sub" style="margin-top:8px"><strong>Included:</strong> <?=bk_e(implode(' · ',array_slice(array_map('strval',$currentPlanFeatures),0,3)))?><?=count($currentPlanFeatures)>3?' · more':''?></div><?php endif;?>
-        <a class="soft-link" style="display:inline-block;margin-top:8px" href="/subscription.php">View complete plan details</a>
-      </div>
+  <div class="bottom-grid">
+    <section class="panel">
+      <div class="panel-head"><div><h2>Recent Transactions</h2><div class="panel-sub">Latest sales and purchase entries</div></div></div>
+      <?php if(!$recent):?><div class="empty-row">No transactions found for this branch.</div><?php else:?>
+      <div class="tablewrap"><table class="recent-table"><thead><tr><th>Type</th><th>Invoice</th><th>Date</th><th>Party</th><th style="text-align:right">Amount</th></tr></thead><tbody>
+      <?php foreach($recent as $tx):?><tr><td><span class="tx-type <?=($tx['entry_type']==='Sale'?'sale':'purchase')?>"><?=bk_e($tx['entry_type'])?></span></td><td><?=bk_e($tx['ref_no'])?></td><td><?=bk_e(date('d M Y',strtotime($tx['entry_date'])))?></td><td><?=bk_e($tx['party'])?></td><td style="text-align:right;font-weight:700">₹<?=number_format((float)$tx['amount'],2)?></td></tr><?php endforeach;?>
+      </tbody></table></div><?php endif;?>
     </section>
   </div>
-  <div class="setup"><i class="bi bi-check-circle"></i><div><strong>Dashboard is connected to your records</strong><span>Summary and recent entries update for the selected business and branch.</span></div></div>
+</div>
   <footer class="footer"><span>© <?=date('Y')?> BillKendra</span><span>Business management workspace · <?=bk_e($currentPlanName)?> plan</span></footer>
 </main>
 <script src="/includes/analytics.js" defer></script>
