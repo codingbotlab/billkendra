@@ -75,7 +75,22 @@ $db->query("CREATE TABLE IF NOT EXISTS bk_staff (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 $activeStaff=[];$activeStaffMap=[];$sq=$db->prepare("SELECT id,staff_name FROM bk_staff WHERE user_id=? AND business_id=? AND branch_id=? AND status='Active' ORDER BY staff_name");if($sq){$sq->bind_param('iii',$uid,$businessId,$branchId);$sq->execute();$sr=$sq->get_result();while($staff=$sr->fetch_assoc()){$activeStaff[]=$staff;$activeStaffMap[(int)$staff['id']]=$staff['staff_name'];}$sq->close();}
 
-$error='';$saleId=(int)($_REQUEST['sale_id']??0);
+$error='';$saleId=(int)($_REQUEST['sale_id']??0);$scanItemId=(int)($_REQUEST['scan_item_id']??0);
+$scanBarcode=trim((string)($_GET['scan_barcode']??''));
+if($_SERVER['REQUEST_METHOD']==='GET'&&$scanBarcode!==''){
+    $scanLookup=$db->prepare("SELECT si.id AS sale_item_id,si.sale_id,
+      si.qty
+      - COALESCE((SELECT SUM(sri.qty) FROM bk_sale_return_items sri WHERE sri.sale_item_id=si.id),0)
+      - COALESCE((SELECT SUM(eri.qty) FROM bk_sale_exchange_return_items eri JOIN bk_sale_exchanges ex ON ex.id=eri.exchange_id WHERE eri.sale_item_id=si.id AND ex.user_id=? AND ex.business_id=? AND ex.branch_id=?),0) AS remaining
+      FROM bk_sale_items si JOIN bk_sales sh ON sh.id=si.sale_id
+      WHERE sh.user_id=? AND sh.business_id=? AND sh.branch_id=?
+        AND (TRIM(COALESCE(si.barcode,''))=? OR TRIM(COALESCE(si.sku,''))=?)
+      HAVING remaining>0 ORDER BY sh.id DESC,si.id DESC LIMIT 1");
+    $scanLookup->bind_param('iiiiiiss',$uid,$businessId,$branchId,$uid,$businessId,$branchId,$scanBarcode,$scanBarcode);
+    $scanLookup->execute();$scanMatch=$scanLookup->get_result()->fetch_assoc();$scanLookup->close();
+    if($scanMatch){bk_redirect('/sale_return.php?business_id='.$businessId.'&branch_id='.$branchId.'&sale_id='.(int)$scanMatch['sale_id'].'&scan_item_id='.(int)$scanMatch['sale_item_id']);}
+    else{$error='Is barcode / SKU ki koi pending sold entry is branch mein nahi mili.';}
+}
 if($_SERVER['REQUEST_METHOD']==='POST'){
     if(!bk_verify_csrf()){http_response_code(419);exit('Session expired. Refresh and try again.');}
     $saleId=(int)($_POST['sale_id']??0);
@@ -240,6 +255,7 @@ if($saleId){
           LEFT JOIN bk_staff sst ON sst.id=si.sold_by_staff_id AND sst.user_id=? AND sst.business_id=? AND sst.branch_id=?
           WHERE si.sale_id=? ORDER BY si.id");
         $q->bind_param('iiiiiiiiii',$uid,$businessId,$branchId,$uid,$businessId,$branchId,$uid,$businessId,$branchId,$saleId);$q->execute();$r=$q->get_result();while($x=$r->fetch_assoc())$sold[]=$x;$q->close();
+        if($scanItemId>0){$sold=array_values(array_filter($sold,static fn($item)=>(int)$item['id']===$scanItemId));}
     }else{$saleId=0;}
 }
 $sales=[];$q=$db->prepare('SELECT id,invoice_no,invoice_date,customer_name,customer_phone,grand_total FROM bk_sales WHERE user_id=? AND business_id=? AND branch_id=? ORDER BY id DESC LIMIT 300');
@@ -521,6 +537,14 @@ body{background:#e9eff4!important;color:#24384d!important;font-family:Tahoma,Ari
 #exchangeForm>div[style*="display:flex"]{margin-top:8px!important}
 @media(max-width:900px){.exchange-pos-grid{grid-template-columns:minmax(0,1fr)}.exchange-bill-summary{order:2}.replacement-pos .bill-items{max-height:360px!important}}
 @media(max-width:650px){.wrap{padding:5px!important}.head{padding:7px!important;flex-wrap:wrap}.head>div:last-child{width:100%}.head>div:last-child .btn{flex:1}.exchange-pos-grid{grid-template-columns:minmax(0,1fr)}.replacement-pos .bill-table{min-width:760px!important}.total-strip{grid-template-columns:1fr!important}.exchange-bill-summary .grand,.exchange-bill-summary .grand b{font-size:20px!important}}
+/* Sold-item barcode scan screen */
+.exchange-sold-scan-panel{max-width:760px;margin:28px auto!important;padding:18px!important}
+.exchange-sold-scan-panel .section-title{font-size:17px!important;margin-bottom:14px!important}
+.exchange-sold-scan-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.exchange-sold-scan-form label{grid-column:1/-1;font-size:13px!important}
+.exchange-sold-scan-form input{height:48px!important;font-size:18px!important;letter-spacing:.3px}
+.exchange-sold-scan-form .btn{height:48px!important;min-width:165px}
+@media(max-width:600px){.exchange-sold-scan-form{grid-template-columns:1fr}.exchange-sold-scan-form .btn{width:100%}}
 </style></head><body>
 <header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a></header>
 <?php require __DIR__.'/includes/main-nav.php'; ?>
@@ -529,9 +553,16 @@ body{background:#e9eff4!important;color:#24384d!important;font-family:Tahoma,Ari
 <?php if($showLocationSelector):?><section class="panel"><form method="get" class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));align-items:end"><div class="field"><label>Business</label><select name="business_id" onchange="this.form.submit()"><?php foreach($businesses as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$businessId?'selected':'')?>><?=bk_e($b['business_name'])?></option><?php endforeach;?></select></div><div class="field"><label>Branch</label><select name="branch_id" onchange="this.form.submit()"><?php foreach($branches as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$branchId?'selected':'')?>><?=bk_e($b['branch_name'])?></option><?php endforeach;?></select></div></form></section><?php endif;?>
 <?php if($error):?><div class="msg"><?=bk_e($error)?></div><?php endif;?>
 <?php if(!$chosen):?>
-<section class="panel"><h3 class="section-title">Select Original Sale Invoice</h3><div class="field search"><label>Search Invoice / Customer / Mobile</label><input type="search" id="invoiceSearch" placeholder="Type invoice number or customer name"></div><div class="tablewrap" style="margin-top:10px"><table id="invoiceList"><thead><tr><th>Invoice No.</th><th>Date</th><th>Customer</th><th>Mobile</th><th>Bill Amount</th><th>Select</th></tr></thead><tbody>
-<?php foreach($sales as $s):?><tr data-search="<?=bk_e(strtolower($s['invoice_no'].' '.$s['customer_name'].' '.$s['customer_phone']))?>"><td><b><?=bk_e($s['invoice_no'])?></b></td><td><?=bk_e($s['invoice_date'])?></td><td><?=bk_e($s['customer_name']?:'Cash Customer')?></td><td><?=bk_e($s['customer_phone']??'')?></td><td>₹<?=number_format((float)$s['grand_total'],2)?></td><td><a class="btn" href="/sale_return.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>&sale_id=<?=(int)$s['id']?>">Select Invoice</a></td></tr><?php endforeach;?>
-<?php if(!$sales):?><tr><td colspan="6">No sale invoices found in this branch.</td></tr><?php endif;?></tbody></table></div></section>
+<section class="panel exchange-sold-scan-panel">
+ <h3 class="section-title"><i class="bi bi-upc-scan"></i> Scan Sold Product</h3>
+ <form method="get" class="field exchange-sold-scan-form" autocomplete="off">
+  <input type="hidden" name="business_id" value="<?=$businessId?>"><input type="hidden" name="branch_id" value="<?=$branchId?>">
+  <label for="soldBarcodeScan">Barcode / SKU</label>
+  <input id="soldBarcodeScan" name="scan_barcode" type="text" autofocus required autocomplete="off" placeholder="Scan the barcode of the product already sold">
+  <button class="btn" type="submit"><i class="bi bi-search"></i> Find Sold Product</button>
+ </form>
+ <div class="muted" style="margin-top:8px">Scan karte hi isi branch ki latest pending sold entry, original invoice aur customer details automatically load hongi. Invoice list select karne ki zaroorat nahi.</div>
+</section>
 <?php else:?>
 <section class="panel">
 <div class="info"><b>Original Invoice:</b> <?=bk_e($chosen['invoice_no'])?> &nbsp;·&nbsp; <b>Sale Date:</b> <?=bk_e($chosen['invoice_date'])?><?php if(!$showCustomerName&&!empty($chosen['customer_name'])):?> &nbsp;·&nbsp; <b>Customer:</b> <?=bk_e($chosen['customer_name'])?><?php endif;?><?php if(!$showCustomerPhone&&!empty($chosen['customer_phone'])):?> &nbsp;·&nbsp; <b>Mobile:</b> <?=bk_e($chosen['customer_phone'])?><?php endif;?></div>
@@ -546,7 +577,7 @@ body{background:#e9eff4!important;color:#24384d!important;font-family:Tahoma,Ari
 <?php foreach($sold as $it):$already=max(0,(float)$it['qty']-(float)$it['remaining']);$unit=(float)$it['qty']>0?(float)$it['line_total']/(float)$it['qty']:0;?>
 <tr data-search="<?=bk_e(strtolower($it['product_name'].' '.($it['brand']??'').' '.($it['sku']??'').' '.($it['barcode']??'')))?>" data-unit-total="<?=number_format($unit,6,'.','')?>">
 <td><b><?=bk_e($it['product_name'])?></b><div class="muted"><?=bk_e($it['barcode']??'')?></div></td><td><?=bk_e($it['brand']??'')?:'—'?></td><td><?=bk_e($it['sku']??'')?></td><td><?=bk_e($it['billed_by_staff_name']??'Owner / Admin')?></td><td><?=bk_e($it['sold_by_staff_name']??'Owner / Admin')?></td><td><?=number_format((float)$it['qty'],0)?></td><td><?=number_format($already,0)?></td><td><?=number_format((float)$it['remaining'],0)?></td><td>₹<?=number_format((float)$it['sale_rate'],2)?></td><td><?=number_format((float)($it['discount_percent']??0),2)?>%</td><td>₹<?=number_format(max(0,((float)$it['qty']*(float)$it['sale_rate'])-(float)$it['line_total']),2)?></td>
-<td><input class="qty-input return-qty" type="number" name="return_qty[<?=(int)$it['id']?>]" min="0" max="<?=max(0,(float)$it['remaining'])?>" step="1" value="0" <?=((float)$it['remaining']<=0?'disabled':'')?>></td><td class="return-line">₹0.00</td></tr>
+<td><input class="qty-input return-qty" type="number" name="return_qty[<?=(int)$it['id']?>]" min="0" max="<?=max(0,(float)$it['remaining'])?>" step="1" value="<?=($scanItemId===(int)$it['id']?1:0)?>" <?=((float)$it['remaining']<=0?'disabled':'')?>></td><td class="return-line">₹0.00</td></tr>
 <?php endforeach;?><?php if(!$sold):?><tr><td colspan="13">No items found in this invoice.</td></tr><?php endif;?></tbody></table></div></section><div class="exchange-pos-grid">
 <section class="panel replacement-pos pos-shell">
  <div class="pos-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span><i class="bi bi-bag-plus"></i> Replacement Products POS</span><?php if($showClearBill):?><button type="button" class="btn alt" id="clearExchange" style="padding:5px 8px;font-size:10px">Clear Bill</button><?php endif;?></div>
@@ -599,7 +630,7 @@ body{background:#e9eff4!important;color:#24384d!important;font-family:Tahoma,Ari
  const money=n=>'₹'+(Number(n)||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
  const returnSearch=document.getElementById('returnSearch');
  function filter(input,table,hideUntilSearch=false){if(!input||!table)return;const apply=()=>{const term=input.value.trim().toLowerCase();table.querySelectorAll('tbody tr[data-search]').forEach(row=>row.hidden=(hideUntilSearch&&!term)||!row.dataset.search.includes(term));};input.addEventListener('input',apply);apply();}
- filter(document.getElementById('invoiceSearch'),document.getElementById('invoiceList'));
+ const soldScanner=document.getElementById('soldBarcodeScan');if(soldScanner){soldScanner.focus();soldScanner.select();}
  filter(returnSearch,document.getElementById('returnTable'));
  const form=document.getElementById('exchangeForm');if(!form)return;
  const collectBox=document.getElementById('collectBox'),refundBox=document.getElementById('refundBox'),evenBox=document.getElementById('evenBox');
