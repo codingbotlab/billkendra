@@ -154,6 +154,7 @@ if($branchId){
   else{if(!$q->bind_param('iiiss',$uid,$businessId,$branchId,$from,$to)||!$q->execute()){error_log('BillKendra purchase return report query failed: '.$q->error);$error='Purchase Return Report is temporarily unavailable. Please contact support if this continues.';}else{$rs=$q->get_result();while($x=$rs->fetch_assoc())$rows[]=$x;}$q->close();}
   $columns=['return_no'=>'Return No.','return_date'=>'Date','party'=>'Supplier','original_invoice'=>'Purchase Invoice','subtotal'=>'Taxable','tax_total'=>'GST','grand_total'=>'Return Amount','reason'=>'Reason'];foreach($rows as $x){$total+=(float)$x['grand_total'];$secondaryTotal+=(float)$x['tax_total'];}
  }elseif(in_array($type,['gstr1','gstr2b','gstr3b'],true)){
+  try {
    // Current GST return working reports. These are book-based summaries, not portal-filed returns.
    $reportNotice='';
    $stateMatchGstr=static function(string $aGstin,string $aState,string $bGstin,string $bState): ?bool {
@@ -224,6 +225,11 @@ if($branchId){
    }
    foreach($rows as $x){$total+=(float)($x['total_tax']??0);$secondaryTotal+=(float)($x['taxable']??0);$footerTotal+=(float)($x['total']??0);}
    $count=count($rows);
+  } catch (Throwable $gstrError) {
+   error_log('BillKendra GSTR report error: '.$gstrError->getMessage().' in '.$gstrError->getFile().':'.$gstrError->getLine());
+   $error='GST return report could not be loaded. Please verify the selected date range and try again. If the issue continues, contact support.';
+   $rows=[];$columns=[];$total=0.0;$secondaryTotal=0.0;$footerTotal=0.0;$count=0;
+  }
   }elseif($type==='gst'){
   // Initialise every GST metric before queries so the error fallback can render safely.
   $salesDocs=0;$salesTaxable=0.0;$salesGst=0.0;$salesTotal=0.0;$salesCgst=0.0;$salesSgst=0.0;$salesIgst=0.0;$salesPending=0.0;
