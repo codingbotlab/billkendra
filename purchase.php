@@ -913,4 +913,45 @@ body>main.wrap.purchase-full>.panel{background:#eaf5fb!important;border:1px soli
 
 
 
+
+<style id="bk-purchase-button-override-last">
+/* Highest-priority final override: Purchase Invoice */
+body>main.wrap.purchase-full .btn,
+body>main.wrap.purchase-full .btn.primary,
+body>main.wrap.purchase-full .btn.secondary,
+body>main.wrap.purchase-full button.btn,
+body>main.wrap.purchase-full a.btn,
+body>main.wrap.purchase-full input.btn,
+body>main.wrap:not(.purchase-full) .btn,
+body>main.wrap:not(.purchase-full) .btn.primary,
+body>main.wrap:not(.purchase-full) .btn.secondary,
+body>main.wrap:not(.purchase-full) button.btn,
+body>main.wrap:not(.purchase-full) a.btn,
+body>main.wrap:not(.purchase-full) input.btn,
+body>main.wrap #purchaseInvoiceTable .purchase-export-button,
+body>main.wrap #purchaseInvoiceTable .print-purchase-invoice{
+ background:#cfe7f4!important;background-color:#cfe7f4!important;background-image:none!important;
+ border:1px solid #8fb9d1!important;color:#173447!important;
+ border-radius:5px!important;font-weight:600!important;box-shadow:0 1px 2px #244b5b18!important;
+}
+body>main.wrap.purchase-full .btn:hover,
+body>main.wrap.purchase-full .btn.primary:hover,
+body>main.wrap.purchase-full .btn.secondary:hover,
+body>main.wrap.purchase-full button.btn:hover,
+body>main.wrap.purchase-full a.btn:hover,
+body>main.wrap:not(.purchase-full) .btn:hover,
+body>main.wrap:not(.purchase-full) .btn.primary:hover,
+body>main.wrap:not(.purchase-full) .btn.secondary:hover,
+body>main.wrap:not(.purchase-full) button.btn:hover,
+body>main.wrap:not(.purchase-full) a.btn:hover,
+body>main.wrap #purchaseInvoiceTable .purchase-export-button:hover,
+body>main.wrap #purchaseInvoiceTable .print-purchase-invoice:hover{
+ background:#b9dced!important;background-color:#b9dced!important;background-image:none!important;
+ border-color:#76a9c4!important;color:#102d3d!important;
+}
+body>main.wrap .btn:focus-visible,body>main.wrap button.btn:focus-visible,
+body>main.wrap a.btn:focus-visible,body>main.wrap input.btn:focus-visible{
+ outline:3px solid #267da8!important;outline-offset:2px!important;
+}
+</style>
 </body></html>
