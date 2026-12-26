@@ -1054,6 +1054,60 @@ html,body{font-family:Tahoma,Arial,sans-serif!important;font-size:11px!important
 #invoiceForm .pos-footer-row .pos-notes{display:none!important}
 @media(max-width:650px){#invoiceForm .pos-footer-row{display:flex!important;flex-direction:row!important;gap:6px!important}#invoiceForm .pos-footer-row #clearCart,#invoiceForm .pos-footer-row .save-bill{width:50%!important;flex:1 1 50%!important;height:40px!important;min-height:40px!important}}
 
+
+/* Sales POS readability: enlarge all billing text and controls consistently */
+#invoiceForm .pos-topline,
+#invoiceForm .pos-categories,
+#invoiceForm .pos-products,
+#invoiceForm .pos-bill {font-size:16px!important}
+#invoiceForm .pos-title {font-size:19px!important;line-height:1.35!important}
+#invoiceForm .pos-title span,
+#invoiceForm .pos-title a {font-size:16px!important}
+#invoiceForm .pos-products .field label,
+#invoiceForm .pos-bill .field label,
+#invoiceForm .pos-topline .field label,
+#invoiceForm .payment-mode-field>label {font-size:15px!important;line-height:1.4!important}
+#invoiceForm .pos-products .field input,
+#invoiceForm .pos-bill .field input,
+#invoiceForm .pos-topline .field input,
+#invoiceForm .customer-entry input,
+#invoiceForm .bill-summary input {font-size:16px!important;min-height:42px!important;height:42px!important;padding:8px 10px!important}
+#invoiceForm .category {font-size:15px!important;line-height:1.35!important;padding:10px 12px!important}
+#invoiceForm .product-card {min-height:92px!important;padding:11px!important}
+#invoiceForm .product-card strong {font-size:15px!important;line-height:1.4!important}
+#invoiceForm .product-card span {font-size:13px!important;line-height:1.35!important}
+#invoiceForm .product-card b {font-size:17px!important}
+#invoiceForm .bill-table th {font-size:14px!important;line-height:1.4!important;padding:8px 6px!important}
+#invoiceForm .bill-table td {font-size:15px!important;line-height:1.4!important;padding:6px!important}
+#invoiceForm .bill-table td strong {font-size:15px!important}
+#invoiceForm .bill-table td input,
+#invoiceForm .bill-table td select {font-size:15px!important;min-height:40px!important;height:40px!important;padding:7px!important}
+#invoiceForm .row-product-search {font-size:15px!important;min-height:42px!important;height:42px!important}
+#invoiceForm .product-search-result {font-size:14px!important;padding:10px!important}
+#invoiceForm .billing-location-note {font-size:15px!important;line-height:1.5!important}
+#invoiceForm .billing-location-note strong,
+#invoiceForm .billing-location-note span {font-size:15px!important}
+#invoiceForm .bill-summary {font-size:16px!important;line-height:1.8!important}
+#invoiceForm .bill-summary>div>span,
+#invoiceForm .bill-summary>div>strong {font-size:16px!important}
+#invoiceForm .bill-summary .grand,
+#invoiceForm .bill-summary .grand b {font-size:22px!important;line-height:1.4!important}
+#invoiceForm .payment-option,
+#invoiceForm .payment-option span {font-size:15px!important;min-height:42px!important}
+#invoiceForm .pos-footer-row .btn,
+#invoiceForm .save-bill,
+#invoiceForm #clearCart {font-size:16px!important;min-height:48px!important;padding:11px 15px!important}
+#invoiceForm #emptyBill {font-size:15px!important;padding:18px 10px!important}
+@media(max-width:650px){
+ #invoiceForm .pos-title {font-size:20px!important}
+ #invoiceForm .bill-table td:before {font-size:12px!important}
+ #invoiceForm .product-card strong {font-size:15px!important}
+ #invoiceForm .bill-summary .grand,
+ #invoiceForm .bill-summary .grand b {font-size:23px!important}
+ #invoiceForm .pos-footer-row .btn,
+ #invoiceForm .save-bill,
+ #invoiceForm #clearCart {width:100%!important;font-size:16px!important}
+}
 </style>
 </head><body>
 <div id="bkClearBillModal" aria-hidden="true" role="presentation"><div class="bk-alert-card" role="alertdialog" aria-modal="true" aria-labelledby="bkClearBillTitle" aria-describedby="bkClearBillText"><div class="bk-alert-icon"><i class="bi bi-exclamation-circle"></i></div><h3 id="bkClearBillTitle">Clear this bill?</h3><p id="bkClearBillText">All products and entered bill details will be removed. This action cannot be undone.</p><div class="bk-alert-actions"><button type="button" id="bkKeepBill">Keep Bill</button><button type="button" id="bkConfirmClearBill">Yes, Clear Bill</button></div></div></div>
