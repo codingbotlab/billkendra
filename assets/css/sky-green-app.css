@@ -202,3 +202,19 @@ button,.btn,input[type=submit],input[type=button],.form-select{
 a{color:#174f70}
 a:hover{color:#000}
 .alert,.notice,.message{background:#d7ecf7!important;color:#000!important;border-color:#9fc5da!important}
+
+
+/* Ensure page content wrappers also use the global Sky Blue canvas */
+html body .wrap,
+html body main.wrap,
+html body .page .wrap,
+html body main,
+html body .container,
+html body .container-fluid,
+html body .content-wrapper,
+html body .page-wrapper{
+ background:#dceef7!important;
+ background-color:#dceef7!important;
+ background-image:none!important;
+ color:#000!important;
+}
