@@ -359,12 +359,97 @@ body.purchase-entry-window .purchase-list-filters .field select{
  #purchaseInvoiceTable th,#purchaseInvoiceTable td{display:table-cell!important}
 }
 
+
+/* Full-page Purchase Invoice register */
+body.purchase-register-window{min-height:100vh;background:#d7e9f5!important;color:#172b3a!important;font-family:Tahoma,"Segoe UI",Arial,sans-serif!important}
+body.purchase-register-window .purchase-register-full{
+ width:100%!important;max-width:none!important;min-height:calc(100vh - 101px)!important;
+ margin:0!important;padding:12px 14px 24px!important;box-sizing:border-box!important;
+ background:#d7e9f5!important;
+}
+body.purchase-register-window .purchase-register-full>.head{
+ min-height:48px;margin:0 0 10px!important;padding:8px 12px!important;
+ background:linear-gradient(#f8fcff,#c9e2f2)!important;border:1px solid #789bb3!important;
+ border-radius:2px!important;box-shadow:inset 0 1px #fff!important;
+}
+body.purchase-register-window .purchase-register-full>.head h1{
+ margin:0!important;font:700 18px Tahoma,Arial,sans-serif!important;color:#18364b!important;
+}
+body.purchase-register-window .purchase-register-full>.head .btn{
+ min-height:28px!important;padding:4px 10px!important;font-size:10px!important;
+}
+body.purchase-register-window .purchase-register-full>.panel{
+ width:100%!important;margin:0 0 10px!important;padding:10px!important;
+ background:#e8f3fa!important;border:1px solid #789bb3!important;border-radius:2px!important;
+ box-shadow:inset 0 1px #fff!important;
+}
+body.purchase-register-window .purchase-list-filters{
+ display:grid!important;grid-template-columns:repeat(3,minmax(180px,1fr))!important;
+ gap:10px!important;padding:2px!important;
+}
+body.purchase-register-window .purchase-list-filters .field label,
+body.purchase-register-window .invoice-search-wrap .field label{
+ margin-bottom:4px!important;font:700 11px Tahoma,Arial,sans-serif!important;color:#25465d!important;
+}
+body.purchase-register-window .purchase-list-filters .field select,
+body.purchase-register-window .invoice-search-wrap .field input{
+ width:100%!important;height:32px!important;min-height:32px!important;
+ padding:5px 8px!important;border:1px solid #829fb3!important;border-radius:2px!important;
+ background:#fff!important;color:#172b3a!important;font:12px Tahoma,Arial,sans-serif!important;
+}
+body.purchase-register-window .invoice-search-wrap{
+ display:flex!important;align-items:end!important;gap:8px!important;margin:0 0 10px!important;
+}
+body.purchase-register-window .invoice-search-wrap .field{width:min(100%,460px)!important}
+body.purchase-register-window .invoice-search-wrap .btn{
+ min-height:27px!important;height:27px!important;padding:3px 9px!important;font-size:10px!important;
+}
+body.purchase-register-window .purchase-register-full .tablewrap{
+ width:100%!important;max-width:100%!important;overflow:auto!important;
+ border:1px solid #789bb3!important;background:#fff!important;
+}
+body.purchase-register-window #purchaseInvoiceTable{
+ width:100%!important;min-width:1180px!important;table-layout:auto!important;
+ border-collapse:collapse!important;border:0!important;background:#fff!important;
+ font:12px Tahoma,"Segoe UI",Arial,sans-serif!important;
+}
+body.purchase-register-window #purchaseInvoiceTable th{
+ padding:9px 10px!important;background:linear-gradient(#f5faff,#c8deed)!important;
+ color:#18364b!important;border:1px solid #8faec2!important;
+ font:700 12px Tahoma,Arial,sans-serif!important;white-space:nowrap!important;
+}
+body.purchase-register-window #purchaseInvoiceTable td{
+ padding:9px 10px!important;background:#fff!important;color:#172b3a!important;
+ border:1px solid #c3d2dd!important;font:12px Tahoma,Arial,sans-serif!important;
+ vertical-align:middle!important;white-space:nowrap!important;
+}
+body.purchase-register-window #purchaseInvoiceTable tbody tr:nth-child(even) td{background:#f1f6fa!important}
+body.purchase-register-window #purchaseInvoiceTable tbody tr:hover td{background:#e4f1fa!important}
+body.purchase-register-window #purchaseInvoiceTable td strong{font-size:12px!important;color:#163b55!important}
+body.purchase-register-window #purchaseInvoiceTable td .btn{
+ min-height:24px!important;height:24px!important;padding:2px 7px!important;
+ font:700 9px Tahoma,Arial,sans-serif!important;line-height:1!important;
+ border-radius:2px!important;white-space:nowrap!important;
+}
+body.purchase-register-window .purchase-register-full .empty{
+ min-height:180px;display:flex;align-items:center;justify-content:center;
+ background:#fff;border:1px solid #c3d2dd;color:#526b78;font-size:13px;
+}
+@media(max-width:760px){
+ body.purchase-register-window .purchase-register-full{padding:8px!important}
+ body.purchase-register-window .purchase-list-filters{grid-template-columns:1fr!important}
+ body.purchase-register-window .invoice-search-wrap{align-items:stretch!important;flex-direction:column!important}
+ body.purchase-register-window .invoice-search-wrap .field{width:100%!important}
+ body.purchase-register-window .invoice-search-wrap .btn{width:max-content!important}
+ body.purchase-register-window #purchaseInvoiceTable{min-width:1180px!important}
+}
+
 </style><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
 
 
 
-</head><body class="<?=$show?'purchase-entry-window':''?>"><?php if(!$show):?><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?><?php endif;?>
-<main class="wrap <?=$show?'purchase-full':''?>"><div class="head"><div><h1><?=$show?'Add Purchase Invoice':'Purchase Invoice'?></h1></div><div class="actions"><?php if(!$show):?><a class="btn primary" href="/purchase.php?add=1&amp;business_id=<?=$businessId?>&amp;branch_id=<?=$branchId?>"><i class="bi bi-plus-lg"></i> Add Purchase</a><?php else:?><a class="btn secondary" href="/purchase.php?business_id=<?=$businessId?>&amp;branch_id=<?=$branchId?>"><i class="bi bi-arrow-left"></i> Back to Purchase Invoice</a><?php endif;?></div></div>
+</head><body class="<?=$show?'purchase-entry-window':'purchase-register-window'?>"><?php if(!$show):?><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?><?php endif;?>
+<main class="wrap <?=$show?'purchase-full':'purchase-register-full'?>"><div class="head"><div><h1><?=$show?'Add Purchase Invoice':'Purchase Invoice'?></h1></div><div class="actions"><?php if(!$show):?><a class="btn primary" href="/purchase.php?add=1&amp;business_id=<?=$businessId?>&amp;branch_id=<?=$branchId?>"><i class="bi bi-plus-lg"></i> Add Purchase</a><?php else:?><a class="btn secondary" href="/purchase.php?business_id=<?=$businessId?>&amp;branch_id=<?=$branchId?>"><i class="bi bi-arrow-left"></i> Back to Purchase Invoice</a><?php endif;?></div></div>
 <?php if($notice):?><div class="alert"><?=bk_e($notice)?></div><?php endif;?><?php if($error):?><div class="alert err"><?=bk_e($error)?></div><?php endif;?>
 <?php if($show):?><section class="panel purchase-form-panel">
 <form method="post" id="purchaseForm"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="business_id" value="<?=$businessId?>"><input type="hidden" name="branch_id" value="<?=$branchId?>">
