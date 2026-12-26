@@ -519,6 +519,49 @@ body > header a[href="/logout.php"],body > header.top a[href="/logout.php"]{
  body > header .logo,body > header.top .logo,body > .top .logo{font-size:18px!important}
 }
 
+
+/* One shared header + menu bar across every authenticated app module */
+html body .bk-nav-toggle{
+ background:#cfe7f4!important;color:#000!important;border:1px solid #9fc5da!important;
+}
+html body .bk-main-nav{
+ width:100%!important;box-sizing:border-box!important;
+ min-height:48px!important;padding:0 18px!important;
+ display:flex!important;align-items:stretch!important;flex-wrap:wrap!important;
+ gap:3px!important;background:#cfe7f4!important;
+ background-image:none!important;color:#000!important;
+ border:0!important;border-bottom:1px solid #9fc5da!important;
+ box-shadow:0 2px 4px rgba(25,65,85,.08)!important;
+}
+html body .bk-main-nav>.bk-nav-link,
+html body .bk-main-nav .bk-nav-parent{
+ min-height:47px!important;padding:0 13px!important;
+ display:flex!important;align-items:center!important;
+ color:#000!important;font-size:15px!important;font-weight:650!important;
+}
+html body .bk-main-nav .bk-submenu{
+ background:#cfe7f4!important;border:1px solid #9fc5da!important;
+ border-radius:0 0 6px 6px!important;box-shadow:0 6px 16px rgba(25,65,85,.14)!important;
+}
+html body .bk-main-nav .bk-submenu a{
+ min-height:40px!important;color:#000!important;font-size:14px!important;
+}
+html body .bk-main-nav>.bk-nav-link:hover,
+html body .bk-main-nav .bk-nav-parent:hover,
+html body .bk-main-nav .bk-submenu a:hover,
+html body .bk-main-nav .is-active,
+html body .bk-main-nav .bk-nav-parent.is-active{
+ background:#b9dced!important;color:#000!important;
+}
+@media(max-width:760px){
+ html body .bk-main-nav{padding:7px 10px!important;gap:4px!important}
+ html body .bk-main-nav>.bk-nav-link,
+ html body .bk-main-nav .bk-nav-parent{
+  min-height:44px!important;padding:0 11px!important;font-size:15px!important;
+ }
+ html body .bk-main-nav .bk-submenu{background:#cfe7f4!important}
+}
+
 </style>
 <script>
 (function(){
