@@ -288,7 +288,46 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
  <?php if($bkNavCanPage('sales.php')):?><a class="bk-nav-link bk-nav-sale-shortcut" href="/sales.php<?=$bkNavContext?>" title="Sale POS"><i class="bi bi-calculator"></i> Sale POS</a><?php endif;?>
 </nav>
 
-<style>.bk-support-unread{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 5px;border-radius:20px;background:#c33e35;color:#fff;font:800 10px system-ui,Arial}</style>
+<style>.bk-support-unread{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 5px;border-radius:20px;background:#c33e35;color:#fff;font:800 10px system-ui,Arial}
+/* Low-vision main navigation: larger labels/icons and consistent white-on-dark contrast */
+.bk-main-nav{
+ font-size:15px!important;gap:4px!important;padding:5px 14px!important;min-height:52px!important;
+ background:linear-gradient(180deg,#356f55,#214f3b)!important;
+ border-color:#173e2d!important;
+}
+.bk-main-nav>.bk-nav-link,.bk-main-nav .bk-nav-parent{
+ min-height:42px!important;padding:0 14px!important;
+ color:#fff!important;font-size:15px!important;font-weight:750!important;
+ text-shadow:0 1px 2px #102d20!important;
+}
+.bk-main-nav>.bk-nav-link i,.bk-main-nav .bk-nav-parent i{color:#fff!important;font-size:17px!important}
+.bk-main-nav>.bk-nav-link:hover,.bk-main-nav .bk-nav-parent:hover{
+ background:#477f61!important;border-color:#a9d5b8!important;color:#fff!important;
+}
+.bk-main-nav .is-active,.bk-main-nav .bk-nav-parent.is-active{
+ background:#17452f!important;border:1px solid #b4ddc2!important;color:#fff!important;
+}
+.bk-main-nav .bk-submenu{
+ min-width:255px!important;background:#214f3b!important;border:1px solid #9ac5a9!important;
+}
+.bk-main-nav .bk-submenu a,.bk-main-nav .bk-mobile-install-app{
+ min-height:42px!important;padding:9px 12px!important;font-size:14px!important;
+ color:#fff!important;
+}
+.bk-main-nav .bk-submenu a i,.bk-main-nav .bk-mobile-install-app i{color:#fff!important;font-size:16px!important}
+.bk-main-nav .bk-submenu a:hover,.bk-main-nav .bk-mobile-install-app:hover{
+ background:#477f61!important;border-color:#b4ddc2!important;color:#fff!important;
+}
+.bk-main-nav .bk-nav-sale-shortcut{background:#126b50!important;color:#fff!important}
+.bk-nav-toggle{font-size:15px!important;min-height:44px!important;padding:10px 14px!important;background:#214f3b!important;color:#fff!important;border-color:#173e2d!important}
+.bk-nav-toggle i{font-size:18px!important;color:#fff!important}
+@media(max-width:760px){
+ .bk-main-nav{padding:8px 12px!important}
+ .bk-main-nav>.bk-nav-link,.bk-main-nav .bk-nav-parent{min-height:46px!important;font-size:16px!important}
+ .bk-main-nav .bk-submenu{background:#214f3b!important;border-color:#9ac5a9!important}
+ .bk-main-nav .bk-submenu a{min-height:44px!important;font-size:15px!important}
+}
+</style>
 <script>
 (function(){
  var nav=document.getElementById('bk-main-nav');
