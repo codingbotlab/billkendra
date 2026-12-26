@@ -229,6 +229,47 @@ a{color:inherit;text-decoration:none}.appbar{height:58px;background:var(--navy);
     <div class="stat"><div class="stat-top"><span>Purchase Bills Today</span><span class="stat-icon"><i class="bi bi-file-earmark-plus"></i></span></div><div class="stat-value"><?=number_format($purchaseBillsToday)?></div><div class="stat-note">Invoices recorded today</div></div>
   </section>
 
+  <section class="business-pulse">
+    <div class="pulse-title"><div><h2>Business Overview</h2><p><?=date('F Y')?> · <?=bk_e($branchName ?: 'All branches')?></p></div><span class="pulse-live"><i class="bi bi-circle-fill"></i> Live summary</span></div>
+    <div class="pulse-metrics">
+      <div class="pulse-metric"><span>Month Sales</span><strong>₹<?=number_format($monthSales,2)?></strong><small><?=number_format($monthSalesBills)?> bills</small></div>
+      <div class="pulse-metric"><span>Month Purchase</span><strong>₹<?=number_format($monthPurchase,2)?></strong><small><?=number_format($monthPurchaseBills)?> invoices</small></div>
+      <div class="pulse-metric"><span>Sales − Purchase</span><strong class="<?=($monthSalesPurchaseGap>=0?'positive':'negative')?>">₹<?=number_format($monthSalesPurchaseGap,2)?></strong><small>Difference, not net profit</small></div>
+      <div class="pulse-metric"><span>Average Bill Today</span><strong>₹<?=number_format($averageBillToday,2)?></strong><small><?=number_format($salesBillsToday)?> sales bills today</small></div>
+      <div class="pulse-metric"><span>Last 7 Days Sales</span><strong>₹<?=number_format($weekSalesTotal,2)?></strong><small><?=number_format($weekSalesDays)?> active sales days</small></div>
+    </div>
+  </section>
+
+  <section class="bottom-grid">
+    <div class="panel">
+      <div class="panel-head"><div><h2>Sales – Last 7 Days</h2><div class="panel-sub">Daily sales value</div></div><a class="soft-link" href="/reports.php?type=sales">Sales Report <i class="bi bi-arrow-up-right"></i></a></div>
+      <div class="week-chart">
+        <?php foreach($weekSales as $idx=>$value): $dayDate=date('Y-m-d',strtotime('-6 days +'.$idx.' days')); ?>
+          <div class="week-col"><div class="week-value"><?=$value>0?'₹'.number_format($value,0):'—'?></div><div class="week-track"><div class="week-bar" style="height:<?=max(0,min(100,($value/$weekMax)*100))?>%"></div></div><div class="week-day"><?=date('D',strtotime($dayDate))?><br><?=date('d',strtotime($dayDate))?></div></div>
+        <?php endforeach; ?>
+      </div>
+      <div class="chart-foot">Total: <strong>₹<?=number_format($weekSalesTotal,2)?></strong></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><div><h2>Quick Actions</h2><div class="panel-sub">Frequently used pages</div></div></div>
+      <div class="actions">
+        <a class="action" href="/sales.php"><span class="ico"><i class="bi bi-calculator"></i></span><span><strong>Sale POS</strong><small>New customer bill</small></span></a>
+        <a class="action" href="/purchase.php?add=1"><span class="ico"><i class="bi bi-cart-plus"></i></span><span><strong>New Purchase</strong><small>Supplier invoice</small></span></a>
+        <a class="action" href="/sale_invoices.php"><span class="ico"><i class="bi bi-receipt"></i></span><span><strong>Sale Register</strong><small>View invoices</small></span></a>
+        <a class="action" href="/products.php"><span class="ico"><i class="bi bi-box-seam"></i></span><span><strong>Products & Stock</strong><small>Product master</small></span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" style="margin-top:14px">
+    <div class="panel-head"><div><h2>Recent Transactions</h2><div class="panel-sub">Latest sale and purchase entries</div></div><a class="soft-link" href="/sale_invoices.php">Sale Register <i class="bi bi-arrow-up-right"></i></a></div>
+    <?php if($recent): ?>
+      <div class="tablewrap"><table class="recent-table"><thead><tr><th>Type</th><th>Invoice No.</th><th>Date</th><th>Party</th><th style="text-align:right">Amount</th></tr></thead><tbody>
+      <?php foreach($recent as $entry): ?><tr><td><span class="tx-type <?=strtolower($entry['entry_type'])?>"><?=bk_e($entry['entry_type'])?></span></td><td><strong><?=bk_e($entry['ref_no'])?></strong></td><td><?=bk_e(date('d M Y',strtotime((string)$entry['entry_date'])))?></td><td><?=bk_e($entry['party'])?></td><td style="text-align:right;font-weight:700">₹<?=number_format((float)$entry['amount'],2)?></td></tr><?php endforeach; ?>
+      </tbody></table></div>
+    <?php else: ?><div class="empty-row">No transactions recorded yet.</div><?php endif; ?>
+  </section>
+
   </div>
 </div>
   <footer class="footer"><span>© <?=date('Y')?> BillKendra</span><span>Business management workspace · <?=bk_e($currentPlanName)?> plan</span></footer>
