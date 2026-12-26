@@ -327,7 +327,7 @@ $bkSplitTiles=[
    if(isset($bkSplitRendered[$key])) continue; $bkSplitRendered[$key]=true;
    $allowed=$bkNavCanPage($page);
    if($qk!==null && (string)($_GET[$qk]??(['type'=>'sales','tab'=>'attendance','view'=>'summary'][$qk]??''))===$qv) { /* active state only */ }
-   if(!$allowed || ($bkSplitEnabled[$key]??1)!==1) continue;
+   if(!$allowed || (int)($bkSplitEnabled[$key]??($key==='dashboard'?0:1))!==1) continue;
  ?>
  <a class="bk-split-tile<?=($bkNavPage===$page && ($qk===null || (string)($_GET[$qk]??'')===$qv))?' is-active':''?>" href="<?=bk_e($href)?>">
   <i class="bi bi-<?=bk_e($icon)?>"></i><span><?=bk_e($label)?></span>
@@ -337,7 +337,7 @@ $bkSplitTiles=[
 </aside>
 
 <nav class="bk-main-nav" id="bk-main-nav" aria-label="Main menu">
- <?php if($bkNavCanPage('dashboard.php') && ($bkSplitEnabled['dashboard']??1)===1):?><a class="bk-nav-link<?=$bkNavActive('dashboard.php')?>" href="/dashboard.php"><i class="bi bi-grid-1x2"></i> Dashboard</a><?php endif;?>
+ <?php if($bkNavCanPage('dashboard.php') && (int)($bkSplitEnabled['dashboard']??0)===1):?><a class="bk-nav-link<?=$bkNavActive('dashboard.php')?>" href="/dashboard.php"><i class="bi bi-grid-1x2"></i> Dashboard</a><?php endif;?>
 
  <?php $masters=['businesses.php','branches.php','suppliers.php','customers.php'];if(($bkSplitEnabled['masters']??1)===1 && $bkNavGroupHas($masters)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='masters'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-database"></i> Masters <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
