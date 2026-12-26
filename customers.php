@@ -254,34 +254,27 @@ body .customer-edit-panel .btn{min-height:50px!important;font-size:17px!importan
 }
 
 
-/* Final button consistency: Sky Blue primary, soft-blue secondary, green Edit */
+
+
+/* Final Customer Master button override */
 body .btn:not(.alt):not(.danger){
-  background:#cfe7f4!important;
-  border:1px solid #8fb9d1!important;
-  color:#000!important;
-  -webkit-text-fill-color:#000!important;
-  font-weight:700!important;
+  background:#cfe7f4!important;border:1px solid #8fb9d1!important;
+  color:#000!important;-webkit-text-fill-color:#000!important;font-weight:700!important;
 }
 body .btn:not(.alt):not(.danger):hover{background:#b9dced!important}
 body .btn.alt{
-  background:#e1eff7!important;
-  border:1px solid #9fc5da!important;
-  color:#000!important;
-  -webkit-text-fill-color:#000!important;
+  background:#e1eff7!important;border:1px solid #9fc5da!important;
+  color:#000!important;-webkit-text-fill-color:#000!important;
 }
 body .btn.alt:hover{background:#cfe7f4!important}
 body .customer-actions .btn{
-  background:#dff1e5!important;
-  border:1px solid #8db99a!important;
-  color:#155b32!important;
-  -webkit-text-fill-color:#155b32!important;
+  background:#dff1e5!important;border:1px solid #8db99a!important;
+  color:#155b32!important;-webkit-text-fill-color:#155b32!important;
 }
 body .customer-actions .btn:hover{background:#c8e8d2!important}
 body .btn.danger{
-  background:#fde2e0!important;
-  border:1px solid #e4a09a!important;
-  color:#a32620!important;
-  -webkit-text-fill-color:#a32620!important;
+  background:#fde2e0!important;border:1px solid #e4a09a!important;
+  color:#a32620!important;-webkit-text-fill-color:#a32620!important;
 }
 body .btn:focus-visible{outline:3px solid #397fa5!important;outline-offset:2px!important}
 
