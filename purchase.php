@@ -352,7 +352,25 @@ $rows=[];$q=$db->prepare('SELECT p.id,p.invoice_no,p.invoice_date,p.our_invoice_
 
 .purchase-form-panel .items td.tax-input{background:#f5fbff!important;border:1px solid #a9cddd!important;border-radius:4px!important;padding:7px!important}
 .purchase-form-panel .items td.tax-input input{width:100%!important;min-width:0!important;min-height:44px!important;padding:7px!important;border:1px solid #8fb6ca!important;border-radius:4px!important;background:#fff!important;color:#111!important;font:14px "Segoe UI",Tahoma,Arial,sans-serif!important}
-</style></head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?>
+</style><style id="bk-purchase-buttons-sky-blue-final">
+/* All Purchase Invoice action buttons use one consistent Sky Blue theme */
+body:has(main.wrap) main.wrap .btn,
+body:has(main.wrap) main.wrap button.btn,
+body:has(main.wrap) main.wrap a.btn,
+body:has(main.wrap) main.wrap input.btn{
+ background:#cfe7f4!important;border:1px solid #8fb9d1!important;color:#173447!important;
+ border-radius:5px!important;font-weight:600!important;box-shadow:0 1px 2px #244b5b18!important;
+}
+body:has(main.wrap) main.wrap .btn:hover,
+body:has(main.wrap) main.wrap button.btn:hover,
+body:has(main.wrap) main.wrap a.btn:hover{
+ background:#b9dced!important;border-color:#76a9c4!important;color:#102d3d!important;
+}
+body:has(main.wrap) main.wrap .btn:focus-visible,
+body:has(main.wrap) main.wrap button.btn:focus-visible,
+body:has(main.wrap) main.wrap a.btn:focus-visible{outline:3px solid #267da8!important;outline-offset:2px!important}
+</style>
+</head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap <?=$show?'purchase-full':''?>"><div class="head"><div><h1><?=$show?'Add Purchase Invoice':'Purchase Invoice'?></h1></div><div class="actions"></div></div>
 <?php if($notice):?><div class="alert"><?=bk_e($notice)?></div><?php endif;?><?php if($error):?><div class="alert err"><?=bk_e($error)?></div><?php endif;?>
 <?php if($show):?><section class="panel">
@@ -898,23 +916,6 @@ body>main.wrap.purchase-full>.panel{background:#eaf5fb!important;border:1px soli
 </style>
 
 
-<style id="bk-purchase-buttons-sky-blue-final">
-/* All Purchase Invoice action buttons use one consistent Sky Blue theme */
-body:has(main.wrap) main.wrap .btn,
-body:has(main.wrap) main.wrap button.btn,
-body:has(main.wrap) main.wrap a.btn,
-body:has(main.wrap) main.wrap input.btn{
- background:#cfe7f4!important;border:1px solid #8fb9d1!important;color:#173447!important;
- border-radius:5px!important;font-weight:600!important;box-shadow:0 1px 2px #244b5b18!important;
-}
-body:has(main.wrap) main.wrap .btn:hover,
-body:has(main.wrap) main.wrap button.btn:hover,
-body:has(main.wrap) main.wrap a.btn:hover{
- background:#b9dced!important;border-color:#76a9c4!important;color:#102d3d!important;
-}
-body:has(main.wrap) main.wrap .btn:focus-visible,
-body:has(main.wrap) main.wrap button.btn:focus-visible,
-body:has(main.wrap) main.wrap a.btn:focus-visible{outline:3px solid #267da8!important;outline-offset:2px!important}
-</style>
+
 
 </body></html>
