@@ -108,11 +108,11 @@ if($branchId){
   $q->bind_param('iiiss',$uid,$businessId,$branchId,$from,$to);$q->execute();$rs=$q->get_result();while($x=$rs->fetch_assoc())$rows[]=$x;$q->close();
   $purchaseTaxById=[];
   if($rows){
-   $pq=$db->prepare("SELECT pi.purchase_id,pi.qty,pi.purchase_rate,pi.gst_percent FROM bk_purchase_items pi JOIN bk_purchases p ON p.id=pi.purchase_id AND p.user_id=? AND p.business_id=? AND p.branch_id=? WHERE p.invoice_date BETWEEN ? AND ?");
+   $pq=$db->prepare("SELECT pi.purchase_id,pi.qty,pi.purchase_rate,pi.gst_percent,pi.extra_details FROM bk_purchase_items pi JOIN bk_purchases p ON p.id=pi.purchase_id AND p.user_id=? AND p.business_id=? AND p.branch_id=? WHERE p.invoice_date BETWEEN ? AND ?");
    $pq->bind_param('iiiss',$uid,$businessId,$branchId,$from,$to);$pq->execute();$pr=$pq->get_result();
    while($it=$pr->fetch_assoc()){
     $pid=(int)$it['purchase_id'];if(!isset($purchaseTaxById[$pid]))$purchaseTaxById[$pid]=['item_gst'=>0.0];
-    $base=(float)$it['qty']*(float)$it['purchase_rate'];$purchaseTaxById[$pid]['item_gst']+=$base*(float)$it['gst_percent']/100;
+    $details=json_decode((string)($it['extra_details']??'{}'),true);$details=is_array($details)?$details:[];$discount=max(0.0,(float)($details['discount_amount']??0));$base=max(0.0,(float)$it['qty']*(float)$it['purchase_rate']-$discount);$purchaseTaxById[$pid]['item_gst']+=$base*(float)$it['gst_percent']/100;
    }
    $pq->close();
   }
