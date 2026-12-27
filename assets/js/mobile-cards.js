@@ -13,7 +13,7 @@
       const labels=Array.from(head.rows[head.rows.length-1].cells).map(function(cell){
         const clone=cell.cloneNode(true);
         clone.querySelectorAll('input,select,button').forEach(function(el){el.remove()});
-        return clone.textContent.trim().replace(/\\s+/g,' ')||'Detail';
+        return clone.textContent.trim().replace(/\s+/g,' ')||'Detail';
       });
       Array.from(table.tBodies).forEach(function(body){
         Array.from(body.rows).forEach(function(row){
@@ -60,7 +60,7 @@
         const label=document.createElement('label');
         label.className='bk-mobile-filter-field';
         const title=document.createElement('span');
-        title.textContent=(input.getAttribute('aria-label')||('Column '+(index+1))).replace(/^Filter\\s*/i,'');
+        title.textContent=(input.getAttribute('aria-label')||('Column '+(index+1))).replace(/^Filter\s*/i,'');
         label.appendChild(title);
         label.appendChild(input);
         grid.appendChild(label);
