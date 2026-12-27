@@ -34,6 +34,20 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  }
 }
 $show=isset($_GET['add'])||$editId>0||($error!==''&&(string)($_POST['action']??'save')!=='delete');
+$bkSupplierGroups=[];
+$bkGroupQuery=$db->prepare("SELECT DISTINCT supplier_group FROM bk_suppliers WHERE user_id=? AND business_id=? AND branch_id=? AND supplier_group IS NOT NULL AND supplier_group<>'' ORDER BY supplier_group");
+if($bkGroupQuery){$bkGroupQuery->bind_param('iii',$uid,$businessId,$branchId);$bkGroupQuery->execute();$bkGroupRows=$bkGroupQuery->get_result();while($bkGroupRow=$bkGroupRows->fetch_assoc())$bkSupplierGroups[]=(string)$bkGroupRow['supplier_group'];$bkGroupQuery->close();}
+$bkSupplierValue=static function(string $key,$fallback='')use($editing):string{
+ $value=$_POST[$key]??null;
+ if($value===null)$value=$editing[$key]??$fallback;
+ return (string)($value??'');
+};
+$bkSupplierChecked=static function(string $key,bool $default=false)use($editing):bool{
+ if(array_key_exists($key,$_POST))return isset($_POST[$key]);
+ return isset($editing[$key])?(bool)$editing[$key]:$default;
+};
+$bkOpeningBalanceDate=(int)date('n')<4?(int)date('Y')-1:(int)date('Y');
+$bkOpeningBalanceDateLabel='01/04/'.$bkOpeningBalanceDate;
 $q=$db->prepare('SELECT id,supplier_name,contact_person,phone,email,gstin,address,state,opening_balance FROM bk_suppliers WHERE user_id=? AND business_id=? AND branch_id=? ORDER BY supplier_name,id');
 $q->bind_param('iii',$uid,$businessId,$branchId);$q->execute();$rs=$q->get_result();$rows=[];while($r=$rs->fetch_assoc())$rows[]=$r;$q->close();
 ?><!doctype html><html lang="en"><head><?php require_once __DIR__.'/includes/theme-runtime.php'; ?><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Suppliers | BillKendra</title><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"><style>
@@ -94,15 +108,244 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
  .form-screen .actions{flex-wrap:wrap}.form-screen .actions .btn{flex:1 1 130px}
 }
 @media print{html,body{background:#fff!important}.top,.nav,.btn,.form-screen{display:none!important}.wrap{padding:0}.panel{box-shadow:none;border:0}}
+
+/* QuickBill-style Supplier Creation window with Basic, Mailing and Bank tabs. */
+body.supplier-entry-active{overflow:hidden!important}
+body.supplier-entry-active .form-screen{
+ position:fixed!important;inset:88px var(--bk-qb-rail,194px) 28px 0!important;
+ z-index:6100!important;display:block!important;width:auto!important;height:auto!important;min-height:0!important;
+ overflow:auto!important;padding:8px!important;background:#898989!important;
+}
+body.supplier-entry-active .supplier-window{
+ display:flex!important;flex-direction:column!important;width:min(635px,100%)!important;
+ height:min(650px,calc(100% - 4px))!important;min-height:0!important;margin:0!important;
+ overflow:hidden!important;background:#c1dcf8!important;border:1px solid #547fa6!important;
+ box-shadow:2px 4px 12px #1115!important;border-radius:2px!important;color:#111!important;
+}
+.supplier-window .su-titlebar{
+ height:40px;min-height:40px;display:flex;align-items:center;justify-content:space-between;
+ padding:0 10px;background:linear-gradient(180deg,#7db9ec 0%,#3c8ed1 50%,#1768b1 100%);
+ border-bottom:1px solid #145b9a;color:#fff;font:700 16px Tahoma,Arial,sans-serif;
+}
+.supplier-window .su-titlebar>div{display:flex;align-items:center;gap:12px;min-width:0}
+.supplier-window .su-titlebar small{font:11px Tahoma,Arial,sans-serif;opacity:.95;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.supplier-window .su-titlebar a{display:flex;align-items:center;justify-content:center;width:25px;height:25px;color:#fff;text-decoration:none}
+.supplier-window .su-titlebar a:hover{background:#b43b35;border:1px solid #fff8}
+.supplier-window .su-form{display:flex;flex:1;min-height:0;flex-direction:column;margin:0;padding:0}
+.supplier-window .su-message{padding:5px 9px;margin:5px 7px 0;border:1px solid #8eaac0;font:11px Tahoma,Arial,sans-serif}
+.supplier-window .su-message.error{background:#fff0ed;color:#8b241e;border-color:#d89f99}
+.supplier-window .su-message.success{background:#e5f4e7;color:#215d30;border-color:#8cb99a}
+.supplier-window .su-workspace{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:5px;flex:1;min-height:0;padding:5px 5px 0}
+.supplier-window .su-main{display:flex;flex-direction:column;min-width:0;min-height:0;border:1px solid #8daecf;background:#c7dffc}
+.supplier-window .su-tabs{height:33px;min-height:33px;display:flex;align-items:stretch;gap:2px;padding:3px 4px 0;background:#d7e9fb;border-bottom:1px solid #91b1d0}
+.supplier-window .su-tab{min-width:0;padding:5px 10px;border:1px solid transparent;border-bottom:0;background:transparent;color:#183d5c;font:11px Tahoma,Arial,sans-serif;white-space:nowrap}
+.supplier-window .su-tab.is-active{background:#f3f8ff;border-color:#91b1d0;color:#102e4b;font-weight:700}
+.supplier-window .su-pages{flex:1;min-height:0;overflow:auto;padding:8px;background:#c4dcfa}
+.supplier-window .su-page[hidden]{display:none!important}
+.supplier-window .su-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
+.supplier-window .su-span2{grid-column:1/-1}
+.supplier-window .su-field{min-width:0;margin:0;display:flex;flex-direction:column;gap:3px}
+.supplier-window .su-field>label{display:block;margin:0;color:#163756;font:11px Tahoma,Arial,sans-serif}
+.supplier-window .su-field input:not([type=checkbox]),.supplier-window .su-field select{
+ width:100%;min-width:0;height:25px;min-height:25px;padding:3px 6px;border:1px solid #83a6c9;
+ border-radius:1px;background:#fff;color:#111;font:12px Tahoma,Arial,sans-serif;box-shadow:inset 0 1px 2px #00000012;
+}
+.supplier-window .su-field input:focus,.supplier-window .su-field select:focus{outline:1px solid #1f6da8;outline-offset:0}
+.supplier-window .su-inline{display:flex;align-items:center;gap:6px;min-width:0}
+.supplier-window .su-inline>input{flex:1 1 auto;width:10px}
+.supplier-window .su-inline>span{font:10px Tahoma,Arial,sans-serif;white-space:nowrap;color:#294762}
+.supplier-window .su-balance>input{max-width:145px}
+.supplier-window .su-balance>select{width:46px;flex:0 0 46px}
+.supplier-window .su-check{display:inline-flex;align-items:center;gap:4px;margin:0;color:#142f4a;font:11px Tahoma,Arial,sans-serif;white-space:nowrap}
+.supplier-window .su-check input{width:13px;height:13px;margin:0;accent-color:#286ea9}
+.supplier-window .su-check-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:26px}
+.supplier-window .su-wrap-checks{gap:8px 12px}
+.supplier-window .su-mini-field{display:inline-flex;align-items:center;gap:4px;color:#173a5b;font:11px Tahoma,Arial,sans-serif;white-space:nowrap}
+.supplier-window .su-mini-field input{width:62px;height:23px;min-height:23px;padding:2px 4px;border:1px solid #83a6c9;background:#fff;font:11px Tahoma,Arial,sans-serif}
+.supplier-window .su-group{margin:6px 0 0;padding:7px 8px 8px;border:1px solid #8daecf;min-width:0}
+.supplier-window .su-group legend{padding:0 5px;color:#173e61;font:700 11px Tahoma,Arial,sans-serif}
+.supplier-window .su-group .su-grid{gap:6px 10px}
+.supplier-window .su-side-actions{display:flex;flex-direction:column;gap:4px;padding:0 0 4px}
+.supplier-window .su-side-actions button{
+ position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+ width:100%;height:58px;min-height:58px;padding:4px 2px;border:1px solid #8ba9c4;border-radius:2px;
+ background:linear-gradient(#f7fbff,#d5e6f7);color:#133e65;font:10px Tahoma,Arial,sans-serif;
+}
+.supplier-window .su-side-actions button i{font-size:22px;line-height:1;color:#1665a5!important}
+.supplier-window .su-side-actions button small{position:absolute;top:2px;left:4px;color:#9b2929;font:700 9px Tahoma,Arial,sans-serif}
+.supplier-window .su-side-actions button:hover:not(:disabled){background:linear-gradient(#fff,#b9d8f3);border-color:#4c87b8}
+.supplier-window .su-side-actions button:disabled{opacity:.55;cursor:not-allowed}
+.supplier-window .su-bottom-actions{
+ height:72px;min-height:72px;display:flex;justify-content:flex-end;align-items:center;gap:6px;
+ margin:5px 5px 0;padding:5px 8px;border-top:1px solid #85a8c9;background:#c4dcfa;
+}
+.supplier-window .su-bottom-actions button,.supplier-window .su-bottom-actions a{
+ position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+ min-width:88px;height:60px;padding:4px;border:1px solid #8ba9c4;border-radius:2px;
+ background:linear-gradient(#f8fbff,#d8e9f8);color:#153b5e;text-decoration:none;
+ font:10px Tahoma,Arial,sans-serif;cursor:pointer;
+}
+.supplier-window .su-bottom-actions button:hover,.supplier-window .su-bottom-actions a:hover{background:linear-gradient(#fff,#bddaf1);border-color:#4c87b8}
+.supplier-window .su-bottom-actions i{font-size:21px;line-height:1;color:#155f9c!important}
+.supplier-window .su-bottom-actions small{position:absolute;top:2px;left:4px;color:#a22c2c;font:700 9px Tahoma,Arial,sans-serif}
+@media(max-width:820px){
+ body.supplier-entry-active .form-screen{inset:0!important;z-index:10000!important;padding:0!important;background:#898989!important}
+ body.supplier-entry-active .supplier-window{width:100%!important;height:100dvh!important;max-height:100dvh!important;border:0!important}
+ .supplier-window .su-titlebar{height:48px;min-height:48px;padding:0 12px}
+ .supplier-window .su-workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:4px;padding:4px}
+ .supplier-window .su-side-actions{flex-direction:row;overflow-x:auto;padding:0 0 2px}
+ .supplier-window .su-side-actions button{flex:0 0 72px;height:54px;min-height:54px}
+ .supplier-window .su-pages{padding:10px}
+ .supplier-window .su-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .supplier-window .su-field>label{font-size:12px}
+ .supplier-window .su-field input:not([type=checkbox]),.supplier-window .su-field select{height:38px;min-height:38px;font-size:14px;padding:6px 8px}
+ .supplier-window .su-check{font-size:12px}
+ .supplier-window .su-bottom-actions{height:66px;min-height:66px;gap:5px;margin:0;padding:4px}
+ .supplier-window .su-bottom-actions button,.supplier-window .su-bottom-actions a{flex:1;min-width:0;height:56px}
+}
+@media(max-width:440px){
+ .supplier-window .su-grid{grid-template-columns:1fr}
+ .supplier-window .su-span2{grid-column:auto}
+ .supplier-window .su-tabs{gap:0;padding-left:2px}
+ .supplier-window .su-tab{padding:5px 7px;font-size:10px}
+ .supplier-window .su-inline{flex-wrap:wrap}
+ .supplier-window .su-balance>input{max-width:none}
+ .supplier-window .su-wrap-checks{align-items:flex-start;flex-direction:column}
+}
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Supplier Master</h1></div><a class="btn primary" href="/suppliers.php?add=1&business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-plus-lg"></i> Add Supplier</a></div><section class="panel" style="margin-bottom:15px"><form method="get" id="supplierScope" style="display:grid;grid-template-columns:repeat(2,minmax(220px,320px));gap:14px;align-items:end"><div class="field" style="margin:0"><label>Business</label><select name="business_id" id="scopeBusiness" style="width:100%;padding:11px;border:1px solid #dce4dd;border-radius:5px"><?php foreach($businesses as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$businessId?'selected':'')?>><?=bk_e($b['business_name'])?></option><?php endforeach;?></select></div><div class="field" style="margin:0"><label>Branch</label><select name="branch_id" id="scopeBranch" style="width:100%;padding:11px;border:1px solid #dce4dd;border-radius:5px"><?php foreach($branches as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$branchId?'selected':'')?>><?=bk_e($b['branch_name'])?></option><?php endforeach;?></select></div></form></section>
 <?php if($notice):?><div class="alert"><?=bk_e($notice)?></div><?php endif;?><?php if($error):?><div class="alert err"><?=bk_e($error)?></div><?php endif;?>
 <section class="panel"><?php if(!$rows):?><div class="empty">No suppliers yet. Add your first supplier.</div><?php else:?><div class="tablewrap"><table><thead><tr><th>Supplier Name</th><th>Contact Person</th><th>Phone</th><th>Email</th><th>GSTIN</th><th>Address</th><th>State</th><th>Opening Balance</th><th>Actions</th></tr></thead><tbody><?php foreach($rows as $r):?><tr><td><strong><?=bk_e($r['supplier_name'])?></strong></td><td><?=bk_e($r['contact_person']?:'—')?></td><td><?=bk_e($r['phone']?:'—')?></td><td><?=bk_e($r['email']?:'—')?></td><td><?=bk_e($r['gstin']?:'—')?></td><td><?=bk_e($r['address']?:'—')?></td><td><?=bk_e($r['state']?:'—')?></td><td>₹<?=number_format((float)$r['opening_balance'],2)?></td><td style="white-space:nowrap"><div class="row-actions"><a class="row-action edit-action" href="/suppliers.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>&edit=<?=(int)$r['id']?>"><i class="bi bi-pencil"></i> Edit</a><form method="post" onsubmit="return confirm('Delete this supplier? Suppliers with purchase history cannot be deleted.')"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?=(int)$r['id']?>"><input type="hidden" name="business_id" value="<?=$businessId?>"><input type="hidden" name="branch_id" value="<?=$branchId?>"><button class="row-action delete-action" type="submit"><i class="bi bi-trash"></i> Delete</button></form></div></td></tr><?php endforeach;?></tbody></table></div><?php endif;?></section></main>
-<?php if($show):?><div class="form-screen"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px"><div><h2 style="margin:0 0 5px"><?= $editing?'Edit Supplier':'Add Supplier'?></h2><div class="muted"><?=bk_e($business['business_name'])?> / <?=bk_e($branch['branch_name'])?></div></div><a class="btn secondary" href="/suppliers.php?business_id=<?=$businessId?>&amp;branch_id=<?=$branchId?>">Close</a></div><section class="panel"><form method="post"><input type="hidden" name="business_id" id="supplierBusinessId" value="<?=$businessId?>"><input type="hidden" name="branch_id" id="supplierBranchId" value="<?=$branchId?>"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="id" value="<?=(int)($editing['id']??0)?>"><div class="form-grid"><div class="field"><label>Business *</label><select id="supplierBusiness" required><?php foreach($businesses as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$businessId?'selected':'')?>><?=bk_e($b['business_name'])?></option><?php endforeach;?></select></div><div class="field"><label>Branch *</label><select id="supplierBranch" required><?php foreach($branches as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$branchId?'selected':'')?>><?=bk_e($b['branch_name'])?></option><?php endforeach;?></select></div><div></div>
-<div class="field"><label>Supplier Name *</label><input name="supplier_name" required maxlength="180" value="<?=bk_e($editing['supplier_name']??$_POST['supplier_name']??'')?>"></div><div class="field"><label>Contact Person</label><input name="contact_person" maxlength="120" value="<?=bk_e($editing['contact_person']??$_POST['contact_person']??'')?>"></div><div class="field"><label>Phone</label><input name="phone" maxlength="25" value="<?=bk_e($editing['phone']??$_POST['phone']??'')?>"></div>
-<div class="field"><label>Email</label><input type="email" name="email" maxlength="190" value="<?=bk_e($editing['email']??$_POST['email']??'')?>"></div><div class="field"><label>GSTIN</label><input name="gstin" maxlength="15" value="<?=bk_e($editing['gstin']??$_POST['gstin']??'')?>"></div><div class="field"><label>State</label><select name="state"><option value="">Select State / UT</option><option value="Andhra Pradesh" <?=((($editing["state"]??$_POST["state"]??"")==="Andhra Pradesh")?"selected":"")?>>Andhra Pradesh</option><option value="Arunachal Pradesh" <?=((($editing["state"]??$_POST["state"]??"")==="Arunachal Pradesh")?"selected":"")?>>Arunachal Pradesh</option><option value="Assam" <?=((($editing["state"]??$_POST["state"]??"")==="Assam")?"selected":"")?>>Assam</option><option value="Bihar" <?=((($editing["state"]??$_POST["state"]??"")==="Bihar")?"selected":"")?>>Bihar</option><option value="Chhattisgarh" <?=((($editing["state"]??$_POST["state"]??"")==="Chhattisgarh")?"selected":"")?>>Chhattisgarh</option><option value="Goa" <?=((($editing["state"]??$_POST["state"]??"")==="Goa")?"selected":"")?>>Goa</option><option value="Gujarat" <?=((($editing["state"]??$_POST["state"]??"")==="Gujarat")?"selected":"")?>>Gujarat</option><option value="Haryana" <?=((($editing["state"]??$_POST["state"]??"")==="Haryana")?"selected":"")?>>Haryana</option><option value="Himachal Pradesh" <?=((($editing["state"]??$_POST["state"]??"")==="Himachal Pradesh")?"selected":"")?>>Himachal Pradesh</option><option value="Jharkhand" <?=((($editing["state"]??$_POST["state"]??"")==="Jharkhand")?"selected":"")?>>Jharkhand</option><option value="Karnataka" <?=((($editing["state"]??$_POST["state"]??"")==="Karnataka")?"selected":"")?>>Karnataka</option><option value="Kerala" <?=((($editing["state"]??$_POST["state"]??"")==="Kerala")?"selected":"")?>>Kerala</option><option value="Madhya Pradesh" <?=((($editing["state"]??$_POST["state"]??"")==="Madhya Pradesh")?"selected":"")?>>Madhya Pradesh</option><option value="Maharashtra" <?=((($editing["state"]??$_POST["state"]??"")==="Maharashtra")?"selected":"")?>>Maharashtra</option><option value="Manipur" <?=((($editing["state"]??$_POST["state"]??"")==="Manipur")?"selected":"")?>>Manipur</option><option value="Meghalaya" <?=((($editing["state"]??$_POST["state"]??"")==="Meghalaya")?"selected":"")?>>Meghalaya</option><option value="Mizoram" <?=((($editing["state"]??$_POST["state"]??"")==="Mizoram")?"selected":"")?>>Mizoram</option><option value="Nagaland" <?=((($editing["state"]??$_POST["state"]??"")==="Nagaland")?"selected":"")?>>Nagaland</option><option value="Odisha" <?=((($editing["state"]??$_POST["state"]??"")==="Odisha")?"selected":"")?>>Odisha</option><option value="Punjab" <?=((($editing["state"]??$_POST["state"]??"")==="Punjab")?"selected":"")?>>Punjab</option><option value="Rajasthan" <?=((($editing["state"]??$_POST["state"]??"")==="Rajasthan")?"selected":"")?>>Rajasthan</option><option value="Sikkim" <?=((($editing["state"]??$_POST["state"]??"")==="Sikkim")?"selected":"")?>>Sikkim</option><option value="Tamil Nadu" <?=((($editing["state"]??$_POST["state"]??"")==="Tamil Nadu")?"selected":"")?>>Tamil Nadu</option><option value="Telangana" <?=((($editing["state"]??$_POST["state"]??"")==="Telangana")?"selected":"")?>>Telangana</option><option value="Tripura" <?=((($editing["state"]??$_POST["state"]??"")==="Tripura")?"selected":"")?>>Tripura</option><option value="Uttar Pradesh" <?=((($editing["state"]??$_POST["state"]??"")==="Uttar Pradesh")?"selected":"")?>>Uttar Pradesh</option><option value="Uttarakhand" <?=((($editing["state"]??$_POST["state"]??"")==="Uttarakhand")?"selected":"")?>>Uttarakhand</option><option value="West Bengal" <?=((($editing["state"]??$_POST["state"]??"")==="West Bengal")?"selected":"")?>>West Bengal</option><option value="Andaman and Nicobar Islands" <?=((($editing["state"]??$_POST["state"]??"")==="Andaman and Nicobar Islands")?"selected":"")?>>Andaman and Nicobar Islands</option><option value="Chandigarh" <?=((($editing["state"]??$_POST["state"]??"")==="Chandigarh")?"selected":"")?>>Chandigarh</option><option value="Dadra and Nagar Haveli and Daman and Diu" <?=((($editing["state"]??$_POST["state"]??"")==="Dadra and Nagar Haveli and Daman and Diu")?"selected":"")?>>Dadra and Nagar Haveli and Daman and Diu</option><option value="Delhi" <?=((($editing["state"]??$_POST["state"]??"")==="Delhi")?"selected":"")?>>Delhi</option><option value="Jammu and Kashmir" <?=((($editing["state"]??$_POST["state"]??"")==="Jammu and Kashmir")?"selected":"")?>>Jammu and Kashmir</option><option value="Ladakh" <?=((($editing["state"]??$_POST["state"]??"")==="Ladakh")?"selected":"")?>>Ladakh</option><option value="Lakshadweep" <?=((($editing["state"]??$_POST["state"]??"")==="Lakshadweep")?"selected":"")?>>Lakshadweep</option><option value="Puducherry" <?=((($editing["state"]??$_POST["state"]??"")==="Puducherry")?"selected":"")?>>Puducherry</option></select></div>
-<div class="field span2"><label>Full Address</label><textarea name="address" maxlength="255"><?=bk_e($editing['address']??$_POST['address']??'')?></textarea></div><div class="field"><label>Opening Balance (₹)</label><input type="number" step="0.01" name="opening_balance" value="<?=bk_e($editing['opening_balance']??$_POST['opening_balance']??'0')?>"></div>
-<div class="actions"><button class="btn primary" type="submit"><?= $editing?'Update Supplier':'Save Supplier'?></button><a class="btn secondary" href="/suppliers.php?business_id=<?=$businessId?>&amp;branch_id=<?=$branchId?>">Cancel</a></div></div></form></section></div><?php endif;?><script>(function(){const b=document.getElementById("supplierBusiness"),br=document.getElementById("supplierBranch"),bh=document.getElementById("supplierBusinessId"),rh=document.getElementById("supplierBranchId");if(b&&br){b.addEventListener("change",function(){const u=new URL(window.location.href);u.searchParams.set("add","1");u.searchParams.set("business_id",this.value);u.searchParams.delete("branch_id");window.location.href=u.toString();});br.addEventListener("change",function(){if(rh)rh.value=this.value;});if(bh)bh.value=b.value;if(rh)rh.value=br.value;}const sb=document.getElementById("scopeBusiness"),sr=document.getElementById("scopeBranch"),sf=document.getElementById("supplierScope");if(sb&&sf)sb.addEventListener("change",function(){const u=new URL(window.location.href);u.searchParams.set("business_id",this.value);u.searchParams.delete("branch_id");u.searchParams.delete("add");u.searchParams.delete("edit");window.location.href=u.toString();});if(sr&&sf)sr.addEventListener("change",function(){sf.submit();});})();</script><script src="/includes/analytics.js" defer></script>  <script src="/assets/js/mobile-nav.js?v=1" defer></script>
+<?php if($show):?>
+<div class="form-screen">
+ <section class="supplier-window" role="dialog" aria-label="Supplier Creation">
+  <div class="su-titlebar">
+   <div><strong>Supplier Creation</strong><small><?=bk_e($business['business_name'])?> · <?=bk_e($branch['branch_name'])?></small></div>
+   <a href="/suppliers.php?business_id=<?=$businessId?>&amp;branch_id=<?=$branchId?>" aria-label="Close supplier form" title="Close"><i class="bi bi-x-lg"></i></a>
+  </div>
+  <form method="post" id="supplierForm" class="su-form">
+   <input type="hidden" name="business_id" value="<?=$businessId?>">
+   <input type="hidden" name="branch_id" value="<?=$branchId?>">
+   <input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>">
+   <input type="hidden" name="id" value="<?=(int)($editing['id']??0)?>">
+   <?php if($error):?><div class="su-message error"><?=bk_e($error)?></div><?php endif;?>
+   <?php if(isset($_GET['saved'])):?><div class="su-message success">Supplier saved successfully.</div><?php endif;?>
+   <div class="su-workspace">
+    <div class="su-main">
+     <div class="su-tabs" role="tablist" aria-label="Supplier details">
+      <button type="button" class="su-tab is-active" role="tab" aria-selected="true" aria-controls="supplier-basic" data-supplier-tab="basic">Basic Info</button>
+      <button type="button" class="su-tab" role="tab" aria-selected="false" aria-controls="supplier-mailing" data-supplier-tab="mailing">Mailing Details</button>
+      <button type="button" class="su-tab" role="tab" aria-selected="false" aria-controls="supplier-bank" data-supplier-tab="bank">Bank Details</button>
+     </div>
+     <div class="su-pages">
+      <section class="su-page" id="supplier-basic" data-supplier-panel="basic" role="tabpanel">
+       <div class="su-grid">
+        <div class="su-field su-span2"><label for="supplierName">Name *</label><input id="supplierName" name="supplier_name" required maxlength="180" autocomplete="organization" value="<?=bk_e($bkSupplierValue('supplier_name'))?>"></div>
+        <div class="su-field su-span2"><label for="supplierMobile">Mobile Number</label><div class="su-inline"><input id="supplierMobile" name="phone" maxlength="25" inputmode="tel" value="<?=bk_e($bkSupplierValue('phone'))?>"><label class="su-check"><input type="checkbox" name="send_sms" value="1" <?=$bkSupplierChecked('send_sms')?'checked':''?>> Send SMS</label></div></div>
+        <div class="su-field su-span2"><label for="supplierShortName">Short Name</label><input id="supplierShortName" name="short_name" maxlength="80" value="<?=bk_e($bkSupplierValue('short_name'))?>"></div>
+        <div class="su-field su-span2"><label for="supplierGroupUnder">Group Under</label><select id="supplierGroupUnder" name="group_under"><option value="Sundry Creditors" <?=($bkSupplierValue('group_under','Sundry Creditors')==='Sundry Creditors'?'selected':'')?>>Sundry Creditors</option></select></div>
+        <div class="su-field su-span2"><label for="supplierGroup">Supplier Group</label><input id="supplierGroup" name="supplier_group" list="supplierGroupOptions" maxlength="120" value="<?=bk_e($bkSupplierValue('supplier_group'))?>"><datalist id="supplierGroupOptions"><?php foreach($bkSupplierGroups as $supplierGroupOption):?><option value="<?=bk_e($supplierGroupOption)?>"><?php endforeach;?></datalist></div>
+        <div class="su-field su-span2"><label>Opening Balance</label><div class="su-inline su-balance"><input type="number" min="0" step="0.01" name="opening_balance" value="<?=bk_e($bkSupplierValue('opening_balance','0'))?>"><select name="opening_balance_type" aria-label="Opening balance type"><option value="Cr" <?=($bkSupplierValue('opening_balance_type','Cr')==='Cr'?'selected':'')?>>Cr</option><option value="Dr" <?=($bkSupplierValue('opening_balance_type','Cr')==='Dr'?'selected':'')?>>Dr</option></select><span>as on <?=$bkOpeningBalanceDateLabel?></span></div></div>
+        <div class="su-field su-span2"><label for="transactionPrice">Transaction Price</label><select id="transactionPrice" name="transaction_price"><?php foreach(['Purchase Rate','Sale Rate','MRP','Wholesale Rate'] as $priceOption):?><option value="<?=bk_e($priceOption)?>" <?=($bkSupplierValue('transaction_price','Purchase Rate')===$priceOption?'selected':'')?>><?=bk_e($priceOption)?></option><?php endforeach;?></select></div>
+        <div class="su-field su-span2"><div class="su-check-row">
+         <label class="su-check"><input type="checkbox" name="credit_allowed" value="1" <?=$bkSupplierChecked('credit_allowed',true)?'checked':''?>> Credit Allowed</label>
+         <label class="su-mini-field">Credit Days <input type="number" min="0" max="3650" name="credit_days" value="<?=bk_e($bkSupplierValue('credit_days','0'))?>"></label>
+         <label class="su-mini-field">Credit Limit <input type="number" min="0" step="0.01" name="credit_limit" value="<?=bk_e($bkSupplierValue('credit_limit','0'))?>"></label>
+        </div></div>
+        <div class="su-field su-span2"><div class="su-check-row su-wrap-checks">
+         <label class="su-check"><input type="checkbox" name="maintain_bill_references" value="1" <?=$bkSupplierChecked('maintain_bill_references',true)?'checked':''?>> Maintain Bill Reference(s)</label>
+         <label class="su-check"><input type="checkbox" name="allow_stock_transfers" value="1" <?=$bkSupplierChecked('allow_stock_transfers')?'checked':''?>> Allow Stock Transfers</label>
+         <label class="su-check"><input type="checkbox" name="allow_sales" value="1" <?=$bkSupplierChecked('allow_sales')?'checked':''?>> Allow Sales</label>
+        </div></div>
+       </div>
+       <fieldset class="su-group">
+        <legend>Tax Registration Details</legend>
+        <div class="su-grid">
+         <div class="su-field"><label for="supplierPan">PAN</label><input id="supplierPan" name="pan" maxlength="10" autocapitalize="characters" value="<?=bk_e($bkSupplierValue('pan'))?>"></div>
+         <div class="su-field"><label for="dealerType">Dealer Type</label><select id="dealerType" name="dealer_type"><option value="">Select Dealer Type</option><?php foreach(['Regular','Composition','Unregistered','SEZ','Deemed Export'] as $dealerOption):?><option value="<?=bk_e($dealerOption)?>" <?=($bkSupplierValue('dealer_type')===$dealerOption?'selected':'')?>><?=bk_e($dealerOption)?></option><?php endforeach;?></select></div>
+         <div class="su-field"><label for="supplierState">State</label><select id="supplierState" name="state"><option value="">Select State / UT</option><?php foreach($indianStates as $stateOption):?><option value="<?=bk_e($stateOption)?>" <?=($bkSupplierValue('state')===$stateOption?'selected':'')?>><?=bk_e($stateOption)?></option><?php endforeach;?></select></div>
+         <div class="su-field"><label for="placeOfSupply">Place of Supply</label><select id="placeOfSupply" name="place_of_supply"><option value="">Select Place of Supply</option><?php foreach($indianStates as $stateOption):?><option value="<?=bk_e($stateOption)?>" <?=($bkSupplierValue('place_of_supply',$bkSupplierValue('state'))===$stateOption?'selected':'')?>><?=bk_e($stateOption)?></option><?php endforeach;?></select></div>
+         <div class="su-field"><label for="supplierGstin">GSTIN</label><input id="supplierGstin" name="gstin" maxlength="15" autocapitalize="characters" value="<?=bk_e($bkSupplierValue('gstin'))?>"></div>
+         <div class="su-field"><label for="effectiveDate">Effective Date</label><input id="effectiveDate" type="date" name="effective_date" value="<?=bk_e($bkSupplierValue('effective_date',date('Y-m-d')) )?>"></div>
+         <div class="su-field"><label for="supplierTin">TIN No.</label><input id="supplierTin" name="tin_no" maxlength="30" value="<?=bk_e($bkSupplierValue('tin_no'))?>"></div>
+         <div class="su-field"><label for="partyType">Party Type</label><select id="partyType" name="party_type"><option value="">Select Party Type</option><?php foreach(['Registered','Unregistered','Composition'] as $partyOption):?><option value="<?=bk_e($partyOption)?>" <?=($bkSupplierValue('party_type')===$partyOption?'selected':'')?>><?=bk_e($partyOption)?></option><?php endforeach;?></select></div>
+         <div class="su-field su-span2"><label class="su-check"><input type="checkbox" name="tcs_applicable" value="1" <?=$bkSupplierChecked('tcs_applicable')?'checked':''?>> Tax Collected at Source (TCS) Applicable</label></div>
+        </div>
+       </fieldset>
+      </section>
+      <section class="su-page" id="supplier-mailing" data-supplier-panel="mailing" role="tabpanel" hidden>
+       <div class="su-grid">
+        <div class="su-field su-span2"><label for="mailName">Name</label><input id="mailName" name="mail_name" maxlength="180" value="<?=bk_e($bkSupplierValue('mail_name',$editing['contact_person']??$bkSupplierValue('supplier_name')))?>"></div>
+        <div class="su-field su-span2"><label for="mailAddress1">Address</label><input id="mailAddress1" name="mail_address1" maxlength="255" value="<?=bk_e($bkSupplierValue('mail_address1',$editing['address']??''))?>"></div>
+        <div class="su-field su-span2"><label for="mailAddress2">Address Line 2</label><input id="mailAddress2" name="mail_address2" maxlength="255" value="<?=bk_e($bkSupplierValue('mail_address2'))?>"></div>
+        <div class="su-field su-span2"><label for="mailAddress3">Address Line 3</label><input id="mailAddress3" name="mail_address3" maxlength="255" value="<?=bk_e($bkSupplierValue('mail_address3'))?>"></div>
+        <div class="su-field su-span2"><label for="mailAddress4">Address Line 4</label><input id="mailAddress4" name="mail_address4" maxlength="255" value="<?=bk_e($bkSupplierValue('mail_address4'))?>"></div>
+        <div class="su-field"><label for="supplierArea">Area</label><input id="supplierArea" name="area" maxlength="120" value="<?=bk_e($bkSupplierValue('area'))?>"></div>
+        <div class="su-field"><label for="supplierPin">Pin</label><input id="supplierPin" name="pin_code" maxlength="6" inputmode="numeric" value="<?=bk_e($bkSupplierValue('pin_code'))?>"></div>
+        <div class="su-field"><label for="supplierCountry">Country</label><input id="supplierCountry" name="country" maxlength="80" value="<?=bk_e($bkSupplierValue('country','India'))?>"></div>
+        <div class="su-field"><label for="mailState">State</label><select id="mailState" name="mail_state"><option value="">Select State / UT</option><?php foreach($indianStates as $stateOption):?><option value="<?=bk_e($stateOption)?>" <?=($bkSupplierValue('mail_state',$bkSupplierValue('state'))===$stateOption?'selected':'')?>><?=bk_e($stateOption)?></option><?php endforeach;?></select></div>
+        <div class="su-field"><label for="supplierCity">City</label><input id="supplierCity" name="city" maxlength="120" value="<?=bk_e($bkSupplierValue('city'))?>"></div>
+        <div class="su-field"><label for="mailPhone">Phone</label><input id="mailPhone" name="mail_phone" maxlength="25" inputmode="tel" value="<?=bk_e($bkSupplierValue('mail_phone'))?>"></div>
+        <div class="su-field"><label for="mailMobile">Mobile</label><input id="mailMobile" name="mail_mobile" maxlength="25" inputmode="tel" value="<?=bk_e($bkSupplierValue('mail_mobile',$bkSupplierValue('phone')))?>"></div>
+        <div class="su-field su-span2"><label for="supplierEmail">Email</label><input id="supplierEmail" type="email" name="email" maxlength="190" value="<?=bk_e($bkSupplierValue('email'))?>"></div>
+       </div>
+      </section>
+      <section class="su-page" id="supplier-bank" data-supplier-panel="bank" role="tabpanel" hidden>
+       <div class="su-grid">
+        <div class="su-field"><label for="bankName">Bank Name</label><input id="bankName" name="bank_name" maxlength="120" value="<?=bk_e($bkSupplierValue('bank_name'))?>"></div>
+        <div class="su-field"><label for="bankBranch">Branch Name</label><input id="bankBranch" name="bank_branch" maxlength="120" value="<?=bk_e($bkSupplierValue('bank_branch'))?>"></div>
+        <div class="su-field"><label for="bankIfsc">IFSC Code</label><input id="bankIfsc" name="bank_ifsc" maxlength="11" autocapitalize="characters" value="<?=bk_e($bkSupplierValue('bank_ifsc'))?>"></div>
+        <div class="su-field"><label for="bankAccountName">Account Name</label><input id="bankAccountName" name="bank_account_name" maxlength="180" value="<?=bk_e($bkSupplierValue('bank_account_name'))?>"></div>
+        <div class="su-field"><label for="bankAccountNo">Account No.</label><input id="bankAccountNo" name="bank_account_no" maxlength="40" value="<?=bk_e($bkSupplierValue('bank_account_no'))?>"></div>
+        <div class="su-field"><label for="bankAccountType">Account Type</label><select id="bankAccountType" name="bank_account_type"><option value="">Select Account Type</option><?php foreach(['Current','Savings','Cash Credit','Overdraft','Other'] as $accountOption):?><option value="<?=bk_e($accountOption)?>" <?=($bkSupplierValue('bank_account_type')===$accountOption?'selected':'')?>><?=bk_e($accountOption)?></option><?php endforeach;?></select></div>
+       </div>
+      </section>
+     </div>
+    </div>
+    <aside class="su-side-actions" aria-label="Supplier actions">
+     <button type="button" id="supplierSettings" disabled title="Supplier settings are not configured yet"><i class="bi bi-tools"></i><span>Settings</span><small>F12</small></button>
+     <button type="button" id="supplierEditFocus" title="Focus supplier name"><i class="bi bi-pencil-fill"></i><span>Edit</span><small>F2</small></button>
+     <button type="button" id="supplierAddAddress"><i class="bi bi-plus-circle-fill"></i><span>Add Address</span></button>
+     <button type="button" disabled title="File attachments are not enabled yet"><i class="bi bi-paperclip"></i><span>Attach</span></button>
+    </aside>
+   </div>
+   <div class="su-bottom-actions">
+    <button type="submit" class="su-action-save" id="supplierSaveStay" name="save_mode" value="stay"><small>F10</small><i class="bi bi-floppy-fill"></i><span>Save</span></button>
+    <button type="submit" class="su-action-save" name="save_mode" value="close"><i class="bi bi-floppy"></i><i class="bi bi-box-arrow-right"></i><span>Save and Close</span></button>
+    <button type="reset" class="su-action-clear"><i class="bi bi-x-lg"></i><span>Clear</span></button>
+    <a class="su-action-exit" href="/suppliers.php?business_id=<?=$businessId?>&amp;branch_id=<?=$branchId?>"><i class="bi bi-door-open-fill"></i><span>Exit</span></a>
+   </div>
+  </form>
+ </section>
+</div><?php endif;?><script>
+(function(){
+ const form=document.getElementById('supplierForm');
+ if(!form)return;
+ const tabs=Array.from(form.querySelectorAll('[data-supplier-tab]'));
+ const panels=Array.from(form.querySelectorAll('[data-supplier-panel]'));
+ function openTab(key){
+  tabs.forEach(tab=>{const active=tab.dataset.supplierTab===key;tab.classList.toggle('is-active',active);tab.setAttribute('aria-selected',active?'true':'false');});
+  panels.forEach(panel=>{panel.hidden=panel.dataset.supplierPanel!==key;});
+ }
+ tabs.forEach(tab=>tab.addEventListener('click',()=>openTab(tab.dataset.supplierTab)));
+ const addAddress=document.getElementById('supplierAddAddress');
+ if(addAddress)addAddress.addEventListener('click',()=>{openTab('mailing');form.querySelector('#mailAddress1')?.focus();});
+ const editFocus=document.getElementById('supplierEditFocus');
+ if(editFocus)editFocus.addEventListener('click',()=>{openTab('basic');form.querySelector('#supplierName')?.focus();});
+ const clearButton=form.querySelector('button[type="reset"]');
+ if(clearButton)clearButton.addEventListener('click',()=>{window.setTimeout(()=>{openTab('basic');form.querySelector('#supplierName')?.focus();},0);});
+ const saveButton=document.getElementById('supplierSaveStay');
+ document.addEventListener('keydown',function(event){
+  if(event.altKey||event.ctrlKey||event.metaKey)return;
+  if(event.key==='F10'){event.preventDefault();form.requestSubmit(saveButton);}
+  else if(event.key==='F2'){event.preventDefault();openTab('basic');form.querySelector('#supplierName')?.focus();}
+  else if(event.key==='F12'){event.preventDefault();document.getElementById('supplierSettings')?.focus();}
+ });
+ const state=document.getElementById('supplierState'),place=document.getElementById('placeOfSupply');
+ if(state&&place)state.addEventListener('change',()=>{if(!place.value)place.value=state.value;});
+})();
+</script>
+<script>(function(){const b=document.getElementById("supplierBusiness"),br=document.getElementById("supplierBranch"),bh=document.getElementById("supplierBusinessId"),rh=document.getElementById("supplierBranchId");if(b&&br){b.addEventListener("change",function(){const u=new URL(window.location.href);u.searchParams.set("add","1");u.searchParams.set("business_id",this.value);u.searchParams.delete("branch_id");window.location.href=u.toString();});br.addEventListener("change",function(){if(rh)rh.value=this.value;});if(bh)bh.value=b.value;if(rh)rh.value=br.value;}const sb=document.getElementById("scopeBusiness"),sr=document.getElementById("scopeBranch"),sf=document.getElementById("supplierScope");if(sb&&sf)sb.addEventListener("change",function(){const u=new URL(window.location.href);u.searchParams.set("business_id",this.value);u.searchParams.delete("branch_id");u.searchParams.delete("add");u.searchParams.delete("edit");window.location.href=u.toString();});if(sr&&sf)sr.addEventListener("change",function(){sf.submit();});})();</script><script src="/includes/analytics.js" defer></script>  <script src="/assets/js/mobile-nav.js?v=1" defer></script>
   <script src="/assets/js/mobile-cards.js?v=1" defer></script>
 </body></html>
