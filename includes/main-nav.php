@@ -19,7 +19,7 @@ $bkNavActive = static function(string $page, ?string $queryKey=null, ?string $qu
 $bkNavTypes = ['sales','purchase','sale-returns','purchase-returns','expenses','gst','parties','daybook'];
 $bkNavReportType = (string)($_GET['type'] ?? 'sales');
 $bkNavGroup = '';
-if ($bkNavPage === 'businesses.php' || $bkNavPage === 'create_company.php') $bkNavGroup='company';
+if ($bkNavPage === 'businesses.php' || $bkNavPage === 'create_company.php' || $bkNavPage === 'company-data.php') $bkNavGroup='company';
 elseif ($bkNavPage === 'branches.php' || $bkNavPage === 'suppliers.php' || $bkNavPage === 'customers.php') $bkNavGroup='masters';
 elseif ($bkNavPage === 'products.php') $bkNavGroup='masters';
 elseif ($bkNavPage === 'purchase.php') $bkNavGroup='purchase';
@@ -363,7 +363,7 @@ $bkSplitTiles=[
 <nav class="bk-main-nav" id="bk-main-nav" aria-label="Main menu">
  <?php if($bkNavCanPage('dashboard.php') && (int)($bkSplitEnabled['dashboard']??0)===1):?><a class="bk-nav-link<?=$bkNavActive('dashboard.php')?>" href="/dashboard.php"><i class="bi bi-grid-1x2"></i> Dashboard</a><?php endif;?>
 
- <?php if($bkNavCanPage('businesses.php') || $bkNavCanPage('create_company.php')):?>
+ <?php if($bkNavCanPage('businesses.php') || $bkNavCanPage('create_company.php') || $bkNavCanPage('company-data.php')):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='company'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-building"></i> COMPANY <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <?php if($bkNavCanPage('businesses.php')):?><a class="<?=$bkNavActive('businesses.php')?>" href="/businesses.php?mode=select"><i class="bi bi-check-circle-fill" style="color:#259b50"></i> Select Company <span style="margin-left:auto">F3</span></a><?php endif;?>
   <?php if($bkNavCanPage('create_company.php')):?><a class="<?=$bkNavActive('create_company.php')?>" href="/create_company.php"><i class="bi bi-plus-circle-fill" style="color:#25a84b"></i> Create Company</a><?php endif;?>
@@ -372,7 +372,8 @@ $bkSplitTiles=[
    <?php if($bkNavCanPage('staff.php') || $bkNavCanPage('staff_management.php')):?><a href="/staff.php"><i class="bi bi-shield-lock"></i> User Rights / Staff Access</a><?php endif;?>
   </div></div>
   <div class="bk-nav-group bk-nav-nested"><a class="bk-nav-parent" href="#" aria-haspopup="true"><i class="bi bi-database"></i> Data <i class="bi bi-chevron-right" style="margin-left:auto"></i></a><div class="bk-submenu">
-   <span class="bk-menu-placeholder"><i class="bi bi-cloud-arrow-up"></i> Backup &amp; Restore (coming soon)</span>
+   <a href="/company-data.php?action=backup"><i class="bi bi-cloud-download"></i> Backup Data</a>
+   <a href="/company-data.php?action=restore"><i class="bi bi-cloud-upload"></i> Restore Data</a>
   </div></div>
   <div class="bk-menu-divider"></div><a href="/logout.php"><i class="bi bi-box-arrow-left" style="color:#299d55"></i> Exit</a>
  </div></div><?php endif;?>
