@@ -556,7 +556,7 @@ $bkFinancialPeriod='01/04/'.$bkFinancialYearStart.' to 31/03/'.($bkFinancialYear
  if(oldMasters){
   var sm=oldMasters.querySelector(':scope > .bk-submenu');
   Array.from(sm.querySelectorAll(':scope > a')).forEach(function(a){
-   if(/Business Master|Branch Master/.test(a.textContent))groups.company.querySelector(':scope > .bk-submenu').appendChild(a);
+   if(/Business Master/.test(a.textContent))groups.company.querySelector(':scope > .bk-submenu').appendChild(a);
   });
   Array.from(sm.children).forEach(function(item){groups.masters.querySelector(':scope > .bk-submenu').appendChild(item);});
   oldMasters.remove();
