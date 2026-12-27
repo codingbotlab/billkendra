@@ -969,7 +969,7 @@ html body .bk-main-nav .bk-nav-parent.is-active{
 }
 
 </style>
-<link rel="stylesheet" href="/assets/css/quickbill-classic.css?v=1">
+<link rel="stylesheet" href="/assets/css/quickbill-classic.css?v=2">
 <script>
 (function(){
  var nav=document.getElementById('bk-main-nav');
