@@ -199,10 +199,12 @@ html,body{margin:0;min-height:100%;background:#888!important;color:#102e49;font:
  .bk-company-btn{flex:1;max-width:120px}
 }
 /* Shared QuickBill top header used on every Company screen. */
-.top{position:relative;z-index:5001;height:48px;min-height:48px;display:flex;align-items:center;padding:0 18px;background:#cfe7f4;border-bottom:1px solid #9fc5da;font:12px Tahoma,"Segoe UI",Arial,sans-serif}
-.top .logo{font-size:19px;font-weight:800;color:#111;text-decoration:none}.top .logo b{color:#176b4b}
-.top .right{margin-left:auto}.top .right a{color:#17384a;text-decoration:none;font-weight:700}
-@media(max-width:820px){.top{height:48px;min-height:48px;padding:0 12px}}
+/* Company topbar: fixed above the QuickBill side launcher and form window. */
+ body{padding-top:48px!important}
+ .top{position:fixed!important;top:0!important;left:264px!important;right:0!important;z-index:20000!important;height:48px;min-height:48px;display:flex;align-items:center;padding:0 18px;background:#cfe7f4;border-bottom:1px solid #9fc5da;font:12px Tahoma,"Segoe UI",Arial,sans-serif}
+ .top .logo{font-size:19px;font-weight:800;color:#111;text-decoration:none}.top .logo b{color:#176b4b}
+ .top .right{margin-left:auto}.top .right a{color:#17384a;text-decoration:none;font-weight:700}
+ @media(max-width:820px){.top{left:0!important;right:0!important;height:48px;min-height:48px;padding:0 12px}}
 </style>
 </head>
 <body>
