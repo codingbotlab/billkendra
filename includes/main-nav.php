@@ -63,8 +63,8 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
 
 .bk-main-nav .bk-nav-sale-shortcut{margin-left:auto;background:var(--bk-primary,#176b4b);color:#fff!important;font-weight:750;border-radius:4px;min-height:34px;align-self:center;padding:0 15px}
 .bk-main-nav .bk-nav-sale-shortcut:hover{filter:brightness(.93);background:var(--bk-primary,#176b4b);color:#fff!important}
-@media(max-width:760px){.bk-main-nav .bk-nav-sale-shortcut{margin:5px 0 0;align-self:stretch;justify-content:flex-start;min-height:42px}}
-@media(max-width:760px){
+@media(max-width:820px){.bk-main-nav .bk-nav-sale-shortcut{margin:5px 0 0;align-self:stretch;justify-content:flex-start;min-height:42px}}
+@media(max-width:820px){
  .bk-nav-toggle{display:flex}
  .bk-main-nav{display:none;flex-direction:column;align-items:stretch;gap:0;padding:5px 10px 10px;min-height:0;border-bottom:1px solid #dfe7e1}
  .bk-main-nav.bk-open{display:flex}
@@ -118,7 +118,7 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
  color:#183f31!important;font-family:Tahoma,"Segoe UI",Arial,sans-serif!important;
  box-shadow:inset 0 1px #fff,0 1px 2px #244b3825!important;
 }
-@media(max-width:760px){
+@media(max-width:820px){
  .bk-main-nav{background:linear-gradient(180deg,#dcefe7,#bfdccc)!important;border-top:1px solid #8eae9f!important}
  .bk-main-nav>.bk-nav-link,.bk-main-nav .bk-nav-parent{min-height:42px!important;margin:1px 0!important}
  .bk-main-nav .bk-submenu{background:#edf5f0!important;border:1px solid #a2bcae!important;border-left:3px solid #4d9474!important;box-shadow:inset 0 1px #fff!important}
@@ -158,7 +158,7 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
  background:linear-gradient(180deg,#477f68,#285b47)!important;
  border-color:#214b3b!important;color:#fff!important;
 }
-@media(max-width:760px){
+@media(max-width:820px){
  .bk-main-nav{background:linear-gradient(180deg,#477f68,#285b47)!important;border-color:#214b3b!important}
  .bk-main-nav .bk-submenu{background:#285841!important;border-color:#719783!important;border-left-color:#b0d9bf!important}
 }
@@ -193,7 +193,7 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
 .bk-main-nav .is-active,.bk-main-nav .bk-nav-parent.is-active{
   background:#b9dced!important;color:#000!important;
 }
-@media(max-width:760px){
+@media(max-width:820px){
  .bk-main-nav,.bk-main-nav .bk-submenu{background:#cfe7f4!important}
 }
 
@@ -212,7 +212,7 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
 .bk-main-nav .is-active,.bk-main-nav .bk-nav-parent.is-active{
  background:#b9dced!important;color:#000!important;
 }
-@media(max-width:760px){.bk-main-nav,.bk-main-nav .bk-submenu{background:#cfe7f4!important}}
+@media(max-width:820px){.bk-main-nav,.bk-main-nav .bk-submenu{background:#cfe7f4!important}}
 
 
 /* Final menu palette: Sky Blue on desktop, dropdown and mobile */
@@ -235,7 +235,7 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
  background:#b9dced!important;
  color:#000!important;
 }
-@media(max-width:760px){
+@media(max-width:820px){
  .bk-main-nav,.bk-main-nav .bk-submenu{background:#cfe7f4!important}
 }
 
@@ -254,7 +254,7 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
  .bk-split-tile.is-active i{color:#167b70}
  body:has(> .bk-main-nav)>.bk-main-nav{display:none!important}
 }
-@media(max-width:760px){.bk-split-launcher{display:none!important}}
+@media(max-width:820px){.bk-split-launcher{display:none!important}}
 
 
 /* Keep the configurable main menu visible on desktop as well as mobile. */
@@ -473,7 +473,7 @@ $bkSplitTiles=[
 .bk-main-nav .bk-qb-group>.bk-submenu a:hover,
 .bk-main-nav .bk-qb-group>.bk-submenu>.bk-nav-group>.bk-nav-parent:hover{background:#dcecf6;color:#102c40}
 .bk-main-nav .bk-qb-group>.bk-submenu>.bk-nav-group>.bk-nav-parent .bi-chevron-down{transform:rotate(-90deg)}
-@media(max-width:760px){
+@media(max-width:820px){
  .bk-main-nav .bk-qb-group{display:flex;flex-direction:column;align-items:stretch}
  .bk-main-nav .bk-qb-group>.bk-submenu{position:static;min-width:0;width:auto;margin:0 0 5px 10px;border:0;border-left:2px solid #8fb9d1;box-shadow:none}
  .bk-main-nav .bk-qb-group>.bk-submenu>.bk-nav-group>.bk-submenu{position:static;min-width:0;width:auto;margin:0 0 4px 12px;border:0;border-left:2px solid #a6c5d8;box-shadow:none}
@@ -565,7 +565,7 @@ $bkSplitTiles=[
 .bk-main-nav .bk-nav-sale-shortcut{background:#126b50!important;color:#fff!important}
 .bk-nav-toggle{font-size:15px!important;min-height:44px!important;padding:10px 14px!important;background:#214f3b!important;color:#fff!important;border-color:#173e2d!important}
 .bk-nav-toggle i{font-size:18px!important;color:#fff!important}
-@media(max-width:760px){
+@media(max-width:820px){
  .bk-main-nav{padding:8px 12px!important}
  .bk-main-nav>.bk-nav-link,.bk-main-nav .bk-nav-parent{min-height:46px!important;font-size:16px!important}
  .bk-main-nav .bk-submenu{background:#214f3b!important;border-color:#9ac5a9!important}
@@ -609,7 +609,7 @@ $bkSplitTiles=[
  box-shadow:inset 0 1px #dce9e1,0 1px 2px #244b3825!important;
 }
 .bk-nav-toggle i{color:#000!important}
-@media(max-width:760px){
+@media(max-width:820px){
  .bk-main-nav{background:#8eafa1!important;border-color:#587968!important}
  .bk-main-nav .bk-submenu{background:#8eafa1!important;border-color:#587968!important;border-left:3px solid #587968!important}
 }
@@ -657,7 +657,7 @@ html body .bk-main-nav .bk-nav-parent.is-active{
  background-image:none!important;
  color:#000!important;
 }
-@media(max-width:760px){
+@media(max-width:820px){
  html body .bk-main-nav,
  html body .bk-main-nav .bk-submenu{
   background:#cfe7f4!important;
@@ -736,7 +736,7 @@ html body .bk-main-nav .is-active,
 html body .bk-main-nav .bk-nav-parent.is-active{
  background:#b9dced!important;color:#000!important;
 }
-@media(max-width:760px){
+@media(max-width:820px){
  html body .bk-main-nav{padding:7px 10px!important;gap:4px!important}
  html body .bk-main-nav>.bk-nav-link,
  html body .bk-main-nav .bk-nav-parent{
@@ -787,7 +787,7 @@ html body .bk-main-nav .bk-nav-parent.is-active{
   width:auto!important;max-width:none!important;margin-left:0!important;
  }
 }
-@media(max-width:760px){
+@media(max-width:820px){
  body:has(> .bk-main-nav){padding-left:0!important}
  body:has(> .bk-main-nav)>.bk-main-nav{
   position:relative!important;top:auto!important;left:auto!important;bottom:auto!important;
@@ -850,7 +850,7 @@ html body .bk-main-nav .bk-nav-parent.is-active{
  body:has(> .bk-main-nav)>.bk-main-nav .bk-menu-divider{display:none!important}
  body:has(> .bk-main-nav)>.bk-nav-toggle{display:none!important}
 }
-@media(max-width:760px){
+@media(max-width:820px){
  body:has(> .bk-main-nav)>.bk-main-nav{max-height:48vh!important}
 }
 
@@ -894,7 +894,7 @@ html body .bk-main-nav .bk-nav-parent.is-active{
  body:has(> .bk-main-nav)>.bk-main-nav .bk-mobile-install-app i{font-size:16px!important;line-height:1!important}
  body:has(> .bk-main-nav)>.bk-nav-toggle{display:none!important}
 }
-@media(max-width:760px){
+@media(max-width:820px){
  body:has(> .bk-main-nav)>.bk-main-nav{position:relative!important;inset:auto!important;width:auto!important;height:auto!important}
 }
 
@@ -1025,6 +1025,7 @@ html body .bk-main-nav .bk-nav-parent.is-active{
   }, {once:true});
 })();
 </script>
+<script src="/assets/js/mobile-cards.js?v=2" defer></script>
 <script src="/assets/js/date-format.js?v=1" defer></script>
 <script src="/assets/js/pwa.js?v=3" defer></script>
 <script>
