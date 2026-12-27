@@ -19,7 +19,7 @@ $bkNavActive = static function(string $page, ?string $queryKey=null, ?string $qu
 $bkNavTypes = ['sales','purchase','sale-returns','purchase-returns','expenses','gst','parties','daybook'];
 $bkNavReportType = (string)($_GET['type'] ?? 'sales');
 $bkNavGroup = '';
-if ($bkNavPage === 'businesses.php' || $bkNavPage === 'branches.php' || $bkNavPage === 'suppliers.php' || $bkNavPage === 'customers.php') $bkNavGroup='masters';
+if ($bkNavPage === 'businesses.php' || $bkNavPage === 'create_company.php' || $bkNavPage === 'branches.php' || $bkNavPage === 'suppliers.php' || $bkNavPage === 'customers.php') $bkNavGroup='masters';
 elseif ($bkNavPage === 'purchase.php' || $bkNavPage === 'products.php') $bkNavGroup='purchase';
 elseif ($bkNavPage === 'purchase_return.php' || $bkNavPage === 'purchase_return_products.php') $bkNavGroup='purchase-returns';
 elseif ($bkNavPage === 'sales.php' || $bkNavPage === 'sale_invoices.php') $bkNavGroup='sales';
