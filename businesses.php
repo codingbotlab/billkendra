@@ -70,7 +70,7 @@ $show=isset($_GET['add'])||$editId>0||($error!=='' && (string)($_POST['action']?
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:#888!important;color:#102e49;font:12px Tahoma,"Segoe UI",Arial,sans-serif}
-.bk-company-list-window{position:fixed;z-index:800;left:4px;top:94px;width:505px;height:405px;min-width:480px;min-height:350px;max-width:calc(100vw - 10px);max-height:calc(100dvh - 100px);display:flex;flex-direction:column;background:#c4dcf8;border:1px solid #638eb9;border-radius:5px;box-shadow:0 5px 18px #203b5550;overflow:auto;resize:both}
+.bk-company-list-window{position:fixed;z-index:800;left:4px;top:94px;width:590px;height:470px;min-width:560px;min-height:410px;max-width:calc(100vw - 10px);max-height:calc(100dvh - 100px);display:flex;flex-direction:column;background:#c4dcf8;border:1px solid #638eb9;border-radius:5px;box-shadow:0 5px 18px #203b5550;overflow:auto;resize:both}
 .bk-list-caption{height:40px;min-height:40px;padding:0 8px 0 10px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(#91cef7,#1769b8);border-bottom:1px solid #14599c;color:#fff;font-size:18px}
 .bk-list-tools{display:flex;align-items:center;gap:4px}
 .bk-list-tools button,.bk-list-tools a{width:23px;height:22px;padding:0;display:grid;place-items:center;border:1px solid #b5d8f3;border-radius:3px;background:linear-gradient(#fff,#d5e9f9);color:#164b7b;font:13px Tahoma,Arial;text-decoration:none;cursor:pointer}
