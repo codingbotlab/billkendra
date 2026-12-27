@@ -242,7 +242,7 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
 
 /* Split-screen launcher follows Super Admin's global tile ON/OFF settings */
 .bk-split-launcher{display:none}
-@media(min-width:761px){
+@media(min-width:821px){
  body:has(> .bk-main-nav){padding-left:264px!important}
  .bk-split-launcher{display:block;position:fixed;z-index:950;left:0;top:0;bottom:0;width:264px;overflow-y:auto;overflow-x:hidden;padding:5px 4px 12px;background:#dceef7;border-right:2px solid #8fb5c9;box-shadow:2px 0 9px #27495b20}
  .bk-split-brand{height:85px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;background:#c5e2f1;border:1px solid #9fc5da;border-radius:4px;color:#174f70;font:800 17px Tahoma,"Segoe UI",Arial;letter-spacing:.7px}
@@ -258,7 +258,7 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
 
 
 /* Keep the configurable main menu visible on desktop as well as mobile. */
-@media(min-width:761px){body:has(> .bk-main-nav)>.bk-main-nav{display:flex!important}}
+@media(min-width:821px){body:has(> .bk-main-nav)>.bk-main-nav{display:flex!important}}
 </style>
 <button type="button" class="bk-nav-toggle" aria-expanded="false" aria-controls="bk-main-nav"><i class="bi bi-list"></i> Menu</button>
 <?php if(!empty($_SESSION['bk_impersonation']['admin_user']) && is_array($_SESSION['bk_impersonation']['admin_user'])): ?><div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:9px 12px;background:#fff3d9;color:#714d08;border-bottom:1px solid #ead39d;font:700 12px system-ui,Arial"> <i class="bi bi-eye"></i> View as user: <?=bk_e(bk_user()['email']??'Customer')?> <form method="post" action="/admin/view-as.php" style="margin:0"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="action" value="stop"><button type="submit" style="border:0;border-radius:5px;padding:6px 10px;background:#714d08;color:#fff;font-weight:800;cursor:pointer">Exit View As</button></form></div><?php endif; ?>
@@ -747,7 +747,7 @@ html body .bk-main-nav .bk-nav-parent.is-active{
 
 
 /* Main BillKendra app: permanent split workspace with a fixed shortcut rail */
-@media(min-width:761px){
+@media(min-width:821px){
  body:has(> .bk-main-nav){padding-left:238px!important}
  body:has(> .bk-main-nav)>.bk-main-nav{
   position:fixed!important;left:0!important;top:58px!important;bottom:0!important;
@@ -797,7 +797,7 @@ html body .bk-main-nav .bk-nav-parent.is-active{
 
 
 /* Icon-tile shortcut launcher inspired by classic billing software */
-@media(min-width:761px){
+@media(min-width:821px){
  body:has(> .bk-main-nav){padding-left:264px!important}
  body:has(> .bk-main-nav)>.bk-main-nav{
   position:fixed!important;left:0!important;top:58px!important;bottom:0!important;
@@ -856,7 +856,7 @@ html body .bk-main-nav .bk-nav-parent.is-active{
 
 /* Keep the common menu as a horizontal bar directly below the shared page header.
    The left desktop shortcut launcher remains separate. */
-@media(min-width:761px){
+@media(min-width:821px){
  body:has(> .bk-main-nav){padding-left:264px!important}
  body:has(> .bk-main-nav)>.bk-main-nav{
   position:relative!important;inset:auto!important;
