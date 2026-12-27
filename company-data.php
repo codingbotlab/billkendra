@@ -357,9 +357,16 @@ html,body{margin:0;min-height:100%;background:#888!important;color:#102e49;font:
  .bk-data-tabs{flex-wrap:wrap}.bk-data-tab{flex:1}
  .bk-data-button{width:100%}
 }
+/* Company Data topbar: visible above side launcher and data window. */
+body{padding-top:48px!important}
+.top{position:fixed!important;top:0!important;left:264px!important;right:0!important;z-index:20000!important;height:48px;min-height:48px;display:flex;align-items:center;padding:0 18px;background:#cfe7f4;border-bottom:1px solid #9fc5da;font:12px Tahoma,"Segoe UI",Arial,sans-serif}
+.top .logo{font-size:19px;font-weight:800;color:#111;text-decoration:none}.top .logo b{color:#176b4b}
+.top .right{margin-left:auto}.top .right a{color:#17384a;text-decoration:none;font-weight:700}
+@media(max-width:820px){.top{left:0!important;right:0!important;height:48px;min-height:48px;padding:0 12px}}
 </style>
 </head>
 <body>
+<header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header>
 <?php require __DIR__.'/includes/main-nav.php'; ?>
 <form id="bkDataWindow" class="bk-data-window" method="post" enctype="multipart/form-data">
  <div class="bk-data-caption" id="bkDataCaption">
