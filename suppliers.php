@@ -2,6 +2,36 @@
 declare(strict_types=1);
 require_once __DIR__ . '/includes/bootstrap.php';
 $user=bk_require_login(); $uid=(int)$user['id']; $db=bk_db();
+
+// Add the fields used by QuickBill-style Supplier Creation to existing supplier records.
+$bkSupplierColumnDefinitions = [
+ 'short_name'=>"VARCHAR(80) DEFAULT NULL",'send_sms'=>"TINYINT(1) NOT NULL DEFAULT 0",
+ 'group_under'=>"VARCHAR(100) NOT NULL DEFAULT 'Sundry Creditors'",'supplier_group'=>"VARCHAR(120) DEFAULT NULL",
+ 'transaction_price'=>"VARCHAR(30) NOT NULL DEFAULT 'Purchase Rate'",'credit_allowed'=>"TINYINT(1) NOT NULL DEFAULT 1",
+ 'credit_days'=>"INT NOT NULL DEFAULT 0",'credit_limit'=>"DECIMAL(14,2) NOT NULL DEFAULT 0",
+ 'maintain_bill_references'=>"TINYINT(1) NOT NULL DEFAULT 1",'allow_stock_transfers'=>"TINYINT(1) NOT NULL DEFAULT 0",
+ 'allow_sales'=>"TINYINT(1) NOT NULL DEFAULT 0",'pan'=>"VARCHAR(10) DEFAULT NULL",
+ 'dealer_type'=>"VARCHAR(60) DEFAULT NULL",'place_of_supply'=>"VARCHAR(100) DEFAULT NULL",
+ 'effective_date'=>"DATE DEFAULT NULL",'tin_no'=>"VARCHAR(30) DEFAULT NULL",'party_type'=>"VARCHAR(40) DEFAULT NULL",
+ 'tcs_applicable'=>"TINYINT(1) NOT NULL DEFAULT 0",'opening_balance_type'=>"VARCHAR(2) NOT NULL DEFAULT 'Cr'",
+ 'mail_name'=>"VARCHAR(180) DEFAULT NULL",'mail_address1'=>"VARCHAR(255) DEFAULT NULL",
+ 'mail_address2'=>"VARCHAR(255) DEFAULT NULL",'mail_address3'=>"VARCHAR(255) DEFAULT NULL",
+ 'mail_address4'=>"VARCHAR(255) DEFAULT NULL",'area'=>"VARCHAR(120) DEFAULT NULL",
+ 'pin_code'=>"VARCHAR(12) DEFAULT NULL",'country'=>"VARCHAR(80) DEFAULT 'India'",
+ 'mail_state'=>"VARCHAR(100) DEFAULT NULL",'city'=>"VARCHAR(120) DEFAULT NULL",
+ 'mail_phone'=>"VARCHAR(25) DEFAULT NULL",'mail_mobile'=>"VARCHAR(25) DEFAULT NULL",
+ 'bank_name'=>"VARCHAR(120) DEFAULT NULL",'bank_branch'=>"VARCHAR(120) DEFAULT NULL",
+ 'bank_ifsc'=>"VARCHAR(20) DEFAULT NULL",'bank_account_name'=>"VARCHAR(180) DEFAULT NULL",
+ 'bank_account_no'=>"VARCHAR(40) DEFAULT NULL",'bank_account_type'=>"VARCHAR(40) DEFAULT NULL"
+];
+$bkSupplierExistingColumns=[];
+$bkSupplierColumnResult=$db->query('SHOW COLUMNS FROM bk_suppliers');
+if(!$bkSupplierColumnResult){http_response_code(500);exit('Supplier fields could not be checked. Please contact support.');}
+while($bkSupplierColumn=$bkSupplierColumnResult->fetch_assoc())$bkSupplierExistingColumns[(string)$bkSupplierColumn['Field']]=true;
+$bkSupplierAddColumns=[];
+foreach($bkSupplierColumnDefinitions as $bkColumnName=>$bkColumnDefinition)if(!isset($bkSupplierExistingColumns[$bkColumnName]))$bkSupplierAddColumns[]='ADD COLUMN '.$bkColumnName.' '.$bkColumnDefinition;
+if($bkSupplierAddColumns&&!$db->query('ALTER TABLE bk_suppliers '.implode(', ',$bkSupplierAddColumns))&&(int)$db->errno!==1060){http_response_code(500);exit('Supplier form upgrade failed. Please refresh or contact support.');}
+$indianStates=['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Andaman and Nicobar Islands','Chandigarh','Dadra and Nagar Haveli and Daman and Diu','Delhi','Jammu and Kashmir','Ladakh','Lakshadweep','Puducherry'];
 // Supplier records are user-owned; never create shared-looking demo suppliers automatically.
 $businesses=[];$q=$db->prepare('SELECT id,business_name FROM bk_businesses WHERE user_id=? ORDER BY business_name,id');$q->bind_param('i',$uid);$q->execute();$rs=$q->get_result();while($r=$rs->fetch_assoc())$businesses[]=$r;$q->close();
 if(!$businesses) bk_redirect('/businesses.php?add=1');
@@ -18,19 +48,98 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   if($check){$check->bind_param('iiii',$deleteId,$uid,$businessId,$branchId);$check->execute();$used=(int)($check->get_result()->fetch_assoc()['n']??0);$check->close();}
   if($used){$error='Supplier has purchase history and cannot be deleted. Keep the history and edit supplier details instead.';}
   else{$del=$db->prepare('DELETE FROM bk_suppliers WHERE id=? AND user_id=? AND business_id=? AND branch_id=?');$del->bind_param('iiii',$deleteId,$uid,$businessId,$branchId);if($del->execute()&&$del->affected_rows){$del->close();bk_redirect('/suppliers.php?business_id='.$businessId.'&branch_id='.$branchId.'&deleted=1');}else{$error='Supplier could not be deleted.';$del->close();}}
- } else {
- $businessId=(int)($_POST['business_id']??0);$branchId=(int)($_POST['branch_id']??0);if(!isset($businessNames[$businessId]))$error='Select a valid business.';elseif(!isset($branchNames[$branchId])||!$branchId)$error='Select a branch for the selected business.';else{$ownBranch=$db->prepare('SELECT id FROM bk_branches WHERE id=? AND user_id=? AND business_id=? LIMIT 1');$ownBranch->bind_param('iii',$branchId,$uid,$businessId);$ownBranch->execute();$validBranch=(bool)$ownBranch->get_result()->fetch_assoc();$ownBranch->close();if(!$validBranch)$error='Selected branch does not belong to this user and business.';}
- $id=(int)($_POST['id']??0);$name=trim((string)($_POST['supplier_name']??''));$person=trim((string)($_POST['contact_person']??''));
- $phone=trim((string)($_POST['phone']??''));$email=trim((string)($_POST['email']??''));$gstin=strtoupper(trim((string)($_POST['gstin']??'')));
- $address=trim((string)($_POST['address']??''));$state=trim((string)($_POST['state']??''));$balance=(float)($_POST['opening_balance']??0);
- if(!$error && $name==='')$error='Supplier name is required.';
- elseif(!$error && $email!==''&&!filter_var($email,FILTER_VALIDATE_EMAIL))$error='Enter a valid email address.';
- elseif(!$error && $gstin!==''&&!preg_match('/^[0-9A-Z]{15}$/',$gstin))$error='GSTIN must contain 15 letters/numbers.';
- elseif(!$error){
-  if($id){$q=$db->prepare('UPDATE bk_suppliers SET supplier_name=?,contact_person=?,phone=?,email=?,gstin=?,address=?,state=?,opening_balance=?,updated_at=NOW() WHERE id=? AND user_id=? AND business_id=? AND branch_id=?');$q->bind_param('sssssssdiiii',$name,$person,$phone,$email,$gstin,$address,$state,$balance,$id,$uid,$businessId,$branchId);if(!$q->execute()){$error='Supplier update failed. Please check the selected Business and Branch.';}else{$notice='Supplier updated.';}$q->close();}
-  else{$q=$db->prepare('INSERT INTO bk_suppliers (user_id,business_id,branch_id,supplier_name,contact_person,phone,email,gstin,address,state,opening_balance) VALUES (?,?,?,?,?,?,?,?,?,?,?)');$q->bind_param('iiisssssssd',$uid,$businessId,$branchId,$name,$person,$phone,$email,$gstin,$address,$state,$balance);if(!$q->execute()){$error='Supplier could not be saved. Please verify the selected Business and Branch, then try again.';}else{$notice='Supplier added.';}$q->close();}
-  if(!$error){$_SESSION['bk_business_id']=$businessId;$_SESSION['bk_branch_id']=$branchId;bk_redirect('/suppliers.php?business_id='.$businessId.'&branch_id='.$branchId.'&saved=1');}
- }
+ }else{
+  $businessId=(int)($_POST['business_id']??0);$branchId=(int)($_POST['branch_id']??0);
+  if(!isset($businessNames[$businessId]))$error='Select a valid business.';
+  elseif(!isset($branchNames[$branchId])||!$branchId)$error='Select a branch for the selected business.';
+  else{$ownBranch=$db->prepare('SELECT id FROM bk_branches WHERE id=? AND user_id=? AND business_id=? LIMIT 1');$ownBranch->bind_param('iii',$branchId,$uid,$businessId);$ownBranch->execute();$validBranch=(bool)$ownBranch->get_result()->fetch_assoc();$ownBranch->close();if(!$validBranch)$error='Selected branch does not belong to this user and business.';}
+
+  $id=(int)($_POST['id']??0);$name=trim((string)($_POST['supplier_name']??''));
+  $shortName=trim((string)($_POST['short_name']??''));$phone=trim((string)($_POST['phone']??''));
+  $email=trim((string)($_POST['email']??''));$gstin=strtoupper(trim((string)($_POST['gstin']??'')));
+  $state=trim((string)($_POST['state']??''));$balance=max(0,(float)($_POST['opening_balance']??0));
+  $balanceType=in_array((string)($_POST['opening_balance_type']??'Cr'),['Cr','Dr'],true)?(string)$_POST['opening_balance_type']:'Cr';
+  $mailName=trim((string)($_POST['mail_name']??''));if($mailName==='')$mailName=$name;
+  $mailAddress1=trim((string)($_POST['mail_address1']??''));$mailAddress2=trim((string)($_POST['mail_address2']??''));
+  $mailAddress3=trim((string)($_POST['mail_address3']??''));$mailAddress4=trim((string)($_POST['mail_address4']??''));
+  $address=implode(', ',array_values(array_filter([$mailAddress1,$mailAddress2,$mailAddress3,$mailAddress4],static fn($v)=>$v!=='')));
+  $pan=strtoupper(trim((string)($_POST['pan']??'')));$bankIfsc=strtoupper(trim((string)($_POST['bank_ifsc']??'')));
+  $placeOfSupply=trim((string)($_POST['place_of_supply']??''));if($placeOfSupply==='')$placeOfSupply=$state;
+  $mailState=trim((string)($_POST['mail_state']??''));if($mailState==='')$mailState=$state;
+  $pinCode=trim((string)($_POST['pin_code']??''));$effectiveDate=trim((string)($_POST['effective_date']??date('Y-m-d')));
+  $creditDays=max(0,(int)($_POST['credit_days']??0));$creditLimit=max(0,(float)($_POST['credit_limit']??0));
+  $groupUnder=(string)($_POST['group_under']??'Sundry Creditors');if($groupUnder!=='Sundry Creditors')$groupUnder='Sundry Creditors';
+  if(!$error&&$name==='')$error='Supplier name is required.';
+  elseif(!$error&&$email!==''&&!filter_var($email,FILTER_VALIDATE_EMAIL))$error='Enter a valid email address.';
+  elseif(!$error&&$gstin!==''&&!preg_match('/^[0-9A-Z]{15}$/',$gstin))$error='GSTIN must contain 15 letters/numbers.';
+  elseif(!$error&&$pan!==''&&!preg_match('/^[A-Z]{5}[0-9]{4}[A-Z]$/',$pan))$error='PAN must be in the format ABCDE1234F.';
+  elseif(!$error&&$bankIfsc!==''&&!preg_match('/^[A-Z]{4}0[A-Z0-9]{6}$/',$bankIfsc))$error='Enter a valid 11-character IFSC code.';
+  elseif(!$error&&$pinCode!==''&&!preg_match('/^[0-9]{6}$/',$pinCode))$error='PIN code must contain 6 digits.';
+  elseif(!$error&&(!preg_match('/^\d{4}-\d{2}-\d{2}$/',$effectiveDate)||strtotime($effectiveDate)===false||date('Y-m-d',strtotime($effectiveDate)!==$effectiveDate)))$error='Select a valid effective date.';
+  elseif(!$error){
+   $supplierData=[
+    'supplier_name'=>$name,'short_name'=>$shortName,'contact_person'=>$mailName,'phone'=>$phone,'email'=>$email,'gstin'=>$gstin,
+    'address'=>$address,'state'=>$state,'opening_balance'=>$balance,'opening_balance_type'=>$balanceType,
+    'send_sms'=>isset($_POST['send_sms'])?1:0,'group_under'=>$groupUnder,
+    'supplier_group'=>trim((string)($_POST['supplier_group']??'')),
+    'transaction_price'=>in_array((string)($_POST['transaction_price']??'Purchase Rate'),['Purchase Rate','Sale Rate','MRP','Wholesale Rate'],true)?(string)$_POST['transaction_price']:'Purchase Rate',
+    'credit_allowed'=>isset($_POST['credit_allowed'])?1:0,'credit_days'=>$creditDays,'credit_limit'=>$creditLimit,
+    'maintain_bill_references'=>isset($_POST['maintain_bill_references'])?1:0,
+    'allow_stock_transfers'=>isset($_POST['allow_stock_transfers'])?1:0,'allow_sales'=>isset($_POST['allow_sales'])?1:0,
+    'pan'=>$pan,'dealer_type'=>trim((string)($_POST['dealer_type']??'')),'place_of_supply'=>$placeOfSupply,
+    'effective_date'=>$effectiveDate,'tin_no'=>trim((string)($_POST['tin_no']??'')),
+    'party_type'=>trim((string)($_POST['party_type']??'')),'tcs_applicable'=>isset($_POST['tcs_applicable'])?1:0,
+    'mail_name'=>$mailName,'mail_address1'=>$mailAddress1,'mail_address2'=>$mailAddress2,'mail_address3'=>$mailAddress3,
+    'mail_address4'=>$mailAddress4,'area'=>trim((string)($_POST['area']??'')),'pin_code'=>$pinCode,
+    'country'=>trim((string)($_POST['country']??'India')),'mail_state'=>$mailState,
+    'city'=>trim((string)($_POST['city']??'')),'mail_phone'=>trim((string)($_POST['mail_phone']??'')),
+    'mail_mobile'=>trim((string)($_POST['mail_mobile']??'')),'bank_name'=>trim((string)($_POST['bank_name']??'')),
+    'bank_branch'=>trim((string)($_POST['bank_branch']??'')),'bank_ifsc'=>$bankIfsc,
+    'bank_account_name'=>trim((string)($_POST['bank_account_name']??'')),
+    'bank_account_no'=>trim((string)($_POST['bank_account_no']??'')),
+    'bank_account_type'=>trim((string)($_POST['bank_account_type']??''))
+   ];
+   $supplierTypes=[
+    'supplier_name'=>'s','short_name'=>'s','contact_person'=>'s','phone'=>'s','email'=>'s','gstin'=>'s','address'=>'s','state'=>'s',
+    'opening_balance'=>'d','opening_balance_type'=>'s','send_sms'=>'i','group_under'=>'s','supplier_group'=>'s','transaction_price'=>'s',
+    'credit_allowed'=>'i','credit_days'=>'i','credit_limit'=>'d','maintain_bill_references'=>'i','allow_stock_transfers'=>'i','allow_sales'=>'i',
+    'pan'=>'s','dealer_type'=>'s','place_of_supply'=>'s','effective_date'=>'s','tin_no'=>'s','party_type'=>'s','tcs_applicable'=>'i',
+    'mail_name'=>'s','mail_address1'=>'s','mail_address2'=>'s','mail_address3'=>'s','mail_address4'=>'s','area'=>'s','pin_code'=>'s',
+    'country'=>'s','mail_state'=>'s','city'=>'s','mail_phone'=>'s','mail_mobile'=>'s','bank_name'=>'s','bank_branch'=>'s',
+    'bank_ifsc'=>'s','bank_account_name'=>'s','bank_account_no'=>'s','bank_account_type'=>'s'
+   ];
+   $supplierColumns=array_keys($supplierData);$supplierFieldTypes=implode('',array_map(static fn($column)=>$supplierTypes[$column],$supplierColumns));
+   if($id){
+    $setSql=implode(',',array_map(static fn($column)=>$column.'=?',$supplierColumns));
+    $q=$db->prepare('UPDATE bk_suppliers SET '.$setSql.',updated_at=NOW() WHERE id=? AND user_id=? AND business_id=? AND branch_id=?');
+    if(!$q)$error='Supplier update could not be prepared.';
+    else{
+     $bindValues=array_merge([$supplierFieldTypes.'iiii'],array_values($supplierData),[$id,$uid,$businessId,$branchId]);$bindRefs=[];
+     foreach($bindValues as $bindIndex=>&$bindValue)$bindRefs[$bindIndex]=&$bindValue;unset($bindValue);
+     call_user_func_array([$q,'bind_param'],$bindRefs);
+     if(!$q->execute())$error='Supplier update failed. '.$q->error;else $notice='Supplier updated.';
+     $q->close();
+    }
+   }else{
+    $insertColumns=array_merge(['user_id','business_id','branch_id'],$supplierColumns);
+    $q=$db->prepare('INSERT INTO bk_suppliers ('.implode(',',$insertColumns).') VALUES ('.implode(',',array_fill(0,count($insertColumns),'?')).')');
+    if(!$q)$error='Supplier save could not be prepared.';
+    else{
+     $bindValues=array_merge(['iii'.$supplierFieldTypes],[$uid,$businessId,$branchId],array_values($supplierData));$bindRefs=[];
+     foreach($bindValues as $bindIndex=>&$bindValue)$bindRefs[$bindIndex]=&$bindValue;unset($bindValue);
+     call_user_func_array([$q,'bind_param'],$bindRefs);
+     if(!$q->execute())$error='Supplier could not be saved. '.$q->error;else $notice='Supplier added.';
+     $q->close();
+    }
+   }
+   if(!$error){
+    $_SESSION['bk_business_id']=$businessId;$_SESSION['bk_branch_id']=$branchId;
+    $saveMode=(string)($_POST['save_mode']??'close');
+    $target='/suppliers.php?business_id='.$businessId.'&branch_id='.$branchId.'&saved=1';
+    if($saveMode==='stay')$target.=$id?'&edit='.$id:'&add=1';
+    bk_redirect($target);
+   }
+  }
  }
 }
 $show=isset($_GET['add'])||$editId>0||($error!==''&&(string)($_POST['action']??'save')!=='delete');
