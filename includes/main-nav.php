@@ -1285,3 +1285,110 @@ html body .bk-main-nav .bk-nav-parent.is-active{
  window.setInterval(refreshUnread,60000);
 })();
 </script>
+
+
+<style id="bk-master-nested-side-flyout-fix">
+/* Desktop: every nested menu (including Masters > Accounting / Item /
+   Classifications and deeper descendants) opens to the RIGHT of its row. */
+@media (min-width:821px) {
+  html body #bk-main-nav,
+  html body #bk-main-nav .bk-submenu,
+  html body #bk-main-nav .bk-nav-group {
+    overflow: visible !important;
+  }
+
+  html body #bk-main-nav .bk-nav-group.bk-nav-nested {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  html body #bk-main-nav .bk-nav-group.bk-nav-nested > .bk-nav-parent {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    min-height: 34px !important;
+    padding: 7px 10px !important;
+    white-space: nowrap !important;
+    text-align: left !important;
+  }
+
+  html body #bk-main-nav .bk-nav-group.bk-nav-nested > .bk-submenu {
+    display: none !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: calc(100% - 1px) !important;
+    right: auto !important;
+    z-index: 6500 !important;
+    width: max-content !important;
+    min-width: 238px !important;
+    max-width: min(360px, calc(100vw - 280px)) !important;
+    max-height: min(75vh, 620px) !important;
+    overflow-y: auto !important;
+    overflow-x: visible !important;
+    margin: 0 !important;
+    padding: 4px !important;
+    background: #cfe7f4 !important;
+    border: 1px solid #8fb5c9 !important;
+    border-radius: 0 0 4px 4px !important;
+    box-shadow: 2px 4px 12px rgba(20, 55, 75, .25) !important;
+  }
+
+  html body #bk-main-nav .bk-nav-group.bk-nav-nested:hover > .bk-submenu,
+  html body #bk-main-nav .bk-nav-group.bk-nav-nested:focus-within > .bk-submenu,
+  html body #bk-main-nav .bk-nav-group.bk-nav-nested.bk-sub-open > .bk-submenu {
+    display: block !important;
+  }
+
+  html body #bk-main-nav .bk-nav-group.bk-nav-nested > .bk-submenu > a,
+  html body #bk-main-nav .bk-nav-group.bk-nav-nested > .bk-submenu > .bk-nav-group > .bk-nav-parent {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    min-height: 34px !important;
+    padding: 7px 10px !important;
+    white-space: nowrap !important;
+  }
+
+  html body #bk-main-nav .bk-nav-group.bk-nav-nested > .bk-nav-parent > .bi-chevron-down {
+    transform: rotate(-90deg) !important;
+  }
+}
+
+/* Mobile/tablet: retain the accordion/indented layout instead of desktop flyouts. */
+@media (max-width:820px) {
+  html body #bk-main-nav .bk-nav-group.bk-nav-nested {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100% !important;
+  }
+
+  html body #bk-main-nav .bk-nav-group.bk-nav-nested > .bk-submenu {
+    display: none !important;
+    position: static !important;
+    inset: auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 0 5px 12px !important;
+    padding: 4px 7px !important;
+    border: 0 !important;
+    border-left: 2px solid #8fb5c9 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    background: #eaf5fb !important;
+  }
+
+  html body #bk-main-nav .bk-nav-group.bk-nav-nested.bk-sub-open > .bk-submenu,
+  html body #bk-main-nav .bk-nav-group.bk-nav-nested:focus-within > .bk-submenu {
+    display: block !important;
+  }
+}
+</style>
