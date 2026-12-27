@@ -549,7 +549,102 @@ body.purchase-register-window .head a[href*="purchase.php?add=1"]{
 body.purchase-register-window .head a[href*="purchase.php?add=1"] i{
   font-size:21px!important;
 }
-</style></head><body class="<?=$show?'purchase-entry-window':'purchase-register-window'?>"><?php if(!$show):?><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?><?php endif;?>
+</style><style id="purchase-add-fullscreen-layout">
+/* Add Purchase Invoice: full-window working layout */
+body.purchase-entry-window{background:#dceef7!important}
+body.purchase-entry-window>.wrap,
+body.purchase-entry-window main.wrap.purchase-full{
+ width:100%!important;max-width:none!important;min-height:100vh!important;
+ margin:0!important;padding:12px 16px 18px!important;
+}
+body.purchase-entry-window .purchase-full>.head{
+ position:sticky!important;top:0!important;z-index:30!important;
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ padding:12px 16px!important;margin:0 0 12px!important;
+ background:#c5e2f1!important;box-shadow:0 2px 7px #17344718!important;
+}
+body.purchase-entry-window .purchase-full>.head h1{font-size:24px!important}
+body.purchase-entry-window .purchase-form-panel{
+ width:100%!important;max-width:none!important;margin:0!important;
+ padding:14px!important;border-radius:7px!important;
+}
+body.purchase-entry-window .purchase-form-panel #purchaseForm{
+ width:100%!important;padding:14px!important;
+}
+body.purchase-entry-window .purchase-form-panel #purchaseForm>.grid{
+ grid-template-columns:repeat(4,minmax(190px,1fr))!important;
+ gap:13px!important;padding:15px!important;margin-bottom:15px!important;
+}
+body.purchase-entry-window .purchase-form-panel .field label{
+ font-size:14px!important;margin-bottom:6px!important
+}
+body.purchase-entry-window .purchase-form-panel .field input,
+body.purchase-entry-window .purchase-form-panel .field select{
+ min-height:43px!important;padding:8px 10px!important;font-size:15px!important
+}
+body.purchase-entry-window .purchase-products-toolbar{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:12px!important;flex-wrap:wrap!important;padding:12px 14px!important;
+ margin:0 0 10px!important;background:#c5e2f1!important;
+ border:1px solid #9fc5da!important;border-radius:6px!important
+}
+body.purchase-entry-window .purchase-products-toolbar>strong{font-size:18px!important}
+body.purchase-entry-window .purchase-products-toolbar .btn{
+ min-height:42px!important;padding:9px 14px!important;font-size:14px!important
+}
+body.purchase-entry-window .purchase-form-panel .items tbody tr{
+ grid-template-columns:repeat(auto-fit,minmax(175px,1fr))!important;
+ gap:10px!important;padding:13px!important;margin-bottom:12px!important
+}
+body.purchase-entry-window .purchase-form-panel .items tbody td:before{
+ font-size:12px!important;min-height:16px!important
+}
+body.purchase-entry-window .purchase-form-panel .items input,
+body.purchase-entry-window .purchase-form-panel .items select{
+ height:40px!important;padding:7px 9px!important;font-size:14px!important
+}
+body.purchase-entry-window .purchase-form-panel .items td.gstAmount,
+body.purchase-entry-window .purchase-form-panel .items td.amount,
+body.purchase-entry-window .purchase-form-panel .items td.profit,
+body.purchase-entry-window .purchase-form-panel .items td.tax-cell{
+ min-height:54px!important;font-size:14px!important
+}
+body.purchase-entry-window .purchase-form-panel .sum{
+ position:sticky!important;bottom:0!important;z-index:25!important;
+ justify-content:flex-end!important;padding:14px 18px!important;
+ margin:14px -2px 0!important;background:#dceef8!important;
+ box-shadow:0 -3px 12px #17344718!important;font-size:15px!important
+}
+body.purchase-entry-window .purchase-form-panel .sum b{font-size:18px!important}
+body.purchase-entry-window .purchase-form-panel .purchase-form-actions{
+ position:sticky!important;bottom:0!important;z-index:26!important;
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:12px!important;padding:12px 16px!important;background:#c5e2f1!important;
+ border:1px solid #9fc5da!important;border-radius:6px!important
+}
+body.purchase-entry-window .purchase-form-panel .purchase-form-actions>button{
+ min-height:50px!important;padding:12px 26px!important;font-size:17px!important
+}
+@media(max-width:1100px){
+ body.purchase-entry-window .purchase-form-panel #purchaseForm>.grid{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important
+ }
+}
+@media(max-width:700px){
+ body.purchase-entry-window main.wrap.purchase-full{padding:7px!important}
+ body.purchase-entry-window .purchase-full>.head{position:relative!important;flex-direction:row!important;align-items:center!important;padding:9px!important}
+ body.purchase-entry-window .purchase-full>.head h1{font-size:19px!important}
+ body.purchase-entry-window .purchase-form-panel{padding:6px!important}
+ body.purchase-entry-window .purchase-form-panel #purchaseForm{padding:6px!important}
+ body.purchase-entry-window .purchase-form-panel #purchaseForm>.grid{grid-template-columns:1fr!important;padding:9px!important}
+ body.purchase-entry-window .purchase-products-toolbar{align-items:stretch!important}
+ body.purchase-entry-window .purchase-products-toolbar .actions{display:flex!important;flex-wrap:wrap!important}
+ body.purchase-entry-window .purchase-form-panel .items tbody tr{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body.purchase-entry-window .purchase-form-panel .purchase-form-actions{position:sticky!important;bottom:0!important;flex-direction:column!important;align-items:stretch!important}
+ body.purchase-entry-window .purchase-form-panel .purchase-form-actions>button{width:100%!important}
+}
+</style>
+</head><body class="<?=$show?'purchase-entry-window':'purchase-register-window'?>"><?php if(!$show):?><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?><?php endif;?>
 <main class="wrap <?=$show?'purchase-full':'purchase-register-full'?>"><div class="head"><div><h1><?=$show?'Add Purchase Invoice':'Purchase Invoice'?></h1></div><div class="actions"><?php if(!$show):?><a class="btn primary" href="/purchase.php?add=1&amp;business_id=<?=$businessId?>&amp;branch_id=<?=$branchId?>"><i class="bi bi-plus-lg"></i> Add Purchase</a><?php else:?><a class="btn secondary" href="/purchase.php?business_id=<?=$businessId?>&amp;branch_id=<?=$branchId?>"><i class="bi bi-arrow-left"></i> Back to Purchase Invoice</a><?php endif;?></div></div>
 <?php if($notice):?><div class="alert"><?=bk_e($notice)?></div><?php endif;?><?php if($error):?><div class="alert err"><?=bk_e($error)?></div><?php endif;?>
 <?php if($show):?><section class="panel purchase-form-panel">
