@@ -394,7 +394,7 @@ $bkSplitTiles=[
     <?php if($bkNavCanPage('suppliers.php')):?><a class="<?=$bkNavActive('suppliers.php')?>" href="/suppliers.php?add=1&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-truck"></i> Supplier</a><?php endif;?>
     <?php if($bkNavCanPage('branches.php')):?><a class="<?=$bkNavActive('branches.php')?>" href="/branches.php?add=1&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-diagram-3"></i> Branch/Store</a><?php endif;?>
     <a href="/ledgers.php?add=1&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-journal-text"></i> Ledger</a>
-    <a href="/master-catalogue.php?type=group&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-collection"></i> Groups</a>
+    <a href="/groups.php?add=1&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-collection"></i> Groups</a>
    </div>
   </div>
   <div class="bk-nav-group bk-nav-nested">
