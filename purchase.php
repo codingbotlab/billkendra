@@ -485,6 +485,15 @@ body.purchase-entry-window .purchase-form-actions>button{min-width:200px!importa
  body.purchase-entry-window .purchase-form-panel .items input,
  body.purchase-entry-window .purchase-form-panel .items select{font-size:14px!important}
 }
+
+/* Purchase Invoice register: larger, easier-to-read text */
+#purchaseInvoiceTable th{font-size:14px;padding:11px 10px}
+#purchaseInvoiceTable td{font-size:14px;padding:12px 10px;line-height:1.45;white-space:nowrap}
+#purchaseInvoiceTable td strong{font-size:15px}
+#purchaseInvoiceTable .btn{font-size:13px;min-height:36px;padding:7px 11px}
+.purchase-list-filters .field label,.invoice-search-wrap .field label{font-size:13px}
+.purchase-list-filters .field select,.invoice-search-wrap .field input{font-size:14px;min-height:39px}
+#clearPurchaseInvoiceSearch{font-size:13px;min-height:36px}
 </style><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
 
 
