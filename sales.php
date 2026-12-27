@@ -1204,6 +1204,20 @@ html,body{font-family:Tahoma,Arial,sans-serif!important;font-size:11px!important
 <div class="pos-footer-row"><?php if(!empty($posSettings['show_notes'])):?><div class="field pos-notes"><label>Notes</label><input name="notes" placeholder="Optional notes"></div><?php endif;?>
 <?php if(!empty($posSettings['show_clear_bill'])):?><button type="button" class="btn light" id="clearCart"><i class="bi bi-trash"></i> Clear Bill</button><?php endif;?> <button class="btn save-bill" type="submit"><i class="bi bi-check2-circle"></i> Save Sales Invoice</button></div>
 </aside>
+<aside class="quickbill-action-rail" aria-label="Sales actions">
+  <div class="quickbill-action-column">
+    <button type="button" data-pos-action="new"><i class="bi bi-file-earmark-plus"></i><span>New</span></button>
+    <a href="/sale_invoices.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-pencil-square"></i><span>Edit</span></a>
+    <button type="button" data-pos-action="cancel"><i class="bi bi-x-circle"></i><span>Cancel</span></button>
+    <button type="button" data-pos-action="print"><i class="bi bi-printer"></i><span>Print / Save</span></button>
+  </div>
+  <div class="quickbill-action-column">
+    <button type="button" data-pos-action="hold"><i class="bi bi-pause-circle"></i><span>Hold</span></button>
+    <button type="button" data-pos-action="recall"><i class="bi bi-arrow-counterclockwise"></i><span>Recall</span></button>
+    <a href="/sale_return.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-arrow-return-left"></i><span>Return Items</span></a>
+    <a href="/sale_invoices.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-list-ul"></i><span>Invoice Register</span></a>
+  </div>
+</aside>
 </div></form></section>
 </main>
 <script>
@@ -1266,6 +1280,50 @@ function formSaveListeners(){document.getElementById("invoiceForm").addEventList
 restoreCart();
 </script><script src="/includes/analytics.js" defer></script>  <script src="/assets/js/mobile-nav.js?v=1" defer></script>
   <script src="/assets/js/mobile-cards.js?v=1" defer></script>
+<style>
+/* QuickBill-inspired desktop Sales workspace */
+@media(min-width:1100px){
+ #invoiceForm .pos-grid{display:grid!important;grid-template-columns:minmax(0,1fr) 184px!important;gap:7px!important;align-items:stretch!important}
+ #invoiceForm .pos-bill{min-width:0!important}
+ #invoiceForm .quickbill-action-rail{display:grid;grid-template-columns:1fr 1fr;gap:5px;align-content:start;padding:6px;border:1px solid #8fa5b8;background:linear-gradient(#edf3f8,#dbe5ed);box-shadow:inset 0 1px #fff}
+ #invoiceForm .quickbill-action-column{display:flex;flex-direction:column;gap:5px}
+ #invoiceForm .quickbill-action-rail button,#invoiceForm .quickbill-action-rail a{min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:5px 3px;border:1px solid #91a9bc;border-radius:2px;background:linear-gradient(#fff,#dce7ef);color:#214c6b;text-decoration:none;font:600 10px Tahoma,Arial,sans-serif;box-shadow:inset 0 1px #fff;cursor:pointer}
+ #invoiceForm .quickbill-action-rail button:hover,#invoiceForm .quickbill-action-rail a:hover{background:linear-gradient(#e4f3fc,#c5deef);border-color:#5785a5}
+ #invoiceForm .quickbill-action-rail i{font-size:18px}
+}
+@media(max-width:1099px){
+ #invoiceForm .pos-grid{display:flex!important;flex-direction:column!important}
+ #invoiceForm .quickbill-action-rail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:6px;border:1px solid #9bb2c5;background:#eaf1f6}
+ #invoiceForm .quickbill-action-rail button,#invoiceForm .quickbill-action-rail a{min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid #9ab2c5;border-radius:2px;background:linear-gradient(#fff,#e3edf4);color:#254c68;text-decoration:none;font:600 10px Tahoma,Arial,sans-serif}
+ #invoiceForm .quickbill-action-rail i{font-size:16px}
+}
+</style>
+<script>
+(function(){
+ const form=document.getElementById('invoiceForm'); if(!form)return;
+ const heldKey=cartKey+'_held';
+ function clearForNew(){
+   if(!confirm('Start a new sale? The current unsaved bill will be cleared.'))return;
+   const clear=document.getElementById('clearCart');
+   if(clear){clear.click();return;}
+   if(typeof confirmClearBill==='function')confirmClearBill();
+ }
+ document.querySelectorAll('[data-pos-action]').forEach(btn=>btn.addEventListener('click',()=>{
+   const action=btn.dataset.posAction;
+   if(action==='new'||action==='cancel'){clearForNew();return;}
+   if(action==='print'){form.requestSubmit();return;}
+   if(action==='hold'){
+     try{saveCart();const current=localStorage.getItem(cartKey);if(!current){alert('Add products before holding this bill.');return;}localStorage.setItem(heldKey,current);alert('Bill held on this device.');}
+     catch(e){alert('Could not hold this bill in this browser.');}
+     return;
+   }
+   if(action==='recall'){
+     try{const held=localStorage.getItem(heldKey);if(!held){alert('No held bill found on this device.');return;}if(document.querySelectorAll('#saleRows tr[data-pid]').length&&!confirm('Replace the current bill with the held bill?'))return;localStorage.setItem(cartKey,held);location.reload();}
+     catch(e){alert('Could not recall the held bill.');}
+   }
+ }));
+})();
+</script>
 </body></html>
 
 <style>
