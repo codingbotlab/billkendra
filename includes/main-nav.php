@@ -21,7 +21,7 @@ $bkNavReportType = (string)($_GET['type'] ?? 'sales');
 $bkNavGroup = '';
 if ($bkNavPage === 'businesses.php' || $bkNavPage === 'create_company.php' || $bkNavPage === 'company-data.php') $bkNavGroup='company';
 elseif ($bkNavPage === 'branches.php' || $bkNavPage === 'suppliers.php' || $bkNavPage === 'customers.php') $bkNavGroup='masters';
-elseif ($bkNavPage === 'products.php') $bkNavGroup='masters';
+elseif ($bkNavPage === 'products.php' || $bkNavPage === 'master-catalogue.php') $bkNavGroup='masters';
 elseif ($bkNavPage === 'purchase.php') $bkNavGroup='purchase';
 elseif ($bkNavPage === 'purchase_return.php' || $bkNavPage === 'purchase_return_products.php') $bkNavGroup='purchase-returns';
 elseif ($bkNavPage === 'sales.php' || $bkNavPage === 'sale_invoices.php') $bkNavGroup='sales';
@@ -380,7 +380,7 @@ $bkSplitTiles=[
   </div></div>
   <div class="bk-menu-divider"></div><a href="/logout.php"><i class="bi bi-box-arrow-left" style="color:#299d55"></i> Exit</a>
  </div></div><?php endif;?>
- <?php $masters=['branches.php','products.php','suppliers.php','customers.php','reports.php'];if($bkNavGroupHas($masters)):?>
+ <?php $masters=['branches.php','products.php','suppliers.php','customers.php','master-catalogue.php','reports.php'];if($bkNavGroupHas($masters)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='masters'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-database"></i> MASTERS <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <div class="bk-nav-group bk-nav-nested">
    <a class="bk-nav-parent" href="#" aria-haspopup="true"><i class="bi bi-journal-bookmark"></i> Accounting <i class="bi bi-chevron-right" style="margin-left:auto"></i></a>
@@ -402,18 +402,18 @@ $bkSplitTiles=[
      <a class="<?=$bkNavActive('products.php')?>" href="/products.php<?=$bkNavContext?>"><i class="bi bi-box-seam"></i> Item Master</a>
      <span class="bk-menu-disabled" title="A separate Service Item master is not available yet."><i class="bi bi-wrench"></i> Service Item</span>
      <a href="/products.php<?=$bkNavContext?>" title="Opens the shared Item Master; separate multi-item entry is not available yet."><i class="bi bi-boxes"></i> Item Master-Multiple</a>
-     <span class="bk-menu-disabled" title="Unit values are stored on products; a separate UOM catalogue is not available yet."><i class="bi bi-rulers"></i> UOM Catalogue</span>
-     <span class="bk-menu-disabled" title="GST rates are stored on products; a separate GST catalogue is not available yet."><i class="bi bi-percent"></i> GST Catalogue</span>
+     <a href="/master-catalogue.php?type=uom<?=$bkNavBusinessContext?>"><i class="bi bi-rulers"></i> UOM Catalogue</a>
+     <a href="/master-catalogue.php?type=gst<?=$bkNavBusinessContext?>"><i class="bi bi-percent"></i> GST Catalogue</a>
     <?php endif;?>
     <div class="bk-nav-group bk-nav-nested">
      <a class="bk-nav-parent" href="#" aria-haspopup="true"><i class="bi bi-percent"></i> Discounts / Factors <i class="bi bi-chevron-right" style="margin-left:auto"></i></a>
      <div class="bk-submenu">
-      <span class="bk-menu-disabled" title="Separate discount master not available yet."><i class="bi bi-percent"></i> Discount</span>
-      <span class="bk-menu-disabled" title="POS bill discount is supported; a separate bill-level discount master is not available yet."><i class="bi bi-receipt"></i> Bill Level Discount</span>
-      <span class="bk-menu-disabled" title="Sales price factor master is not available yet."><i class="bi bi-calculator"></i> Sales Price Factor</span>
+      <a href="/master-catalogue.php?type=discount<?=$bkNavBusinessContext?>"><i class="bi bi-percent"></i> Discount</a>
+      <a href="/master-catalogue.php?type=bill-discount<?=$bkNavBusinessContext?>"><i class="bi bi-receipt"></i> Bill Level Discount</a>
+      <a href="/master-catalogue.php?type=sales-factor<?=$bkNavBusinessContext?>"><i class="bi bi-calculator"></i> Sales Price Factor</a>
       <span class="bk-menu-disabled" title="Discount/promo deactivation master is not available yet."><i class="bi bi-toggle-off"></i> Deactivate Discount/Promo</span>
-      <span class="bk-menu-disabled" title="Item price factor master is not available yet."><i class="bi bi-tags"></i> Item Price Factor</span>
-      <span class="bk-menu-disabled" title="Bill-level offers master is not available yet."><i class="bi bi-gift"></i> Bill Level Offers</span>
+      <a href="/master-catalogue.php?type=item-factor<?=$bkNavBusinessContext?>"><i class="bi bi-tags"></i> Item Price Factor</a>
+      <a href="/master-catalogue.php?type=bill-offer<?=$bkNavBusinessContext?>"><i class="bi bi-gift"></i> Bill Level Offers</a>
      </div>
     </div>
     <a class="<?=$bkNavActive('products.php')?>" href="/products.php<?=$bkNavContext?>" title="Minimum Stock and Reorder Level are editable in Item Master."><i class="bi bi-arrow-repeat"></i> Item Reorder Level</a>
@@ -423,13 +423,13 @@ $bkSplitTiles=[
   <div class="bk-nav-group bk-nav-nested">
    <a class="bk-nav-parent" href="#" aria-haspopup="true"><i class="bi bi-tags"></i> Item Classifications <i class="bi bi-chevron-right" style="margin-left:auto"></i></a>
    <div class="bk-submenu">
-    <?php if($bkNavCanPage('products.php')):?><a href="/products.php<?=$bkNavContext?>" title="Product category values are maintained in Item Master."><i class="bi bi-box"></i> Product</a><a href="/products.php<?=$bkNavContext?>" title="Brand values are maintained in Item Master."><i class="bi bi-bookmark"></i> Brand</a><?php endif;?>
+    <?php if($bkNavCanPage('products.php')):?><a href="/master-catalogue.php?type=category<?=$bkNavBusinessContext?>"><i class="bi bi-box"></i> Product</a><a href="/master-catalogue.php?type=brand<?=$bkNavBusinessContext?>"><i class="bi bi-bookmark"></i> Brand</a><?php endif;?>
    </div>
   </div>
-  <span class="bk-menu-disabled" title="Custom payment mode master is not available yet. Sales POS currently supports Cash, UPI and Card options in its settings."><i class="bi bi-wallet2"></i> Payment Modes</span>
-  <span class="bk-menu-disabled" title="Lookup Alias master is not available yet."><i class="bi bi-search"></i> Lookup</span>
-  <span class="bk-menu-disabled" title="Voucher Type master is not available yet."><i class="bi bi-receipt"></i> Voucher Types</span>
-  <span class="bk-menu-disabled" title="Add-on and deduction rules master is not available yet. POS item and bill discounts are supported."><i class="bi bi-plus-slash-minus"></i> Addons/Deductions</span>
+  <a href="/master-catalogue.php?type=payment<?=$bkNavBusinessContext?>"><i class="bi bi-wallet2"></i> Payment Modes</a>
+  <a href="/master-catalogue.php?type=lookup<?=$bkNavBusinessContext?>"><i class="bi bi-search"></i> Lookup</a>
+  <a href="/master-catalogue.php?type=voucher<?=$bkNavBusinessContext?>"><i class="bi bi-receipt"></i> Voucher Types</a>
+  <a href="/master-catalogue.php?type=addons<?=$bkNavBusinessContext?>"><i class="bi bi-plus-slash-minus"></i> Addons/Deductions</a>
   <span class="bk-menu-disabled" title="Walk-In Entry time-slot and visitor-count register is not available yet."><i class="bi bi-person-walking"></i> Walk-In Entry</span>
  </div></div><?php endif;?>
 
