@@ -62,7 +62,7 @@ if (!function_exists('bk_calculate_sales_document')) {
             $rate = max(0.0, (float)($item['rate'] ?? 0));
             if ($qty <= 0.0) continue;
 
-            $gst = bk_calc_clamp_percent($item['gst_percent'] ?? 0);
+            $gst = bk_calc_clamp_percent($item['gst_percent'] ?? $item['gst'] ?? 0);
             $discountPercent = bk_calc_clamp_percent($item['discount_percent'] ?? 0);
             $base = $qty * $rate;
             $itemDiscount = $base * $discountPercent / 100.0;
