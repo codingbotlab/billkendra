@@ -75,7 +75,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   elseif(!$error&&$pan!==''&&!preg_match('/^[A-Z]{5}[0-9]{4}[A-Z]$/',$pan))$error='PAN must be in the format ABCDE1234F.';
   elseif(!$error&&$bankIfsc!==''&&!preg_match('/^[A-Z]{4}0[A-Z0-9]{6}$/',$bankIfsc))$error='Enter a valid 11-character IFSC code.';
   elseif(!$error&&$pinCode!==''&&!preg_match('/^[0-9]{6}$/',$pinCode))$error='PIN code must contain 6 digits.';
-  elseif(!$error&&(!preg_match('/^\d{4}-\d{2}-\d{2}$/',$effectiveDate)||strtotime($effectiveDate)===false||date('Y-m-d',strtotime($effectiveDate)!==$effectiveDate)))$error='Select a valid effective date.';
+  elseif(!$error&&(!preg_match('/^\d{4}-\d{2}-\d{2}$/',$effectiveDate)||strtotime($effectiveDate)===false||date('Y-m-d',strtotime($effectiveDate))!==$effectiveDate))$error='Select a valid effective date.';
   elseif(!$error){
    $supplierData=[
     'supplier_name'=>$name,'short_name'=>$shortName,'contact_person'=>$mailName,'phone'=>$phone,'email'=>$email,'gstin'=>$gstin,
