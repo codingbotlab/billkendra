@@ -167,7 +167,7 @@ $autoNo=!isset($v['auto_stock_no'])||!empty($v['auto_stock_no']);
  document.getElementById('exitSettings').addEventListener('click',close);
  back.addEventListener('click',close);
  document.getElementById('autoStock').addEventListener('change',e=>{document.getElementById('stockNo').readOnly=e.target.checked;if(e.target.checked)document.getElementById('stockNo').value='000001';});
- const serviceButton=document.getElementById('serviceItem');if(serviceButton)serviceButton.addEventListener('click',()=>{location.href='/service-item.php?business_id=<?=$businessId?>';});const stockButton=document.getElementById('stockItem');if(stockButton)stockButton.addEventListener('click',()=>{location.href='?business_id=<?=$businessId?>';});
+ const serviceButton=document.getElementById('serviceItem');if(serviceButton)serviceButton.addEventListener('click',()=>{location.href='/service-item.php?business_id=<?=$businessId?>';});const stockButton=document.getElementById('stockItem');if(stockButton)stockButton.addEventListener('click',()=>{location.href='/item-master.php?business_id=<?=$businessId?>';});
  document.getElementById('advanceTab').addEventListener('click',()=>{const w=document.getElementById('itemWindow');w.classList.toggle('advanced');document.getElementById('advanceTab').querySelector('.arrow').textContent=w.classList.contains('advanced')?'‹':'›';});
  document.getElementById('stockMethodology').addEventListener('click',()=>alert('Stock No. Generation Methodology'));
  const cost=document.querySelector('[name="purchase_rate"]');const out=document.getElementById('withTaxValue');if(cost)cost.addEventListener('input',()=>{out.textContent=(Number(cost.value)||0).toFixed(2);});
