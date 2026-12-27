@@ -974,7 +974,7 @@ html body .bk-main-nav .bk-nav-parent.is-active{
 @media (min-width:821px){
  body:has(> .bk-main-nav){padding-top:94px!important}
  body:has(> .bk-main-nav)>.bk-main-nav{
-   position:fixed!important;top:48px!important;left:264px!important;right:194px!important;
+   position:fixed!important;top:48px!important;left:0!important;right:0!important;
    width:auto!important;height:46px!important;min-height:46px!important;max-height:46px!important;
    margin:0!important;z-index:5000!important;overflow:visible!important;
  }
@@ -983,7 +983,7 @@ html body .bk-main-nav .bk-nav-parent.is-active{
  body:has(> .bk-main-nav) header.top,
  body:has(> .bk-main-nav) header:not(.bk-main-nav),
  body:has(> .bk-main-nav)>.top{
-   position:fixed!important;top:0!important;left:264px!important;right:194px!important;
+   position:fixed!important;top:0!important;left:0!important;right:0!important;
    width:auto!important;height:48px!important;min-height:48px!important;max-height:48px!important;
    margin:0!important;z-index:5001!important;
  }
