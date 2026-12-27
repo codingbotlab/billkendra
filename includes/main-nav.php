@@ -21,7 +21,8 @@ $bkNavReportType = (string)($_GET['type'] ?? 'sales');
 $bkNavGroup = '';
 if ($bkNavPage === 'businesses.php' || $bkNavPage === 'create_company.php') $bkNavGroup='company';
 elseif ($bkNavPage === 'branches.php' || $bkNavPage === 'suppliers.php' || $bkNavPage === 'customers.php') $bkNavGroup='masters';
-elseif ($bkNavPage === 'purchase.php' || $bkNavPage === 'products.php') $bkNavGroup='purchase';
+elseif ($bkNavPage === 'products.php') $bkNavGroup='masters';
+elseif ($bkNavPage === 'purchase.php') $bkNavGroup='purchase';
 elseif ($bkNavPage === 'purchase_return.php' || $bkNavPage === 'purchase_return_products.php') $bkNavGroup='purchase-returns';
 elseif ($bkNavPage === 'sales.php' || $bkNavPage === 'sale_invoices.php') $bkNavGroup='sales';
 elseif ($bkNavPage === 'sale_return.php' || $bkNavPage === 'sale_exchanges.php' || $bkNavPage === 'sale_exchange_invoice.php') $bkNavGroup='exchanges';
@@ -295,7 +296,7 @@ $bkSplitTiles=[
 ['new_purchase','Purchase','bag','/purchase.php'.$bkNavContext,'purchase.php',null,null],
 
 ['purchase_register','Purchase Invoice','receipt','/purchase.php'.$bkNavContext,'purchase.php','add',''],
-['products','Purchase Product List','box-seam','/products.php'.$bkNavContext,'products.php',null,null],
+['products','Items','box-seam','/products.php'.$bkNavContext,'products.php',null,null],
 ['purchase_report','Purchase Report','bar-chart-line','/reports.php?type=purchase&business_id='.$bkNavBusiness.'&branch_id='.$bkNavBranch,'reports.php','type','purchase'],
 ['purchase_return_invoice','Purchase Return','arrow-return-left','/purchase_return.php'.$bkNavContext,'purchase_return.php',null,null],
 ['purchase_return_invoice','Add Purchase Return','plus-circle','/purchase_return.php?add=1&business_id='.$bkNavBusiness.'&branch_id='.$bkNavBranch,'purchase_return.php','add','1'],
@@ -349,8 +350,10 @@ $bkSplitTiles=[
    $isMasterTile=in_array($key,['businesses','branches','suppliers','customers'],true);
    $tileEnabled=$isMasterTile ? (int)($bkSplitEnabled['masters']??1)===1 : (int)($bkSplitEnabled[$key]??($key==='dashboard'?0:1))===1;
    if(!$allowed || !$tileEnabled) continue;
+   $shortcut=$key==='sale_pos'?'F8':($key==='new_purchase'?'F9':'');
  ?>
  <a class="bk-split-tile<?=($bkNavPage===$page && ($qk===null || (string)($_GET[$qk]??'')===$qv))?' is-active':''?>" href="<?=bk_e($href)?>">
+  <?php if($shortcut!==''):?><small class="bk-key-hint"><?=bk_e($shortcut)?></small><?php endif;?>
   <i class="bi bi-<?=bk_e($icon)?>"></i><span><?=bk_e($label)?></span>
  </a>
  <?php endforeach;?>
@@ -376,14 +379,14 @@ $bkSplitTiles=[
  <?php $masters=['branches.php','suppliers.php','customers.php'];if($bkNavGroupHas($masters)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='masters'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-database"></i> Masters <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <?php if($bkNavCanPage('branches.php')):?><a class="<?=$bkNavActive('branches.php')?>" href="/branches.php<?=$bkNavBusinessContext?>"><i class="bi bi-diagram-3"></i> Branch Master</a><?php endif;?>
+  <?php if($bkNavCanPage('products.php')):?><a class="<?=$bkNavActive('products.php')?>" href="/products.php<?=$bkNavContext?>"><i class="bi bi-box-seam"></i> Item Master</a><?php endif;?>
   <?php if($bkNavCanPage('suppliers.php')):?><a class="<?=$bkNavActive('suppliers.php')?>" href="/suppliers.php<?=$bkNavContext?>"><i class="bi bi-truck"></i> Supplier Master</a><?php endif;?>
   <?php if($bkNavCanPage('customers.php')):?><a class="<?=$bkNavActive('customers.php')?>" href="/customers.php<?=$bkNavContext?>"><i class="bi bi-people"></i> Customer Master</a><?php endif;?>
  </div></div><?php endif;?>
 
- <?php $purchasePages=['purchase.php','products.php'];if($bkNavGroupHas($purchasePages)):?>
+ <?php $purchasePages=['purchase.php'];if($bkNavGroupHas($purchasePages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='purchase'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-bag"></i> Purchase <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <?php if($bkNavCanPage('purchase.php')):?><a class="<?=$bkNavActive('purchase.php','add','')?>" href="/purchase.php<?=$bkNavContext?>"><i class="bi bi-receipt"></i> Purchase Invoice</a><?php endif;?>
-  <?php if($bkNavCanPage('products.php')):?><a class="<?=$bkNavActive('products.php')?>" href="/products.php<?=$bkNavContext?>"><i class="bi bi-box-seam"></i> Purchase Product List</a><?php endif;?>
   <a class="<?=$bkNavActive('reports.php','type','purchase')?>" href="/reports.php?type=purchase&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-bar-chart-line"></i> Purchase Report</a>
  </div></div><?php endif;?>
 
@@ -482,8 +485,15 @@ $bkSplitTiles=[
 $bkQuickbillUser = function_exists('bk_user') ? bk_user() : [];
 $bkQuickbillUserLabel = is_array($bkQuickbillUser) ? (string)($bkQuickbillUser['name'] ?? $bkQuickbillUser['full_name'] ?? $bkQuickbillUser['email'] ?? 'User') : 'User';
 ?>
+<?php
+$bkFinancialYearStart=(int)date('Y');
+if((int)date('n')<4)$bkFinancialYearStart--;
+$bkFinancialPeriod='01/04/'.$bkFinancialYearStart.' to 31/03/'.($bkFinancialYearStart+1);
+?>
 <div class="bk-quickbill-statusbar" role="status" aria-label="Application status">
+ <span class="status-item">Type: WEB</span>
  <span class="status-item"><i class="bi bi-calendar3"></i> Date: <?=bk_e(date('d/m/Y'))?></span>
+ <span class="status-item">Period: <?=bk_e($bkFinancialPeriod)?></span>
  <span class="status-item"><i class="bi bi-person"></i> User: <?=bk_e($bkQuickbillUserLabel)?></span>
  <span class="status-spacer"></span>
  <strong>BILLKENDRA WEB</strong>
@@ -566,7 +576,13 @@ $bkQuickbillUserLabel = is_array($bkQuickbillUser) ? (string)($bkQuickbillUser['
  var order=[groups.company,groups.masters,groups.transaction,groups.reports,groups.system,groups.help];
  // Dashboard remains available from the shortcut launcher; QuickBill's top bar has six menu groups only.
  if(dashboard)dashboard.remove();
- order.forEach(function(g){nav.appendChild(g);});
+ order.forEach(function(g){
+  nav.appendChild(g);
+  if(g.querySelector('.bk-submenu .is-active')){
+   var topParent=g.querySelector(':scope > .bk-nav-parent');
+   if(topParent)topParent.classList.add('is-active');
+  }
+ });
  if(superAdmin)groups.system.querySelector(':scope > .bk-submenu').appendChild(superAdmin);
 })();
 </script>
@@ -1151,6 +1167,24 @@ html body .bk-main-nav .bk-nav-parent.is-active{
 })();
 </script>
 <script>
+// QuickBill-compatible keyboard shortcuts for available transaction screens.
+(function(){
+ document.addEventListener('keydown',function(e){
+  if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
+  var target=e.target;
+  if(target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)))return;
+  var href='';
+  if(e.key==='F8'){
+   var sale=document.querySelector('.bk-split-launcher a.bk-split-tile[href^="/sales.php"], #bk-main-nav a[href^="/sales.php"]');
+   if(sale)href=sale.href;
+  }else if(e.key==='F9'){
+   var purchase=document.querySelector('.bk-split-launcher a.bk-split-tile[href^="/purchase.php"], #bk-main-nav a[href^="/purchase.php"]');
+   if(purchase)href=purchase.href;
+  }
+  if(href){e.preventDefault();window.location.assign(href);}
+ });
+})();
+
 // Consistent module navigation: one Back action returns to the dashboard.
 (function(){
   var currentPage = location.pathname.split('/').pop();
