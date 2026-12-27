@@ -393,27 +393,7 @@ th{background:var(--bk-head)!important;color:#172b20!important}td{color:#172b20!
 .layout>aside{position:sticky!important;top:0!important;height:calc(100vh - 60px)!important;min-height:calc(100vh - 60px)!important;overflow-y:auto!important;overflow-x:hidden!important;align-self:start!important}
 .layout>.main{min-width:0!important;min-height:calc(100vh - 60px)!important}
 @media(max-width:900px){.layout{grid-template-columns:205px minmax(0,1fr)!important}}
-@media(max-width:650px){.layout{display:block!important}.layout>aside{position:sticky!important;top:0!important;height:auto!important;min-height:0!important;z-index:50!important;overflow-x:auto!important;overfl@media(max-width:820px){
- .top{height:auto!important;min-height:60px!important;padding:10px 13px!important;gap:10px!important;flex-wrap:wrap!important}
- .top .right{display:flex!important;flex-wrap:wrap!important;gap:8px!important;margin-left:auto!important}
- .layout{display:block!important;grid-template-columns:minmax(0,1fr)!important;min-height:0!important}
- .layout>aside{position:sticky!important;top:0!important;z-index:70!important;height:auto!important;min-height:0!important;padding:7px 9px!important;overflow-x:auto!important;overflow-y:hidden!important;border-right:0!important;border-bottom:1px solid var(--bk-border)!important}
- .layout>aside .side-label{display:none!important}
- .layout>aside nav.side{display:flex!important;gap:5px!important;min-width:max-content!important;overflow:visible!important;flex-wrap:nowrap!important}
- .layout>aside nav.side a{flex:0 0 auto!important;white-space:nowrap!important;padding:9px 11px!important;margin:0!important}
- .layout>.main{min-height:0!important;padding:14px 10px!important}
- .cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
- .grid,.row2{grid-template-columns:minmax(0,1fr)!important}
- .actions{display:flex!important;flex-wrap:wrap!important}
- .tablewrap{width:100%!important;max-width:100%!important;overflow-x:auto!important}
-}
-@media(max-width:480px){
- .top .right{width:100%!important;justify-content:flex-start!important}
- .cards{grid-template-columns:minmax(0,1fr)!important}
- .card{padding:11px!important}
- .heading{align-items:flex-start!important}
-}
-ow-y:hidden!important}.layout>.main{min-height:0!important}}
+@media(max-width:650px){.layout{display:block!important}.layout>aside{position:sticky!important;top:0!important;height:auto!important;min-height:0!important;z-index:50!important;overflow-x:auto!important;overflow-y:hidden!important}.layout>.main{min-height:0!important}}
 </style></head><body><header class="top"><a class="brand" href="/admin/"><b>B</b>illKendra <span style="font-size:12px;color:#c5d5c9">/ SUPER ADMIN</span></a><div class="right"><small>Signed in: <?= $e($user['email']) ?></small><a href="/dashboard.php">Open App</a><a href="/logout.php">Logout</a></div></header><div class="layout"><aside><div class="side-label">CONTROL CENTER</div><nav class="side"><?php foreach(['overview'=>'Overview','tiles'=>'App Tiles','menu'=>'Menu Editor','purchase_columns'=>'Purchase Columns','pos_settings'=>'Sales POS Settings','users'=>'Users & Accounts','logins'=>'Login & Devices','plans'=>'Plans & Pricing','orders'=>'Orders & Payments','coupons'=>'Discount Coupons','seasonal'=>'Seasonal Offers','gateway'=>'Payment Gateway','support'=>'Support Inbox','activity'=>'Audit Activity'] as $key=>$label):?><a class="<?=$tab===$key?'active':''?>" href="/admin/?tab=<?=$key?>"><i class="bi bi-<?=['overview'=>'speedometer2','tiles'=>'grid-3x3-gap','menu'=>'list-nested','purchase_columns'=>'columns-gap','pos_settings'=>'sliders','users'=>'people','logins'=>'pc-display','plans'=>'layers','orders'=>'receipt','coupons'=>'ticket-perforated','seasonal'=>'calendar-event','gateway'=>'shield-lock','support'=>'chat-dots','activity'=>'clock-history'][$key]?>"></i><?=$e($label)?></a><?php endforeach;?></nav></aside><main class="main"><div class="heading"><div><h1><?= $e(ucwords(str_replace('_',' ',$tab))) ?></h1><div class="muted">BillKendra subscription and platform administration.</div></div><span class="pill ok">Super Admin verified</span></div>
 <?php if($notice):?><div class="notice"><?=$e($notice)?></div><?php endif;?><?php if($error):?><div class="error"><?=$e($error)?></div><?php endif;?>
 <?php if($tab==='overview'):?><section class="cards"><?php foreach([['Total users',$totalUsers,'people'],['Active accounts',$activeUsers,'person-check'],['Active subscriptions',$activeSubs,'gem'],['Live collected payments',$money($paidTotal),'currency-rupee']] as $m):?><div class="card metric"><i class="bi bi-<?=$e($m[2])?>"></i><small><?=$e($m[0])?></small><strong><?=$e($m[1])?></strong></div><?php endforeach;?></section><div class="grid"><section class="card"><h2>Plan distribution</h2><?php $dist=$db->query("SELECT COALESCE(p.name,s.plan_name) AS plan_name,COUNT(*) total FROM bk_user_subscriptions s LEFT JOIN bk_plan_catalog p ON p.id=s.plan_id GROUP BY COALESCE(p.name,s.plan_name) ORDER BY total DESC");if($dist&&$dist->num_rows):while($d=$dist->fetch_assoc()):?><div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #edf1ed"><span><?=$e($d['plan_name'])?></span><strong><?=$e($d['total'])?></strong></div><?php endwhile;else:?><p class="muted">No subscription data yet.</p><?php endif;?></section><section class="card"><h2>Gateway readiness</h2><p><span class="pill <?=defined('BK_RAZORPAY_KEY_ID')&&defined('BK_RAZORPAY_KEY_SECRET')&&BK_RAZORPAY_KEY_ID!==''&&BK_RAZORPAY_KEY_SECRET!==''?'ok':'bad'?>"><?=defined('BK_RAZORPAY_KEY_ID')&&defined('BK_RAZORPAY_KEY_SECRET')&&BK_RAZORPAY_KEY_ID!==''&&BK_RAZORPAY_KEY_SECRET!==''?'Razorpay configured':'Gateway not configured'?></span></p><p class="note">API secrets are read only from the private Hostinger config.php. Never paste them into this panel or commit them to GitHub.</p><a class="btn secondary" href="/admin/?tab=gateway">Gateway settings</a></section></div>
@@ -526,6 +506,26 @@ $purchaseVisible=array_flip(array_map('intval',is_array($purchaseSaved['visible'
 .bk-submenu-edit-row{grid-template-columns:28px minmax(120px,180px) minmax(140px,1fr) auto;border:1px solid #c4dce9;border-radius:6px;background:#fff}
 .bk-menu-savebar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid #9fc5da}
 @media(max-width:650px){.bk-menu-edit-row,.bk-submenu-edit-row{grid-template-columns:28px 1fr auto}.bk-menu-edit-row strong,.bk-submenu-edit-row strong{grid-column:2}.bk-menu-edit-row input[type=text],.bk-submenu-edit-row input[type=text]{grid-column:2/4}.bk-submenu-tree{margin-left:20px;padding-left:8px}.bk-menu-savebar{align-items:stretch}.bk-menu-savebar button{width:100%}}
+@media(max-width:820px){
+ .top{height:auto!important;min-height:60px!important;padding:10px 13px!important;gap:10px!important;flex-wrap:wrap!important}
+ .top .right{display:flex!important;flex-wrap:wrap!important;gap:8px!important;margin-left:auto!important}
+ .layout{display:block!important;grid-template-columns:minmax(0,1fr)!important;min-height:0!important}
+ .layout>aside{position:sticky!important;top:0!important;z-index:70!important;height:auto!important;min-height:0!important;padding:7px 9px!important;overflow-x:auto!important;overflow-y:hidden!important;border-right:0!important;border-bottom:1px solid var(--bk-border)!important}
+ .layout>aside .side-label{display:none!important}
+ .layout>aside nav.side{display:flex!important;gap:5px!important;min-width:max-content!important;overflow:visible!important;flex-wrap:nowrap!important}
+ .layout>aside nav.side a{flex:0 0 auto!important;white-space:nowrap!important;padding:9px 11px!important;margin:0!important}
+ .layout>.main{min-height:0!important;padding:14px 10px!important}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ .grid,.row2{grid-template-columns:minmax(0,1fr)!important}
+ .actions{display:flex!important;flex-wrap:wrap!important}
+ .tablewrap{width:100%!important;max-width:100%!important;overflow-x:auto!important}
+}
+@media(max-width:480px){
+ .top .right{width:100%!important;justify-content:flex-start!important}
+ .cards{grid-template-columns:minmax(0,1fr)!important}
+ .card{padding:11px!important}
+ .heading{align-items:flex-start!important}
+}
 </style>
 <script>
 (()=>{const tree=document.getElementById('bkMenuTree');if(!tree)return;const syncRow=row=>{const select=row.querySelector('.bk-submenu-parent-select');const key=row.querySelector('input[type=hidden]');if(!select||!key)return;const target=tree.querySelector('.bk-submenu-tree[data-parent="'+select.value+'"]');if(target&&row.parentElement!==target){target.appendChild(row);}key.name='submenu_order['+select.value+'][]';};tree.querySelectorAll('.bk-submenu-parent-select').forEach(select=>select.addEventListener('change',()=>syncRow(select.closest('.bk-submenu-edit-row'))));let parentDrag=null;tree.querySelectorAll(':scope > .bk-menu-group').forEach(group=>{group.addEventListener('dragstart',e=>{if(e.target.closest('.bk-submenu-edit-row'))return;parentDrag=group;group.classList.add('dragging');e.dataTransfer.effectAllowed='move';});group.addEventListener('dragend',()=>{group.classList.remove('dragging');parentDrag=null;});group.addEventListener('dragover',e=>{if(!parentDrag||parentDrag===group)return;e.preventDefault();const r=group.getBoundingClientRect();tree.insertBefore(parentDrag,e.clientY<r.top+r.height/2?group:group.nextSibling);});});tree.querySelectorAll('.bk-submenu-tree').forEach(list=>{list.addEventListener('dragover',e=>{const row=tree.querySelector('.bk-submenu-edit-row.dragging');if(!row)return;e.preventDefault();e.stopPropagation();const target=e.target.closest('.bk-submenu-edit-row');if(target&&target!==row){const r=target.getBoundingClientRect();list.insertBefore(row,e.clientY<r.top+r.height/2?target:target.nextSibling);}else if(!target)list.appendChild(row);const select=row.querySelector('.bk-submenu-parent-select');if(select)select.value=list.dataset.parent;syncRow(row);});list.querySelectorAll('.bk-submenu-edit-row').forEach(row=>{row.addEventListener('dragstart',e=>{e.stopPropagation();row.classList.add('dragging');e.dataTransfer.effectAllowed='move';});row.addEventListener('dragend',()=>row.classList.remove('dragging'));});});document.getElementById('bkMenuEditor').addEventListener('submit',()=>tree.querySelectorAll('.bk-submenu-edit-row').forEach(syncRow));})();
