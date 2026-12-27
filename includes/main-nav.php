@@ -535,6 +535,13 @@ $bkQuickbillUserLabel = is_array($bkQuickbillUser) ? (string)($bkQuickbillUser['
   help:makeGroup('HELP','bi-question-circle')
  };
  var dashboard=Array.from(nav.children).find(function(el){return el.matches('a.bk-nav-link')&&el.textContent.trim().indexOf('Dashboard')===0;});
+ // Move the existing COMPANY submenu into the single QuickBill-style COMPANY group.
+ var oldCompany=find('COMPANY');
+ if(oldCompany){
+  var cm=oldCompany.querySelector(':scope > .bk-submenu');
+  if(cm)Array.from(cm.children).forEach(function(item){groups.company.querySelector(':scope > .bk-submenu').appendChild(item);});
+  oldCompany.remove();
+ }
  var oldMasters=find('Masters');
  if(oldMasters){
   var sm=oldMasters.querySelector(':scope > .bk-submenu');
@@ -557,7 +564,8 @@ $bkQuickbillUserLabel = is_array($bkQuickbillUser) ? (string)($bkQuickbillUser['
  }
  var superAdmin=Array.from(nav.children).find(function(el){return el.matches('a.bk-nav-link')&&el.textContent.trim().indexOf('Super Admin')===0;});
  var order=[groups.company,groups.masters,groups.transaction,groups.reports,groups.system,groups.help];
- if(dashboard)nav.insertBefore(dashboard,nav.firstChild);
+ // Dashboard remains available from the shortcut launcher; QuickBill's top bar has six menu groups only.
+ if(dashboard)dashboard.remove();
  order.forEach(function(g){nav.appendChild(g);});
  if(superAdmin)groups.system.querySelector(':scope > .bk-submenu').appendChild(superAdmin);
 })();
