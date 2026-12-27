@@ -391,7 +391,7 @@ $bkSplitTiles=[
     <?php if($bkNavCanPage('credit_customers.php')):?>
      <a class="<?=$bkNavActive('credit_customers.php')?>" href="/credit_customers.php<?=$bkNavContext?>"><i class="bi bi-person-check"></i> Credit Customer</a>
     <?php endif;?>
-    <?php if($bkNavCanPage('suppliers.php')):?><a class="<?=$bkNavActive('suppliers.php')?>" href="/suppliers.php<?=$bkNavContext?>"><i class="bi bi-truck"></i> Supplier</a><?php endif;?>
+    <?php if($bkNavCanPage('suppliers.php')):?><a class="<?=$bkNavActive('suppliers.php')?>" href="/suppliers.php?add=1&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-truck"></i> Supplier</a><?php endif;?>
     <?php if($bkNavCanPage('branches.php')):?><a class="<?=$bkNavActive('branches.php')?>" href="/branches.php<?=$bkNavBusinessContext?>"><i class="bi bi-diagram-3"></i> Branch/Store</a><?php endif;?>
     <a href="/master-catalogue.php?type=ledger&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-journal-text"></i> Ledger</a>
     <a href="/master-catalogue.php?type=group&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-collection"></i> Groups</a>
