@@ -192,7 +192,23 @@ if(!$selectedFound)$selectedCompanyId=(int)($items[0]['id']??0);
  win.querySelectorAll('[data-company-action]').forEach(b=>b.addEventListener('click',()=>openAction(b.dataset.companyAction)));
  document.getElementById('bkListMin').addEventListener('click',()=>win.classList.add('minimized'));document.getElementById('bkListRestore').addEventListener('click',()=>win.classList.remove('minimized'));document.getElementById('bkListMax').addEventListener('click',()=>win.classList.toggle('maximized'));
  let drag=null;bar.addEventListener('pointerdown',e=>{if(e.target.closest('a,button')||innerWidth<=760||win.classList.contains('maximized'))return;const r=win.getBoundingClientRect();drag={x:e.clientX-r.left,y:e.clientY-r.top};bar.setPointerCapture(e.pointerId);});bar.addEventListener('pointermove',e=>{if(!drag)return;win.style.left=Math.max(0,Math.min(innerWidth-win.offsetWidth,e.clientX-drag.x))+'px';win.style.top=Math.max(94,Math.min(innerHeight-80,e.clientY-drag.y))+'px';});bar.addEventListener('pointerup',()=>drag=null);bar.addEventListener('pointercancel',()=>drag=null);bar.addEventListener('dblclick',e=>{if(!e.target.closest('a,button'))win.classList.toggle('maximized');});
- document.addEventListener('keydown',e=>{if(e.key==='F3' && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();location.href='/businesses.php?mode=select';}});
+ document.addEventListener('keydown',e=>{
+  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  const visible=rows.filter(row=>row.style.display!=='none');
+  if(!visible.length)return;
+  const current=visible.findIndex(row=>row.classList.contains('is-selected'));
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+   e.preventDefault();
+   const next=e.key==='ArrowDown'?Math.min(visible.length-1,Math.max(0,current+1)):Math.max(0,current<0?0:current-1);
+   selectRow(visible[next]);
+   visible[next].scrollIntoView({block:'nearest'});
+  }else if(e.key==='Enter'){
+   e.preventDefault();
+   const action=<?=json_encode($mode)?>;
+   if(action==='select')win.requestSubmit();
+   else if(action==='alter'||action==='delete')openAction(action);
+  }
+ });
 })();
 </script>
 <script src="/includes/analytics.js" defer></script><script src="/assets/js/mobile-nav.js?v=1" defer></script>
