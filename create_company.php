@@ -35,7 +35,11 @@ foreach($columns as $name=>$definition){
  $check=$db->query("SHOW COLUMNS FROM bk_businesses LIKE '".$db->real_escape_string($name)."'");
  if($check && $check->num_rows===0) $db->query("ALTER TABLE bk_businesses ADD COLUMN `".$name."` ".$definition);
 }
-$error=''; $old=$_POST;
+$indianStates=['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttarakhand','West Bengal','Andaman and Nicobar Islands','Chandigarh','Dadra and Nagar Haveli and Daman and Diu','Delhi','Jammu and Kashmir','Ladakh','Lakshadweep','Puducherry'];
+$mode=(string)($_GET['mode']??'create'); if(!in_array($mode,['create','alter','delete'],true))$mode='create';
+$id=(int)($_GET['id']??0); $record=null;
+if($mode!=='create'){if($id<1){header('Location: /businesses.php?mode='.($mode==='delete'?'delete':'alter'),true,303);exit;}$q=$db->prepare('SELECT * FROM bk_businesses WHERE id=? AND user_id=? LIMIT 1');$q->bind_param('ii',$id,$uid);$q->execute();$record=$q->get_result()->fetch_assoc();$q->close();if(!$record){header('Location: /businesses.php?mode='.($mode==='delete'?'delete':'alter'),true,303);exit;}}
+$error=''; $old=$_SERVER['REQUEST_METHOD']==='POST'?$_POST:($record??[]);
 if($_SERVER['REQUEST_METHOD']==='POST'){
  if(!bk_verify_csrf()){http_response_code(419);exit('Session expired. Refresh and try again.');}
  $v=[];
@@ -52,26 +56,25 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  elseif($email!==''&&!filter_var($email,FILTER_VALIDATE_EMAIL)) $error='Enter a valid email address.';
  elseif($gstin!==''&&!preg_match('/^[0-9A-Z]{15}$/',$gstin)) $error='GSTIN must contain 15 letters/numbers.';
  elseif($v['ifs_code']!==''&&!preg_match('/^[A-Za-z]{4}0[A-Za-z0-9]{6}$/',$v['ifs_code'])) $error='Enter a valid IFSC code.';
- elseif(!bk_subscription_limit_status($db,$uid,'branches')['allowed']) $error='Your current plan has reached its business/branch limit.';
+ elseif($mode==='create' && !bk_subscription_limit_status($db,$uid,'branches')['allowed']) $error='Your current plan has reached its business/branch limit.';
  else{
+
   $type=$v['dealer_type']!==''?$v['dealer_type']:'Other';
-  $fields=['user_id','business_name','business_type','phone','email','gstin','address',...array_keys($columns)];
-  $values=[$uid,$name,$type,$phone,$email,$gstin,$address,...array_values($v)];
-  $types='issssss'.str_repeat('s',count($columns));
-  $sql='INSERT INTO bk_businesses ('.implode(',',array_map(fn($x)=>'`'.$x.'`',$fields)).') VALUES ('.implode(',',array_fill(0,count($fields),'?')).')';
-  $stmt=$db->prepare($sql);
-  if(!$stmt){$error='Company could not be created. Please try again.';}
-  else{
-   $bind=[$types]; foreach($values as $i=>&$value)$bind[]=&$value; unset($value);
-   call_user_func_array([$stmt,'bind_param'],$bind);
-   if($stmt->execute()){
-    $newId=(int)$db->insert_id; $stmt->close();
-    $branchName=$name.' - Main Branch';
-    $br=$db->prepare('INSERT INTO bk_branches (user_id,business_id,branch_name,phone,email,gstin,address,state) VALUES (?,?,?,?,?,?,?,?)');
-    if($br){$br->bind_param('iissssss',$uid,$newId,$branchName,$phone,$email,$gstin,$address,$v['state']);$br->execute();$br->close();}
-    header('Location: /businesses.php?saved=1',true,303);exit;
-   }
-   $stmt->close(); $error='Company could not be saved. Check the details and try again.';
+  if($mode==='alter' && $record){
+   $fields=['business_name','business_type','phone','email','gstin','address',...array_keys($columns)];
+   $values=[$name,$type,$phone,$email,$gstin,$address,...array_values($v)];
+   $sets=implode(',',array_map(fn($x)=>$x.'=?',$fields));
+   $stmt=$db->prepare('UPDATE bk_businesses SET '.$sets.' WHERE id=? AND user_id=?');
+   if(!$stmt){$error='Company could not be updated.';}
+   else{$types=str_repeat('s',count($values)).'ii';$values[]=$id;$values[]=$uid;$bind=[$types];foreach($values as &$value)$bind[]=&$value;unset($value);call_user_func_array([$stmt,'bind_param'],$bind);if($stmt->execute()){$stmt->close();header('Location: /workspace.php?saved=1',true,303);exit;}$stmt->close();$error='Company could not be updated. Check the details.';}
+  }else{
+   $fields=['user_id','business_name','business_type','phone','email','gstin','address',...array_keys($columns)];
+   $values=[$uid,$name,$type,$phone,$email,$gstin,$address,...array_values($v)];
+   $types='issssss'.str_repeat('s',count($columns));
+   $sql='INSERT INTO bk_businesses ('.implode(',',array_map(fn($x)=>$x,$fields)).') VALUES ('.implode(',',array_fill(0,count($fields),'?')).')';
+   $stmt=$db->prepare($sql);
+   if(!$stmt){$error='Company could not be created. Please try again.';}
+   else{$bind=[$types];foreach($values as &$value)$bind[]=&$value;unset($value);call_user_func_array([$stmt,'bind_param'],$bind);if($stmt->execute()){$newId=(int)$db->insert_id;$stmt->close();$branchName=$name.' - Main Branch';$br=$db->prepare('INSERT INTO bk_branches (user_id,business_id,branch_name,phone,email,gstin,address,state) VALUES (?,?,?,?,?,?,?,?)');if($br){$br->bind_param('iissssss',$uid,$newId,$branchName,$phone,$email,$gstin,$address,$v['state']);$br->execute();$br->close();}header('Location: /workspace.php?saved=1',true,303);exit;}$stmt->close();$error='Company could not be saved. Check the details and try again.';}
   }
  }
 }
