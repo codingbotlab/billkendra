@@ -458,6 +458,76 @@ $bkSplitTiles=[
 <?php if(bk_is_super_admin()):?><a class="bk-nav-link<?=$bkNavPage==='index.php' && str_contains((string)($_SERVER['REQUEST_URI']??''),'/admin/')?' is-active':''?>" href="/admin/"><i class="bi bi-shield-lock"></i> Super Admin</a><?php endif;?>
 </nav>
 
+<style id="bk-quickbill-menu-css">
+/* QuickBill-inspired classic desktop menu hierarchy */
+.bk-main-nav .bk-qb-group{position:relative;display:flex;align-items:stretch}
+.bk-main-nav .bk-qb-group>.bk-nav-parent{font-family:Tahoma,"Segoe UI",Arial,sans-serif;font-size:13px;font-weight:700;letter-spacing:.1px}
+.bk-main-nav .bk-qb-group>.bk-submenu{min-width:250px;padding:5px;background:#f4f7f9;border:1px solid #8299a8;border-radius:2px;box-shadow:2px 4px 10px #24374638}
+.bk-main-nav .bk-qb-group>.bk-submenu>.bk-nav-group{position:relative;display:block;width:100%}
+.bk-main-nav .bk-qb-group>.bk-submenu>.bk-nav-group>.bk-nav-parent{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:34px;padding:7px 10px;color:#172b3a;background:transparent;border:0;border-radius:2px;text-align:left;font:600 12px Tahoma,"Segoe UI",Arial,sans-serif}
+.bk-main-nav .bk-qb-group>.bk-submenu>.bk-nav-group>.bk-submenu{display:none;position:absolute;left:100%;top:0;min-width:235px;margin:0;padding:4px;background:#f4f7f9;border:1px solid #8299a8;box-shadow:2px 4px 10px #24374638}
+.bk-main-nav .bk-qb-group>.bk-submenu>.bk-nav-group:hover>.bk-submenu,
+.bk-main-nav .bk-qb-group>.bk-submenu>.bk-nav-group:focus-within>.bk-submenu,
+.bk-main-nav .bk-qb-group>.bk-submenu>.bk-nav-group.bk-sub-open>.bk-submenu{display:block}
+.bk-main-nav .bk-qb-group>.bk-submenu a{display:flex;align-items:center;gap:8px;min-height:32px;padding:6px 10px;color:#172b3a;font:12px Tahoma,"Segoe UI",Arial,sans-serif}
+.bk-main-nav .bk-qb-group>.bk-submenu a:hover,
+.bk-main-nav .bk-qb-group>.bk-submenu>.bk-nav-group>.bk-nav-parent:hover{background:#dcecf6;color:#102c40}
+.bk-main-nav .bk-qb-group>.bk-submenu>.bk-nav-group>.bk-nav-parent .bi-chevron-down{transform:rotate(-90deg)}
+@media(max-width:760px){
+ .bk-main-nav .bk-qb-group{display:flex;flex-direction:column;align-items:stretch}
+ .bk-main-nav .bk-qb-group>.bk-submenu{position:static;min-width:0;width:auto;margin:0 0 5px 10px;border:0;border-left:2px solid #8fb9d1;box-shadow:none}
+ .bk-main-nav .bk-qb-group>.bk-submenu>.bk-nav-group>.bk-submenu{position:static;min-width:0;width:auto;margin:0 0 4px 12px;border:0;border-left:2px solid #a6c5d8;box-shadow:none}
+}
+</style>
+
+<script>
+/* Group existing BillKendra modules into QuickBill's six classic top-level menus.
+   Existing URLs, permission checks, business/branch context and submenu settings remain intact. */
+(function(){
+ var nav=document.getElementById('bk-main-nav'); if(!nav || nav.dataset.bkQuickbillGrouped)return;
+ nav.dataset.bkQuickbillGrouped='1';
+ function label(el){var p=el.querySelector(':scope > .bk-nav-parent');return p?p.textContent.replace(/\\s+/g,' ').trim():'';}
+ function find(prefix){return Array.from(nav.querySelectorAll(':scope > .bk-nav-group')).find(function(el){return label(el).startsWith(prefix);});}
+ function makeGroup(title,icon){
+  var g=document.createElement('div');g.className='bk-nav-group bk-qb-group';
+  var a=document.createElement('a');a.href='#';a.className='bk-nav-parent';a.setAttribute('aria-haspopup','true');
+  a.innerHTML='<i class="bi '+icon+'"></i> '+title+' <i class="bi bi-chevron-down"></i>';
+  var menu=document.createElement('div');menu.className='bk-submenu';
+  g.appendChild(a);g.appendChild(menu);return g;
+ }
+ var groups={
+  company:makeGroup('COMPANY','bi-building'),
+  masters:makeGroup('MASTERS','bi-database'),
+  transaction:makeGroup('TRANSACTION','bi-arrow-left-right'),
+  reports:makeGroup('REPORTS','bi-bar-chart-line'),
+  system:makeGroup('SYSTEM','bi-gear'),
+  help:makeGroup('HELP','bi-question-circle')
+ };
+ var dashboard=Array.from(nav.children).find(function(el){return el.matches('a.bk-nav-link')&&el.textContent.trim().indexOf('Dashboard')===0;});
+ var oldMasters=find('Masters');
+ if(oldMasters){
+  var sm=oldMasters.querySelector(':scope > .bk-submenu');
+  Array.from(sm.querySelectorAll(':scope > a')).forEach(function(a){
+   if(/Business Master|Branch Master/.test(a.textContent))groups.company.querySelector(':scope > .bk-submenu').appendChild(a);
+  });
+  if(sm.querySelector(':scope > a'))groups.masters.querySelector(':scope > .bk-submenu').appendChild(oldMasters);
+  else oldMasters.remove();
+ }
+ var map=[
+  ['Purchase',groups.transaction],['Purchase Return',groups.transaction],['Sales',groups.transaction],['Exchange',groups.transaction],['Expenses',groups.transaction],
+  ['Inventory',groups.masters],['Ledgers',groups.reports],['Reports',groups.reports],
+  ['Staff',groups.system],['Settings',groups.system],['App',groups.system]
+ ];
+ map.forEach(function(pair){var el=find(pair[0]);if(el)pair[1].querySelector(':scope > .bk-submenu').appendChild(el);});
+ var help=find('Help');if(help)groups.help.querySelector(':scope > .bk-submenu').appendChild(help);
+ var superAdmin=Array.from(nav.children).find(function(el){return el.matches('a.bk-nav-link')&&el.textContent.trim().indexOf('Super Admin')===0;});
+ var order=[groups.company,groups.masters,groups.transaction,groups.reports,groups.system,groups.help];
+ if(dashboard)nav.insertBefore(dashboard,nav.firstChild);
+ order.forEach(function(g){nav.appendChild(g);});
+ if(superAdmin)groups.system.querySelector(':scope > .bk-submenu').appendChild(superAdmin);
+})();
+</script>
+
 <style>.bk-support-unread{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 5px;border-radius:20px;background:#c33e35;color:#fff;font:800 10px system-ui,Arial}
 /* Low-vision main navigation: larger labels/icons and consistent white-on-dark contrast */
 .bk-main-nav{
