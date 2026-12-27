@@ -624,10 +624,13 @@ $bkFinancialPeriod='01/04/'.$bkFinancialYearStart.' to 31/03/'.($bkFinancialYear
   help.remove();
  }
  var superAdmin=Array.from(nav.children).find(function(el){return el.matches('a.bk-nav-link')&&el.textContent.trim().indexOf('Super Admin')===0;});
+ // Fixed QuickBill positions: COMPANY is 1st, MASTERS is 2nd.
  var order=[groups.company,groups.masters,groups.transaction,groups.reports,groups.system,groups.help];
  // Dashboard remains available from the shortcut launcher; QuickBill's top bar has six menu groups only.
  if(dashboard)dashboard.remove();
- order.forEach(function(g){
+ order.forEach(function(g,index){
+  g.dataset.menuOrder=String(index+1);
+  g.style.order=String(index+1);
   nav.appendChild(g);
   if(g.querySelector('.bk-submenu .is-active')){
    var topParent=g.querySelector(':scope > .bk-nav-parent');
