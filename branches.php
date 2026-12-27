@@ -70,7 +70,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'&&!isset($_POST['save_branch_settings'])){
   if(!isset($owned[$targetBusiness]))$error='Invalid business.';
   else{
    $linked=0;
-   foreach(['bk_suppliers','bk_purchases','bk_sales','bk_expenses','bk_staff'] as $table){
+   foreach(['bk_customers','bk_credit_customers','bk_suppliers','bk_purchases','bk_sales','bk_expenses','bk_staff'] as $table){
     $check=$db->prepare("SELECT COUNT(*) AS n FROM {$table} WHERE branch_id=? AND user_id=? AND business_id=?");
     if($check){$check->bind_param('iii',$deleteId,$uid,$targetBusiness);$check->execute();$linked+=(int)($check->get_result()->fetch_assoc()['n']??0);$check->close();}
    }
