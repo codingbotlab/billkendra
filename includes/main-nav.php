@@ -19,7 +19,8 @@ $bkNavActive = static function(string $page, ?string $queryKey=null, ?string $qu
 $bkNavTypes = ['sales','purchase','sale-returns','purchase-returns','expenses','gst','parties','daybook'];
 $bkNavReportType = (string)($_GET['type'] ?? 'sales');
 $bkNavGroup = '';
-if ($bkNavPage === 'businesses.php' || $bkNavPage === 'create_company.php' || $bkNavPage === 'branches.php' || $bkNavPage === 'suppliers.php' || $bkNavPage === 'customers.php') $bkNavGroup='masters';
+if ($bkNavPage === 'businesses.php' || $bkNavPage === 'create_company.php') $bkNavGroup='company';
+elseif ($bkNavPage === 'branches.php' || $bkNavPage === 'suppliers.php' || $bkNavPage === 'customers.php') $bkNavGroup='masters';
 elseif ($bkNavPage === 'purchase.php' || $bkNavPage === 'products.php') $bkNavGroup='purchase';
 elseif ($bkNavPage === 'purchase_return.php' || $bkNavPage === 'purchase_return_products.php') $bkNavGroup='purchase-returns';
 elseif ($bkNavPage === 'sales.php' || $bkNavPage === 'sale_invoices.php') $bkNavGroup='sales';
@@ -259,6 +260,13 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
 
 /* Keep the configurable main menu visible on desktop as well as mobile. */
 @media(min-width:821px){body:has(> .bk-main-nav)>.bk-main-nav{display:flex!important}}
+
+/* QuickBill-like nested COMPANY menu flyouts */
+.bk-main-nav .bk-nav-group.bk-nav-nested{display:block;position:relative;width:100%}
+.bk-main-nav .bk-nav-group.bk-nav-nested>.bk-nav-parent{width:100%;display:flex;min-height:34px;padding:7px 10px}
+.bk-main-nav .bk-nav-group.bk-nav-nested>.bk-submenu{top:-5px;left:calc(100% - 1px);margin:0;}
+.bk-main-nav .bk-menu-placeholder{display:flex;align-items:center;gap:8px;padding:9px 11px;color:inherit;opacity:.7;font-size:12px;white-space:nowrap}
+@media(max-width:820px){.bk-main-nav .bk-nav-group.bk-nav-nested>.bk-submenu{position:static;width:auto;margin:0 0 5px 12px}}
 </style>
 <button type="button" class="bk-nav-toggle" aria-expanded="false" aria-controls="bk-main-nav"><i class="bi bi-list"></i> Menu</button>
 <?php if(!empty($_SESSION['bk_impersonation']['admin_user']) && is_array($_SESSION['bk_impersonation']['admin_user'])): ?><div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:9px 12px;background:#fff3d9;color:#714d08;border-bottom:1px solid #ead39d;font:700 12px system-ui,Arial"> <i class="bi bi-eye"></i> View as user: <?=bk_e(bk_user()['email']??'Customer')?> <form method="post" action="/admin/view-as.php" style="margin:0"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="action" value="stop"><button type="submit" style="border:0;border-radius:5px;padding:6px 10px;background:#714d08;color:#fff;font-weight:800;cursor:pointer">Exit View As</button></form></div><?php endif; ?>
@@ -353,9 +361,17 @@ $bkSplitTiles=[
  <?php if($bkNavCanPage('dashboard.php') && (int)($bkSplitEnabled['dashboard']??0)===1):?><a class="bk-nav-link<?=$bkNavActive('dashboard.php')?>" href="/dashboard.php"><i class="bi bi-grid-1x2"></i> Dashboard</a><?php endif;?>
 
  <?php if($bkNavCanPage('businesses.php') || $bkNavCanPage('create_company.php')):?>
- <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavPage==='businesses.php'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-building"></i> My Company <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
-  <?php if($bkNavCanPage('businesses.php')):?><a class="<?=$bkNavActive('businesses.php')?>" href="/businesses.php"><i class="bi bi-list-ul"></i> My Company</a><?php endif;?>
-  <?php if($bkNavCanPage('create_company.php')):?><a class="<?=$bkNavActive('create_company.php')?>" href="/create_company.php"><i class="bi bi-plus-square"></i> Create Company</a><?php endif;?>
+ <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='company'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-building"></i> COMPANY <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
+  <?php if($bkNavCanPage('businesses.php')):?><a class="<?=$bkNavActive('businesses.php')?>" href="/businesses.php?mode=select"><i class="bi bi-check-circle-fill" style="color:#259b50"></i> Select Company <span style="margin-left:auto">F3</span></a><?php endif;?>
+  <?php if($bkNavCanPage('create_company.php')):?><a class="<?=$bkNavActive('create_company.php')?>" href="/create_company.php"><i class="bi bi-plus-circle-fill" style="color:#25a84b"></i> Create Company</a><?php endif;?>
+  <?php if($bkNavCanPage('businesses.php')):?><a href="/businesses.php?mode=alter"><i class="bi bi-pencil-fill" style="color:#299d55"></i> Alter Company</a><a href="/businesses.php?mode=delete"><i class="bi bi-x-octagon-fill" style="color:#d43b45"></i> Delete Company</a><?php endif;?>
+  <div class="bk-nav-group bk-nav-nested"><a class="bk-nav-parent" href="#" aria-haspopup="true"><i class="bi bi-key-fill" style="color:#d4a51c"></i> Security Control <i class="bi bi-chevron-right" style="margin-left:auto"></i></a><div class="bk-submenu">
+   <?php if($bkNavCanPage('staff.php') || $bkNavCanPage('staff_management.php')):?><a href="/staff.php"><i class="bi bi-shield-lock"></i> User Rights / Staff Access</a><?php endif;?>
+  </div></div>
+  <div class="bk-nav-group bk-nav-nested"><a class="bk-nav-parent" href="#" aria-haspopup="true"><i class="bi bi-database"></i> Data <i class="bi bi-chevron-right" style="margin-left:auto"></i></a><div class="bk-submenu">
+   <span class="bk-menu-placeholder"><i class="bi bi-cloud-arrow-up"></i> Backup &amp; Restore (coming soon)</span>
+  </div></div>
+  <div class="bk-menu-divider"></div><a href="/logout.php"><i class="bi bi-box-arrow-left" style="color:#299d55"></i> Exit</a>
  </div></div><?php endif;?>
  <?php $masters=['branches.php','suppliers.php','customers.php'];if($bkNavGroupHas($masters)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='masters'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-database"></i> Masters <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
