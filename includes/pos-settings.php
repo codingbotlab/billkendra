@@ -136,13 +136,6 @@ function bk_pos_settings_load(mysqli $db, int $userId, int $businessId): array {
         if (!in_array($settings[$roundMethodKey] ?? 'normal', ['none','normal','up','down'], true)) $settings[$roundMethodKey] = 'normal';
         $nearest = is_numeric($settings[$roundNearestKey] ?? null) ? (float)$settings[$roundNearestKey] : 0.0;
         $settings[$roundNearestKey] = number_format(max(0.0, min(1000.0, $nearest)), 2, '.', '');
-        $taxModeKey = $prefix . 'tax_mode';
-        $roundMethodKey = $prefix . 'round_off_method';
-        $roundNearestKey = $prefix . 'round_off_nearest';
-        if (!in_array($settings[$taxModeKey] ?? 'inclusive', ['inclusive','exclusive'], true)) $settings[$taxModeKey] = 'inclusive';
-        if (!in_array($settings[$roundMethodKey] ?? 'normal', ['none','normal','up','down'], true)) $settings[$roundMethodKey] = 'normal';
-        $nearest = is_numeric($settings[$roundNearestKey] ?? null) ? (float)$settings[$roundNearestKey] : 0.0;
-        $settings[$roundNearestKey] = number_format(max(0.0, min(1000.0, $nearest)), 2, '.', '');
         if (!in_array($settings[$priceKey], ['mrp', 'sale_rate'], true)) $settings[$priceKey] = 'mrp';
         if (!in_array($settings[$defaultModeKey], ['Cash', 'Card', 'UPI'], true)) $settings[$defaultModeKey] = 'Cash';
         if (!$settings[$cashKey] && !$settings[$cardKey] && !$settings[$upiKey]) $settings[$cashKey] = 1;
@@ -169,6 +162,13 @@ function bk_pos_settings_save(mysqli $db, int $userId, int $businessId, array $s
         $cashKey = $prefix . 'payment_cash';
         $upiKey = $prefix . 'payment_upi';
         $cardKey = $prefix . 'payment_card';
+        $taxModeKey = $prefix . 'tax_mode';
+        $roundMethodKey = $prefix . 'round_off_method';
+        $roundNearestKey = $prefix . 'round_off_nearest';
+        if (!in_array($settings[$taxModeKey] ?? 'inclusive', ['inclusive','exclusive'], true)) $settings[$taxModeKey] = 'inclusive';
+        if (!in_array($settings[$roundMethodKey] ?? 'normal', ['none','normal','up','down'], true)) $settings[$roundMethodKey] = 'normal';
+        $nearest = is_numeric($settings[$roundNearestKey] ?? null) ? (float)$settings[$roundNearestKey] : 0.0;
+        $settings[$roundNearestKey] = number_format(max(0.0, min(1000.0, $nearest)), 2, '.', '');
         if (!in_array($settings[$priceKey], ['mrp', 'sale_rate'], true)) $settings[$priceKey] = 'mrp';
         if (!in_array($settings[$defaultModeKey], ['Cash', 'Card', 'UPI'], true)) $settings[$defaultModeKey] = 'Cash';
         if (!$settings[$cashKey] && !$settings[$cardKey] && !$settings[$upiKey]) $settings[$cashKey] = 1;
