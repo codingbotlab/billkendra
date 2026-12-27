@@ -197,7 +197,3 @@ if(!$selectedFound)$selectedCompanyId=(int)($items[0]['id']??0);
 </script>
 <script src="/includes/analytics.js" defer></script><script src="/assets/js/mobile-nav.js?v=1" defer></script>
 </body></html>
-
-[executed on device: DESKTOP-FDST6BT (1e762f70-7513-49c9-9c03-ff31a951c75d)]
-
-[executed on device: DESKTOP-FDST6BT (1e762f70-7513-49c9-9c03-ff31a951c75d)]
