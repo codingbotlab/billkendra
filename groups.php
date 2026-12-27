@@ -36,10 +36,35 @@ $baseGroups=[
  'Purchase Accounts','Reserves & Surplus','Retained Earnings','Sales Accounts','Secured Loans',
  'Stock-in-hand','Sundry Creditors','Sundry Debtors','Suspense A/c','Unsecured Loans'
 ];
-$customGroups=[];$q=$db->prepare("SELECT id,name,COALESCE(group_under,value_text,'') AS parent_group FROM bk_master_catalogues WHERE user_id=? AND business_id=? AND master_type='group' AND is_active=1 ORDER BY name");
+$customGroups=[];$q=$db->prepare("SELECT id,name,code,COALESCE(group_under,value_text,'') AS parent_group FROM bk_master_catalogues WHERE user_id=? AND business_id=? AND master_type='group' AND is_active=1 ORDER BY name");
 $q->bind_param('ii',$uid,$businessId);$q->execute();$rs=$q->get_result();while($r=$rs->fetch_assoc())$customGroups[]=$r;$q->close();
-$groupOptions=$baseGroups;foreach($customGroups as $g){$n=(string)$g['name'];if(!in_array($n,$groupOptions,true))$groupOptions[]=$n;}
-$groupOptions=array_values(array_unique($groupOptions));sort($groupOptions,SORT_NATURAL|SORT_FLAG_CASE);
+
+/* QuickBill's Group Under picker is an active-group source with a Group Alias UNION. */
+$parentOptions=[];
+foreach($baseGroups as $baseName){
+ $parentOptions[]=['value'=>$baseName,'name'=>$baseName,'parent'=>($baseName==='Primary'?'':'Primary'),'kind'=>'system'];
+}
+foreach($customGroups as $g){
+ if($editId>0&&(int)$g['id']===$editId)continue;
+ $parentOptions[]=['value'=>(string)$g['name'],'name'=>(string)$g['name'],'parent'=>(string)$g['parent_group'],'kind'=>'group'];
+}
+/* group_alias records link to their actual Group through value_text = Group code. */
+$aliasQuery=$db->prepare("SELECT a.name AS alias_name,g.id AS linked_group_id,g.name AS linked_group_name,COALESCE(g.group_under,g.value_text,'') AS parent_group
+ FROM bk_master_catalogues a INNER JOIN bk_master_catalogues g
+ ON g.user_id=a.user_id AND g.business_id=a.business_id AND g.master_type='group' AND g.code=a.value_text
+ WHERE a.user_id=? AND a.business_id=? AND a.master_type='group_alias' AND a.is_active=1 AND g.is_active=1
+ ORDER BY a.name");
+if($aliasQuery){
+ $aliasQuery->bind_param('ii',$uid,$businessId);$aliasQuery->execute();$aliasRows=$aliasQuery->get_result();
+ while($alias=$aliasRows->fetch_assoc()){
+  if($editId>0&&(int)$alias['linked_group_id']===$editId)continue;
+  $parentOptions[]=['value'=>(string)$alias['linked_group_name'],'name'=>(string)$alias['alias_name'],'parent'=>(string)$alias['parent_group'],'kind'=>'alias'];
+ }
+ $aliasQuery->close();
+}
+usort($parentOptions,static fn($a,$b)=>strnatcasecmp($a['name'],$b['name']));
+$groupOptions=array_values(array_unique(array_map(static fn($option)=>(string)$option['value'],$parentOptions)));
+$systemGroupNames=array_map('mb_strtolower',$baseGroups);
 $error='';$notice=isset($_GET['saved'])?'Group saved successfully.':'';
 $editId=(int)($_GET['edit']??0);$editing=null;
 if($editId>0){$q=$db->prepare("SELECT * FROM bk_master_catalogues WHERE id=? AND user_id=? AND business_id=? AND master_type='group' LIMIT 1");$q->bind_param('iii',$editId,$uid,$businessId);$q->execute();$editing=$q->get_result()->fetch_assoc();$q->close();if(!$editing){$editId=0;$error='Group record was not found in this business.';}}
@@ -49,6 +74,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  $id=(int)($_POST['id']??0);$name=trim((string)($_POST['name']??''));$parent=trim((string)($_POST['group_under']??''));
  if($name==='')$error='Group Name is required.';
  elseif(mb_strlen($name)>180)$error='Group Name is too long.';
+ elseif(in_array(mb_strtolower($name),$systemGroupNames,true))$error='This is a built-in Group Name and cannot be created again.';
  elseif($parent===''||!in_array($parent,$groupOptions,true))$error='Select a valid Group Under.';
  elseif(mb_strtolower($parent)===mb_strtolower($name))$error='A group cannot be placed under itself.';
  if($error===''){
@@ -133,7 +159,7 @@ $showSelection=isset($_GET['select']);
   <?php if($error!==''):?><div class="error" style="margin:5px 7px"><?=bk_e($error)?></div><?php endif;?>
   <div class="g-workspace"><div class="g-main"><div class="g-caption">Group Details</div><div class="g-fields">
    <div class="g-row"><label for="groupName">Group Name</label><input id="groupName" name="name" maxlength="180" required value="<?=bk_e($value('name'))?>"></div>
-   <div class="g-row"><label for="groupUnder">Group Under</label><select id="groupUnder" name="group_under" required><option value=""></option><?php foreach($groupOptions as $option):?><option value="<?=bk_e($option)?>" <?=$value('group_under')===$option?'selected':''?>><?=bk_e($option)?></option><?php endforeach;?></select></div>
+   <div class="g-row"><label for="groupUnder">Group Under</label><select id="groupUnder" name="group_under" required><option value=""></option><?php foreach($parentOptions as $option):?><option value="<?=bk_e($option['value'])?>" <?=$value('group_under')===$option['value']?'selected':''?>><?=bk_e($option['name'])?><?=((string)$option['parent']!==''?' — '.bk_e((string)$option['parent']):'')?></option><?php endforeach;?></select></div>
   </div></div>
   <aside class="g-side-actions"><button type="button" id="groupEdit"><small>F2</small><i class="bi bi-pencil-fill"></i><span>Edit</span></button></aside>
   </div>
@@ -144,7 +170,7 @@ $showSelection=isset($_GET['select']);
 <div class="g-modal-backdrop" id="groupSelectionBackdrop" <?=($showSelection?'':'hidden')?>></div>
 <section class="g-modal" id="groupSelection" aria-label="Group Selection" <?=($showSelection?'':'hidden')?>>
  <div class="g-modal-title"><span>Group Selection</span><button type="button" data-group-close>×</button></div>
- <div class="g-modal-body"><input type="search" id="groupSearch" class="g-search" aria-label="Search Group" autocomplete="off"><div class="g-select-grid"><table><thead><tr><th>Group Name</th><th>Group Under</th></tr></thead><tbody id="groupSelectionRows">
+ <div class="g-modal-body"><input type="search" id="groupSearch" class="g-search" aria-label="Search Group" autocomplete="off"><div class="g-select-grid"><table><thead><tr><th>Group Name</th><th>Parent Group</th></tr></thead><tbody id="groupSelectionRows">
  <?php foreach($rows as $row):?><tr data-search="<?=bk_e(mb_strtolower((string)$row['name'].' '.(string)$row['parent_group']))?>" data-href="/groups.php?business_id=<?=$businessId?>&amp;edit=<?=(int)$row['id']?>"><td><?=bk_e($row['name'])?></td><td><?=bk_e($row['parent_group'])?></td></tr><?php endforeach;?>
  </tbody></table><?php if(!$rows):?><div class="empty">No Groups found.</div><?php endif;?></div></div>
 </section>
