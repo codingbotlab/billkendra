@@ -128,6 +128,7 @@ $showSelection=isset($_GET['select']);
 .panel{width:100%;padding:12px;background:#f7fbfe;border:1px solid #9fc5da}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:600px}th,td{text-align:left;padding:9px;border-bottom:1px solid #d8e8f1;font-size:12px}th{background:#dceef7;color:#17384a}
 .row-action{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:5px 8px;border:1px solid #a8c7d9;background:#eaf5fb;color:#111;font:700 11px Tahoma,Arial;text-decoration:none;cursor:pointer}.empty{text-align:center;padding:34px;color:#536a78}
 /* COMPANY menu and all nested flyouts must remain above Group Creation. */
+.top{position:relative!important;z-index:6000!important;flex-shrink:0}
 .bk-main-nav{position:relative!important;z-index:5000!important;overflow:visible!important}
 .bk-main-nav>.bk-nav-group{position:relative;z-index:5001}
 .bk-main-nav .bk-submenu{z-index:5100!important;overflow:visible!important}
