@@ -291,7 +291,7 @@ $bkSplitTiles=[
 ['dashboard','Dashboard','grid-1x2','/dashboard.php','dashboard.php',null,null],
 ['businesses','Business Master','building','/businesses.php','businesses.php',null,null],
 ['branches','Branch Master','diagram-3','/branches.php'.$bkNavBusinessContext,'branches.php',null,null],
-['suppliers','Supplier Master','truck','/suppliers.php'.$bkNavContext,'suppliers.php',null,null],
+['suppliers','Supplier Master','truck','/suppliers.php?add=1&business_id='.$bkNavBusiness.'&branch_id='.$bkNavBranch,'suppliers.php',null,null],
 ['customers','Customer Master','people','/customers.php'.$bkNavContext,'customers.php',null,null],
 ['new_purchase','Purchase','bag','/purchase.php'.$bkNavContext,'purchase.php',null,null],
 
