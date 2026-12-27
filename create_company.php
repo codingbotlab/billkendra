@@ -62,7 +62,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    call_user_func_array([$stmt,'bind_param'],$bind);
    if($stmt->execute()){
     $newId=(int)$db->insert_id; $stmt->close();
-    $branchName=$v['bank_branch_name']!==''?$v['bank_branch_name']:$name.' - Main Branch';
+    $branchName=$name.' - Main Branch';
     $br=$db->prepare('INSERT INTO bk_branches (user_id,business_id,branch_name,phone,email,gstin,address,state) VALUES (?,?,?,?,?,?,?,?)');
     if($br){$br->bind_param('iissssss',$uid,$newId,$branchName,$phone,$email,$gstin,$address,$v['state']);$br->execute();$br->close();}
     header('Location: /businesses.php?saved=1',true,303);exit;
