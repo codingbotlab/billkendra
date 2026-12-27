@@ -968,6 +968,30 @@ html body .bk-main-nav .bk-nav-parent.is-active{
  html body .bk-main-nav>.bk-qb-group>.bk-submenu a{display:flex!important;min-height:40px!important;white-space:normal!important}
 }
 
+
+/* FINAL FIX: pin the real shared navigation directly from this always-loaded stylesheet.
+   The previous fixed rule lived in quickbill-classic.css, which is not loaded on every page. */
+@media (min-width:821px){
+ body:has(> .bk-main-nav){padding-top:94px!important}
+ body:has(> .bk-main-nav)>.bk-main-nav{
+   position:fixed!important;top:48px!important;left:264px!important;right:194px!important;
+   width:auto!important;height:46px!important;min-height:46px!important;max-height:46px!important;
+   margin:0!important;z-index:5000!important;overflow:visible!important;
+ }
+ body:has(> .bk-main-nav)>.bk-nav-toggle{display:none!important}
+ body:has(> .bk-main-nav) header.appbar,
+ body:has(> .bk-main-nav) header.top,
+ body:has(> .bk-main-nav) header:not(.bk-main-nav),
+ body:has(> .bk-main-nav)>.top{
+   position:fixed!important;top:0!important;left:264px!important;right:194px!important;
+   width:auto!important;height:48px!important;min-height:48px!important;max-height:48px!important;
+   margin:0!important;z-index:5001!important;
+ }
+}
+@media (max-width:820px){
+ body:has(> .bk-main-nav){padding-top:0!important}
+ body:has(> .bk-main-nav)>.bk-main-nav{position:relative!important;top:auto!important;left:auto!important;right:auto!important}
+}
 </style>
 <link rel="stylesheet" href="/assets/css/quickbill-classic.css?v=2">
 <script>
