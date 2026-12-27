@@ -227,7 +227,7 @@ body.supplier-entry-active .form-screen{
 }
 body.supplier-entry-active .supplier-window{
  position:absolute!important;left:8px;top:8px;
- display:flex!important;flex-direction:column!important;width:635px!important;height:650px!important;
+ display:flex!important;flex-direction:column!important;width:635px;height:650px;
  min-width:520px!important;min-height:420px!important;
  max-width:calc(100% - 16px)!important;max-height:calc(100% - 16px)!important;
  margin:0!important;overflow:hidden!important;resize:none!important;
@@ -237,16 +237,17 @@ body.supplier-entry-active .supplier-window{
 .supplier-window .su-titlebar{cursor:move!important;touch-action:none;user-select:none}
 .supplier-window .su-titlebar a{cursor:pointer!important;touch-action:manipulation}
 .supplier-window .su-resize-handle{position:absolute;z-index:8;touch-action:none;user-select:none}
-.supplier-window .su-resize-n,.supplier-window .su-resize-s{left:9px;right:9px;height:7px;cursor:ns-resize}
-.supplier-window .su-resize-n{top:-2px}.supplier-window .su-resize-s{bottom:-2px}
-.supplier-window .su-resize-e,.supplier-window .su-resize-w{top:9px;bottom:9px;width:7px;cursor:ew-resize}
-.supplier-window .su-resize-e{right:-2px}.supplier-window .su-resize-w{left:-2px}
+.supplier-window .su-resize-handle{background:#477eaa20}
+.supplier-window .su-resize-n,.supplier-window .su-resize-s{left:12px;right:12px;height:8px;cursor:ns-resize}
+.supplier-window .su-resize-n{top:0}.supplier-window .su-resize-s{bottom:0}
+.supplier-window .su-resize-e,.supplier-window .su-resize-w{top:12px;bottom:12px;width:8px;cursor:ew-resize}
+.supplier-window .su-resize-e{right:0}.supplier-window .su-resize-w{left:0}
 .supplier-window .su-resize-ne,.supplier-window .su-resize-nw,
-.supplier-window .su-resize-se,.supplier-window .su-resize-sw{width:13px;height:13px}
-.supplier-window .su-resize-ne{top:-2px;right:-2px;cursor:nesw-resize}
-.supplier-window .su-resize-nw{top:-2px;left:-2px;cursor:nwse-resize}
-.supplier-window .su-resize-se{right:-2px;bottom:-2px;cursor:nwse-resize}
-.supplier-window .su-resize-sw{left:-2px;bottom:-2px;cursor:nesw-resize}
+.supplier-window .su-resize-se,.supplier-window .su-resize-sw{width:15px;height:15px;background:#477eaa50}
+.supplier-window .su-resize-ne{top:0;right:0;cursor:nesw-resize}
+.supplier-window .su-resize-nw{top:0;left:0;cursor:nwse-resize}
+.supplier-window .su-resize-se{right:0;bottom:0;cursor:nwse-resize}
+.supplier-window .su-resize-sw{left:0;bottom:0;cursor:nesw-resize}
 .supplier-window.is-moving{box-shadow:3px 7px 18px #1116!important}
 .supplier-window.is-resizing{user-select:none!important}
 .supplier-window .su-titlebar{
@@ -445,7 +446,6 @@ body.supplier-entry-active .supplier-window{
     <a class="su-action-exit" href="/suppliers.php?business_id=<?=$businessId?>&amp;branch_id=<?=$branchId?>"><i class="bi bi-door-open-fill"></i><span>Exit</span></a>
    </div>
   </form>
- </section>
   <div class="su-resize-handle su-resize-n" data-resize="n" aria-hidden="true"></div>
   <div class="su-resize-handle su-resize-s" data-resize="s" aria-hidden="true"></div>
   <div class="su-resize-handle su-resize-e" data-resize="e" aria-hidden="true"></div>
