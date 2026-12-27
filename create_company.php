@@ -126,19 +126,19 @@ $segments=['Readymade Garments','Footwear','Electricals and Electronics','Mobile
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:#888!important;color:#102e49;font:12px Tahoma,"Segoe UI",Arial,sans-serif}
-.bk-company-window{position:fixed;z-index:800;left:4px;top:94px;width:500px;height:510px;min-width:480px;min-height:440px;max-width:calc(100vw - 10px);max-height:calc(100dvh - 100px);display:flex;flex-direction:column;background:#c4dcf8;border:1px solid #638eb9;border-radius:5px;box-shadow:0 5px 18px #203b5550;overflow:auto;resize:both}
+.bk-company-window{position:fixed;z-index:800;left:4px;top:94px;width:575px;height:590px;min-width:550px;min-height:520px;max-width:calc(100vw - 10px);max-height:calc(100dvh - 100px);display:flex;flex-direction:column;background:#c4dcf8;border:1px solid #638eb9;border-radius:5px;box-shadow:0 5px 18px #203b5550;overflow:auto;resize:both}
 .bk-company-caption{height:40px;min-height:40px;padding:0 8px 0 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(#91cef7,#1769b8);border-bottom:1px solid #14599c;color:#fff;font-size:18px;font-weight:500;cursor:move;user-select:none;touch-action:none}
 .bk-company-tools{display:flex;align-items:center;gap:4px}
 .bk-company-tools button{width:24px;height:23px;padding:0;border:1px solid #b5d8f3;border-radius:3px;background:linear-gradient(#fff,#d5e9f9);color:#164b7b;font-size:13px;line-height:1;cursor:pointer}
 .bk-company-content{position:relative;flex:1;min-height:0;padding:9px 29px 8px 10px;overflow:auto}
 .bk-company-basic{position:relative;min-width:0;min-height:370px;padding-right:120px}
 .bk-company-fields{display:flex;flex-direction:column;width:100%;gap:5px;align-content:start}
-.bk-company-fields .field{min-width:0;width:100%;display:grid;grid-template-columns:70px minmax(0,1fr);align-items:center;gap:4px;margin:0;color:#193b5a}
+.bk-company-fields .field{min-width:0;width:100%;display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:4px;margin:0;color:#193b5a}
 .bk-company-fields .field span{font-size:11px;white-space:nowrap}
 .bk-company-fields .field input,.bk-company-fields .field select,.bk-company-fields .field textarea{width:100%;min-width:0;height:22px;padding:2px 5px;border:1px solid #9bb9d6;border-radius:1px;background:#fff;color:#111;font:11px Tahoma,Arial,sans-serif}
 .bk-company-fields .field textarea{height:64px;min-height:64px;resize:vertical}
 .bk-company-pair{display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:0}
-.bk-company-pair .field{grid-template-columns:46px minmax(0,1fr)}
+.bk-company-pair .field{grid-template-columns:78px minmax(0,1fr)}
 .bk-company-logo{position:absolute;right:5px;top:123px;width:105px;display:flex;flex-direction:column;align-items:stretch;gap:4px}
 .bk-company-logo-preview{width:100px;height:100px;display:flex;align-items:center;justify-content:center;border:1px solid #9bb9d6;background:#fff;color:#55748e;overflow:hidden}
 .bk-company-logo-preview img{max-width:100%;max-height:100%;object-fit:contain}
@@ -177,7 +177,7 @@ html,body{margin:0;min-height:100%;background:#888!important;color:#102e49;font:
  .bk-company-basic{padding-right:0;min-height:0}
  .bk-company-fields{width:100%;gap:7px}
  .bk-company-fields .field{grid-template-columns:105px minmax(0,1fr)}
- .bk-company-pair .field{grid-template-columns:62px minmax(0,1fr)}
+ .bk-company-pair .field{grid-template-columns:70px minmax(0,1fr)}
  .bk-company-logo{position:static;display:grid;grid-template-columns:80px 1fr;align-items:center;width:auto;height:auto;margin-top:8px}
  .bk-company-logo-preview{width:78px;height:78px;grid-row:span 2}
  .bk-company-window.show-advance{width:100vw}
