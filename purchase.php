@@ -516,7 +516,25 @@ body.purchase-register-window #purchaseInvoiceTable .btn{font-size:14px!importan
 body.purchase-register-window .invoice-search-wrap{gap:12px!important}
 body.purchase-register-window #clearPurchaseInvoiceSearch{font-size:14px!important}
 </style>
-</head><body class="<?=$show?'purchase-entry-window':'purchase-register-window'?>"><?php if(!$show):?><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?><?php endif;?>
+<style id="purchase-register-large-buttons">
+/* Purchase Invoice register: larger action buttons */
+body.purchase-register-window .head>.btn,
+body.purchase-register-window #clearPurchaseInvoiceSearch,
+body.purchase-register-window #purchaseInvoiceTable .btn{
+  min-height:48px!important;
+  padding:12px 17px!important;
+  font-size:16px!important;
+  font-weight:700!important;
+  border-radius:5px!important;
+  gap:9px!important;
+}
+body.purchase-register-window #purchaseInvoiceTable .btn i{font-size:17px!important}
+@media(max-width:700px){
+ body.purchase-register-window #purchaseInvoiceTable .btn{
+  min-height:46px!important;padding:11px 14px!important;font-size:15px!important
+ }
+}
+</style></head><body class="<?=$show?'purchase-entry-window':'purchase-register-window'?>"><?php if(!$show):?><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?><?php endif;?>
 <main class="wrap <?=$show?'purchase-full':'purchase-register-full'?>"><div class="head"><div><h1><?=$show?'Add Purchase Invoice':'Purchase Invoice'?></h1></div><div class="actions"><?php if(!$show):?><a class="btn primary" href="/purchase.php?add=1&amp;business_id=<?=$businessId?>&amp;branch_id=<?=$branchId?>"><i class="bi bi-plus-lg"></i> Add Purchase</a><?php else:?><a class="btn secondary" href="/purchase.php?business_id=<?=$businessId?>&amp;branch_id=<?=$branchId?>"><i class="bi bi-arrow-left"></i> Back to Purchase Invoice</a><?php endif;?></div></div>
 <?php if($notice):?><div class="alert"><?=bk_e($notice)?></div><?php endif;?><?php if($error):?><div class="alert err"><?=bk_e($error)?></div><?php endif;?>
 <?php if($show):?><section class="panel purchase-form-panel">
