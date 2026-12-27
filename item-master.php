@@ -153,6 +153,9 @@ $autoNo=!isset($v['auto_stock_no'])||!empty($v['auto_stock_no']);
 <script>
 (function(){
  const settings=document.getElementById('settingsWindow'),back=document.getElementById('settingsBackdrop');
+ // System Configuration must stay closed when Item Master first loads, including BFCache restores.
+ settings.hidden=true;back.hidden=true;
+ window.addEventListener('pageshow',()=>{settings.hidden=true;back.hidden=true;});
  const open=()=>{settings.hidden=false;back.hidden=false;};const close=()=>{settings.hidden=true;back.hidden=true;};
  document.getElementById('openSettings').addEventListener('click',open);
  document.getElementById('closeSettings').addEventListener('click',e=>{e.preventDefault();close();});
