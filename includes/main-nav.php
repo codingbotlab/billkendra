@@ -579,7 +579,7 @@ $bkFinancialPeriod='01/04/'.$bkFinancialYearStart.' to 31/03/'.($bkFinancialYear
  var nav=document.getElementById('bk-main-nav'); if(!nav || nav.dataset.bkQuickbillGrouped)return;
  nav.dataset.bkQuickbillGrouped='1';
  function label(el){var p=el.querySelector(':scope > .bk-nav-parent');return p?p.textContent.replace(/\\s+/g,' ').trim():'';}
- function find(prefix){return Array.from(nav.querySelectorAll(':scope > .bk-nav-group')).find(function(el){return label(el).startsWith(prefix);});}
+ function find(prefix){var wanted=String(prefix).toLocaleLowerCase();return Array.from(nav.querySelectorAll(':scope > .bk-nav-group')).find(function(el){return label(el).toLocaleLowerCase().startsWith(wanted);});}
  function makeGroup(title,icon){
   var g=document.createElement('div');g.className='bk-nav-group bk-qb-group';
   var a=document.createElement('a');a.href='#';a.className='bk-nav-parent';a.setAttribute('aria-haspopup','true');
