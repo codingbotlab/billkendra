@@ -1013,7 +1013,7 @@ html body .bk-main-nav .bk-nav-parent.is-active{
  body:has(> .bk-main-nav)>.bk-main-nav{position:relative!important;top:auto!important;left:auto!important;right:auto!important}
 }
 </style>
-<link rel="stylesheet" href="/assets/css/quickbill-classic.css?v=2">
+<link rel="stylesheet" href="/assets/css/quickbill-classic.css?v=3">
 <script>
 (function(){
  var nav=document.getElementById('bk-main-nav');
