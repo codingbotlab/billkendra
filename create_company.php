@@ -46,6 +46,8 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  $gstin=strtoupper(trim((string)($_POST['gstin']??'')));
  $address=trim((string)($_POST['address']??''));
  if($name==='') $error='Company Name is required.';
+ elseif($v['state']==='') $error='State is required.';
+ elseif(!in_array($v['state'],$indianStates,true)) $error='Select a valid Indian state or union territory.';
  elseif($email!==''&&!filter_var($email,FILTER_VALIDATE_EMAIL)) $error='Enter a valid email address.';
  elseif($gstin!==''&&!preg_match('/^[0-9A-Z]{15}$/',$gstin)) $error='GSTIN must contain 15 letters/numbers.';
  elseif($v['ifs_code']!==''&&!preg_match('/^[A-Za-z]{4}0[A-Za-z0-9]{6}$/',$v['ifs_code'])) $error='Enter a valid IFSC code.';
@@ -80,6 +82,7 @@ function field(string $label,string $name,string $type='text',string $extra=''):
  else echo '<input type="'.bk_e($type).'" name="'.bk_e($name).'" value="'.bk_e($value).'" '.$extra.'>';
  echo '</label>';
 }
+$indianStates=['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Andaman and Nicobar Islands','Chandigarh','Dadra and Nagar Haveli and Daman and Diu','Delhi','Jammu and Kashmir','Ladakh','Lakshadweep','Puducherry'];
 $segments=['Readymade Garments','Footwear','Electricals and Electronics','Mobile Phones','Opticals','Home and Furniture','Mattress','Books and Stationery','Grocery','General Store','Hardware','Jewellery','Cosmetics','Other'];
 ?><!doctype html><html lang="en"><head><?php require_once __DIR__.'/includes/theme-runtime.php'; ?><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Create Company | BillKendra</title><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"><style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#888;color:#152c3a;font:13px Tahoma,"Segoe UI",Arial,sans-serif}
@@ -94,7 +97,9 @@ $segments=['Readymade Garments','Footwear','Electricals and Electronics','Mobile
 <?php field('Company Name *','business_name','text','required maxlength="180"');?>
 <div class="wide"><?php field('Address','address','textarea','maxlength="255"');?></div>
 <?php field('Area','area');?><?php field('Pin','pin_code','text','maxlength="12"');?>
-<?php field('Country','country');?><?php field('State','state');?><?php field('City','city');?>
+<?php field('Country','country');?>
+<div class="field"><span>State *</span><select name="state" required><option value="">Select State</option><?php foreach($indianStates as $stateName):?><option value="<?=bk_e($stateName)?>" <?=((string)($old['state']??'')===$stateName?'selected':'')?>><?=bk_e($stateName)?></option><?php endforeach;?></select></div>
+<?php field('City','city');?>
 <?php field('Phone','phone','tel','maxlength="25"');?><?php field('Mobile','mobile','tel','maxlength="25"');?>
 <?php field('E-mail','email','email','maxlength="190"');?><?php field('Website','website','url','maxlength="190"');?>
 </div></div>
