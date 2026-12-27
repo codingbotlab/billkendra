@@ -366,3 +366,14 @@
   body:has(> .bk-main-nav){padding-left:0!important;padding-right:0!important;padding-top:0!important}
   body>.bk-split-launcher{display:none!important}
 }
+
+
+/* Small shortcut labels on QuickBill-style right-rail action tiles. */
+@media(min-width:821px){
+ body>.bk-split-launcher .bk-split-tile{position:relative!important}
+ body>.bk-split-launcher .bk-split-tile .bk-key-hint{
+  position:absolute!important;top:3px!important;left:5px!important;
+  color:#a32828!important;font:700 10px Tahoma,"Segoe UI",Arial!important;
+  line-height:1!important;
+ }
+}
