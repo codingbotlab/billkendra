@@ -127,6 +127,11 @@ $showSelection=isset($_GET['select']);
 .notice,.error{padding:9px 12px;margin:0 0 10px;border:1px solid #9fc5da;background:#eaf5fb;color:#17384a}.error{border-color:#d99a92;background:#fff0ee;color:#8a2921}
 .panel{width:100%;padding:12px;background:#f7fbfe;border:1px solid #9fc5da}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:600px}th,td{text-align:left;padding:9px;border-bottom:1px solid #d8e8f1;font-size:12px}th{background:#dceef7;color:#17384a}
 .row-action{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:5px 8px;border:1px solid #a8c7d9;background:#eaf5fb;color:#111;font:700 11px Tahoma,Arial;text-decoration:none;cursor:pointer}.empty{text-align:center;padding:34px;color:#536a78}
+/* COMPANY menu and all nested flyouts must remain above Group Creation. */
+.bk-main-nav{position:relative!important;z-index:5000!important;overflow:visible!important}
+.bk-main-nav>.bk-nav-group{position:relative;z-index:5001}
+.bk-main-nav .bk-submenu{z-index:5100!important;overflow:visible!important}
+.bk-main-nav .bk-nav-nested>.bk-submenu{z-index:5200!important}
 .form-screen{display:none}body.group-entry-active{overflow:hidden!important}body.group-entry-active .form-screen{position:fixed;inset:88px var(--bk-qb-rail,194px) 28px 0!important;z-index:80!important;display:block!important;overflow:hidden!important;padding:8px!important;background:#898989!important}
 .group-window{position:absolute;left:8px;top:8px;display:flex;flex-direction:column;width:470px;height:315px;min-width:390px;min-height:270px;max-width:calc(100% - 16px);max-height:calc(100% - 16px);overflow:hidden;background:#c1dcf8;border:1px solid #547fa6;box-shadow:2px 4px 12px #1115}
 .g-titlebar{height:40px;min-height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 9px;background:linear-gradient(#7db9ec,#3c8ed1 50%,#1768b1);border-bottom:1px solid #145b9a;color:#fff;font:700 16px Tahoma,Arial;cursor:move;user-select:none;touch-action:none}.g-titlebar a{display:flex;align-items:center;justify-content:center;width:25px;height:25px;color:#fff;text-decoration:none}
