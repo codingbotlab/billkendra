@@ -534,6 +534,21 @@ body.purchase-register-window #purchaseInvoiceTable .btn i{font-size:17px!import
   min-height:46px!important;padding:11px 14px!important;font-size:15px!important
  }
 }
+</style><style id="purchase-add-button-extra-large">
+/* Make the Add Purchase primary action prominent */
+body.purchase-register-window .head a.btn,
+body.purchase-register-window .head a[href*="purchase.php?add=1"]{
+  min-height:58px!important;
+  min-width:190px!important;
+  padding:16px 26px!important;
+  font-size:19px!important;
+  font-weight:800!important;
+  gap:11px!important;
+  border-radius:6px!important;
+}
+body.purchase-register-window .head a[href*="purchase.php?add=1"] i{
+  font-size:21px!important;
+}
 </style></head><body class="<?=$show?'purchase-entry-window':'purchase-register-window'?>"><?php if(!$show):?><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?><?php endif;?>
 <main class="wrap <?=$show?'purchase-full':'purchase-register-full'?>"><div class="head"><div><h1><?=$show?'Add Purchase Invoice':'Purchase Invoice'?></h1></div><div class="actions"><?php if(!$show):?><a class="btn primary" href="/purchase.php?add=1&amp;business_id=<?=$businessId?>&amp;branch_id=<?=$branchId?>"><i class="bi bi-plus-lg"></i> Add Purchase</a><?php else:?><a class="btn secondary" href="/purchase.php?business_id=<?=$businessId?>&amp;branch_id=<?=$branchId?>"><i class="bi bi-arrow-left"></i> Back to Purchase Invoice</a><?php endif;?></div></div>
 <?php if($notice):?><div class="alert"><?=bk_e($notice)?></div><?php endif;?><?php if($error):?><div class="alert err"><?=bk_e($error)?></div><?php endif;?>
