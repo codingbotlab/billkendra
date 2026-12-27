@@ -85,7 +85,7 @@ $autoNo=!isset($v['auto_stock_no'])||!empty($v['auto_stock_no']);
 <div class="workspace">
 <section class="item-window" id="itemWindow">
  <div class="item-title"><span>Item Master<?= $service?' - Service Item':''?></span><a class="close" href="/dashboard.php" title="Close">×</a></div>
- <form method="post" id="itemForm"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="id" value="<?=(int)($v['id']??0)?>">
+ <form method="post" id="itemForm"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="id" value="<?=(int)($v['id']??0)?>"><input type="hidden" name="is_service" value="<?=!empty($v['is_service'])?1:$service?>">
  <div class="form-area">
   <label class="f-label" style="left:12px;top:19px">Item Description</label><input class="f-input" style="left:133px;top:18px;width:338px" name="item_name" id="itemName" placeholder="Enter Item Description" value="<?=bk_e($v['item_name']??'')?>" required>
   <label class="f-check" style="left:10px;top:48px"><input type="checkbox" name="auto_stock_no" id="autoStock" <?=$autoNo?'checked':''?>>Auto Stock No</label><input class="f-input" style="left:133px;top:48px;width:338px" name="item_code" id="stockNo" value="<?=bk_e($v['item_code']??'000001')?>" <?=$autoNo?'readonly':''?>>
