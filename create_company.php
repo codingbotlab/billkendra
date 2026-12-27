@@ -40,6 +40,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  if(!bk_verify_csrf()){http_response_code(419);exit('Session expired. Refresh and try again.');}
  $v=[];
  foreach(array_keys($columns) as $key) $v[$key]=trim((string)($_POST[$key]??''));
+ foreach(['effective_date','financial_year_from','books_beginning_from'] as $dateKey){if($v[$dateKey]==='')$v[$dateKey]=null;}
  $name=trim((string)($_POST['business_name']??''));
  $phone=trim((string)($_POST['phone']??'')); $email=trim((string)($_POST['email']??''));
  $gstin=strtoupper(trim((string)($_POST['gstin']??'')));
