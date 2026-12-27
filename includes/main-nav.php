@@ -390,9 +390,9 @@ $bkSplitTiles=[
      <a class="<?=$bkNavActive('customers.php')?>" href="/customers.php<?=$bkNavContext?>" title="Credit customers are managed in Customer Master using opening balance and the customer ledger."><i class="bi bi-person-check"></i> Credit Customer</a>
     <?php endif;?>
     <?php if($bkNavCanPage('suppliers.php')):?><a class="<?=$bkNavActive('suppliers.php')?>" href="/suppliers.php<?=$bkNavContext?>"><i class="bi bi-truck"></i> Supplier</a><?php endif;?>
-    <?php if($bkNavCanPage('branches.php')):?><a class="<?=$bkNavActive('branches.php')?>" href="/branches.php<?=$bkNavBusinessContext?>"><i class="bi bi-diagram-3"></i> Branch/Store</a><?php endif;?>
-    <a href="/master-catalogue.php?type=ledger<?=$bkNavBusinessContext?>"><i class="bi bi-journal-text"></i> Ledger</a>
-    <a href="/master-catalogue.php?type=group<?=$bkNavBusinessContext?>"><i class="bi bi-collection"></i> Groups</a>
+    <?php if($bkNavCanPage('branches.php')):?><a class="<?=$bkNavActive('branches.php')?>" href="/branches.php&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-diagram-3"></i> Branch/Store</a><?php endif;?>
+    <a href="/master-catalogue.php?type=ledger&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-journal-text"></i> Ledger</a>
+    <a href="/master-catalogue.php?type=group&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-collection"></i> Groups</a>
    </div>
   </div>
   <div class="bk-nav-group bk-nav-nested">
@@ -400,20 +400,20 @@ $bkSplitTiles=[
    <div class="bk-submenu">
     <?php if($bkNavCanPage('products.php')):?>
      <a class="<?=$bkNavActive('products.php')?>" href="/products.php<?=$bkNavContext?>"><i class="bi bi-box-seam"></i> Item Master</a>
-     <a href="/master-catalogue.php?type=service<?=$bkNavBusinessContext?>"><i class="bi bi-wrench"></i> Service Item</a>
+     <a href="/master-catalogue.php?type=service&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-wrench"></i> Service Item</a>
      <a href="/products.php<?=$bkNavContext?>" title="Opens the shared Item Master; separate multi-item entry is not available yet."><i class="bi bi-boxes"></i> Item Master-Multiple</a>
-     <a href="/master-catalogue.php?type=uom<?=$bkNavBusinessContext?>"><i class="bi bi-rulers"></i> UOM Catalogue</a>
-     <a href="/master-catalogue.php?type=gst<?=$bkNavBusinessContext?>"><i class="bi bi-percent"></i> GST Catalogue</a>
+     <a href="/master-catalogue.php?type=uom&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-rulers"></i> UOM Catalogue</a>
+     <a href="/master-catalogue.php?type=gst&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-percent"></i> GST Catalogue</a>
     <?php endif;?>
     <div class="bk-nav-group bk-nav-nested">
      <a class="bk-nav-parent" href="#" aria-haspopup="true"><i class="bi bi-percent"></i> Discounts / Factors <i class="bi bi-chevron-right" style="margin-left:auto"></i></a>
      <div class="bk-submenu">
-      <a href="/master-catalogue.php?type=discount<?=$bkNavBusinessContext?>"><i class="bi bi-percent"></i> Discount</a>
-      <a href="/master-catalogue.php?type=bill-discount<?=$bkNavBusinessContext?>"><i class="bi bi-receipt"></i> Bill Level Discount</a>
-      <a href="/master-catalogue.php?type=sales-factor<?=$bkNavBusinessContext?>"><i class="bi bi-calculator"></i> Sales Price Factor</a>
+      <a href="/master-catalogue.php?type=discount&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-percent"></i> Discount</a>
+      <a href="/master-catalogue.php?type=bill-discount&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-receipt"></i> Bill Level Discount</a>
+      <a href="/master-catalogue.php?type=sales-factor&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-calculator"></i> Sales Price Factor</a>
       <span class="bk-menu-disabled" title="Discount/promo deactivation master is not available yet."><i class="bi bi-toggle-off"></i> Deactivate Discount/Promo</span>
-      <a href="/master-catalogue.php?type=item-factor<?=$bkNavBusinessContext?>"><i class="bi bi-tags"></i> Item Price Factor</a>
-      <a href="/master-catalogue.php?type=bill-offer<?=$bkNavBusinessContext?>"><i class="bi bi-gift"></i> Bill Level Offers</a>
+      <a href="/master-catalogue.php?type=item-factor&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-tags"></i> Item Price Factor</a>
+      <a href="/master-catalogue.php?type=bill-offer&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-gift"></i> Bill Level Offers</a>
      </div>
     </div>
     <a class="<?=$bkNavActive('products.php')?>" href="/products.php<?=$bkNavContext?>" title="Minimum Stock and Reorder Level are editable in Item Master."><i class="bi bi-arrow-repeat"></i> Item Reorder Level</a>
@@ -423,13 +423,13 @@ $bkSplitTiles=[
   <div class="bk-nav-group bk-nav-nested">
    <a class="bk-nav-parent" href="#" aria-haspopup="true"><i class="bi bi-tags"></i> Item Classifications <i class="bi bi-chevron-right" style="margin-left:auto"></i></a>
    <div class="bk-submenu">
-    <?php if($bkNavCanPage('products.php')):?><a href="/master-catalogue.php?type=category<?=$bkNavBusinessContext?>"><i class="bi bi-box"></i> Product</a><a href="/master-catalogue.php?type=brand<?=$bkNavBusinessContext?>"><i class="bi bi-bookmark"></i> Brand</a><?php endif;?>
+    <?php if($bkNavCanPage('products.php')):?><a href="/master-catalogue.php?type=category&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-box"></i> Product</a><a href="/master-catalogue.php?type=brand&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-bookmark"></i> Brand</a><?php endif;?>
    </div>
   </div>
-  <a href="/master-catalogue.php?type=payment<?=$bkNavBusinessContext?>"><i class="bi bi-wallet2"></i> Payment Modes</a>
-  <a href="/master-catalogue.php?type=lookup<?=$bkNavBusinessContext?>"><i class="bi bi-search"></i> Lookup</a>
-  <a href="/master-catalogue.php?type=voucher<?=$bkNavBusinessContext?>"><i class="bi bi-receipt"></i> Voucher Types</a>
-  <a href="/master-catalogue.php?type=addons<?=$bkNavBusinessContext?>"><i class="bi bi-plus-slash-minus"></i> Addons/Deductions</a>
+  <a href="/master-catalogue.php?type=payment&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-wallet2"></i> Payment Modes</a>
+  <a href="/master-catalogue.php?type=lookup&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-search"></i> Lookup</a>
+  <a href="/master-catalogue.php?type=voucher&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-receipt"></i> Voucher Types</a>
+  <a href="/master-catalogue.php?type=addons&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-plus-slash-minus"></i> Addons/Deductions</a>
   <span class="bk-menu-disabled" title="Walk-In Entry time-slot and visitor-count register is not available yet."><i class="bi bi-person-walking"></i> Walk-In Entry</span>
  </div></div><?php endif;?>
 
@@ -473,7 +473,7 @@ $bkSplitTiles=[
   <?php if($bkNavCanPage('inventory.php')):?><a class="<?=$bkNavActive('inventory.php','view','summary')?>" href="/inventory.php?view=summary&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-grid"></i> Stock Summary</a><?php endif;?>
   <?php if($bkNavCanPage('stock-audit.php')):?><a class="<?=$bkNavActive('stock-audit.php')?>" href="/stock-audit.php<?=$bkNavContext?>"><i class="bi bi-upc-scan"></i> Stock Verification</a><?php endif;?>
   <?php if($bkNavCanPage('barcode-qr.php')):?><a class="<?=$bkNavActive('barcode-qr.php')?>" href="/barcode-qr.php<?=$bkNavContext?>"><i class="bi bi-upc"></i> Barcode Print</a><?php endif;?>
-  <?php if($bkNavCanPage('barcode-settings.php')):?><a class="<?=$bkNavActive('barcode-settings.php')?>" href="/barcode-settings.php<?=$bkNavBusinessContext?>"><i class="bi bi-gear"></i> Barcode Settings</a><?php endif;?>
+  <?php if($bkNavCanPage('barcode-settings.php')):?><a class="<?=$bkNavActive('barcode-settings.php')?>" href="/barcode-settings.php&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-gear"></i> Barcode Settings</a><?php endif;?>
  </div></div><?php endif;?>
 
  <?php $ledgerPages=['reports.php'];if($bkNavGroupHas($ledgerPages)):?>
