@@ -20,7 +20,7 @@ $bkNavTypes = ['sales','purchase','sale-returns','purchase-returns','expenses','
 $bkNavReportType = (string)($_GET['type'] ?? 'sales');
 $bkNavGroup = '';
 if ($bkNavPage === 'businesses.php' || $bkNavPage === 'create_company.php' || $bkNavPage === 'company-data.php') $bkNavGroup='company';
-elseif ($bkNavPage === 'branches.php' || $bkNavPage === 'suppliers.php' || $bkNavPage === 'customers.php') $bkNavGroup='masters';
+elseif ($bkNavPage === 'branches.php' || $bkNavPage === 'suppliers.php' || $bkNavPage === 'customers.php' || $bkNavPage === 'credit_customers.php') $bkNavGroup='masters';
 elseif ($bkNavPage === 'products.php' || $bkNavPage === 'master-catalogue.php') $bkNavGroup='masters';
 elseif ($bkNavPage === 'purchase.php') $bkNavGroup='purchase';
 elseif ($bkNavPage === 'purchase_return.php' || $bkNavPage === 'purchase_return_products.php') $bkNavGroup='purchase-returns';
@@ -380,14 +380,16 @@ $bkSplitTiles=[
   </div></div>
   <div class="bk-menu-divider"></div><a href="/logout.php"><i class="bi bi-box-arrow-left" style="color:#299d55"></i> Exit</a>
  </div></div><?php endif;?>
- <?php $masters=['branches.php','products.php','suppliers.php','customers.php','master-catalogue.php','reports.php'];if($bkNavGroupHas($masters)):?>
+ <?php $masters=['branches.php','products.php','suppliers.php','customers.php','credit_customers.php','master-catalogue.php','reports.php'];if($bkNavGroupHas($masters)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='masters'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-database"></i> MASTERS <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <div class="bk-nav-group bk-nav-nested">
    <a class="bk-nav-parent" href="#" aria-haspopup="true"><i class="bi bi-journal-bookmark"></i> Accounting <i class="bi bi-chevron-right" style="margin-left:auto"></i></a>
    <div class="bk-submenu">
     <?php if($bkNavCanPage('customers.php')):?>
      <a class="<?=$bkNavActive('customers.php')?>" href="/customers.php<?=$bkNavContext?>"><i class="bi bi-person"></i> Retail Customer</a>
-     <a class="<?=$bkNavActive('customers.php')?>" href="/customers.php<?=$bkNavContext?>" title="Credit customers are managed in Customer Master using opening balance and the customer ledger."><i class="bi bi-person-check"></i> Credit Customer</a>
+    <?php endif;?>
+    <?php if($bkNavCanPage('credit_customers.php')):?>
+     <a class="<?=$bkNavActive('credit_customers.php')?>" href="/credit_customers.php<?=$bkNavContext?>"><i class="bi bi-person-check"></i> Credit Customer</a>
     <?php endif;?>
     <?php if($bkNavCanPage('suppliers.php')):?><a class="<?=$bkNavActive('suppliers.php')?>" href="/suppliers.php<?=$bkNavContext?>"><i class="bi bi-truck"></i> Supplier</a><?php endif;?>
     <?php if($bkNavCanPage('branches.php')):?><a class="<?=$bkNavActive('branches.php')?>" href="/branches.php<?=$bkNavBusinessContext?>"><i class="bi bi-diagram-3"></i> Branch/Store</a><?php endif;?>
