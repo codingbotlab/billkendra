@@ -391,8 +391,8 @@ $bkSplitTiles=[
     <?php endif;?>
     <?php if($bkNavCanPage('suppliers.php')):?><a class="<?=$bkNavActive('suppliers.php')?>" href="/suppliers.php<?=$bkNavContext?>"><i class="bi bi-truck"></i> Supplier</a><?php endif;?>
     <?php if($bkNavCanPage('branches.php')):?><a class="<?=$bkNavActive('branches.php')?>" href="/branches.php<?=$bkNavBusinessContext?>"><i class="bi bi-diagram-3"></i> Branch/Store</a><?php endif;?>
-    <span class="bk-menu-disabled" title="A separate Ledger Master window is not available yet. Ledger summaries are under Reports."><i class="bi bi-journal-text"></i> Ledger</span>
-    <span class="bk-menu-disabled" title="Customer/Supplier Groups master is not available yet."><i class="bi bi-collection"></i> Groups</span>
+    <a href="/master-catalogue.php?type=ledger<?=$bkNavBusinessContext?>"><i class="bi bi-journal-text"></i> Ledger</a>
+    <a href="/master-catalogue.php?type=group<?=$bkNavBusinessContext?>"><i class="bi bi-collection"></i> Groups</a>
    </div>
   </div>
   <div class="bk-nav-group bk-nav-nested">
@@ -400,7 +400,7 @@ $bkSplitTiles=[
    <div class="bk-submenu">
     <?php if($bkNavCanPage('products.php')):?>
      <a class="<?=$bkNavActive('products.php')?>" href="/products.php<?=$bkNavContext?>"><i class="bi bi-box-seam"></i> Item Master</a>
-     <span class="bk-menu-disabled" title="A separate Service Item master is not available yet."><i class="bi bi-wrench"></i> Service Item</span>
+     <a href="/master-catalogue.php?type=service<?=$bkNavBusinessContext?>"><i class="bi bi-wrench"></i> Service Item</a>
      <a href="/products.php<?=$bkNavContext?>" title="Opens the shared Item Master; separate multi-item entry is not available yet."><i class="bi bi-boxes"></i> Item Master-Multiple</a>
      <a href="/master-catalogue.php?type=uom<?=$bkNavBusinessContext?>"><i class="bi bi-rulers"></i> UOM Catalogue</a>
      <a href="/master-catalogue.php?type=gst<?=$bkNavBusinessContext?>"><i class="bi bi-percent"></i> GST Catalogue</a>
