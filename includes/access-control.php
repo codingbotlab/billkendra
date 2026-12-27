@@ -71,7 +71,7 @@ function bk_module_for_page(string $page): string {
       'purchase.php'=>'purchase','purchase_return.php'=>'purchase','purchase_return_products.php'=>'purchase',
       'products.php'=>'products','inventory.php'=>'inventory','reports.php'=>'reports',
       'sales.php'=>'sale','sale_invoices.php'=>'sale','sale_return.php'=>'sale','sale_exchanges.php'=>'sale','sale_exchange_invoice.php'=>'sale',
-      'customers.php'=>'customers',
+      'customers.php'=>'customers','credit_customers.php'=>'customers',
       'expenses.php'=>'expenses','expense-categories.php'=>'expenses',
       'themes.php'=>'settings','print-settings.php'=>'settings','pos-settings.php'=>'settings',
       'user-manual.php'=>'help','about.php'=>'help','support.php'=>'help','support-assistant.php'=>'help','support-attachment.php'=>'help','support-mark-read.php'=>'help','support-unread.php'=>'help'
