@@ -390,7 +390,7 @@ $bkSplitTiles=[
      <a class="<?=$bkNavActive('customers.php')?>" href="/customers.php<?=$bkNavContext?>" title="Credit customers are managed in Customer Master using opening balance and the customer ledger."><i class="bi bi-person-check"></i> Credit Customer</a>
     <?php endif;?>
     <?php if($bkNavCanPage('suppliers.php')):?><a class="<?=$bkNavActive('suppliers.php')?>" href="/suppliers.php<?=$bkNavContext?>"><i class="bi bi-truck"></i> Supplier</a><?php endif;?>
-    <?php if($bkNavCanPage('branches.php')):?><a class="<?=$bkNavActive('branches.php')?>" href="/branches.php&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-diagram-3"></i> Branch/Store</a><?php endif;?>
+    <?php if($bkNavCanPage('branches.php')):?><a class="<?=$bkNavActive('branches.php')?>" href="/branches.php<?=$bkNavBusinessContext?>"><i class="bi bi-diagram-3"></i> Branch/Store</a><?php endif;?>
     <a href="/master-catalogue.php?type=ledger&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-journal-text"></i> Ledger</a>
     <a href="/master-catalogue.php?type=group&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-collection"></i> Groups</a>
    </div>
@@ -473,7 +473,7 @@ $bkSplitTiles=[
   <?php if($bkNavCanPage('inventory.php')):?><a class="<?=$bkNavActive('inventory.php','view','summary')?>" href="/inventory.php?view=summary&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-grid"></i> Stock Summary</a><?php endif;?>
   <?php if($bkNavCanPage('stock-audit.php')):?><a class="<?=$bkNavActive('stock-audit.php')?>" href="/stock-audit.php<?=$bkNavContext?>"><i class="bi bi-upc-scan"></i> Stock Verification</a><?php endif;?>
   <?php if($bkNavCanPage('barcode-qr.php')):?><a class="<?=$bkNavActive('barcode-qr.php')?>" href="/barcode-qr.php<?=$bkNavContext?>"><i class="bi bi-upc"></i> Barcode Print</a><?php endif;?>
-  <?php if($bkNavCanPage('barcode-settings.php')):?><a class="<?=$bkNavActive('barcode-settings.php')?>" href="/barcode-settings.php&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-gear"></i> Barcode Settings</a><?php endif;?>
+  <?php if($bkNavCanPage('barcode-settings.php')):?><a class="<?=$bkNavActive('barcode-settings.php')?>" href="/barcode-settings.php<?=$bkNavBusinessContext?>"><i class="bi bi-gear"></i> Barcode Settings</a><?php endif;?>
  </div></div><?php endif;?>
 
  <?php $ledgerPages=['reports.php'];if($bkNavGroupHas($ledgerPages)):?>
