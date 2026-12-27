@@ -47,6 +47,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  $address=trim((string)($_POST['address']??''));
  if($name==='') $error='Company Name is required.';
  elseif($v['state']==='') $error='State is required.';
+ elseif($v['dealer_type']==='') $error='Dealer Type is required.';
  elseif(!in_array($v['state'],$indianStates,true)) $error='Select a valid Indian state or union territory.';
  elseif($email!==''&&!filter_var($email,FILTER_VALIDATE_EMAIL)) $error='Enter a valid email address.';
  elseif($gstin!==''&&!preg_match('/^[0-9A-Z]{15}$/',$gstin)) $error='GSTIN must contain 15 letters/numbers.';
@@ -105,7 +106,7 @@ $segments=['Readymade Garments','Footwear','Electricals and Electronics','Mobile
 </div></div>
 <div class="section"><div class="fields">
 <?php field('PAN','pan','text','maxlength="20"');?><?php field('GSTIN','gstin','text','maxlength="15"');?>
-<div class="field"><span>Dealer Type</span><select name="dealer_type"><option value="">Select</option><?php foreach(['Retailer','Wholesaler','Distributor','Manufacturer','Service Provider','Other'] as $d):?><option value="<?=bk_e($d)?>" <?=((string)($old['dealer_type']??'')===$d?'selected':'')?>><?=bk_e($d)?></option><?php endforeach;?></select></div>
+<div class="field"><span>Dealer Type *</span><select name="dealer_type" required><option value="">Select Dealer Type</option><?php foreach(['Retailer','Wholesaler','Distributor','Manufacturer','Service Provider','Other'] as $d):?><option value="<?=bk_e($d)?>" <?=((string)($old['dealer_type']??'')===$d?'selected':'')?>><?=bk_e($d)?></option><?php endforeach;?></select></div>
 <?php field('Effective Date','effective_date','date');?><?php field('Financial Year from','financial_year_from','date');?><?php field('Books beginning from','books_beginning_from','date');?>
 </div></div>
 </section><div class="separator"></div><section class="right">
