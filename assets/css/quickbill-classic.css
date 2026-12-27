@@ -301,3 +301,31 @@
   .bk-quickbill-statusbar,body>.bk-split-launcher{display:none!important}
   @page{margin:10mm}
 }
+
+
+/* Keep the QuickBill-style application header and category menu fixed while
+   the module workspace scrolls underneath them. */
+@media (min-width:821px){
+  body:has(> .bk-main-nav){
+    padding-top:88px!important;
+  }
+  body>header.appbar,
+  body>header.top,
+  body>header:not(.bk-main-nav),
+  body>.top{
+    position:fixed!important;
+    top:0!important;left:0!important;right:var(--bk-qb-rail)!important;
+    z-index:2200!important;
+  }
+  body>.bk-main-nav{
+    position:fixed!important;
+    top:48px!important;left:0!important;right:var(--bk-qb-rail)!important;
+    z-index:2190!important;
+  }
+  body>.bk-main-nav>.bk-nav-group>.bk-submenu{
+    top:100%!important;
+  }
+}
+@media (min-width:821px) and (max-width:1050px){
+  body:has(> .bk-main-nav){padding-top:88px!important}
+}
