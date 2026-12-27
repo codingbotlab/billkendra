@@ -644,6 +644,67 @@ body.purchase-entry-window .purchase-form-panel .purchase-form-actions>button{
  body.purchase-entry-window .purchase-form-panel .purchase-form-actions{position:sticky!important;bottom:0!important;flex-direction:column!important;align-items:stretch!important}
  body.purchase-entry-window .purchase-form-panel .purchase-form-actions>button{width:100%!important}
 }
+
+/* QuickBill-style Purchase Entry: desktop is a real column/row grid.
+   Keep every purchase field in its own cell; scroll horizontally for the full register. */
+@media(min-width:821px){
+ body.purchase-entry-window .purchase-form-panel .purchase-items-scroll{
+  display:block!important;width:100%!important;max-width:100%!important;
+  overflow-x:auto!important;overflow-y:visible!important;
+  border:1px solid #789bb2!important;background:#fff!important;
+  scrollbar-gutter:stable;overscroll-behavior-x:contain;
+ }
+ body.purchase-entry-window .purchase-form-panel .items{
+  display:table!important;width:max-content!important;min-width:100%!important;
+  table-layout:auto!important;border-collapse:collapse!important;border-spacing:0!important;
+ }
+ body.purchase-entry-window .purchase-form-panel .items thead{display:table-header-group!important}
+ body.purchase-entry-window .purchase-form-panel .items tbody{display:table-row-group!important;width:auto!important}
+ body.purchase-entry-window .purchase-form-panel .items thead tr,
+ body.purchase-entry-window .purchase-form-panel .items tbody tr{
+  display:table-row!important;width:auto!important;margin:0!important;padding:0!important;
+  background:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ }
+ body.purchase-entry-window .purchase-form-panel .items thead th{
+  display:table-cell!important;position:sticky!important;top:0!important;z-index:4!important;
+  padding:8px 9px!important;min-width:92px!important;max-width:none!important;
+  background:linear-gradient(180deg,#dcecf7,#bcd7e9)!important;
+  border:1px solid #829fb3!important;color:#172b20!important;
+  font-size:11px!important;font-weight:700!important;white-space:nowrap!important;
+  vertical-align:middle!important;
+ }
+ body.purchase-entry-window .purchase-form-panel .items tbody td{
+  display:table-cell!important;min-width:92px!important;max-width:none!important;
+  padding:5px 6px!important;gap:0!important;vertical-align:middle!important;
+  background:#fff!important;border:1px solid #c0ccd5!important;
+  color:#172b20!important;white-space:nowrap!important;font-size:11px!important;
+ }
+ body.purchase-entry-window .purchase-form-panel .items tbody tr:nth-child(even) td{background:#f1f6fa!important}
+ body.purchase-entry-window .purchase-form-panel .items tbody tr:hover td{background:#e3f1fa!important}
+ body.purchase-entry-window .purchase-form-panel .items tbody td:before{display:none!important;content:none!important}
+ body.purchase-entry-window .purchase-form-panel .items input,
+ body.purchase-entry-window .purchase-form-panel .items select{
+  display:block!important;width:100%!important;min-width:88px!important;max-width:none!important;
+  height:31px!important;min-height:31px!important;padding:4px 6px!important;
+  border:1px solid #9aabba!important;border-radius:1px!important;
+  background:#fff!important;color:#111!important;font:12px Tahoma,"Segoe UI",Arial,sans-serif!important;
+ }
+ body.purchase-entry-window .purchase-form-panel .items td:first-child,
+ body.purchase-entry-window .purchase-form-panel .items th:first-child{min-width:190px!important}
+ body.purchase-entry-window .purchase-form-panel .items td:first-child input{min-width:180px!important}
+ body.purchase-entry-window .purchase-form-panel .items td.tax-cell,
+ body.purchase-entry-window .purchase-form-panel .items td.amount,
+ body.purchase-entry-window .purchase-form-panel .items td.profit{
+  min-width:112px!important;text-align:right!important;padding:7px 9px!important;
+  font-weight:700!important;background:#edf5fa!important;
+ }
+ body.purchase-entry-window .purchase-form-panel .items td:last-child,
+ body.purchase-entry-window .purchase-form-panel .items th:last-child{
+  min-width:62px!important;width:62px!important;text-align:center!important;
+ }
+ body.purchase-entry-window .purchase-form-panel .items .remove{min-width:30px!important;width:30px!important;height:28px!important}
+ body.purchase-entry-window .purchase-form-panel .purchase-items-toolbar{position:relative!important}
+}
 </style>
 </head><body class="<?=$show?'purchase-entry-window':'purchase-register-window'?>"><?php if(!$show):?><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><a class="right" href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></header><?php require __DIR__.'/includes/main-nav.php'; ?><?php endif;?>
 <main class="wrap <?=$show?'purchase-full':'purchase-register-full'?>"><div class="head"><div><h1><?=$show?'Add Purchase Invoice':'Purchase Invoice'?></h1></div><div class="actions"><?php if(!$show):?><a class="btn primary" href="/purchase.php?add=1&amp;business_id=<?=$businessId?>&amp;branch_id=<?=$branchId?>"><i class="bi bi-plus-lg"></i> Add Purchase</a><?php else:?><a class="btn secondary" href="/purchase.php?business_id=<?=$businessId?>&amp;branch_id=<?=$branchId?>"><i class="bi bi-arrow-left"></i> Back to Purchase Invoice</a><?php endif;?></div></div>
