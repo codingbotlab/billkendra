@@ -495,6 +495,63 @@ body.purchase-entry-window .purchase-form-actions>button{min-width:200px!importa
 .purchase-list-filters .field label,.invoice-search-wrap .field label{font-size:13px}
 .purchase-list-filters .field select,.invoice-search-wrap .field input{font-size:14px;min-height:39px}
 #clearPurchaseInvoiceSearch{font-size:13px;min-height:36px}
+
+/* QuickBill Purchase grid: compact six-column item entry on desktop.
+   Extra GST and product-profile controls remain in the form and are revealed on demand. */
+@media(min-width:821px){
+ body.purchase-entry-window .purchase-form-panel{background:#c2dcf7!important;padding:7px!important;border:1px solid #86a9c4!important;border-radius:2px!important}
+ body.purchase-entry-window .purchase-form-panel #purchaseForm{background:#c2dcf7!important;padding:7px!important;border:0!important}
+ body.purchase-entry-window .purchase-form-panel #purchaseForm>.grid{
+  grid-template-columns:repeat(4,minmax(150px,1fr))!important;gap:7px!important;
+  padding:8px!important;margin:0 0 7px!important;background:#c2dcf7!important;border:1px solid #8daeca!important;border-radius:2px!important;
+ }
+ body.purchase-entry-window .purchase-form-panel .field label{font:700 11px Tahoma,Arial,sans-serif!important;margin-bottom:3px!important}
+ body.purchase-entry-window .purchase-form-panel .field input,
+ body.purchase-entry-window .purchase-form-panel .field select{height:28px!important;min-height:28px!important;padding:3px 6px!important;font:12px Tahoma,Arial,sans-serif!important}
+ body.purchase-entry-window .purchase-products-toolbar{
+  min-height:35px!important;padding:4px 7px!important;margin:0 0 5px!important;
+  background:linear-gradient(#e4f2fc,#c1d9ec)!important;border:1px solid #91aec5!important;border-radius:2px!important;
+ }
+ body.purchase-entry-window .purchase-products-toolbar strong{font:700 12px Tahoma,Arial,sans-serif!important}
+ body.purchase-entry-window .purchase-products-toolbar .actions{gap:4px!important;flex-wrap:nowrap!important}
+ body.purchase-entry-window .purchase-products-toolbar .btn{min-height:26px!important;padding:3px 7px!important;font:11px Tahoma,Arial,sans-serif!important;white-space:nowrap!important}
+ body.purchase-entry-window .purchase-form-panel .purchase-items-scroll{overflow-x:auto!important;overflow-y:visible!important;border:1px solid #809eb7!important;background:#fff!important}
+ body.purchase-entry-window .purchase-form-panel .items{
+  width:100%!important;min-width:760px!important;table-layout:auto!important;border-collapse:collapse!important;background:#fff!important;
+ }
+ body.purchase-entry-window .purchase-form-panel .items thead{display:table-header-group!important}
+ body.purchase-entry-window .purchase-form-panel .items tbody{display:table-row-group!important;width:auto!important}
+ body.purchase-entry-window .purchase-form-panel .items thead th{
+  display:table-cell!important;padding:5px 7px!important;background:linear-gradient(#e5f2fc,#bed8eb)!important;
+  border:1px solid #91aec5!important;color:#111!important;font:700 11px Tahoma,Arial,sans-serif!important;white-space:nowrap!important;
+ }
+ body.purchase-entry-window .purchase-form-panel .items tbody tr{
+  display:table-row!important;margin:0!important;padding:0!important;background:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ }
+ body.purchase-entry-window .purchase-form-panel .items tbody td{
+  display:table-cell!important;min-width:0!important;padding:4px 6px!important;
+  background:#fff!important;border:1px solid #d0dce5!important;color:#111!important;
+  font:12px Tahoma,Arial,sans-serif!important;vertical-align:middle!important;
+ }
+ body.purchase-entry-window .purchase-form-panel .items tbody tr:nth-child(even) td{background:#f3f8fc!important}
+ body.purchase-entry-window .purchase-form-panel .items tbody td:before{display:none!important;content:none!important}
+ body.purchase-entry-window .purchase-form-panel .items input,
+ body.purchase-entry-window .purchase-form-panel .items select{
+  width:100%!important;min-width:0!important;height:27px!important;min-height:27px!important;
+  padding:3px 5px!important;border:1px solid #9aafbf!important;border-radius:1px!important;
+  font:12px Tahoma,Arial,sans-serif!important;
+ }
+ body.purchase-entry-window .purchase-form-panel .items td.amount{font-weight:700!important;text-align:right!important;white-space:nowrap!important}
+ body.purchase-entry-window .purchase-form-panel .items .remove{min-width:24px!important;height:24px!important;min-height:24px!important;padding:1px 6px!important}
+ body.purchase-entry-window .purchase-form-actions{
+  margin-top:5px!important;padding:6px 8px!important;min-height:42px!important;
+  background:linear-gradient(#d9ebfa,#b8d5ec)!important;border:1px solid #86a8c2!important;border-radius:2px!important;
+ }
+ body.purchase-entry-window .purchase-form-actions .sum{gap:8px 16px!important}
+ body.purchase-entry-window .purchase-form-actions .sum span{font:700 11px Tahoma,Arial,sans-serif!important}
+ body.purchase-entry-window .purchase-form-actions .sum b{font:700 13px Tahoma,Arial,sans-serif!important}
+ body.purchase-entry-window .purchase-form-actions>button{min-width:115px!important;min-height:30px!important;font:700 12px Tahoma,Arial,sans-serif!important}
+}
 </style><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
 
 
@@ -712,7 +769,7 @@ body.purchase-entry-window .purchase-form-panel .purchase-form-actions>button{
 <?php if($show):?><section class="panel purchase-form-panel">
 <form method="post" id="purchaseForm"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="business_id" value="<?=$businessId?>"><input type="hidden" name="branch_id" value="<?=$branchId?>">
 <div class="grid"><div class="field"><label>GST Type *</label><select name="tax_type"><option value="intra" selected>Intra-state · CGST + SGST</option><option value="inter">Inter-state · IGST</option></select></div><div class="field"><label>Supplier *</label><select name="supplier_id" required><option value="">Select Supplier</option><?php foreach($suppliers as $s):?><option value="<?=(int)$s['id']?>" <?=((int)($_POST['supplier_id']??0)===(int)$s['id']?'selected':'')?>><?=bk_e($s['supplier_name'])?></option><?php endforeach;?></select></div><div class="field"><label>Supplier Invoice Date *</label><input type="date" name="supplier_invoice_date" required value="<?=bk_e($_POST['supplier_invoice_date']??date('Y-m-d'))?>"></div><div class="field"><label>Supplier Invoice Number *</label><input name="supplier_invoice_no" required maxlength="100" value="<?=bk_e($_POST['supplier_invoice_no']??'')?>"></div><div class="field"><label>Our Invoice Date</label><input type="date" value="<?=bk_e(date('Y-m-d'))?>" readonly></div><div class="field"><label>Our Invoice Number</label><input value="Auto-generated after saving" readonly></div><div class="field"><label>Notes</label><input name="notes" value="<?=bk_e($_POST['notes']??'')?>"></div></div>
-<div class="purchase-products-toolbar"><strong><i class="bi bi-box-seam"></i> Purchase Products</strong><div class="actions"><button type="button" class="btn secondary" id="bulkToggle">Bulk Add from Excel</button><button type="button" class="btn secondary" id="downloadPurchaseDemo"><i class="bi bi-download"></i> Download Demo Excel</button><button type="button" class="btn secondary" id="addRow">+ Add Single Product</button></div></div><div id="bulkBox" style="display:none;background:#f7faf7;border:1px solid #dce4dd;border-radius:6px;padding:12px;margin-bottom:12px"><div style="font-weight:700;margin-bottom:6px">Paste multiple product rows from Excel</div><div class="muted" style="margin-bottom:8px">Paste Excel rows or choose a CSV file. Import columns follow the columns currently saved in Settings, from left to right. Hidden columns are skipped. Keep Product Name visible.</div><textarea id="bulkData" rows="5" style="width:100%;padding:10px;border:1px solid #dce4dd;border-radius:5px;font:12px monospace" placeholder="Paste Excel rows here in saved visible-column order."></textarea><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn secondary" id="downloadPurchaseDemo"><i class="bi bi-download"></i> Download Demo Excel</button><label class="btn secondary" for="csvFile"><i class="bi bi-file-earmark-excel"></i> Choose Excel / CSV</label><input type="file" id="csvFile" accept=".xlsx,.xls,.csv,.txt,.tsv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,text/tab-separated-values" style="max-width:280px"><span class="muted">Supports .xlsx, .xls and .csv files</span></div><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn primary" id="importBulk">Add All Rows</button><button type="button" class="btn secondary" id="cancelBulk">Cancel</button></div></div><div class="tablewrap purchase-items-scroll"><table class="items"><thead><tr><th>Product Name *</th><th>SKU</th><th>Barcode</th><th>HSN</th><th>Category</th><th>Brand</th><th>Color</th><th>Size</th><th>Unit</th><th>Qty</th><th>Purchase Rate (before GST)</th><th>Sale Rate</th><th>GST %</th><th>MRP</th><?php foreach($extraFields as $ef):?><th><?=bk_e($ef[1])?></th><?php endforeach;?><th>Description</th><th>Image URL</th><th>Tags</th><th>Minimum Stock</th><th>Reorder Level</th><th>Opening Stock</th><th>Rack / Shelf</th><th>Fabric</th><th>Pattern</th><th>Fit</th><th>Gender</th><th>Season</th><th>Design No.</th><th>Wholesale Rate</th><th>Discount %</th><th>Style No.</th><th>Less: Discount (₹)</th><th>CGST %</th><th>CGST Amount (₹)</th><th>SGST %</th><th>SGST Amount (₹)</th><th>IGST %</th><th>IGST Amount (₹)</th><th>Net Amount (Auto)</th><th>Est. Profit (Auto)</th><th></th></tr></thead><tbody id="itemRows"></tbody></table></div><div class="purchase-form-actions"><div class="sum"><span>Subtotal: ₹<b id="subTotal">0.00</b></span><span>GST: ₹<b id="taxTotal">0.00</b></span><span class="purchase-grand-total">Total: ₹<b id="grandTotal">0.00</b></span></div><button type="submit" class="btn primary"><i class="bi bi-check2-square"></i> Save Purchase</button></div></form></section><?php endif;?>
+<div class="purchase-products-toolbar"><strong><i class="bi bi-box-seam"></i> Purchase Products</strong><div class="actions"><button type="button" class="btn secondary" id="togglePurchaseColumns" aria-expanded="false">Show All Columns</button><button type="button" class="btn secondary" id="bulkToggle">Bulk Add from Excel</button><button type="button" class="btn secondary" id="downloadPurchaseDemo"><i class="bi bi-download"></i> Download Demo Excel</button><button type="button" class="btn secondary" id="addRow">+ Add Single Product</button></div></div><div id="bulkBox" style="display:none;background:#f7faf7;border:1px solid #dce4dd;border-radius:6px;padding:12px;margin-bottom:12px"><div style="font-weight:700;margin-bottom:6px">Paste multiple product rows from Excel</div><div class="muted" style="margin-bottom:8px">Paste Excel rows or choose a CSV file. Import columns follow the columns currently saved in Settings, from left to right. Hidden columns are skipped. Keep Product Name visible.</div><textarea id="bulkData" rows="5" style="width:100%;padding:10px;border:1px solid #dce4dd;border-radius:5px;font:12px monospace" placeholder="Paste Excel rows here in saved visible-column order."></textarea><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn secondary" id="downloadPurchaseDemo"><i class="bi bi-download"></i> Download Demo Excel</button><label class="btn secondary" for="csvFile"><i class="bi bi-file-earmark-excel"></i> Choose Excel / CSV</label><input type="file" id="csvFile" accept=".xlsx,.xls,.csv,.txt,.tsv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,text/tab-separated-values" style="max-width:280px"><span class="muted">Supports .xlsx, .xls and .csv files</span></div><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn primary" id="importBulk">Add All Rows</button><button type="button" class="btn secondary" id="cancelBulk">Cancel</button></div></div><div class="tablewrap purchase-items-scroll"><table class="items"><thead><tr><th>Product Name *</th><th>SKU</th><th>Barcode</th><th>HSN</th><th>Category</th><th>Brand</th><th>Color</th><th>Size</th><th>Unit</th><th>Qty</th><th>Purchase Rate (before GST)</th><th>Sale Rate</th><th>GST %</th><th>MRP</th><?php foreach($extraFields as $ef):?><th><?=bk_e($ef[1])?></th><?php endforeach;?><th>Description</th><th>Image URL</th><th>Tags</th><th>Minimum Stock</th><th>Reorder Level</th><th>Opening Stock</th><th>Rack / Shelf</th><th>Fabric</th><th>Pattern</th><th>Fit</th><th>Gender</th><th>Season</th><th>Design No.</th><th>Wholesale Rate</th><th>Discount %</th><th>Style No.</th><th>Less: Discount (₹)</th><th>CGST %</th><th>CGST Amount (₹)</th><th>SGST %</th><th>SGST Amount (₹)</th><th>IGST %</th><th>IGST Amount (₹)</th><th>Net Amount (Auto)</th><th>Est. Profit (Auto)</th><th></th></tr></thead><tbody id="itemRows"></tbody></table></div><div class="purchase-form-actions"><div class="sum"><span>Subtotal: ₹<b id="subTotal">0.00</b></span><span>GST: ₹<b id="taxTotal">0.00</b></span><span class="purchase-grand-total">Total: ₹<b id="grandTotal">0.00</b></span></div><button type="submit" class="btn primary"><i class="bi bi-check2-square"></i> Save Purchase</button></div></form></section><?php endif;?>
 <?php if(!$show):?><section class="panel"><form method="get" class="filters purchase-list-filters"><div class="field"><label>Business</label><select name="business_id" onchange="this.form.submit()"><?php foreach($businesses as $x):?><option value="<?=(int)$x['id']?>" <?=((int)$x['id']===$businessId?'selected':'')?>><?=bk_e($x['business_name'])?></option><?php endforeach;?></select></div><div class="field"><label>Branch</label><select name="branch_id" onchange="this.form.submit()"><?php foreach($branches as $x):?><option value="<?=(int)$x['id']?>" <?=((int)$x['id']===$branchId?'selected':'')?>><?=bk_e($x['branch_name'])?></option><?php endforeach;?></select></div> <div class="field" >
   <label for="purchaseSupplierFilter">Supplier Name</label>
   <select id="purchaseSupplierFilter"><option value="">All Suppliers</option><?php $supplierNames=array_values(array_unique(array_map(fn($r)=>(string)$r['supplier_name'],$rows)));sort($supplierNames,SORT_NATURAL|SORT_FLAG_CASE);foreach($supplierNames as $sn):?><option value="<?=bk_e(mb_strtolower($sn,'UTF-8'))?>"><?=bk_e($sn)?></option><?php endforeach;?></select>
@@ -783,23 +840,38 @@ if($bkps&&($bkpr=$bkps->fetch_assoc())){$bkdecoded=json_decode((string)$bkpr['se
 $bkFixedDefaults=['Product Name *','SKU','Barcode','HSN','Category','Brand','Color','Size','Unit','Qty','Purchase Rate (before GST)','Sale Rate','GST %','MRP','Extra Field 1','Extra Field 2','Extra Field 3','Description','Image URL','Tags','Minimum Stock','Reorder Level','Opening Stock','Rack / Shelf','Fabric','Pattern','Fit','Gender','Season','Design No.','Wholesale Rate','Discount %','GST Amount (Auto)','Net Amount (Auto)','Est. Profit (Auto)','Remove'];
 $bkMapIndex=function($i)use($extraFields,$bkPurchaseGlobal){$n=count($extraFields);if($i<0)return null;if((int)($bkPurchaseGlobal['version']??1)>=3){if($i<14)return $i;if($i<17)return ($i-14<$n)?14+$i-14:null;return $i-3+$n;}if((int)($bkPurchaseGlobal['version']??1)>=2){if($i<14)return $i;if($i<17)return ($i-14<$n)?14+$i-14:null;if($i===32)return 29+$n;if($i===33)return 30+$n;if($i>=34)return $i+$n-3;return $i-3+$n;}if($i<14)return $i;if($i<17)return ($i-14<$n)?14+$i-14:null;if($i>=36)return ($i===36?29+$n:30+$n);if($i>=32)return $i+$n-1;return $i-3+$n;};
 $bkVisible=[];$bkLabels=$bkPurchaseDefaults;$bkOrder=[];
+$bkPurchaseQuickColumns=[1,0,9,8,10,37+count($extraFields),39+count($extraFields)];
+$bkPurchaseHasSavedLabels=is_array($bkPurchaseGlobal['labels']);
 if(is_array($bkPurchaseGlobal['visible']))foreach($bkPurchaseGlobal['visible'] as $ix){$mapped=$bkMapIndex((int)$ix);if($mapped!==null&&$mapped<count($bkPurchaseDefaults))$bkVisible[]=$mapped;}
 if(is_array($bkPurchaseGlobal['labels']))foreach($bkPurchaseGlobal['labels'] as $ix=>$label){$mapped=$bkMapIndex((int)$ix);if($mapped!==null&&$mapped<count($bkPurchaseDefaults)&&is_string($label)&&trim($label)!=='')$bkLabels[$mapped]=mb_substr(trim($label),0,80);}
 if(is_array($bkPurchaseGlobal['order']))foreach($bkPurchaseGlobal['order'] as $ix){$mapped=$bkMapIndex((int)$ix);if($mapped!==null&&$mapped<count($bkPurchaseDefaults)&&!in_array($mapped,$bkOrder,true))$bkOrder[]=$mapped;}
-if($bkPurchaseGlobal['visible']===null)$bkVisible=array_keys($bkPurchaseDefaults);
-if(!$bkOrder)$bkOrder=array_keys($bkPurchaseDefaults);
+if($bkPurchaseGlobal['visible']===null)$bkVisible=$bkPurchaseQuickColumns;
+if(!$bkOrder){
+ $bkOrder=$bkPurchaseGlobal['visible']===null?$bkPurchaseQuickColumns:$bkVisible;
+ foreach(array_keys($bkPurchaseDefaults) as $ix)if(!in_array($ix,$bkOrder,true))$bkOrder[]=$ix;
+}
 if($bkPurchaseGlobal['visible']!==null){$bkMissing=array_diff(array_keys($bkPurchaseDefaults),$bkOrder);foreach($bkMissing as $ix)$bkOrder[]=$ix;}
+if(!$bkPurchaseHasSavedLabels){
+ $bkLabels[1]='Stock No';$bkLabels[0]='Item Description';$bkLabels[9]='Qty';$bkLabels[8]='Per';$bkLabels[10]='Rate';
+ $bkLabels[37+count($extraFields)]='Net Value';$bkLabels[39+count($extraFields)]='Action';
+}
 ?>
 <script>
 (function(){
  const defaults=<?=json_encode($bkPurchaseDefaults,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)?>;
  const visible=<?=json_encode($bkVisible)?>, labels=<?=json_encode($bkLabels,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)?>, order=<?=json_encode($bkOrder)?>;
- window.bkPurchaseSavedColumns=visible.slice();window.bkPurchaseColumnLabels=labels.slice();
+ let activeVisible=visible.slice();
+ window.bkPurchaseSavedColumns=activeVisible.slice();window.bkPurchaseColumnLabels=labels.slice();
  function apply(){const table=document.querySelector('.items');if(!table)return;
   const headerRow=table.querySelector('thead tr');
-  if(headerRow){const heads=Array.from(headerRow.children);heads.forEach((cell,i)=>{if(cell.dataset.originalCol===undefined)cell.dataset.originalCol=String(i);});const headMap=new Map(heads.map(cell=>[Number(cell.dataset.originalCol),cell]));order.forEach(i=>{const cell=headMap.get(i);if(cell)headerRow.appendChild(cell);});heads.forEach(cell=>{const i=Number(cell.dataset.originalCol);cell.style.display=visible.includes(i)?'':'none';if(labels[i]!==undefined)cell.textContent=labels[i];});}
-  table.querySelectorAll('tbody tr').forEach(tr=>{const cells=Array.from(tr.children);cells.forEach((cell,i)=>{if(cell.dataset.originalCol===undefined)cell.dataset.originalCol=String(i);});const map=new Map(cells.map(cell=>[Number(cell.dataset.originalCol),cell]));order.forEach(i=>{const cell=map.get(i);if(cell)tr.appendChild(cell);});cells.forEach(cell=>{const i=Number(cell.dataset.originalCol);cell.style.display=visible.includes(i)?'':'none';});});
+  if(headerRow){const heads=Array.from(headerRow.children);heads.forEach((cell,i)=>{if(cell.dataset.originalCol===undefined)cell.dataset.originalCol=String(i);});const headMap=new Map(heads.map(cell=>[Number(cell.dataset.originalCol),cell]));order.forEach(i=>{const cell=headMap.get(i);if(cell)headerRow.appendChild(cell);});heads.forEach(cell=>{const i=Number(cell.dataset.originalCol);cell.style.display=activeVisible.includes(i)?'':'none';if(labels[i]!==undefined)cell.textContent=labels[i];});}
+  table.querySelectorAll('tbody tr').forEach(tr=>{const cells=Array.from(tr.children);cells.forEach((cell,i)=>{if(cell.dataset.originalCol===undefined)cell.dataset.originalCol=String(i);});const map=new Map(cells.map(cell=>[Number(cell.dataset.originalCol),cell]));order.forEach(i=>{const cell=map.get(i);if(cell)tr.appendChild(cell);});cells.forEach(cell=>{const i=Number(cell.dataset.originalCol);cell.style.display=activeVisible.includes(i)?'':'none';});});
  }
+ window.bkPurchaseSetColumnView=function(showAll){
+  activeVisible=showAll?defaults.map((_,i)=>i):visible.slice();
+  window.bkPurchaseSavedColumns=activeVisible.slice();
+  apply();
+ };
  window.bkPurchaseApplyRowSettings=function(tr){Array.from(tr.children).forEach((cell,i)=>cell.dataset.originalCol=String(i));apply();};apply();
 })();
 </script>
@@ -832,6 +904,13 @@ if($bkPurchaseGlobal['visible']!==null){$bkMissing=array_diff(array_keys($bkPurc
   tr.querySelector('.amount').textContent=line.toFixed(2);tr.querySelector('.profit').textContent=(roundMoney(sale*q-taxable)).toFixed(2);
  });const qtyNode=document.getElementById('qtyTotal');if(qtyNode)qtyNode.textContent=qtyTotal.toLocaleString('en-IN',{maximumFractionDigits:3});const subNode=document.getElementById('subTotal'),taxNode=document.getElementById('taxTotal'),grandNode=document.getElementById('grandTotal');if(subNode)subNode.textContent=roundMoney(sub).toFixed(2);if(taxNode)taxNode.textContent=roundMoney(tax).toFixed(2);if(grandNode)grandNode.textContent=roundMoney(sub+tax).toFixed(2);}
  const taxTypeSelect=document.querySelector('[name="tax_type"]');if(taxTypeSelect)taxTypeSelect.addEventListener('change',calc);document.getElementById('addRow').addEventListener('click',()=>addRow());
+ const columnToggle=document.getElementById('togglePurchaseColumns');let columnsExpanded=false;
+ if(columnToggle)columnToggle.addEventListener('click',function(){
+  columnsExpanded=!columnsExpanded;
+  if(window.bkPurchaseSetColumnView)window.bkPurchaseSetColumnView(columnsExpanded);
+  columnToggle.textContent=columnsExpanded?'Hide Extra Columns':'Show All Columns';
+  columnToggle.setAttribute('aria-expanded',columnsExpanded?'true':'false');
+ });
  const bulkBox=document.getElementById('bulkBox'),bulkData=document.getElementById('bulkData');
  document.getElementById('bulkToggle').addEventListener('click',()=>{const picker=document.getElementById('csvFile');if(picker)picker.click();});
  document.getElementById('cancelBulk').addEventListener('click',()=>{bulkBox.style.display='none';bulkData.value='';});
