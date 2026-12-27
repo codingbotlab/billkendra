@@ -1092,7 +1092,13 @@ html body .bk-main-nav .bk-nav-parent.is-active{
    var bo=subConfig[bk]&&Number.isFinite(Number(subConfig[bk].order))?Number(subConfig[bk].order):9999;
    return ao-bo;
   });
-  links.forEach(function(el){menu.appendChild(el);});
+  // Reorder only direct links in their existing slots. Do not append them after
+  // nested groups (COMPANY relies on the QuickBill order: Select/Create/Alter/Delete,
+  // then Security Control, Data, and Exit).
+  var slots=Array.from(menu.children).filter(function(el){return el.matches('a,button');});
+  var placeholders=slots.map(function(){return document.createComment('bk-menu-order-slot');});
+  slots.forEach(function(slot,index){menu.replaceChild(placeholders[index],slot);});
+  links.forEach(function(el,index){menu.replaceChild(el,placeholders[index]);});
  });
  var defaults={dashboard:'Dashboard',masters:'Masters',purchase:'Purchase',purchase_returns:'Purchase Return',sales:'Sales',exchanges:'Exchange',expenses:'Expenses',inventory:'Inventory',ledgers:'Ledgers',staff:'Staff',reports:'Reports',settings:'Settings',help:'Help',app:'App',super_admin:'Super Admin'};
  var elements={};
