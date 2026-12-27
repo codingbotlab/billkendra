@@ -193,12 +193,13 @@ $attachmentPath=(string)$get('attachment_path','');
 body{font-family:var(--cc-font);font-size:12px;background:#eef2f6;color:#172d40;margin:0}
 header.top{height:48px;display:flex;align-items:center;padding:0 16px;background:#fff;border-bottom:1px solid #dfe7ed}
 header.top .logo{font-weight:800;color:#155b83;text-decoration:none;font-size:17px}header.top .logo b{display:inline-grid;place-items:center;width:27px;height:27px;margin-right:5px;background:#d6ecf8;border-radius:6px}
-#bkCreditWindow{position:relative;width:674px;max-width:calc(100vw - 20px);margin:10px 10px 20px;background:#c6dcf8;border:1px solid #638fb9;box-shadow:2px 3px 9px #193a572b;display:flex;flex-direction:column;min-height:550px}
-.cc-title{height:39px;flex:0 0 39px;display:flex;align-items:center;justify-content:space-between;padding:0 7px;background:linear-gradient(#8dc8f3,#176eb7);color:#fff;font-size:17px;font-weight:700}
+.cc-form-screen{position:fixed;inset:88px var(--bk-qb-rail,194px) 28px 0;z-index:6100;overflow:hidden;padding:8px;background:#898989}
+#bkCreditWindow{position:absolute;left:8px;top:8px;width:674px;height:610px;min-width:560px;min-height:550px;max-width:calc(100% - 16px);max-height:calc(100% - 16px);margin:0;overflow:hidden;background:#c6dcf8;border:1px solid #638fb9;box-shadow:2px 3px 9px #193a572b;display:flex;flex-direction:column}
+.cc-title{height:39px;flex:0 0 39px;display:flex;align-items:center;justify-content:space-between;padding:0 7px;background:linear-gradient(#8dc8f3,#176eb7);color:#fff;font-size:17px;font-weight:700;cursor:move;touch-action:none;user-select:none}
 .cc-title button{border:0;background:transparent;color:#fff;font-size:14px;cursor:pointer}
-.cc-content{display:grid;grid-template-columns:minmax(0,1fr) 91px;min-height:470px}
-.cc-left{padding:8px 5px 4px;min-width:0;display:flex;flex-direction:column}
-.cc-main{border:1px solid #91afd0;background:#c8defb;padding:7px;height:372px;overflow:auto}
+.cc-content{display:grid;grid-template-columns:minmax(0,1fr) 91px;min-height:0;flex:1;overflow:hidden}
+.cc-left{padding:8px 5px 4px;min-width:0;min-height:0;display:flex;flex-direction:column}
+.cc-main{border:1px solid #91afd0;background:#c8defb;padding:7px;height:372px;min-height:372px;overflow:auto}
 .cc-row{display:grid;grid-template-columns:96px minmax(0,1fr) 94px minmax(0,1fr);align-items:center;gap:5px 4px;margin:4px 2px}
 .cc-row.one{grid-template-columns:96px minmax(0,1fr)}
 .cc-row.two{grid-template-columns:96px 158px 75px 1fr}.cc-row.mobile{grid-template-columns:96px minmax(0,1fr)}.cc-row.mobile>.cc-inline{grid-column:2}.cc-row.mobile .cc-inline input{width:158px}.cc-row.mobile .cc-checkline{margin-left:6px}
@@ -237,6 +238,14 @@ header.top .logo{font-weight:800;color:#155b83;text-decoration:none;font-size:17
 .cc-tool{width:80px;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;border:1px solid #8da9c9;background:linear-gradient(#edf5ff,#c7dbf4);color:#163d62;text-decoration:none;font:11px var(--cc-font);cursor:pointer}
 .cc-tool i{font-size:27px;line-height:29px;color:#2872ac}.cc-tool .hotkey{align-self:flex-start;height:9px;margin-left:2px;color:#a00000;font-size:9px}
 .cc-status{height:22px;flex:0 0 22px;padding:4px 7px;background:linear-gradient(#79b8e8,#287dbd);border-top:1px solid #4e8fbe;color:#fff;font-size:11px}
+.cc-resize{position:absolute;z-index:10;touch-action:none;user-select:none;background:#477eaa20}
+.cc-resize.n,.cc-resize.s{left:12px;right:12px;height:8px;cursor:ns-resize}
+.cc-resize.n{top:0}.cc-resize.s{bottom:0}
+.cc-resize.e,.cc-resize.w{top:12px;bottom:12px;width:8px;cursor:ew-resize}
+.cc-resize.e{right:0}.cc-resize.w{left:0}
+.cc-resize.ne,.cc-resize.nw,.cc-resize.se,.cc-resize.sw{width:15px;height:15px;background:#477eaa50}
+.cc-resize.ne{top:0;right:0;cursor:nesw-resize}.cc-resize.nw{top:0;left:0;cursor:nwse-resize}
+.cc-resize.se{right:0;bottom:0;cursor:nwse-resize}.cc-resize.sw{left:0;bottom:0;cursor:nesw-resize}
 .cc-error,.cc-notice{margin:5px 8px 0;padding:5px 8px;font-size:12px}
 .cc-error{border:1px solid #d99a92;background:#fff0ee;color:#8a2921}.cc-notice{border:1px solid #8bb9a1;background:#edf9f1;color:#205c34}
 .cc-dialog-backdrop{position:fixed;inset:0;z-index:9600;background:#0005}
@@ -262,8 +271,10 @@ header.top .logo{font-weight:800;color:#155b83;text-decoration:none;font-size:17
 .cc-select-grid tbody tr{cursor:pointer}.cc-select-grid tbody tr:hover{background:#fff1c8}
 .cc-empty{padding:20px;text-align:center;color:#667}
 @media(max-width:820px){
- #bkCreditWindow{width:100vw;max-width:none;min-height:100dvh;margin:0;border:0;box-shadow:none}
- .cc-content{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}
+ .cc-form-screen{position:relative;inset:auto;z-index:auto;overflow:visible;padding:0;background:transparent}
+ #bkCreditWindow{position:relative;left:auto;top:auto;width:100vw;height:auto;max-width:none;min-width:0;min-height:100dvh;max-height:none;margin:0;border:0;box-shadow:none}
+ .cc-content{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;flex:none;min-height:0;overflow:visible}
+ .cc-resize{display:none!important}
  .cc-main,.cc-page{height:auto;min-height:385px}
  .cc-tools{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;border:0;border-top:1px solid #9bb7d6;padding:7px}
  .cc-row,.cc-row.two{grid-template-columns:95px minmax(0,1fr)}
@@ -279,7 +290,7 @@ header.top .logo{font-weight:800;color:#155b83;text-decoration:none;font-size:17
 </style></head><body>
 <header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a></header>
 <?php require __DIR__.'/includes/main-nav.php'; ?>
-<section id="bkCreditWindow" aria-label="Credit Customer Creation">
+<div class="cc-form-screen" id="ccFormScreen"><section id="bkCreditWindow" aria-label="Credit Customer Creation">
  <div class="cc-title" id="bkCreditTitle"><span>Credit Customer Creation</span><button type="button" title="Exit" onclick="location.href='/dashboard.php'"><i class="bi bi-x-lg"></i></button></div>
  <?php if($notice!==''):?><div class="cc-notice"><?=bk_e($notice)?></div><?php endif;?>
  <?php if($error!==''):?><div class="cc-error"><?=bk_e($error)?></div><?php endif;?>
@@ -372,7 +383,11 @@ header.top .logo{font-weight:800;color:#155b83;text-decoration:none;font-size:17
  </div>
  </form>
  <div class="cc-status"><?= $error!==''?bk_e($error):'Status' ?></div>
-</section>
+ <div class="cc-resize n" data-resize="n" aria-hidden="true"></div><div class="cc-resize s" data-resize="s" aria-hidden="true"></div>
+ <div class="cc-resize e" data-resize="e" aria-hidden="true"></div><div class="cc-resize w" data-resize="w" aria-hidden="true"></div>
+ <div class="cc-resize ne" data-resize="ne" aria-hidden="true"></div><div class="cc-resize nw" data-resize="nw" aria-hidden="true"></div>
+ <div class="cc-resize se" data-resize="se" aria-hidden="true"></div><div class="cc-resize sw" data-resize="sw" aria-hidden="true"></div>
+</section></div>
 
 <div class="cc-dialog-backdrop" id="ccSettingsBackdrop" hidden></div>
 <section class="cc-dialog" id="ccSettingsDialog" aria-label="System Configuration" hidden>
@@ -425,6 +440,68 @@ header.top .logo{font-weight:800;color:#155b83;text-decoration:none;font-size:17
   if(e.key==='Enter'&&selection&&!selection.hidden&&e.target===search){const visible=rows.filter(r=>!r.hidden);if(visible.length)location.href=visible[0].dataset.href;}
  });
  search?.focus();
+
+ // QuickBill-style movable/resizable Credit Customer Creation window on desktop.
+ const win=document.getElementById('bkCreditWindow');
+ const surface=document.getElementById('ccFormScreen');
+ const title=document.getElementById('bkCreditTitle');
+ const desktop=()=>window.matchMedia('(min-width:821px)').matches;
+ if(win&&surface&&title&&desktop()){
+  const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
+  title.addEventListener('pointerdown',event=>{
+   if(!desktop()||event.button!==0||event.target.closest('button,input,select,textarea,a'))return;
+   const origin={x:event.clientX,y:event.clientY,left:win.offsetLeft,top:win.offsetTop};
+   title.setPointerCapture(event.pointerId);
+   const move=e=>{
+    const maxLeft=Math.max(0,surface.clientWidth-win.offsetWidth);
+    const maxTop=Math.max(0,surface.clientHeight-win.offsetHeight);
+    win.style.left=clamp(origin.left+e.clientX-origin.x,0,maxLeft)+'px';
+    win.style.top=clamp(origin.top+e.clientY-origin.y,0,maxTop)+'px';
+   };
+   const stop=()=>{
+    title.removeEventListener('pointermove',move);
+    title.removeEventListener('pointerup',stop);
+    title.removeEventListener('pointercancel',stop);
+   };
+   title.addEventListener('pointermove',move);
+   title.addEventListener('pointerup',stop);
+   title.addEventListener('pointercancel',stop);
+   event.preventDefault();
+  });
+
+  win.querySelectorAll('[data-resize]').forEach(handle=>handle.addEventListener('pointerdown',event=>{
+   if(!desktop()||event.button!==0)return;
+   const direction=handle.dataset.resize;
+   const origin={x:event.clientX,y:event.clientY,left:win.offsetLeft,top:win.offsetTop,width:win.offsetWidth,height:win.offsetHeight};
+   handle.setPointerCapture(event.pointerId);
+   const move=e=>{
+    const dx=e.clientX-origin.x,dy=e.clientY-origin.y;
+    let left=origin.left,top=origin.top,width=origin.width,height=origin.height;
+    if(direction.includes('e'))width=origin.width+dx;
+    if(direction.includes('s'))height=origin.height+dy;
+    if(direction.includes('w')){width=origin.width-dx;left=origin.left+dx;}
+    if(direction.includes('n')){height=origin.height-dy;top=origin.top+dy;}
+    width=Math.max(560,width);height=Math.max(550,height);
+    if(direction.includes('w'))left=origin.left+origin.width-width;
+    if(direction.includes('n'))top=origin.top+origin.height-height;
+    width=Math.min(width,surface.clientWidth-Math.max(0,left));
+    height=Math.min(height,surface.clientHeight-Math.max(0,top));
+    left=clamp(left,0,Math.max(0,surface.clientWidth-width));
+    top=clamp(top,0,Math.max(0,surface.clientHeight-height));
+    win.style.left=left+'px';win.style.top=top+'px';
+    win.style.width=width+'px';win.style.height=height+'px';
+   };
+   const stop=()=>{
+    handle.removeEventListener('pointermove',move);
+    handle.removeEventListener('pointerup',stop);
+    handle.removeEventListener('pointercancel',stop);
+   };
+   handle.addEventListener('pointermove',move);
+   handle.addEventListener('pointerup',stop);
+   handle.addEventListener('pointercancel',stop);
+   event.preventDefault();event.stopPropagation();
+  }));
+ }
 })();
 </script>
 </body></html>
