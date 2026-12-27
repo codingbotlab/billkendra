@@ -21,7 +21,7 @@ $bkNavReportType = (string)($_GET['type'] ?? 'sales');
 $bkNavGroup = '';
 if ($bkNavPage === 'businesses.php' || $bkNavPage === 'create_company.php' || $bkNavPage === 'company-data.php') $bkNavGroup='company';
 elseif ($bkNavPage === 'branches.php' || $bkNavPage === 'suppliers.php' || $bkNavPage === 'customers.php' || $bkNavPage === 'credit_customers.php') $bkNavGroup='masters';
-elseif ($bkNavPage === 'products.php' || $bkNavPage === 'master-catalogue.php') $bkNavGroup='masters';
+elseif ($bkNavPage === 'products.php' || $bkNavPage === 'item-master.php' || $bkNavPage === 'master-catalogue.php') $bkNavGroup='masters';
 elseif ($bkNavPage === 'purchase.php') $bkNavGroup='purchase';
 elseif ($bkNavPage === 'purchase_return.php' || $bkNavPage === 'purchase_return_products.php') $bkNavGroup='purchase-returns';
 elseif ($bkNavPage === 'sales.php' || $bkNavPage === 'sale_invoices.php') $bkNavGroup='sales';
@@ -380,7 +380,7 @@ $bkSplitTiles=[
   </div></div>
   <div class="bk-menu-divider"></div><a href="/logout.php"><i class="bi bi-box-arrow-left" style="color:#299d55"></i> Exit</a>
  </div></div><?php endif;?>
- <?php $masters=['branches.php','products.php','suppliers.php','customers.php','credit_customers.php','master-catalogue.php','reports.php'];if($bkNavGroupHas($masters)):?>
+ <?php $masters=['branches.php','products.php','item-master.php','suppliers.php','customers.php','credit_customers.php','master-catalogue.php','reports.php'];if($bkNavGroupHas($masters)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='masters'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-database"></i> MASTERS <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <div class="bk-nav-group bk-nav-nested">
    <a class="bk-nav-parent" href="#" aria-haspopup="true"><i class="bi bi-journal-bookmark"></i> Accounting <i class="bi bi-chevron-right" style="margin-left:auto"></i></a>
@@ -401,7 +401,7 @@ $bkSplitTiles=[
    <a class="bk-nav-parent" href="#" aria-haspopup="true"><i class="bi bi-box-seam"></i> Item <i class="bi bi-chevron-right" style="margin-left:auto"></i></a>
    <div class="bk-submenu">
     <?php if($bkNavCanPage('products.php')):?>
-     <a class="<?=$bkNavActive('products.php')?>" href="/products.php<?=$bkNavContext?>"><i class="bi bi-box-seam"></i> Item Master</a>
+     <a class="<?=$bkNavActive('item-master.php')?>" href="/item-master.php<?=$bkNavBusinessContext?>"><i class="bi bi-box-seam"></i> Item Master</a>
      <a href="/master-catalogue.php?type=service&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-wrench"></i> Service Item</a>
      <a href="/products.php<?=$bkNavContext?>" title="Opens the shared Item Master; separate multi-item entry is not available yet."><i class="bi bi-boxes"></i> Item Master-Multiple</a>
      <a href="/master-catalogue.php?type=uom&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-rulers"></i> UOM Catalogue</a>
