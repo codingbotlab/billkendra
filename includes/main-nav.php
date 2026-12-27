@@ -1181,7 +1181,9 @@ html body .bk-main-nav .bk-nav-parent.is-active{
   var target=e.target;
   if(target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)))return;
   var href='';
-  if(e.key==='F8'){
+  if(e.key==='F3'){
+   href='/businesses.php?mode=select';
+  }else if(e.key==='F8'){
    var sale=document.querySelector('.bk-split-launcher a.bk-split-tile[href^="/sales.php"], #bk-main-nav a[href^="/sales.php"]');
    if(sale)href=sale.href;
   }else if(e.key==='F9'){
