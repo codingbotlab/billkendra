@@ -247,14 +247,15 @@ $showSelection=isset($_GET['select']);$activeTab=(string)($_POST['active_tab']??
   let mode='',sx=0,sy=0,left=0,top=0,width=0,height=0;
   title.addEventListener('pointerdown',e=>{
    if(e.target.closest('a,button,input,select'))return;
-   const r=win.getBoundingClientRect();mode='move';sx=e.clientX;sy=e.clientY;left=r.left;top=r.top;
+   const r=win.getBoundingClientRect(),parent=win.parentElement.getBoundingClientRect();mode='move';sx=e.clientX;sy=e.clientY;left=r.left-parent.left;top=r.top-parent.top;
    title.setPointerCapture(e.pointerId);e.preventDefault();
   });
   title.addEventListener('pointermove',e=>{
    if(mode!=='move')return;
    const parent=win.parentElement.getBoundingClientRect();
-   win.style.left=Math.max(0,Math.min(parent.width-win.offsetWidth,left+e.clientX-sx))+'px';
-   win.style.top=Math.max(0,Math.min(parent.height-win.offsetHeight,top+e.clientY-sy))+'px';
+   const maxLeft=Math.max(0,parent.width-win.offsetWidth),maxTop=Math.max(0,parent.height-win.offsetHeight);
+   win.style.left=Math.max(0,Math.min(maxLeft,left+e.clientX-sx))+'px';
+   win.style.top=Math.max(0,Math.min(maxTop,top+e.clientY-sy))+'px';
   });
   title.addEventListener('pointerup',()=>{mode='';});
   title.addEventListener('pointercancel',()=>{mode='';});
