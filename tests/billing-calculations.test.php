@@ -26,6 +26,12 @@ $assertNear($saleExclusive['taxable_total'], 200, 'Exclusive taxable');
 $assertNear($saleExclusive['tax_total'], 36, 'Exclusive GST');
 $assertNear($saleExclusive['grand_total'], 236, 'Exclusive grand total');
 
+$saleLegacyShape = bk_calculate_sales_document([
+    ['qty' => 1, 'rate' => 118, 'gst' => 18, 'discount_percent' => 0],
+], ['tax_mode' => 'inclusive']);
+$assertNear($saleLegacyShape['tax_total'], 18, 'Sales POS legacy gst key is accepted');
+$assertNear($saleLegacyShape['grand_total'], 118, 'Sales POS legacy GST total is preserved');
+
 $saleFractional = bk_calculate_sales_document([
     ['qty' => 1.25, 'rate' => 100, 'gst_percent' => 0, 'discount_percent' => 0],
 ], ['tax_mode' => 'inclusive']);
