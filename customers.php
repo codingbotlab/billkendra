@@ -270,8 +270,9 @@ $states=['Andaman and Nicobar Islands','Andhra Pradesh','Arunachal Pradesh','Ass
 #bkRetailWindow .qb-imagebox{height:207px;border:1px solid #9db7d4;background:#c3daf6;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;padding:4px}
 #bkRetailWindow .qb-imagebox img{display:block;width:100%;height:165px;object-fit:contain;background:#c3daf6}
 #bkRetailWindow .qb-image-empty{height:165px}
-#bkRetailWindow .qb-imagebox input[type=file]{height:auto;min-height:27px;width:100%;font-size:11px;padding:2px}
-#bkRetailWindow .qb-imagebox input[disabled]{background:#e5e8ec;color:#888}
+#bkRetailWindow .qb-imagebox input[type=file]{display:none}
+#bkRetailWindow .qb-imagebox .qb-image-btn{height:27px;min-height:27px;width:100%;border:1px solid #9eb7d5;background:linear-gradient(#f5f9ff,#d3e3f6);color:#244d72;font:11px var(--qb-font);cursor:pointer}
+#bkRetailWindow .qb-imagebox .qb-image-btn:disabled{background:#e5e8ec;color:#888;cursor:default}
 #bkRetailWindow .qb-mail-grid{display:grid;grid-template-columns:60px minmax(0,1fr) 38px 140px;align-items:center;gap:4px 5px}
 #bkRetailWindow .qb-mail-grid .wide,#bkRetailWindow .qb-mail-grid .spanall{grid-column:2/5}
 #bkRetailWindow .qb-mail-grid input,#bkRetailWindow .qb-mail-grid select{width:100%}
@@ -369,7 +370,8 @@ $states=['Andaman and Nicobar Islands','Andhra Pradesh','Arunachal Pradesh','Ass
        <div class="qb-field"><label for="rcPrice">Transaction Price</label><select id="rcPrice" name="transaction_price"><option value=""></option><?php foreach(['Retail','Wholesale','MRP','Standard'] as $v):?><option value="<?=$v?>" <?=$get('transaction_price')===$v?'selected':''?>><?=$v?></option><?php endforeach;?></select></div>
        <div class="qb-field"><label for="rcOpening">Opening Balance</label><div class="qb-inline"><input type="number" id="rcOpening" name="opening_balance" min="0" step="0.01" value="<?=bk_e($get('opening_balance','0.00'))?>"><select name="balance_type" aria-label="Balance type"><option value="Dr" <?=$get('balance_type')==='Dr'?'selected':''?>>Dr</option><option value="Cr" <?=$get('balance_type')==='Cr'?'selected':''?>>Cr</option></select></div></div>
        <div class="qb-field"><label></label><div class="qb-inline"><span class="qb-as-on">(as on <span id="rcAsOnText"><?=bk_e(date('d/m/Y',strtotime($get('as_on_date',$fiscalStart))))?></span>)</span><input type="date" name="as_on_date" id="rcAsOn" value="<?=bk_e($get('as_on_date',$fiscalStart))?>" style="width:1px;opacity:0;position:absolute;pointer-events:none"></div></div>
-      </div><div class="qb-imagebox"><?php if($get('image_path')!==''):?><img src="<?=bk_e($get('image_path'))?>" alt="Customer image"><?php else:?><div class="qb-image-empty"></div><?php endif;?><input type="file" name="customer_image" accept="image/jpeg,image/png,image/webp" aria-label="Select Image" <?=$settings['capture_image']?'':'disabled'?>></div></div>
+      </div><div class="qb-imagebox"><?php if($get('image_path')!==''):?><img src="<?=bk_e($get('image_path'))?>" alt="Customer image"><?php else:?><div class="qb-image-empty"></div><?php endif;?><input type="file" name="customer_image" id="rcCustomerImage" accept="image/jpeg,image/png,image/webp" aria-label="Select Image">
+       <button type="button" class="qb-image-btn" id="bkChooseCustomerImage" <?=$settings['capture_image']?'':'disabled'?>>Select Image</button></div></div>
      </div>
      <div class="qb-page" data-page="mailing" hidden>
       <div class="qb-mail-grid">
@@ -469,6 +471,9 @@ $states=['Andaman and Nicobar Islands','Andhra Pradesh','Arunachal Pradesh','Ass
  const initialTab=<?=json_encode(in_array($activeTab,['personal','mailing','tax','shipping'],true)?$activeTab:'personal')?>;
  if(initialTab!=='personal'||<?=json_encode($hasShipping)?>){expand(initialTab);}
  document.getElementById('bkAddAddress').addEventListener('click',()=>{document.getElementById('bkShippingTab').hidden=false;expand('shipping');});
+ const imageInput=document.getElementById('rcCustomerImage'),imageButton=document.getElementById('bkChooseCustomerImage');
+ imageButton?.addEventListener('click',()=>imageInput?.click());
+ imageInput?.addEventListener('change',()=>{if(imageInput.files&&imageInput.files[0])imageButton.textContent=imageInput.files[0].name;});
  document.getElementById('rcMarried').addEventListener('change',e=>{document.getElementById('rcAnniversary').disabled=!e.target.checked;});
  document.getElementById('bkClear').addEventListener('click',()=>{form.reset();form.querySelector('[name=id]').value='0';document.getElementById('bkCloseAfterSave').value='0';document.getElementById('rcGroupUnder').value='Sundry Debtors';document.getElementById('rcAnniversary').disabled=true;document.getElementById('rcOpening').value='0.00';showTab('personal');extra.hidden=true;toggle.setAttribute('aria-expanded','false');icon.className='bi bi-chevron-down';});
  const settings=document.getElementById('bkCustomerSettings'),sel=document.getElementById('bkCustomerSelection'),backdrop=document.getElementById('bkDialogBackdrop'),selBackdrop=document.getElementById('bkSelectionBackdrop');
