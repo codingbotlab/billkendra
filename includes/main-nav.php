@@ -898,6 +898,65 @@ html body .bk-main-nav .bk-nav-parent.is-active{
  body:has(> .bk-main-nav)>.bk-main-nav{position:relative!important;inset:auto!important;width:auto!important;height:auto!important}
 }
 
+
+/* Final nested QuickBill fly-outs: the second-level menu opens beside its parent row. */
+@media(min-width:821px){
+ html body .bk-main-nav{overflow:visible!important}
+ html body .bk-main-nav>.bk-qb-group{position:relative!important;overflow:visible!important}
+ html body .bk-main-nav>.bk-qb-group>.bk-submenu{
+  display:none!important;position:absolute!important;top:100%!important;left:0!important;right:auto!important;
+  z-index:1500!important;min-width:250px!important;width:max-content!important;max-width:min(340px,calc(100vw - 280px))!important;
+  overflow:visible!important;
+ }
+ html body .bk-main-nav>.bk-qb-group.bk-sub-open>.bk-submenu,
+ html body .bk-main-nav>.bk-qb-group:hover>.bk-submenu,
+ html body .bk-main-nav>.bk-qb-group:focus-within>.bk-submenu{display:block!important}
+ html body .bk-main-nav>.bk-qb-group>.bk-submenu>.bk-nav-group{
+  position:relative!important;display:block!important;width:100%!important;overflow:visible!important;
+ }
+ html body .bk-main-nav>.bk-qb-group>.bk-submenu>.bk-nav-group>.bk-nav-parent{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;width:100%!important;
+  min-height:36px!important;padding:8px 11px!important;white-space:nowrap!important;
+ }
+ html body .bk-main-nav>.bk-qb-group>.bk-submenu>.bk-nav-group>.bk-submenu{
+  display:none!important;position:absolute!important;top:0!important;left:calc(100% - 1px)!important;right:auto!important;
+  z-index:1600!important;min-width:235px!important;width:max-content!important;
+  max-width:min(340px,calc(100vw - 280px))!important;margin:0!important;padding:5px!important;
+  overflow:visible!important;background:#cfe7f4!important;border:1px solid #9fc5da!important;
+  border-radius:0 0 6px 6px!important;box-shadow:0 6px 16px rgba(25,65,85,.18)!important;
+ }
+ html body .bk-main-nav>.bk-qb-group>.bk-submenu>.bk-nav-group:hover>.bk-submenu,
+ html body .bk-main-nav>.bk-qb-group>.bk-submenu>.bk-nav-group:focus-within>.bk-submenu,
+ html body .bk-main-nav>.bk-qb-group>.bk-submenu>.bk-nav-group.bk-sub-open>.bk-submenu{display:block!important}
+ html body .bk-main-nav>.bk-qb-group>.bk-submenu>.bk-nav-group>.bk-nav-parent .bi-chevron-down{transform:rotate(-90deg)!important}
+ html body .bk-main-nav .bk-submenu a{white-space:nowrap!important}
+}
+@media(max-width:820px){
+ html body .bk-main-nav>.bk-qb-group{display:flex!important;flex-direction:column!important;align-items:stretch!important;position:relative!important}
+ html body .bk-main-nav>.bk-qb-group>.bk-submenu{
+  display:none!important;position:static!important;top:auto!important;left:auto!important;right:auto!important;
+  width:auto!important;min-width:0!important;max-width:none!important;margin:0 0 6px 10px!important;
+  padding:5px 8px!important;border:0!important;border-left:2px solid #8fb9d1!important;
+  border-radius:0!important;box-shadow:none!important;background:#eaf5fb!important;
+ }
+ html body .bk-main-nav>.bk-qb-group.bk-sub-open>.bk-submenu{display:block!important}
+ html body .bk-main-nav>.bk-qb-group>.bk-submenu>.bk-nav-group{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;position:relative!important;width:100%!important;
+ }
+ html body .bk-main-nav>.bk-qb-group>.bk-submenu>.bk-nav-group>.bk-nav-parent{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;width:100%!important;
+  min-height:42px!important;padding:9px 10px!important;white-space:normal!important;
+ }
+ html body .bk-main-nav>.bk-qb-group>.bk-submenu>.bk-nav-group>.bk-submenu{
+  display:none!important;position:static!important;top:auto!important;left:auto!important;right:auto!important;
+  width:auto!important;min-width:0!important;max-width:none!important;margin:0 0 5px 13px!important;
+  padding:4px 7px!important;border:0!important;border-left:2px solid #a6c5d8!important;
+  border-radius:0!important;box-shadow:none!important;background:#f1f7fb!important;
+ }
+ html body .bk-main-nav>.bk-qb-group>.bk-submenu>.bk-nav-group.bk-sub-open>.bk-submenu{display:block!important}
+ html body .bk-main-nav>.bk-qb-group>.bk-submenu a{display:flex!important;min-height:40px!important;white-space:normal!important}
+}
+
 </style>
 <script>
 (function(){
@@ -1003,12 +1062,26 @@ html body .bk-main-nav .bk-nav-parent.is-active{
    var group=parent.closest('.bk-nav-group');
    if(!group)return;
    var wasOpen=group.classList.contains('bk-sub-open');
-   nav.querySelectorAll('.bk-nav-group.bk-sub-open').forEach(function(g){g.classList.remove('bk-sub-open');g.querySelector('.bk-nav-parent')?.setAttribute('aria-expanded','false');});
-   if(!wasOpen){group.classList.add('bk-sub-open');parent.setAttribute('aria-expanded','true');}
+   // Close only sibling fly-outs at this level. Keep all ancestors open so a nested menu
+   // stays attached to its parent instead of disappearing as soon as it is tapped.
+   var siblings=group.parentElement?Array.from(group.parentElement.children).filter(function(el){return el!==group&&el.classList&&el.classList.contains('bk-nav-group');}):[];
+   siblings.forEach(function(sibling){
+    sibling.classList.remove('bk-sub-open');
+    sibling.querySelectorAll('.bk-nav-group.bk-sub-open').forEach(function(child){child.classList.remove('bk-sub-open');child.querySelector(':scope > .bk-nav-parent')?.setAttribute('aria-expanded','false');});
+    sibling.querySelector(':scope > .bk-nav-parent')?.setAttribute('aria-expanded','false');
+   });
+   if(wasOpen){
+    group.classList.remove('bk-sub-open');
+    group.querySelectorAll('.bk-nav-group.bk-sub-open').forEach(function(child){child.classList.remove('bk-sub-open');child.querySelector(':scope > .bk-nav-parent')?.setAttribute('aria-expanded','false');});
+    parent.setAttribute('aria-expanded','false');
+   }else{
+    group.classList.add('bk-sub-open');
+    parent.setAttribute('aria-expanded','true');
+   }
    return;
   }
   if(!nav.contains(e.target)){
-   nav.querySelectorAll('.bk-nav-group.bk-sub-open').forEach(function(g){g.classList.remove('bk-sub-open');g.querySelector('.bk-nav-parent')?.setAttribute('aria-expanded','false');});
+   nav.querySelectorAll('.bk-nav-group.bk-sub-open').forEach(function(g){g.classList.remove('bk-sub-open');g.querySelector(':scope > .bk-nav-parent')?.setAttribute('aria-expanded','false');});
   }
  },true);
 })();
