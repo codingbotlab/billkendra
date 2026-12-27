@@ -1,4 +1,7 @@
 <?php
+// Shared responsive layout is loaded in the document head for all authenticated pages.
+echo '<link rel="stylesheet" href="/assets/css/responsive.css?v=4">';
+
 // Per-user theme tokens. Included inside <head> after bootstrap.php.
 if (function_exists('bk_user') && function_exists('bk_is_super_admin') && bk_is_super_admin() && ($bkThemeUser = bk_user())) {
     $bkThemeDb = bk_db();
