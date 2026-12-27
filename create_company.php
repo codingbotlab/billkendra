@@ -18,6 +18,8 @@ $columns = [
  'account_type'=>"VARCHAR(50) DEFAULT NULL",
  'sync_id'=>"VARCHAR(80) DEFAULT NULL",
  'area'=>"VARCHAR(120) DEFAULT NULL",
+ 'address2'=>"VARCHAR(255) DEFAULT NULL",
+ 'address3'=>"VARCHAR(255) DEFAULT NULL",
  'pin_code'=>"VARCHAR(12) DEFAULT NULL",
  'country'=>"VARCHAR(80) DEFAULT 'India'",
  'state'=>"VARCHAR(100) DEFAULT NULL",
@@ -193,7 +195,7 @@ html,body{margin:0;min-height:100%;background:#888!important;color:#102e49;font:
 <body>
 <?php require __DIR__.'/includes/main-nav.php'; ?>
 <?php $returnUrl=$mode==='create'?'/workspace.php':'/businesses.php?mode='.($mode==='delete'?'delete':'alter'); $logoUrl=trim((string)($old['logo_path']??'')); ?>
-<form id="bkCompanyForm" class="bk-company-window <?=$mode==='delete'?'bk-company-readonly':''?>" method="post" enctype="multipart/form-data" action="<?=$mode==='delete'?'/businesses.php':''?>">
+<form id="bkCompanyForm" class="bk-company-window <?=$mode==='delete'?'bk-company-readonly':''?>" method="post" enctype="multipart/form-data" action="<?=$mode==='delete'?'/businesses.php?mode=delete':''?>">
  <div class="bk-company-caption" id="bkCompanyCaption">
   <span><?= $mode==='alter'?'Alter Company':($mode==='delete'?'Delete Company':'Create Company') ?></span>
   <div class="bk-company-tools">
@@ -208,7 +210,9 @@ html,body{margin:0;min-height:100%;background:#888!important;color:#102e49;font:
    <section class="bk-company-basic">
     <div class="bk-company-fields">
      <?php field('Company Name *','business_name','text','required maxlength="180"');?>
-     <?php field('Address','address','textarea','rows="3" maxlength="255"');?>
+     <?php field('Address 1','address','text','maxlength="255"');?>
+     <?php field('Address 2','address2','text','maxlength="255"');?>
+     <?php field('Address 3','address3','text','maxlength="255"');?>
      <div class="bk-company-pair"><?php field('Area','area','text','maxlength="120"');?><?php field('Pin','pin_code','text','maxlength="12" inputmode="numeric"');?></div>
      <label class="field"><span>Country</span><select name="country"><option value="India" <?=((string)($old['country']??'India')==='India'?'selected':'')?>>India</option><?php foreach(['Nepal','Bangladesh','Bhutan','Sri Lanka','United Arab Emirates','United States','United Kingdom','Other'] as $countryName):?><option value="<?=bk_e($countryName)?>" <?=((string)($old['country']??'')===$countryName?'selected':'')?>><?=bk_e($countryName)?></option><?php endforeach;?></select></label>
      <label class="field"><span>State *</span><select name="state" required><option value="">Select State</option><?php foreach($indianStates as $stateName):?><option value="<?=bk_e($stateName)?>" <?=((string)($old['state']??'')===$stateName?'selected':'')?>><?=bk_e($stateName)?></option><?php endforeach;?></select></label>
@@ -286,6 +290,10 @@ html,body{margin:0;min-height:100%;background:#888!important;color:#102e49;font:
 </script>
 <script src="/assets/js/mobile-nav.js?v=1" defer></script>
 </body></html>
+
+[executed on device: DESKTOP-FDST6BT (1e762f70-7513-49c9-9c03-ff31a951c75d)]
+
+[executed on device: DESKTOP-FDST6BT (1e762f70-7513-49c9-9c03-ff31a951c75d)]
 
 [executed on device: DESKTOP-FDST6BT (1e762f70-7513-49c9-9c03-ff31a951c75d)]
 
