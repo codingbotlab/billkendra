@@ -127,7 +127,7 @@ $showSelection=isset($_GET['select']);
 .notice,.error{padding:9px 12px;margin:0 0 10px;border:1px solid #9fc5da;background:#eaf5fb;color:#17384a}.error{border-color:#d99a92;background:#fff0ee;color:#8a2921}
 .panel{width:100%;padding:12px;background:#f7fbfe;border:1px solid #9fc5da}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:600px}th,td{text-align:left;padding:9px;border-bottom:1px solid #d8e8f1;font-size:12px}th{background:#dceef7;color:#17384a}
 .row-action{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:5px 8px;border:1px solid #a8c7d9;background:#eaf5fb;color:#111;font:700 11px Tahoma,Arial;text-decoration:none;cursor:pointer}.empty{text-align:center;padding:34px;color:#536a78}
-.form-screen{display:none}body.group-entry-active{overflow:hidden!important}body.group-entry-active .form-screen{position:fixed;inset:88px var(--bk-qb-rail,194px) 28px 0!important;z-index:6100!important;display:block!important;overflow:hidden!important;padding:8px!important;background:#898989!important}
+.form-screen{display:none}body.group-entry-active{overflow:hidden!important}body.group-entry-active .form-screen{position:fixed;inset:88px var(--bk-qb-rail,194px) 28px 0!important;z-index:80!important;display:block!important;overflow:hidden!important;padding:8px!important;background:#898989!important}
 .group-window{position:absolute;left:8px;top:8px;display:flex;flex-direction:column;width:470px;height:315px;min-width:390px;min-height:270px;max-width:calc(100% - 16px);max-height:calc(100% - 16px);overflow:hidden;background:#c1dcf8;border:1px solid #547fa6;box-shadow:2px 4px 12px #1115}
 .g-titlebar{height:40px;min-height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 9px;background:linear-gradient(#7db9ec,#3c8ed1 50%,#1768b1);border-bottom:1px solid #145b9a;color:#fff;font:700 16px Tahoma,Arial;cursor:move;user-select:none;touch-action:none}.g-titlebar a{display:flex;align-items:center;justify-content:center;width:25px;height:25px;color:#fff;text-decoration:none}
 .g-form{display:flex;flex:1;min-height:0;flex-direction:column;margin:0}.g-workspace{display:grid;grid-template-columns:minmax(0,1fr) 78px;gap:5px;flex:1;min-height:0;padding:6px}
@@ -184,6 +184,55 @@ $showSelection=isset($_GET['select']);
  search?.addEventListener('input',()=>{const term=search.value.toLowerCase();rows.forEach(row=>row.hidden=!row.dataset.search.includes(term));});
  rows.forEach(row=>row.addEventListener('click',()=>{rows.forEach(item=>item.style.background='');row.style.background='#ffe5a0';}));
  rows.forEach(row=>row.addEventListener('dblclick',()=>location.href=row.dataset.href));
+ // Desktop Group Creation MDI window drag/resize.
+ const win=document.getElementById('groupWindow'),title=document.getElementById('groupTitle');
+ if(win&&title&&window.matchMedia('(min-width:821px)').matches){
+  let mode='',sx=0,sy=0,left=0,top=0,width=0,height=0;
+  title.addEventListener('pointerdown',e=>{
+   if(e.target.closest('a,button,input,select'))return;
+   const r=win.getBoundingClientRect(),p=win.parentElement.getBoundingClientRect();
+   mode='move';sx=e.clientX;sy=e.clientY;left=r.left-p.left;top=r.top-p.top;
+   title.setPointerCapture(e.pointerId);e.preventDefault();
+  });
+  title.addEventListener('pointermove',e=>{
+   if(mode!=='move')return;
+   const p=win.parentElement.getBoundingClientRect();
+   win.style.left=Math.max(0,Math.min(Math.max(0,p.width-win.offsetWidth),left+e.clientX-sx))+'px';
+   win.style.top=Math.max(0,Math.min(Math.max(0,p.height-win.offsetHeight),top+e.clientY-sy))+'px';
+  });
+  title.addEventListener('pointerup',()=>mode='');title.addEventListener('pointercancel',()=>mode='');
+  ['n','s','e','w','ne','nw','se','sw'].forEach(dir=>{
+   const h=document.createElement('div');h.className='g-resize '+dir;h.setAttribute('aria-hidden','true');win.appendChild(h);
+   Object.assign(h.style,{position:'absolute',zIndex:'20',background:'transparent',touchAction:'none'});
+   if(dir.includes('n'))Object.assign(h.style,{top:'0',height:'9px'});
+   if(dir.includes('s'))Object.assign(h.style,{bottom:'0',height:'9px'});
+   if(dir.includes('e'))Object.assign(h.style,{right:'0',width:'9px'});
+   if(dir.includes('w'))Object.assign(h.style,{left:'0',width:'9px'});
+   if(dir==='n'||dir==='s')Object.assign(h.style,{left:'12px',right:'12px',cursor:'ns-resize'});
+   if(dir==='e'||dir==='w')Object.assign(h.style,{top:'12px',bottom:'12px',cursor:'ew-resize'});
+   if(dir.length===2)Object.assign(h.style,{width:'14px',height:'14px',cursor:dir==='ne'||dir==='sw'?'nesw-resize':'nwse-resize'});
+   if(dir==='ne')Object.assign(h.style,{top:'0',right:'0'});
+   if(dir==='nw')Object.assign(h.style,{top:'0',left:'0'});
+   if(dir==='se')Object.assign(h.style,{bottom:'0',right:'0'});
+   if(dir==='sw')Object.assign(h.style,{bottom:'0',left:'0'});
+   h.addEventListener('pointerdown',e=>{
+    const r=win.getBoundingClientRect(),p=win.parentElement.getBoundingClientRect();
+    mode=dir;sx=e.clientX;sy=e.clientY;left=r.left-p.left;top=r.top-p.top;width=r.width;height=r.height;
+    h.setPointerCapture(e.pointerId);e.preventDefault();e.stopPropagation();
+   });
+   h.addEventListener('pointermove',e=>{
+    if(mode!==dir)return;
+    const dx=e.clientX-sx,dy=e.clientY-sy,p=win.parentElement.getBoundingClientRect();
+    let nw=width,nh=height,nl=left,nt=top;
+    if(dir.includes('e'))nw=Math.min(p.width-left,Math.max(390,width+dx));
+    if(dir.includes('s'))nh=Math.min(p.height-top,Math.max(270,height+dy));
+    if(dir.includes('w')){nw=Math.min(width+left,Math.max(390,width-dx));nl=left+width-nw;}
+    if(dir.includes('n')){nh=Math.min(height+top,Math.max(270,height-dy));nt=top+height-nh;}
+    win.style.width=nw+'px';win.style.height=nh+'px';win.style.left=nl+'px';win.style.top=nt+'px';
+   });
+   h.addEventListener('pointerup',()=>mode='');h.addEventListener('pointercancel',()=>mode='');
+  });
+ }
  if(!form)return;
  document.getElementById('groupEdit')?.addEventListener('click',openSelection);
  document.addEventListener('keydown',event=>{if(event.altKey||event.ctrlKey||event.metaKey)return;if(event.key==='F10'){event.preventDefault();form.requestSubmit(document.getElementById('groupSave'));}else if(event.key==='F2'){event.preventDefault();openSelection();}else if(event.key==='Escape'&&selection&&!selection.hidden){closeSelection();}else if(event.key==='Enter'&&selection&&!selection.hidden&&event.target===search){const visible=rows.filter(row=>!row.hidden);if(visible.length)location.href=visible[0].dataset.href;}});
