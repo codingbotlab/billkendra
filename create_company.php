@@ -54,7 +54,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   $fields=['user_id','business_name','business_type','phone','email','gstin','address',...array_keys($columns)];
   $values=[$uid,$name,$type,$phone,$email,$gstin,$address,...array_values($v)];
   $types='issssss'.str_repeat('s',count($columns));
-  $sql='INSERT INTO bk_businesses ('.implode(',',array_map(fn($x)=>'\x60'.$x.'\x60',$fields)).') VALUES ('.implode(',',array_fill(0,count($fields),'?')).')';
+  $sql='INSERT INTO bk_businesses ('.implode(',',array_map(fn($x)=>'`'.$x.'`',$fields)).') VALUES ('.implode(',',array_fill(0,count($fields),'?')).')';
   $stmt=$db->prepare($sql);
   if(!$stmt){$error='Company could not be created. Please try again.';}
   else{
