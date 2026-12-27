@@ -522,14 +522,14 @@ body.purchase-entry-window .purchase-form-actions>button{min-width:200px!importa
  body.purchase-entry-window .purchase-form-panel .items thead{display:table-header-group!important}
  body.purchase-entry-window .purchase-form-panel .items tbody{display:table-row-group!important;width:auto!important}
  body.purchase-entry-window .purchase-form-panel .items thead th{
-  display:table-cell!important;padding:5px 7px!important;background:linear-gradient(#e5f2fc,#bed8eb)!important;
+  padding:5px 7px!important;background:linear-gradient(#e5f2fc,#bed8eb)!important;
   border:1px solid #91aec5!important;color:#111!important;font:700 11px Tahoma,Arial,sans-serif!important;white-space:nowrap!important;
  }
  body.purchase-entry-window .purchase-form-panel .items tbody tr{
   display:table-row!important;margin:0!important;padding:0!important;background:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important;
  }
  body.purchase-entry-window .purchase-form-panel .items tbody td{
-  display:table-cell!important;min-width:0!important;padding:4px 6px!important;
+  min-width:0!important;padding:4px 6px!important;
   background:#fff!important;border:1px solid #d0dce5!important;color:#111!important;
   font:12px Tahoma,Arial,sans-serif!important;vertical-align:middle!important;
  }
