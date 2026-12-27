@@ -245,7 +245,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             throw new RuntimeException('A branch ID in this backup is already used by another company. Restore was stopped.');
                         }
                         if (isset($allowedTables['bk_branches'])) {
-                            $restored += bkcd_insert_ignore($db, 'bk_branches', $branchRow, $allowedTables['bk_branches']);
+                            $addedBranch = bkcd_insert_ignore($db, 'bk_branches', $branchRow, $allowedTables['bk_branches']);
+                            if ($addedBranch > 0) $restored += $addedBranch; else $skipped++;
                         }
                     }
 
@@ -283,7 +284,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             if (isset($columns['user_id']) && (int)($row['user_id'] ?? 0) !== $uid) { $skipped++; continue; }
                             if ($hasBranch && !isset($branchLookup[(int)($row['branch_id'] ?? 0)])) { $skipped++; continue; }
                             $safeRow = bkcd_safe_row($row, $columns);
-                            $restored += bkcd_insert_ignore($db, $table, $safeRow, $columns);
+                            $addedRow = bkcd_insert_ignore($db, $table, $safeRow, $columns);
+                            if ($addedRow > 0) $restored += $addedRow; else $skipped++;
                         }
                     }
                     $db->query('SET FOREIGN_KEY_CHECKS=1');
@@ -343,6 +345,7 @@ html,body{margin:0;min-height:100%;background:#888!important;color:#102e49;font:
 .bk-data-alert{margin:0 0 10px;padding:8px 10px;background:#fff1ed;border:1px solid #e0b1a6;color:#8a2f25}
 .bk-data-alert.ok{background:#eff9ee;border-color:#a8d3a1;color:#276b2e}
 .bk-data-note{margin-top:10px;padding:8px 10px;background:#edf6ff;border:1px solid #a8c4de;color:#2c4d69;line-height:1.45}
+.bk-data-window.maximized{left:4px!important;top:94px!important;width:calc(100vw - 8px)!important;height:calc(100dvh - 100px)!important;max-width:none!important;max-height:none!important;resize:none}
 .bk-data-window.minimized{height:40px!important;min-height:40px!important;resize:none;overflow:hidden}
 .bk-data-window.minimized .bk-data-content,.bk-data-window.minimized .bk-data-footer{display:none}
 .bk-data-restore{display:none;position:fixed;left:8px;bottom:8px;z-index:9000;padding:9px 14px;border:1px solid #6e9bc3;border-radius:4px;background:#c4dcf8;color:#173f68;font:700 12px Tahoma,Arial;cursor:pointer}
