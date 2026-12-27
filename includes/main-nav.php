@@ -293,7 +293,7 @@ if($bkMenuResult){while($mr=$bkMenuResult->fetch_assoc())$bkMenuConfig[(string)$
 $bkSplitTiles=[
 ['dashboard','Dashboard','grid-1x2','/dashboard.php','dashboard.php',null,null],
 ['businesses','Business Master','building','/businesses.php','businesses.php',null,null],
-['branches','Branch Master','diagram-3','/branches.php'.$bkNavBusinessContext,'branches.php',null,null],
+['branches','Branch Master','diagram-3','/branches.php?add=1&business_id='.$bkNavBusiness,'branches.php',null,null],
 ['suppliers','Supplier Master','truck','/suppliers.php?add=1&business_id='.$bkNavBusiness.'&branch_id='.$bkNavBranch,'suppliers.php',null,null],
 ['customers','Customer Master','people','/customers.php'.$bkNavContext,'customers.php',null,null],
 ['new_purchase','Purchase','bag','/purchase.php'.$bkNavContext,'purchase.php',null,null],
@@ -392,7 +392,7 @@ $bkSplitTiles=[
      <a class="<?=$bkNavActive('credit_customers.php')?>" href="/credit_customers.php<?=$bkNavContext?>"><i class="bi bi-person-check"></i> Credit Customer</a>
     <?php endif;?>
     <?php if($bkNavCanPage('suppliers.php')):?><a class="<?=$bkNavActive('suppliers.php')?>" href="/suppliers.php?add=1&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-truck"></i> Supplier</a><?php endif;?>
-    <?php if($bkNavCanPage('branches.php')):?><a class="<?=$bkNavActive('branches.php')?>" href="/branches.php<?=$bkNavBusinessContext?>"><i class="bi bi-diagram-3"></i> Branch/Store</a><?php endif;?>
+    <?php if($bkNavCanPage('branches.php')):?><a class="<?=$bkNavActive('branches.php')?>" href="/branches.php?add=1&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-diagram-3"></i> Branch/Store</a><?php endif;?>
     <a href="/master-catalogue.php?type=ledger&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-journal-text"></i> Ledger</a>
     <a href="/master-catalogue.php?type=group&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-collection"></i> Groups</a>
    </div>
