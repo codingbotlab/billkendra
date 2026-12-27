@@ -458,6 +458,17 @@ $bkSplitTiles=[
 <?php if(bk_is_super_admin()):?><a class="bk-nav-link<?=$bkNavPage==='index.php' && str_contains((string)($_SERVER['REQUEST_URI']??''),'/admin/')?' is-active':''?>" href="/admin/"><i class="bi bi-shield-lock"></i> Super Admin</a><?php endif;?>
 </nav>
 
+<?php
+$bkQuickbillUser = function_exists('bk_user') ? bk_user() : [];
+$bkQuickbillUserLabel = is_array($bkQuickbillUser) ? (string)($bkQuickbillUser['name'] ?? $bkQuickbillUser['full_name'] ?? $bkQuickbillUser['email'] ?? 'User') : 'User';
+?>
+<div class="bk-quickbill-statusbar" role="status" aria-label="Application status">
+ <span class="status-item"><i class="bi bi-calendar3"></i> Date: <?=bk_e(date('d/m/Y'))?></span>
+ <span class="status-item"><i class="bi bi-person"></i> User: <?=bk_e($bkQuickbillUserLabel)?></span>
+ <span class="status-spacer"></span>
+ <strong>BILLKENDRA WEB</strong>
+</div>
+
 <style id="bk-quickbill-menu-css">
 /* QuickBill-inspired classic desktop menu hierarchy */
 .bk-main-nav .bk-qb-group{position:relative;display:flex;align-items:stretch}
@@ -958,6 +969,7 @@ html body .bk-main-nav .bk-nav-parent.is-active{
 }
 
 </style>
+<link rel="stylesheet" href="/assets/css/quickbill-classic.css?v=1">
 <script>
 (function(){
  var nav=document.getElementById('bk-main-nav');
