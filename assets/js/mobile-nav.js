@@ -7,7 +7,7 @@
    toggle.addEventListener('click',function(){var open=nav.classList.toggle('bk-open');toggle.setAttribute('aria-expanded',open?'true':'false');});
    nav.querySelectorAll('.menu-group>.menu-parent').forEach(function(parent){
     parent.addEventListener('click',function(e){
-     if(window.matchMedia('(max-width: 760px)').matches){e.preventDefault();var group=parent.closest('.menu-group');group.classList.toggle('bk-sub-open');}
+     if(window.matchMedia('(max-width: 820px)').matches){e.preventDefault();var group=parent.closest('.menu-group');group.classList.toggle('bk-sub-open');}
     });
    });
   });
