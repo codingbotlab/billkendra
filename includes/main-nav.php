@@ -510,8 +510,8 @@ $bkSplitTiles=[
   Array.from(sm.querySelectorAll(':scope > a')).forEach(function(a){
    if(/Business Master|Branch Master/.test(a.textContent))groups.company.querySelector(':scope > .bk-submenu').appendChild(a);
   });
-  if(sm.querySelector(':scope > a'))groups.masters.querySelector(':scope > .bk-submenu').appendChild(oldMasters);
-  else oldMasters.remove();
+  Array.from(sm.children).forEach(function(item){groups.masters.querySelector(':scope > .bk-submenu').appendChild(item);});
+  oldMasters.remove();
  }
  var map=[
   ['Purchase',groups.transaction],['Purchase Return',groups.transaction],['Sales',groups.transaction],['Exchange',groups.transaction],['Expenses',groups.transaction],
@@ -519,7 +519,11 @@ $bkSplitTiles=[
   ['Staff',groups.system],['Settings',groups.system],['App',groups.system]
  ];
  map.forEach(function(pair){var el=find(pair[0]);if(el)pair[1].querySelector(':scope > .bk-submenu').appendChild(el);});
- var help=find('Help');if(help)groups.help.querySelector(':scope > .bk-submenu').appendChild(help);
+ var help=find('Help');if(help){
+  var hm=help.querySelector(':scope > .bk-submenu');
+  Array.from(hm.children).forEach(function(item){groups.help.querySelector(':scope > .bk-submenu').appendChild(item);});
+  help.remove();
+ }
  var superAdmin=Array.from(nav.children).find(function(el){return el.matches('a.bk-nav-link')&&el.textContent.trim().indexOf('Super Admin')===0;});
  var order=[groups.company,groups.masters,groups.transaction,groups.reports,groups.system,groups.help];
  if(dashboard)nav.insertBefore(dashboard,nav.firstChild);
