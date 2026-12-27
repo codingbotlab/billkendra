@@ -236,7 +236,7 @@ $states=['Andaman and Nicobar Islands','Andhra Pradesh','Arunachal Pradesh','Ass
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <style>
 :root{--qb-font:Tahoma,"Segoe UI",Arial,sans-serif}*{box-sizing:border-box}html,body{margin:0;min-height:100%;font:13px var(--qb-font);color:#111}body{background:#898989!important}
-#bkRetailWindow{position:fixed;z-index:9500;top:96px;left:2px;width:688px;max-width:calc(100vw - 4px);background:#c7ddf7;border:1px solid #618db5;box-shadow:2px 3px 8px #0003;display:flex;flex-direction:column;font:13px var(--qb-font)}
+#bkRetailWindow{position:fixed;z-index:80;top:96px;left:2px;width:688px;max-width:calc(100vw - 4px);background:#c7ddf7;border:1px solid #618db5;box-shadow:2px 3px 8px #0003;display:flex;flex-direction:column;font:13px var(--qb-font)}
 #bkRetailWindow .qb-titlebar{height:40px;flex:0 0 40px;display:flex;align-items:center;justify-content:space-between;padding:0 6px;background:linear-gradient(#87c4f0,#4c9edb 45%,#176eb6);border-bottom:1px solid #3c80b4;color:#fff;font-size:17px;font-weight:700;cursor:move;user-select:none}
 #bkRetailWindow .qb-close{width:23px;height:23px;padding:0;border:0;background:transparent;color:#fff;font-size:17px;cursor:pointer}
 #bkRetailWindow .qb-content{display:grid;grid-template-columns:570px 108px;align-items:stretch;min-height:0}
