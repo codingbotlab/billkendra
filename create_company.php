@@ -132,7 +132,7 @@ html,body{margin:0;min-height:100%;background:#888!important;color:#102e49;font:
 .bk-company-tools button{width:24px;height:23px;padding:0;border:1px solid #b5d8f3;border-radius:3px;background:linear-gradient(#fff,#d5e9f9);color:#164b7b;font-size:13px;line-height:1;cursor:pointer}
 .bk-company-content{position:relative;flex:1;min-height:0;padding:9px 29px 8px 10px;overflow:auto}
 .bk-company-basic{position:relative;min-width:0;min-height:370px;padding-right:120px}
-.bk-company-fields{display:flex;flex-direction:column;width:100%;gap:5px;align-content:start}
+.bk-company-fields{display:flex;flex-direction:column;width:100%;gap:2px;align-content:start}
 .bk-company-fields .field{min-width:0;width:100%;display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:4px;margin:0;color:#193b5a}
 .bk-company-fields .field span{font-size:11px;white-space:nowrap}
 .bk-company-fields .field input,.bk-company-fields .field select,.bk-company-fields .field textarea{width:100%;min-width:0;height:22px;padding:2px 5px;border:1px solid #9bb9d6;border-radius:1px;background:#fff;color:#111;font:11px Tahoma,Arial,sans-serif}
