@@ -104,7 +104,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  if(!$error&&!$clean)$error='At least one product with quantity is required.';
  if($error){$db->rollback();}
  if(!$error){
-  $calculation=bk_calculate_sales_document($clean,['bill_discount_amount'=>$billDiscount,'tax_mode'=>'inclusive','round_off_method'=>'none','round_off_nearest'=>0]);
+  $calculation=bk_calculate_sales_document($clean,['bill_discount_amount'=>$billDiscount,'tax_mode'=>(string)($posSettings['tax_mode']??'inclusive'),'round_off_method'=>(string)($posSettings['round_off_method']??'normal'),'round_off_nearest'=>(float)($posSettings['round_off_nearest']??0)]);
   foreach($calculation['lines'] as $calculatedLine){$sourceIndex=(int)$calculatedLine['source_index'];if(isset($clean[$sourceIndex])){$clean[$sourceIndex]['taxable']=$calculatedLine['taxable_amount'];$clean[$sourceIndex]['total']=$calculatedLine['line_total'];}}
   $subtotal=$calculation['subtotal'];$tax=$calculation['tax_total'];$discountTotal=$calculation['discount_total'];$grand=$calculation['grand_total'];
   $invoiceNo='BK-SAL-'.date('Y').'-'.str_pad((string)(time()%1000000),6,'0',STR_PAD_LEFT);
@@ -1203,7 +1203,7 @@ html,body{font-family:Tahoma,Arial,sans-serif!important;font-size:11px!important
 
 <div class="pos-grid"><aside class="pos-bill"><div class="bill-items"><table class="bill-table"><thead><tr><th style="width:42px">Sr. No.</th><th>Product</th><th>Qty</th><th><?= $posSettings['price_basis']==='sale_rate'?'Sale Rate':'MRP'?></th><th style="<?=$showItemDiscount?'':'display:none'?>">Disc %</th><th>Total</th><?php if($showSoldByStaff):?><th class="sold-by-column">Sold By</th><?php endif;?><th class="action-column">Action</th></tr></thead><tbody id="saleRows"></tbody></table><div id="emptyBill">Select products to add them to this bill.</div></div>
 <div class="bill-summary"><div class="billing-location-note"><div><strong>Sales Business</strong><span><?=bk_e($activeBusinessName)?></span></div><div><strong>Sales Branch</strong><span><?=bk_e($activeBranchName)?></span></div></div><?php if(!empty($posSettings['show_invoice_date'])):?><div class="field"><label>Invoice Date (Today)</label><input type="date" name="invoice_date" value="<?=date('Y-m-d')?>" readonly aria-readonly="true" tabindex="-1" required></div><?php endif;?><?php if($showCustomerName||$showCustomerPhone):?><div class="customer-entry" style="grid-template-columns:repeat(<?=($showCustomerName?1:0)+($showCustomerPhone?1:0)?>,minmax(0,1fr))"><?php if($showCustomerName):?><div class="field customer-autocomplete"><label>Customer Name</label><input name="customer_name" id="customerName" placeholder="Walk-in Customer" autocomplete="off" <?=$requireCustomerName?'required':''?>><small style="font-size:9px;color:#a33e35"><?= $requireCustomerName?'Required':'Optional'?></small><div id="customerNameResults" class="customer-results"></div></div><?php endif;?><?php if($showCustomerPhone):?><div class="field customer-autocomplete"><label>Mobile Number</label><input name="customer_phone" id="customerPhone" inputmode="numeric" placeholder="Customer mobile" autocomplete="off" <?=$requireCustomerPhone?'required':''?>><div id="customerPhoneResults" class="customer-results"></div></div><?php endif;?></div><?php endif;?>
-<?php if(!empty($posSettings['show_payment_mode'])):?><div class="payment-mode-field"><label>Payment Mode</label><div class="payment-methods"><?php foreach($allowedPaymentModes as $mode):?><label class="payment-option"><input type="radio" name="payment_mode" value="<?=bk_e($mode)?>" <?=$mode===$defaultPaymentMode?'checked':''?>><span><?php if($mode==='Cash'):?><i class="bi bi-cash-coin"></i><?php elseif($mode==='Card'):?><i class="bi bi-credit-card"></i><?php else:?><i class="bi bi-qr-code"></i><?php endif;?> <?=bk_e($mode)?></span></label><?php endforeach;?></div></div><?php else:?><input type="hidden" name="payment_mode" value="<?=bk_e($defaultPaymentMode)?>"><?php endif;?><div><span>Subtotal</span><strong id="sub">0.00</strong></div><div style="<?=$allowItemDiscount||$allowBillDiscount?'':'display:none'?>"><span>Discount</span><strong id="discountTotal">₹0.00</strong></div><?php if($showBillDiscount):?><div><span>Bill Discount (₹)</span><input id="billDiscount" name="bill_discount" type="number" min="0" step="0.01" value="0" style="width:105px;height:25px;border:1px solid #cfd9d0;border-radius:4px;padding:3px;text-align:right"></div><?php else:?><input id="billDiscount" name="bill_discount" type="hidden" value="0"><?php endif;?><div><span>GST (auto)</span><strong id="tax">0.00</strong></div><div class="grand"><b>Grand Total</b><b id="grand">₹0.00</b></div></div>
+<?php if(!empty($posSettings['show_payment_mode'])):?><div class="payment-mode-field"><label>Payment Mode</label><div class="payment-methods"><?php foreach($allowedPaymentModes as $mode):?><label class="payment-option"><input type="radio" name="payment_mode" value="<?=bk_e($mode)?>" <?=$mode===$defaultPaymentMode?'checked':''?>><span><?php if($mode==='Cash'):?><i class="bi bi-cash-coin"></i><?php elseif($mode==='Card'):?><i class="bi bi-credit-card"></i><?php else:?><i class="bi bi-qr-code"></i><?php endif;?> <?=bk_e($mode)?></span></label><?php endforeach;?></div></div><?php else:?><input type="hidden" name="payment_mode" value="<?=bk_e($defaultPaymentMode)?>"><?php endif;?><div><span>Subtotal</span><strong id="sub">0.00</strong></div><div style="<?=$allowItemDiscount||$allowBillDiscount?'':'display:none'?>"><span>Discount</span><strong id="discountTotal">₹0.00</strong></div><?php if($showBillDiscount):?><div><span>Bill Discount (₹)</span><input id="billDiscount" name="bill_discount" type="number" min="0" step="0.01" value="0" style="width:105px;height:25px;border:1px solid #cfd9d0;border-radius:4px;padding:3px;text-align:right"></div><?php else:?><input id="billDiscount" name="bill_discount" type="hidden" value="0"><?php endif;?><div><span>GST (auto)</span><strong id="tax">0.00</strong></div><div id="roundOffRow" style="<?=((float)($posSettings['round_off_nearest']??0)>0?'':'display:none')?>"><span>Round Off</span><strong id="roundOff">₹0.00</strong></div><div class="grand"><b>Grand Total</b><b id="grand">₹0.00</b></div></div>
 <div class="pos-footer-row"><?php if(!empty($posSettings['show_notes'])):?><div class="field pos-notes"><label>Notes</label><input name="notes" placeholder="Optional notes"></div><?php endif;?>
 <?php if(!empty($posSettings['show_clear_bill'])):?><button type="button" class="btn light" id="clearCart"><i class="bi bi-trash"></i> Clear Bill</button><?php endif;?> <button class="btn save-bill" type="submit"><i class="bi bi-check2-circle"></i> Save Sales Invoice</button></div>
 </aside>
@@ -1224,7 +1224,7 @@ html,body{font-family:Tahoma,Arial,sans-serif!important;font-size:11px!important
 </div></form></section>
 </main>
 <script>
-const activeStaff=<?=json_encode($activeStaff,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)?>;const customerMaster=<?=json_encode($customers,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)?>;const products=<?=json_encode($products,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)?>;const POS_SETTINGS=<?=json_encode(['show_product_meta'=>(int)$posSettings['show_product_meta'],'show_stock_in_search'=>(int)$posSettings['show_stock_in_search'],'show_sold_by_staff'=>$showSoldByStaff?1:0,'require_sold_by_staff'=>$requireSoldByStaff?1:0,'allow_item_discount'=>$allowItemDiscount?1:0,'allow_bill_discount'=>$allowBillDiscount?1:0,'price_basis'=>$posSettings['price_basis'],'require_customer_name'=>$requireCustomerName?1:0,'require_customer_phone'=>$requireCustomerPhone?1:0,'require_billed_by_staff'=>$requireBilledByStaff?1:0,'default_payment_mode'=>$defaultPaymentMode,'allowed_payment_modes'=>$allowedPaymentModes],JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)?>;let rowNo=0,restoringCart=false;const cartKey='bkSalesCart_u<?=$uid?>_b<?=$businessId?>_br<?=$branchId?>';
+const activeStaff=<?=json_encode($activeStaff,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)?>;const customerMaster=<?=json_encode($customers,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)?>;const products=<?=json_encode($products,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)?>;const POS_SETTINGS=<?=json_encode(['show_product_meta'=>(int)$posSettings['show_product_meta'],'show_stock_in_search'=>(int)$posSettings['show_stock_in_search'],'show_sold_by_staff'=>$showSoldByStaff?1:0,'require_sold_by_staff'=>$requireSoldByStaff?1:0,'allow_item_discount'=>$allowItemDiscount?1:0,'allow_bill_discount'=>$allowBillDiscount?1:0,'price_basis'=>$posSettings['price_basis'],'tax_mode'=>(string)($posSettings['tax_mode']??'inclusive'),'round_off_method'=>(string)($posSettings['round_off_method']??'normal'),'round_off_nearest'=>(float)($posSettings['round_off_nearest']??0),'require_customer_name'=>$requireCustomerName?1:0,'require_customer_phone'=>$requireCustomerPhone?1:0,'require_billed_by_staff'=>$requireBilledByStaff?1:0,'default_payment_mode'=>$defaultPaymentMode,'allowed_payment_modes'=>$allowedPaymentModes],JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)?>;let rowNo=0,restoringCart=false;const cartKey='bkSalesCart_u<?=$uid?>_b<?=$businessId?>_br<?=$branchId?>';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('billDiscount')?.addEventListener('input',calc);
 function posPrice(p){const chosen=POS_SETTINGS.price_basis==='sale_rate'?Number(p.sale_rate||0):Number(p.mrp||0);return chosen>0?chosen:Number(p.sale_rate||p.mrp||0);}
@@ -1273,29 +1273,51 @@ function calc(){
  const billDiscount=POS_SETTINGS.allow_bill_discount?Math.min(Math.max(0,Number(document.getElementById('billDiscount')?.value)||0),Math.max(0,subtotalRaw-itemDiscountRaw)):0;
  const remainingRaw=Math.max(0,subtotalRaw-itemDiscountRaw);
  const remainingPaise=Math.max(0,Math.round((remainingRaw-billDiscount)*100));
- let allocatedPaise=0,tax=0,netTaxable=0;
- lines.forEach((line,index)=>{
-  let netPaise;
-  if(index===lines.length-1){netPaise=Math.max(0,remainingPaise-allocatedPaise);}
-  else{
-   const share=remainingRaw>0?billDiscount*(line.net/remainingRaw):0;
-   netPaise=Math.max(0,Math.round((line.net-share)*100));
-   allocatedPaise+=netPaise;
-  }
-  const gross=netPaise/100;
-  const gstAmount=line.gst>0?Math.round((gross*line.gst/(100+line.gst))*100)/100:0;
-  const taxable=Math.round((gross-gstAmount)*100)/100;
-  const total=Math.round(gross*100)/100;
-  const lineEl=line.tr.querySelector('.line-total');
-  if(lineEl)lineEl.textContent='₹'+total.toFixed(2);
-  tax+=gstAmount;netTaxable+=taxable;
- });
- document.getElementById('emptyBill').style.display=rows.length?'none':'none';
- document.getElementById('sub').textContent='₹'+(Math.round(subtotalRaw*100)/100).toFixed(2);
- document.getElementById('discountTotal').textContent='-₹'+(Math.round((itemDiscountRaw+billDiscount)*100)/100).toFixed(2);
- document.getElementById('tax').textContent='₹'+(Math.round(tax*100)/100).toFixed(2);
- document.getElementById('grand').textContent='₹'+(Math.round((netTaxable+tax)*100)/100).toFixed(2);
- saveCart();
+ const money=value=>Math.round((Number(value)||0)*100+Number.EPSILON)/100;
+let allocatedPaise=0,tax=0,netTaxable=0,lineTotalSum=0;
+const taxMode=POS_SETTINGS.tax_mode==='exclusive'?'exclusive':'inclusive';
+lines.forEach((line,index)=>{
+ let netPaise;
+ if(index===lines.length-1){netPaise=Math.max(0,remainingPaise-allocatedPaise);}
+ else{
+  const share=remainingRaw>0?billDiscount*(line.net/remainingRaw):0;
+  netPaise=Math.max(0,Math.round((line.net-share)*100));
+  allocatedPaise+=netPaise;
+ }
+ const discountedLine=netPaise/100;
+ let gstAmount=0,taxable=0,total=0;
+ if(taxMode==='exclusive'){
+  taxable=money(discountedLine);
+  gstAmount=line.gst>0?money(taxable*line.gst/100):0;
+  total=money(taxable+gstAmount);
+ }else{
+  total=money(discountedLine);
+  gstAmount=line.gst>0?money(total*line.gst/(100+line.gst)):0;
+  taxable=money(total-gstAmount);
+ }
+ const lineEl=line.tr.querySelector('.line-total');
+ if(lineEl)lineEl.textContent='₹'+total.toFixed(2);
+ tax+=gstAmount;netTaxable+=taxable;lineTotalSum+=total;
+});
+const preRound=money(lineTotalSum),nearest=Math.max(0,Number(POS_SETTINGS.round_off_nearest)||0);
+const method=['none','normal','up','down'].includes(POS_SETTINGS.round_off_method)?POS_SETTINGS.round_off_method:'normal';
+let grand=preRound;
+if(nearest>0&&method!=='none'){
+ const units=preRound/nearest;
+ if(method==='up')grand=money(Math.ceil(units-1e-10)*nearest);
+ else if(method==='down')grand=money(Math.floor(units+1e-10)*nearest);
+ else grand=money(Math.round(units)*nearest);
+}
+const roundOff=money(grand-preRound),roundRow=document.getElementById('roundOffRow');
+if(roundRow)roundRow.style.display=nearest>0&&method!=='none'?'flex':'none';
+const roundNode=document.getElementById('roundOff');
+if(roundNode)roundNode.textContent=(roundOff<0?'-':'')+'₹'+Math.abs(roundOff).toFixed(2);
+document.getElementById('emptyBill').style.display=rows.length?'none':'none';
+document.getElementById('sub').textContent='₹'+money(subtotalRaw).toFixed(2);
+document.getElementById('discountTotal').textContent='-₹'+money(itemDiscountRaw+billDiscount).toFixed(2);
+document.getElementById('tax').textContent='₹'+money(tax).toFixed(2);
+document.getElementById('grand').textContent='₹'+grand.toFixed(2);
+saveCart();
 }
  
 const customerNameInput=document.getElementById('customerName'),customerPhoneInput=document.getElementById('customerPhone');
