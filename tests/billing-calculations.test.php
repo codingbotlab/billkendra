@@ -52,6 +52,14 @@ $assertNear($purchaseIntra['cgst_amount'], 17.10, 'Purchase CGST');
 $assertNear($purchaseIntra['sgst_amount'], 17.10, 'Purchase SGST');
 $assertNear($purchaseIntra['line_total'], 224.20, 'Purchase invoice line total');
 
+$partialPurchaseReturn = bk_calculate_purchase_line([
+    'qty' => 2, 'purchase_rate' => 100, 'discount_amount' => 10,
+    'gst_percent' => 18, 'cgst_percent' => 0, 'sgst_percent' => 0, 'igst_percent' => 0,
+], 'intra');
+$assertNear($partialPurchaseReturn['taxable_amount'], 190, 'Pro-rated purchase return discount');
+$assertNear($partialPurchaseReturn['tax_total'], 34.20, 'Pro-rated purchase return GST');
+$assertNear($partialPurchaseReturn['line_total'], 224.20, 'Pro-rated purchase return total');
+
 $purchaseInter = bk_calculate_purchase_line([
     'qty' => 2, 'purchase_rate' => 100, 'discount_amount' => 10,
     'gst_percent' => 18, 'cgst_percent' => 0, 'sgst_percent' => 0, 'igst_percent' => 0,
