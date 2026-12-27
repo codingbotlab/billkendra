@@ -223,14 +223,32 @@ body.supplier-entry-active{overflow:hidden!important}
 body.supplier-entry-active .form-screen{
  position:fixed!important;inset:88px var(--bk-qb-rail,194px) 28px 0!important;
  z-index:6100!important;display:block!important;width:auto!important;height:auto!important;min-height:0!important;
- overflow:auto!important;padding:8px!important;background:#898989!important;
+ overflow:hidden!important;padding:8px!important;background:#898989!important;
 }
 body.supplier-entry-active .supplier-window{
- display:flex!important;flex-direction:column!important;width:min(635px,100%)!important;
- height:min(650px,calc(100% - 4px))!important;min-height:0!important;margin:0!important;
- overflow:hidden!important;background:#c1dcf8!important;border:1px solid #547fa6!important;
+ position:absolute!important;left:8px;top:8px;
+ display:flex!important;flex-direction:column!important;width:635px!important;height:650px!important;
+ min-width:520px!important;min-height:420px!important;
+ max-width:calc(100% - 16px)!important;max-height:calc(100% - 16px)!important;
+ margin:0!important;overflow:hidden!important;resize:none!important;
+ background:#c1dcf8!important;border:1px solid #547fa6!important;
  box-shadow:2px 4px 12px #1115!important;border-radius:2px!important;color:#111!important;
 }
+.supplier-window .su-titlebar{cursor:move!important;touch-action:none;user-select:none}
+.supplier-window .su-titlebar a{cursor:pointer!important;touch-action:manipulation}
+.supplier-window .su-resize-handle{position:absolute;z-index:8;touch-action:none;user-select:none}
+.supplier-window .su-resize-n,.supplier-window .su-resize-s{left:9px;right:9px;height:7px;cursor:ns-resize}
+.supplier-window .su-resize-n{top:-2px}.supplier-window .su-resize-s{bottom:-2px}
+.supplier-window .su-resize-e,.supplier-window .su-resize-w{top:9px;bottom:9px;width:7px;cursor:ew-resize}
+.supplier-window .su-resize-e{right:-2px}.supplier-window .su-resize-w{left:-2px}
+.supplier-window .su-resize-ne,.supplier-window .su-resize-nw,
+.supplier-window .su-resize-se,.supplier-window .su-resize-sw{width:13px;height:13px}
+.supplier-window .su-resize-ne{top:-2px;right:-2px;cursor:nesw-resize}
+.supplier-window .su-resize-nw{top:-2px;left:-2px;cursor:nwse-resize}
+.supplier-window .su-resize-se{right:-2px;bottom:-2px;cursor:nwse-resize}
+.supplier-window .su-resize-sw{left:-2px;bottom:-2px;cursor:nesw-resize}
+.supplier-window.is-moving{box-shadow:3px 7px 18px #1116!important}
+.supplier-window.is-resizing{user-select:none!important}
 .supplier-window .su-titlebar{
  height:40px;min-height:40px;display:flex;align-items:center;justify-content:space-between;
  padding:0 10px;background:linear-gradient(180deg,#7db9ec 0%,#3c8ed1 50%,#1768b1 100%);
@@ -299,7 +317,8 @@ body.supplier-entry-active .supplier-window{
 .supplier-window .su-bottom-actions small{position:absolute;top:2px;left:4px;color:#a22c2c;font:700 9px Tahoma,Arial,sans-serif}
 @media(max-width:820px){
  body.supplier-entry-active .form-screen{inset:0!important;z-index:10000!important;padding:0!important;background:#898989!important}
- body.supplier-entry-active .supplier-window{width:100%!important;height:100dvh!important;max-height:100dvh!important;border:0!important}
+ body.supplier-entry-active .supplier-window{position:relative!important;left:auto!important;top:auto!important;width:100%!important;height:100dvh!important;max-height:100dvh!important;min-width:0!important;min-height:0!important;border:0!important}
+ .supplier-window .su-resize-handle{display:none!important}
  .supplier-window .su-titlebar{height:48px;min-height:48px;padding:0 12px}
  .supplier-window .su-workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:4px;padding:4px}
  .supplier-window .su-side-actions{flex-direction:row;overflow-x:auto;padding:0 0 2px}
@@ -427,6 +446,15 @@ body.supplier-entry-active .supplier-window{
    </div>
   </form>
  </section>
+  <div class="su-resize-handle su-resize-n" data-resize="n" aria-hidden="true"></div>
+  <div class="su-resize-handle su-resize-s" data-resize="s" aria-hidden="true"></div>
+  <div class="su-resize-handle su-resize-e" data-resize="e" aria-hidden="true"></div>
+  <div class="su-resize-handle su-resize-w" data-resize="w" aria-hidden="true"></div>
+  <div class="su-resize-handle su-resize-ne" data-resize="ne" aria-hidden="true"></div>
+  <div class="su-resize-handle su-resize-nw" data-resize="nw" aria-hidden="true"></div>
+  <div class="su-resize-handle su-resize-se" data-resize="se" aria-hidden="true"></div>
+  <div class="su-resize-handle su-resize-sw" data-resize="sw" aria-hidden="true"></div>
+ </section>
 </div><?php endif;?><script>
 (function(){
  const form=document.getElementById('supplierForm');
@@ -453,6 +481,53 @@ body.supplier-entry-active .supplier-window{
  });
  const state=document.getElementById('supplierState'),place=document.getElementById('placeOfSupply');
  if(state&&place)state.addEventListener('change',()=>{if(!place.value)place.value=state.value;});
+
+ // Desktop window manager: drag from title bar and resize from all eight edges.
+ const win=form.closest('.supplier-window'),surface=win?.parentElement,title=win?.querySelector('.su-titlebar');
+ const desktop=()=>window.matchMedia('(min-width:821px)').matches;
+ if(win&&surface&&title&&desktop()){
+  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+  title.addEventListener('pointerdown',function(event){
+   if(!desktop()||event.button!==0||event.target.closest('a,button,input,select,textarea'))return;
+   const rect=win.getBoundingClientRect(),area=surface.getBoundingClientRect();
+   const origin={x:event.clientX,y:event.clientY,left:win.offsetLeft,top:win.offsetTop};
+   title.setPointerCapture(event.pointerId);win.classList.add('is-moving');
+   const move=e=>{
+    const maxLeft=Math.max(0,area.width-win.offsetWidth),maxTop=Math.max(0,area.height-win.offsetHeight);
+    win.style.left=clamp(origin.left+e.clientX-origin.x,0,maxLeft)+'px';
+    win.style.top=clamp(origin.top+e.clientY-origin.y,0,maxTop)+'px';
+   };
+   const stop=()=>{win.classList.remove('is-moving');title.removeEventListener('pointermove',move);title.removeEventListener('pointerup',stop);title.removeEventListener('pointercancel',stop);};
+   title.addEventListener('pointermove',move);title.addEventListener('pointerup',stop);title.addEventListener('pointercancel',stop);
+   event.preventDefault();
+  });
+  win.querySelectorAll('[data-resize]').forEach(handle=>{
+   handle.addEventListener('pointerdown',function(event){
+    if(!desktop()||event.button!==0)return;
+    const rect=win.getBoundingClientRect(),area=surface.getBoundingClientRect(),direction=handle.dataset.resize;
+    const origin={x:event.clientX,y:event.clientY,left:win.offsetLeft,top:win.offsetTop,width:win.offsetWidth,height:win.offsetHeight};
+    handle.setPointerCapture(event.pointerId);win.classList.add('is-resizing');
+    const move=e=>{
+     const dx=e.clientX-origin.x,dy=e.clientY-origin.y;
+     let left=origin.left,top=origin.top,width=origin.width,height=origin.height;
+     if(direction.includes('e'))width=origin.width+dx;
+     if(direction.includes('s'))height=origin.height+dy;
+     if(direction.includes('w')){width=origin.width-dx;left=origin.left+dx;}
+     if(direction.includes('n')){height=origin.height-dy;top=origin.top+dy;}
+     const minWidth=520,minHeight=420;
+     width=Math.max(minWidth,width);height=Math.max(minHeight,height);
+     if(direction.includes('w'))left=origin.left+origin.width-width;
+     if(direction.includes('n'))top=origin.top+origin.height-height;
+     width=Math.min(width,area.width-Math.max(0,left));height=Math.min(height,area.height-Math.max(0,top));
+     left=clamp(left,0,Math.max(0,area.width-width));top=clamp(top,0,Math.max(0,area.height-height));
+     win.style.left=left+'px';win.style.top=top+'px';win.style.width=width+'px';win.style.height=height+'px';
+    };
+    const stop=()=>{win.classList.remove('is-resizing');handle.removeEventListener('pointermove',move);handle.removeEventListener('pointerup',stop);handle.removeEventListener('pointercancel',stop);};
+    handle.addEventListener('pointermove',move);handle.addEventListener('pointerup',stop);handle.addEventListener('pointercancel',stop);
+    event.preventDefault();event.stopPropagation();
+   });
+  });
+ }
 })();
 </script>
 <script>(function(){const b=document.getElementById("supplierBusiness"),br=document.getElementById("supplierBranch"),bh=document.getElementById("supplierBusinessId"),rh=document.getElementById("supplierBranchId");if(b&&br){b.addEventListener("change",function(){const u=new URL(window.location.href);u.searchParams.set("add","1");u.searchParams.set("business_id",this.value);u.searchParams.delete("branch_id");window.location.href=u.toString();});br.addEventListener("change",function(){if(rh)rh.value=this.value;});if(bh)bh.value=b.value;if(rh)rh.value=br.value;}const sb=document.getElementById("scopeBusiness"),sr=document.getElementById("scopeBranch"),sf=document.getElementById("supplierScope");if(sb&&sf)sb.addEventListener("change",function(){const u=new URL(window.location.href);u.searchParams.set("business_id",this.value);u.searchParams.delete("branch_id");u.searchParams.delete("add");u.searchParams.delete("edit");window.location.href=u.toString();});if(sr&&sf)sr.addEventListener("change",function(){sf.submit();});})();</script><script src="/includes/analytics.js" defer></script>  <script src="/assets/js/mobile-nav.js?v=1" defer></script>
