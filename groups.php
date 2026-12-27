@@ -151,6 +151,27 @@ $showSelection=isset($_GET['select']);
 </style></head><body class="<?=$show?'group-entry-active':''?>">
 <header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header>
 <?php require __DIR__.'/includes/main-nav.php'; ?>
+<style id="bk-groups-header-visibility-fix">
+/* Keep the account header in its own fixed layer above every menu and form. */
+html body > header.top{
+ position:fixed!important;top:0!important;left:0!important;right:0!important;
+ width:100%!important;height:58px!important;min-height:58px!important;
+ z-index:100000!important;display:flex!important;visibility:visible!important;
+ opacity:1!important;transform:none!important;
+}
+html body > #bk-main-nav{
+ position:fixed!important;top:58px!important;left:0!important;right:0!important;
+ width:100%!important;min-height:46px!important;height:46px!important;
+ z-index:99999!important;visibility:visible!important;overflow:visible!important;
+}
+html body{padding-top:104px!important}
+html body .form-screen{z-index:80!important}
+@media(max-width:820px){
+ html body > header.top{position:relative!important;top:auto!important;z-index:100000!important}
+ html body > #bk-main-nav{position:relative!important;top:auto!important;z-index:99999!important}
+ html body{padding-top:0!important}
+}
+</style>
 <main class="wrap">
  <div class="head"><h1>Groups</h1><div class="scope"><form method="get"><label for="groupBusiness">Business</label><select id="groupBusiness" name="business_id" onchange="this.form.submit()"><?php foreach($businesses as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$businessId?'selected':'')?>><?=bk_e($b['business_name'])?></option><?php endforeach;?></select></form><span><?=count($rows)?> Groups</span><a class="btn" href="/groups.php?add=1&amp;business_id=<?=$businessId?>"><i class="bi bi-plus-lg"></i>Create Group</a></div></div>
  <?php if($notice!==''):?><div class="notice"><?=bk_e($notice)?></div><?php endif;?><?php if($error!==''&&!$show):?><div class="error"><?=bk_e($error)?></div><?php endif;?>
