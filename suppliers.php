@@ -7,7 +7,7 @@ $user=bk_require_login(); $uid=(int)$user['id']; $db=bk_db();
 $bkSupplierColumnDefinitions = [
  'short_name'=>"VARCHAR(80) DEFAULT NULL",'send_sms'=>"TINYINT(1) NOT NULL DEFAULT 0",
  'group_under'=>"VARCHAR(100) NOT NULL DEFAULT 'Sundry Creditors'",'supplier_group'=>"VARCHAR(120) DEFAULT NULL",
- 'transaction_price'=>"VARCHAR(30) NOT NULL DEFAULT 'Purchase Rate'",'credit_allowed'=>"TINYINT(1) NOT NULL DEFAULT 1",
+ 'transaction_price'=>"VARCHAR(30) DEFAULT NULL",'credit_allowed'=>"TINYINT(1) NOT NULL DEFAULT 1",
  'credit_days'=>"INT NOT NULL DEFAULT 0",'credit_limit'=>"DECIMAL(14,2) NOT NULL DEFAULT 0",
  'maintain_bill_references'=>"TINYINT(1) NOT NULL DEFAULT 1",'allow_stock_transfers'=>"TINYINT(1) NOT NULL DEFAULT 0",
  'allow_sales'=>"TINYINT(1) NOT NULL DEFAULT 0",'pan'=>"VARCHAR(10) DEFAULT NULL",
@@ -22,7 +22,7 @@ $bkSupplierColumnDefinitions = [
  'mail_phone'=>"VARCHAR(25) DEFAULT NULL",'mail_mobile'=>"VARCHAR(25) DEFAULT NULL",
  'bank_name'=>"VARCHAR(120) DEFAULT NULL",'bank_branch'=>"VARCHAR(120) DEFAULT NULL",
  'bank_ifsc'=>"VARCHAR(20) DEFAULT NULL",'bank_account_name'=>"VARCHAR(180) DEFAULT NULL",
- 'bank_account_no'=>"VARCHAR(40) DEFAULT NULL",'bank_account_type'=>"VARCHAR(40) DEFAULT NULL"
+ 'bank_account_no'=>"VARCHAR(40) DEFAULT NULL",'bank_account_type'=>"VARCHAR(40) DEFAULT NULL",'shipping_addresses'=>"LONGTEXT DEFAULT NULL",'attachment_path'=>"VARCHAR(255) DEFAULT NULL"
 ];
 $bkSupplierExistingColumns=[];
 $bkSupplierColumnResult=$db->query('SHOW COLUMNS FROM bk_suppliers');
@@ -38,8 +38,19 @@ if(!$businesses) bk_redirect('/businesses.php?add=1');
 $businessId=(int)($_POST['business_id']??$_GET['business_id']??($_SESSION['bk_business_id']??$businesses[0]['id']));$businessNames=[];foreach($businesses as $b)$businessNames[(int)$b['id']]=$b['business_name'];if(!isset($businessNames[$businessId]))$businessId=(int)$businesses[0]['id'];
 $branches=[];$q=$db->prepare('SELECT id,branch_name FROM bk_branches WHERE user_id=? AND business_id=? ORDER BY branch_name,id');$q->bind_param('ii',$uid,$businessId);$q->execute();$rs=$q->get_result();while($r=$rs->fetch_assoc())$branches[]=$r;$q->close();$branchNames=[];foreach($branches as $b)$branchNames[(int)$b['id']]=$b['branch_name'];
 $branchId=(int)($_POST['branch_id']??$_GET['branch_id']??($_SESSION['bk_branch_id']??($branches[0]['id']??0)));if(!isset($branchNames[$branchId]))$branchId=(int)($branches[0]['id']??0);$business=['business_name'=>$businessNames[$businessId]];$branch=['branch_name'=>$branchNames[$branchId]??'No branch available'];
-$error='';$notice=isset($_GET['saved'])?'Supplier saved successfully.':(isset($_GET['deleted'])?'Supplier deleted successfully.':'');$editId=(int)($_GET['edit']??0);$editing=null;if($editId&&$branchId){$q=$db->prepare('SELECT * FROM bk_suppliers WHERE id=? AND user_id=? AND business_id=? AND branch_id=?');$q->bind_param('iiii',$editId,$uid,$businessId,$branchId);$q->execute();$editing=$q->get_result()->fetch_assoc();$q->close();if(!$editing)$editId=0;}
-if($_SERVER['REQUEST_METHOD']==='POST'){
+$supplierSettings=['items_link_applicable'=>0];
+$db->query("CREATE TABLE IF NOT EXISTS bk_supplier_settings(user_id BIGINT UNSIGNED NOT NULL,business_id BIGINT UNSIGNED NOT NULL,branch_id BIGINT UNSIGNED NOT NULL,items_link_applicable TINYINT(1) NOT NULL DEFAULT 0,updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,PRIMARY KEY(user_id,business_id,branch_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+$settingsQuery=$db->prepare('SELECT items_link_applicable FROM bk_supplier_settings WHERE user_id=? AND business_id=? AND branch_id=?');
+if($settingsQuery){$settingsQuery->bind_param('iii',$uid,$businessId,$branchId);$settingsQuery->execute();$settingsRow=$settingsQuery->get_result()->fetch_assoc();$settingsQuery->close();if($settingsRow)$supplierSettings=array_merge($supplierSettings,$settingsRow);}
+$error='';$notice=isset($_GET['saved'])?'Supplier saved successfully.':(isset($_GET['saved_settings'])?'Supplier settings saved.':(isset($_GET['deleted'])?'Supplier deleted successfully.':''));$editId=(int)($_GET['edit']??0);$editing=null;if($editId&&$branchId){$q=$db->prepare('SELECT * FROM bk_suppliers WHERE id=? AND user_id=? AND business_id=? AND branch_id=?');$q->bind_param('iiii',$editId,$uid,$businessId,$branchId);$q->execute();$editing=$q->get_result()->fetch_assoc();$q->close();if(!$editing)$editId=0;}
+if($_SERVER['REQUEST_METHOD']==='POST'&&isset($_POST['save_supplier_settings'])){
+ if(!bk_verify_csrf()){http_response_code(419);exit('Session expired. Refresh and try again.');}
+ $itemsLink=isset($_POST['items_link_applicable'])?1:0;
+ $saveSettings=$db->prepare('INSERT INTO bk_supplier_settings(user_id,business_id,branch_id,items_link_applicable) VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE items_link_applicable=VALUES(items_link_applicable)');
+ if(!$saveSettings){$error='Supplier settings could not be saved.';}
+ else{$saveSettings->bind_param('iiii',$uid,$businessId,$branchId,$itemsLink);if($saveSettings->execute()){$saveSettings->close();bk_redirect('/suppliers.php?add=1&business_id='.$businessId.'&branch_id='.$branchId.'&saved_settings=1');}$error='Supplier settings could not be saved.';$saveSettings->close();}
+}
+if($_SERVER['REQUEST_METHOD']==='POST'&&!isset($_POST['save_supplier_settings'])){
  if(!bk_verify_csrf()){http_response_code(419);exit('Session expired. Refresh and try again.');}
  $action=(string)($_POST['action']??'save');
  if($action==='delete'){
@@ -67,6 +78,18 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   $placeOfSupply=trim((string)($_POST['place_of_supply']??''));if($placeOfSupply==='')$placeOfSupply=$state;
   $mailState=trim((string)($_POST['mail_state']??''));if($mailState==='')$mailState=$state;
   $pinCode=trim((string)($_POST['pin_code']??''));$effectiveDate=trim((string)($_POST['effective_date']??date('Y-m-d')));
+  $shippingFields=['name'=>trim((string)($_POST['shipping_name']??'')),'address1'=>trim((string)($_POST['shipping_address1']??'')),'address2'=>trim((string)($_POST['shipping_address2']??'')),'address3'=>trim((string)($_POST['shipping_address3']??'')),'address4'=>trim((string)($_POST['shipping_address4']??'')),'area'=>trim((string)($_POST['shipping_area']??'')),'pin'=>trim((string)($_POST['shipping_pin']??'')),'country'=>trim((string)($_POST['shipping_country']??'India')),'state'=>trim((string)($_POST['shipping_state']??'')),'city'=>trim((string)($_POST['shipping_city']??'')),'phone'=>trim((string)($_POST['shipping_phone']??'')),'mobile'=>trim((string)($_POST['shipping_mobile']??'')),'email'=>trim((string)($_POST['shipping_email']??''))];
+  $shippingHasData=count(array_filter($shippingFields,static fn($v)=>$v!==''&&$v!=='India'))>0;
+  $shippingJson=$shippingHasData?json_encode([$shippingFields],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES):'[]';
+  $attachmentPath=(string)($editing['attachment_path']??'');
+  if(isset($_FILES['supplier_attachment'])&&(int)($_FILES['supplier_attachment']['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_NO_FILE){
+   if((int)$_FILES['supplier_attachment']['error']!==UPLOAD_ERR_OK)$error='Supplier attachment upload failed.';
+   elseif((int)$_FILES['supplier_attachment']['size']>5*1024*1024)$error='Supplier attachment must be 5 MB or smaller.';
+   else{$tmp=(string)$_FILES['supplier_attachment']['tmp_name'];$finfo=new finfo(FILEINFO_MIME_TYPE);$mime=(string)$finfo->file($tmp);$ext=match($mime){'application/pdf'=>'pdf','image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp',default=>''};
+    if($ext==='')$error='Attach a PDF, JPG, PNG or WebP file.';
+    else{$dir=__DIR__.'/uploads/suppliers/'.$uid;if(!is_dir($dir)&&!@mkdir($dir,0755,true)&&!is_dir($dir))$error='Supplier attachment folder could not be created.';else{$file=bin2hex(random_bytes(12)).'.'.$ext;if(!move_uploaded_file($tmp,$dir.'/'.$file))$error='Supplier attachment could not be saved.';else$attachmentPath='/uploads/suppliers/'.$uid.'/'.$file;}}
+   }
+  }
   $creditDays=max(0,(int)($_POST['credit_days']??0));$creditLimit=max(0,(float)($_POST['credit_limit']??0));
   $groupUnder=(string)($_POST['group_under']??'Sundry Creditors');if($groupUnder!=='Sundry Creditors')$groupUnder='Sundry Creditors';
   if(!$error&&$name==='')$error='Supplier name is required.';
@@ -82,7 +105,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     'address'=>$address,'state'=>$state,'opening_balance'=>$balance,'opening_balance_type'=>$balanceType,
     'send_sms'=>isset($_POST['send_sms'])?1:0,'group_under'=>$groupUnder,
     'supplier_group'=>trim((string)($_POST['supplier_group']??'')),
-    'transaction_price'=>in_array((string)($_POST['transaction_price']??'Purchase Rate'),['Purchase Rate','Sale Rate','MRP','Wholesale Rate'],true)?(string)$_POST['transaction_price']:'Purchase Rate',
+    'transaction_price'=>in_array((string)($_POST['transaction_price']??''),['Cost Price','Retail Price','Last Sold Price'],true)?(string)$_POST['transaction_price']:'',
     'credit_allowed'=>isset($_POST['credit_allowed'])?1:0,'credit_days'=>$creditDays,'credit_limit'=>$creditLimit,
     'maintain_bill_references'=>isset($_POST['maintain_bill_references'])?1:0,
     'allow_stock_transfers'=>isset($_POST['allow_stock_transfers'])?1:0,'allow_sales'=>isset($_POST['allow_sales'])?1:0,
@@ -97,7 +120,8 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     'bank_branch'=>trim((string)($_POST['bank_branch']??'')),'bank_ifsc'=>$bankIfsc,
     'bank_account_name'=>trim((string)($_POST['bank_account_name']??'')),
     'bank_account_no'=>trim((string)($_POST['bank_account_no']??'')),
-    'bank_account_type'=>trim((string)($_POST['bank_account_type']??''))
+    'bank_account_type'=>trim((string)($_POST['bank_account_type']??'')),
+    'shipping_addresses'=>$shippingJson,'attachment_path'=>$attachmentPath
    ];
    $supplierTypes=[
     'supplier_name'=>'s','short_name'=>'s','contact_person'=>'s','phone'=>'s','email'=>'s','gstin'=>'s','address'=>'s','state'=>'s',
@@ -106,7 +130,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     'pan'=>'s','dealer_type'=>'s','place_of_supply'=>'s','effective_date'=>'s','tin_no'=>'s','party_type'=>'s','tcs_applicable'=>'i',
     'mail_name'=>'s','mail_address1'=>'s','mail_address2'=>'s','mail_address3'=>'s','mail_address4'=>'s','area'=>'s','pin_code'=>'s',
     'country'=>'s','mail_state'=>'s','city'=>'s','mail_phone'=>'s','mail_mobile'=>'s','bank_name'=>'s','bank_branch'=>'s',
-    'bank_ifsc'=>'s','bank_account_name'=>'s','bank_account_no'=>'s','bank_account_type'=>'s'
+    'bank_ifsc'=>'s','bank_account_name'=>'s','bank_account_no'=>'s','bank_account_type'=>'s','shipping_addresses'=>'s','attachment_path'=>'s'
    ];
    $supplierColumns=array_keys($supplierData);$supplierFieldTypes=implode('',array_map(static fn($column)=>$supplierTypes[$column],$supplierColumns));
    if($id){
@@ -146,6 +170,11 @@ $show=isset($_GET['add'])||$editId>0||($error!==''&&(string)($_POST['action']??'
 $bkSupplierGroups=[];
 $bkGroupQuery=$db->prepare("SELECT DISTINCT supplier_group FROM bk_suppliers WHERE user_id=? AND business_id=? AND branch_id=? AND supplier_group IS NOT NULL AND supplier_group<>'' ORDER BY supplier_group");
 if($bkGroupQuery){$bkGroupQuery->bind_param('iii',$uid,$businessId,$branchId);$bkGroupQuery->execute();$bkGroupRows=$bkGroupQuery->get_result();while($bkGroupRow=$bkGroupRows->fetch_assoc())$bkSupplierGroups[]=(string)$bkGroupRow['supplier_group'];$bkGroupQuery->close();}
+$bkCityOptions=['Moradabad','Delhi','Ghaziabad','Noida','Lucknow','Bareilly','Rampur','Sambhal','Amroha','Agra','Kanpur','Meerut','Dehradun','Haridwar','Gurugram','Faridabad','Jaipur','Mumbai','Kolkata','Bengaluru','Chennai','Hyderabad','Pune'];
+$cityResult=$db->prepare("SELECT DISTINCT city FROM bk_suppliers WHERE user_id=? AND business_id=? AND branch_id=? AND COALESCE(TRIM(city),'')<>'' ORDER BY city");if($cityResult){$cityResult->bind_param('iii',$uid,$businessId,$branchId);$cityResult->execute();$cityRows=$cityResult->get_result();while($cityRow=$cityRows->fetch_assoc())if(!in_array((string)$cityRow['city'],$bkCityOptions,true))$bkCityOptions[]=(string)$cityRow['city'];$cityResult->close();}
+$shippingData=[];$shippingRaw=(string)($editing['shipping_addresses']??'[]');$shippingDecoded=json_decode($shippingRaw,true);if(is_array($shippingDecoded)&&isset($shippingDecoded[0])&&is_array($shippingDecoded[0]))$shippingData=$shippingDecoded[0];
+foreach([(string)($_POST['city']??''),(string)($editing['city']??''),(string)($_POST['shipping_city']??''),(string)($shippingData['city']??'')] as $cityValue)if($cityValue!==''&&!in_array($cityValue,$bkCityOptions,true))$bkCityOptions[]=$cityValue;
+$hasShipping=!empty($shippingData)||!empty($_POST['shipping_name'])||isset($_POST['shipping_address1']);
 $bkSupplierValue=static function(string $key,$fallback='')use($editing):string{
  $value=$_POST[$key]??null;
  if($value===null)$value=$editing[$key]??$fallback;
@@ -157,7 +186,7 @@ $bkSupplierChecked=static function(string $key,bool $default=false)use($editing)
 };
 $bkOpeningBalanceDate=(int)date('n')<4?(int)date('Y')-1:(int)date('Y');
 $bkOpeningBalanceDateLabel='01/04/'.$bkOpeningBalanceDate;
-$q=$db->prepare('SELECT id,supplier_name,contact_person,phone,email,gstin,address,state,opening_balance FROM bk_suppliers WHERE user_id=? AND business_id=? AND branch_id=? ORDER BY supplier_name,id');
+$q=$db->prepare('SELECT id,supplier_name,contact_person,phone,email,gstin,address,state,opening_balance,short_name FROM bk_suppliers WHERE user_id=? AND business_id=? AND branch_id=? ORDER BY supplier_name,id');
 $q->bind_param('iii',$uid,$businessId,$branchId);$q->execute();$rs=$q->get_result();$rows=[];while($r=$rs->fetch_assoc())$rows[]=$r;$q->close();
 ?><!doctype html><html lang="en"><head><?php require_once __DIR__.'/includes/theme-runtime.php'; ?><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Suppliers | BillKendra</title><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"><style>
 *{box-sizing:border-box}
@@ -303,6 +332,8 @@ body.supplier-entry-active .supplier-window{
 .supplier-window .su-side-actions button small{position:absolute;top:2px;left:4px;color:#9b2929;font:700 9px Tahoma,Arial,sans-serif}
 .supplier-window .su-side-actions button:hover:not(:disabled){background:linear-gradient(#fff,#b9d8f3);border-color:#4c87b8}
 .supplier-window .su-side-actions button:disabled{opacity:.55;cursor:not-allowed}
+.supplier-modal-backdrop{position:fixed;inset:0;z-index:12500;background:#0005}.supplier-modal{position:fixed;z-index:12501;top:105px;left:35px;width:645px;height:440px;max-width:calc(100vw - 20px);background:#c6dcf8;border:1px solid #668fb5;box-shadow:2px 4px 10px #0005;font:12px Tahoma,Arial,sans-serif}.supplier-modal[hidden],.supplier-modal-backdrop[hidden]{display:none!important}.supplier-modal-title{height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 7px;background:linear-gradient(#87c4f0,#176eb6);color:#fff;font-size:17px;font-weight:700}.supplier-modal-title button{border:0;background:transparent;color:#fff;font-size:22px;cursor:pointer}.supplier-modal-body{padding:12px 13px}.supplier-selection-search{height:28px;width:100%;margin-bottom:2px;padding:2px 5px;border:1px solid #91afd0;font:12px Tahoma,Arial,sans-serif}.supplier-selection-grid{height:340px;overflow:auto;background:#fff;border:1px solid #9ab3d0}.supplier-selection-grid table{width:100%;min-width:0;border-collapse:collapse;font:12px Tahoma,Arial,sans-serif}.supplier-selection-grid th{height:29px;position:sticky;top:0;background:#d4e5f8;border:1px solid #9db5d0;font-weight:400}.supplier-selection-grid td{height:25px;padding:3px 7px;border:1px solid #e0e8ef}.supplier-selection-grid tbody tr{cursor:pointer}.supplier-selection-grid tbody tr:hover{background:#fff1c8}.supplier-selection-empty{padding:20px;text-align:center;color:#667}.supplier-settings-modal{height:auto;min-height:300px}.supplier-settings-box{min-height:190px;padding:6px 8px;background:#fff;border:1px solid #94aed0}.supplier-settings-box h3{margin:0 -3px 10px;padding:7px 5px;background:#666;color:#fff;font-size:17px;font-weight:400}.supplier-settings-box label{display:flex;align-items:center;justify-content:space-between;max-width:360px;padding:5px 24px;font-size:12px}.supplier-settings-box input{width:14px;height:14px}.supplier-modal-actions{height:70px;display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:6px 12px;border-top:1px solid #9bb7d6}.supplier-modal-actions button{width:90px;height:60px;border:1px solid #8da9c9;background:linear-gradient(#eff6ff,#c8dcf4);font:11px Tahoma,Arial,sans-serif;color:#173f60;cursor:pointer}.supplier-modal-actions i{display:block;font-size:25px;color:#236da7}
+@media(max-width:820px){.supplier-modal{top:8px;left:8px;width:calc(100vw - 16px);height:calc(100dvh - 16px);max-width:none;overflow:auto}.supplier-selection-grid{height:calc(100dvh - 165px)}.supplier-settings-modal{height:auto;min-height:250px}}
 .supplier-window .su-bottom-actions{
  height:72px;min-height:72px;display:flex;justify-content:flex-end;align-items:center;gap:6px;
  margin:5px 5px 0;padding:5px 8px;border-top:1px solid #85a8c9;background:#c4dcfa;
@@ -353,7 +384,7 @@ body.supplier-entry-active .supplier-window{
    <div><strong>Supplier Creation</strong><small><?=bk_e($business['business_name'])?> · <?=bk_e($branch['branch_name'])?></small></div>
    <a href="/suppliers.php?business_id=<?=$businessId?>&amp;branch_id=<?=$branchId?>" aria-label="Close supplier form" title="Close"><i class="bi bi-x-lg"></i></a>
   </div>
-  <form method="post" id="supplierForm" class="su-form">
+  <form method="post" id="supplierForm" class="su-form" enctype="multipart/form-data">
    <input type="hidden" name="business_id" value="<?=$businessId?>">
    <input type="hidden" name="branch_id" value="<?=$branchId?>">
    <input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>">
@@ -366,17 +397,18 @@ body.supplier-entry-active .supplier-window{
       <button type="button" class="su-tab is-active" role="tab" aria-selected="true" aria-controls="supplier-basic" data-supplier-tab="basic">Basic Info</button>
       <button type="button" class="su-tab" role="tab" aria-selected="false" aria-controls="supplier-mailing" data-supplier-tab="mailing">Mailing Details</button>
       <button type="button" class="su-tab" role="tab" aria-selected="false" aria-controls="supplier-bank" data-supplier-tab="bank">Bank Details</button>
+      <button type="button" class="su-tab" role="tab" aria-selected="false" aria-controls="supplier-shipping" data-supplier-tab="shipping" id="supplierShippingTab" <?=$hasShipping?'':'hidden'?>>Shipping Address</button>
      </div>
      <div class="su-pages">
       <section class="su-page" id="supplier-basic" data-supplier-panel="basic" role="tabpanel">
        <div class="su-grid">
-        <div class="su-field su-span2"><label for="supplierName">Name *</label><input id="supplierName" name="supplier_name" required maxlength="180" autocomplete="organization" value="<?=bk_e($bkSupplierValue('supplier_name'))?>"></div>
+        <div class="su-field su-span2"><label for="supplierName">Name</label><input id="supplierName" name="supplier_name" required maxlength="180" autocomplete="organization" value="<?=bk_e($bkSupplierValue('supplier_name'))?>"></div>
         <div class="su-field su-span2"><label for="supplierMobile">Mobile Number</label><div class="su-inline"><input id="supplierMobile" name="phone" maxlength="25" inputmode="tel" value="<?=bk_e($bkSupplierValue('phone'))?>"><label class="su-check"><input type="checkbox" name="send_sms" value="1" <?=$bkSupplierChecked('send_sms')?'checked':''?>> Send SMS</label></div></div>
         <div class="su-field su-span2"><label for="supplierShortName">Short Name</label><input id="supplierShortName" name="short_name" maxlength="80" value="<?=bk_e($bkSupplierValue('short_name'))?>"></div>
-        <div class="su-field su-span2"><label for="supplierGroupUnder">Group Under</label><select id="supplierGroupUnder" name="group_under"><option value="Sundry Creditors" <?=($bkSupplierValue('group_under','Sundry Creditors')==='Sundry Creditors'?'selected':'')?>>Sundry Creditors</option></select></div>
-        <div class="su-field su-span2"><label for="supplierGroup">Supplier Group</label><input id="supplierGroup" name="supplier_group" list="supplierGroupOptions" maxlength="120" value="<?=bk_e($bkSupplierValue('supplier_group'))?>"><datalist id="supplierGroupOptions"><?php foreach($bkSupplierGroups as $supplierGroupOption):?><option value="<?=bk_e($supplierGroupOption)?>"><?php endforeach;?></datalist></div>
+        <div class="su-field su-span2"><label for="supplierGroupUnder">Group Under</label><select id="supplierGroupUnder" disabled><option value="Sundry Creditors" selected>Sundry Creditors</option></select><input type="hidden" name="group_under" value="Sundry Creditors"></div>
+        <div class="su-field su-span2"><label for="supplierGroup">Supplier Group</label><select id="supplierGroup" name="supplier_group"><option value=""></option><?php foreach($bkSupplierGroups as $supplierGroupOption):?><option value="<?=bk_e($supplierGroupOption)?>" <?=($bkSupplierValue('supplier_group')===$supplierGroupOption?'selected':'')?>><?=bk_e($supplierGroupOption)?></option><?php endforeach;?></select></div>
         <div class="su-field su-span2"><label>Opening Balance</label><div class="su-inline su-balance"><input type="number" min="0" step="0.01" name="opening_balance" value="<?=bk_e($bkSupplierValue('opening_balance','0'))?>"><select name="opening_balance_type" aria-label="Opening balance type"><option value="Cr" <?=($bkSupplierValue('opening_balance_type','Cr')==='Cr'?'selected':'')?>>Cr</option><option value="Dr" <?=($bkSupplierValue('opening_balance_type','Cr')==='Dr'?'selected':'')?>>Dr</option></select><span>as on <?=$bkOpeningBalanceDateLabel?></span></div></div>
-        <div class="su-field su-span2"><label for="transactionPrice">Transaction Price</label><select id="transactionPrice" name="transaction_price"><?php foreach(['Purchase Rate','Sale Rate','MRP','Wholesale Rate'] as $priceOption):?><option value="<?=bk_e($priceOption)?>" <?=($bkSupplierValue('transaction_price','Purchase Rate')===$priceOption?'selected':'')?>><?=bk_e($priceOption)?></option><?php endforeach;?></select></div>
+        <div class="su-field su-span2"><label for="transactionPrice">Transaction Price</label><select id="transactionPrice" name="transaction_price"><option value=""></option><?php foreach(['Cost Price','Retail Price','Last Sold Price'] as $priceOption):?><option value="<?=bk_e($priceOption)?>" <?=($bkSupplierValue('transaction_price')===$priceOption?'selected':'')?>><?=bk_e($priceOption)?></option><?php endforeach;?></select></div>
         <div class="su-field su-span2"><div class="su-check-row">
          <label class="su-check"><input type="checkbox" name="credit_allowed" value="1" <?=$bkSupplierChecked('credit_allowed',true)?'checked':''?>> Credit Allowed</label>
          <label class="su-mini-field">Credit Days <input type="number" min="0" max="3650" name="credit_days" value="<?=bk_e($bkSupplierValue('credit_days','0'))?>"></label>
@@ -392,13 +424,13 @@ body.supplier-entry-active .supplier-window{
         <legend>Tax Registration Details</legend>
         <div class="su-grid">
          <div class="su-field"><label for="supplierPan">PAN</label><input id="supplierPan" name="pan" maxlength="10" autocapitalize="characters" value="<?=bk_e($bkSupplierValue('pan'))?>"></div>
-         <div class="su-field"><label for="dealerType">Dealer Type</label><select id="dealerType" name="dealer_type"><option value="">Select Dealer Type</option><?php foreach(['Regular','Composition','Unregistered','SEZ','Deemed Export'] as $dealerOption):?><option value="<?=bk_e($dealerOption)?>" <?=($bkSupplierValue('dealer_type')===$dealerOption?'selected':'')?>><?=bk_e($dealerOption)?></option><?php endforeach;?></select></div>
+         <div class="su-field"><label for="dealerType">Dealer Type</label><select id="dealerType" name="dealer_type"><option value="">Select Dealer Type</option><?php foreach(['Regular','Composition','Unregistered','Consumer','SEZ Customer'] as $dealerOption):?><option value="<?=bk_e($dealerOption)?>" <?=($bkSupplierValue('dealer_type')===$dealerOption?'selected':'')?>><?=bk_e($dealerOption)?></option><?php endforeach;?></select></div>
          <div class="su-field"><label for="supplierState">State</label><select id="supplierState" name="state"><option value="">Select State / UT</option><?php foreach($indianStates as $stateOption):?><option value="<?=bk_e($stateOption)?>" <?=($bkSupplierValue('state')===$stateOption?'selected':'')?>><?=bk_e($stateOption)?></option><?php endforeach;?></select></div>
          <div class="su-field"><label for="placeOfSupply">Place of Supply</label><select id="placeOfSupply" name="place_of_supply"><option value="">Select Place of Supply</option><?php foreach($indianStates as $stateOption):?><option value="<?=bk_e($stateOption)?>" <?=($bkSupplierValue('place_of_supply',$bkSupplierValue('state'))===$stateOption?'selected':'')?>><?=bk_e($stateOption)?></option><?php endforeach;?></select></div>
          <div class="su-field"><label for="supplierGstin">GSTIN</label><input id="supplierGstin" name="gstin" maxlength="15" autocapitalize="characters" value="<?=bk_e($bkSupplierValue('gstin'))?>"></div>
          <div class="su-field"><label for="effectiveDate">Effective Date</label><input id="effectiveDate" type="date" name="effective_date" value="<?=bk_e($bkSupplierValue('effective_date',date('Y-m-d')) )?>"></div>
          <div class="su-field"><label for="supplierTin">TIN No.</label><input id="supplierTin" name="tin_no" maxlength="30" value="<?=bk_e($bkSupplierValue('tin_no'))?>"></div>
-         <div class="su-field"><label for="partyType">Party Type</label><select id="partyType" name="party_type"><option value="">Select Party Type</option><?php foreach(['Registered','Unregistered','Composition'] as $partyOption):?><option value="<?=bk_e($partyOption)?>" <?=($bkSupplierValue('party_type')===$partyOption?'selected':'')?>><?=bk_e($partyOption)?></option><?php endforeach;?></select></div>
+         <div class="su-field"><label for="partyType">Party Type</label><select id="partyType" name="party_type"><option value=""></option><option value="Transporter" <?=($bkSupplierValue('party_type')==='Transporter'?'selected':'')?>>Transporter</option></select></div>
          <div class="su-field su-span2"><label class="su-check"><input type="checkbox" name="tcs_applicable" value="1" <?=$bkSupplierChecked('tcs_applicable')?'checked':''?>> Tax Collected at Source (TCS) Applicable</label></div>
         </div>
        </fieldset>
@@ -412,9 +444,9 @@ body.supplier-entry-active .supplier-window{
         <div class="su-field su-span2"><label for="mailAddress4">Address Line 4</label><input id="mailAddress4" name="mail_address4" maxlength="255" value="<?=bk_e($bkSupplierValue('mail_address4'))?>"></div>
         <div class="su-field"><label for="supplierArea">Area</label><input id="supplierArea" name="area" maxlength="120" value="<?=bk_e($bkSupplierValue('area'))?>"></div>
         <div class="su-field"><label for="supplierPin">Pin</label><input id="supplierPin" name="pin_code" maxlength="6" inputmode="numeric" value="<?=bk_e($bkSupplierValue('pin_code'))?>"></div>
-        <div class="su-field"><label for="supplierCountry">Country</label><input id="supplierCountry" name="country" maxlength="80" value="<?=bk_e($bkSupplierValue('country','India'))?>"></div>
+        <div class="su-field"><label for="supplierCountry">Country</label><select id="supplierCountry" name="country"><option value="India" <?=($bkSupplierValue('country','India')==='India'?'selected':'')?>>India</option><option value="Other" <?=($bkSupplierValue('country')==='Other'?'selected':'')?>>Other</option></select></div>
         <div class="su-field"><label for="mailState">State</label><select id="mailState" name="mail_state"><option value="">Select State / UT</option><?php foreach($indianStates as $stateOption):?><option value="<?=bk_e($stateOption)?>" <?=($bkSupplierValue('mail_state',$bkSupplierValue('state'))===$stateOption?'selected':'')?>><?=bk_e($stateOption)?></option><?php endforeach;?></select></div>
-        <div class="su-field"><label for="supplierCity">City</label><input id="supplierCity" name="city" maxlength="120" value="<?=bk_e($bkSupplierValue('city'))?>"></div>
+        <div class="su-field"><label for="supplierCity">City</label><select id="supplierCity" name="city"><option value=""></option><?php foreach($bkCityOptions as $cityOption):?><option value="<?=bk_e($cityOption)?>" <?=($bkSupplierValue('city')===$cityOption?'selected':'')?>><?=bk_e($cityOption)?></option><?php endforeach;?></select></div>
         <div class="su-field"><label for="mailPhone">Phone</label><input id="mailPhone" name="mail_phone" maxlength="25" inputmode="tel" value="<?=bk_e($bkSupplierValue('mail_phone'))?>"></div>
         <div class="su-field"><label for="mailMobile">Mobile</label><input id="mailMobile" name="mail_mobile" maxlength="25" inputmode="tel" value="<?=bk_e($bkSupplierValue('mail_mobile',$bkSupplierValue('phone')))?>"></div>
         <div class="su-field su-span2"><label for="supplierEmail">Email</label><input id="supplierEmail" type="email" name="email" maxlength="190" value="<?=bk_e($bkSupplierValue('email'))?>"></div>
@@ -430,13 +462,29 @@ body.supplier-entry-active .supplier-window{
         <div class="su-field"><label for="bankAccountType">Account Type</label><select id="bankAccountType" name="bank_account_type"><option value="">Select Account Type</option><?php foreach(['Current','Savings','Cash Credit','Overdraft','Other'] as $accountOption):?><option value="<?=bk_e($accountOption)?>" <?=($bkSupplierValue('bank_account_type')===$accountOption?'selected':'')?>><?=bk_e($accountOption)?></option><?php endforeach;?></select></div>
        </div>
       </section>
+      <section class="su-page" id="supplier-shipping" data-supplier-panel="shipping" role="tabpanel" hidden>
+       <div class="su-grid">
+        <div class="su-field su-span2"><label for="shippingName">Name</label><input id="shippingName" name="shipping_name" maxlength="180" value="<?=bk_e((string)($_POST['shipping_name']??($shippingData['name']??'')))?>"></div>
+        <div class="su-field su-span2"><label for="shippingAddress1">Address</label><input id="shippingAddress1" name="shipping_address1" maxlength="255" value="<?=bk_e((string)($_POST['shipping_address1']??($shippingData['address1']??'')))?>"></div>
+        <div class="su-field su-span2"><label>Address Line 2</label><input name="shipping_address2" maxlength="255" value="<?=bk_e((string)($_POST['shipping_address2']??($shippingData['address2']??'')))?>"></div>
+        <div class="su-field su-span2"><label>Address Line 3</label><input name="shipping_address3" maxlength="255" value="<?=bk_e((string)($_POST['shipping_address3']??($shippingData['address3']??'')))?>"></div>
+        <div class="su-field su-span2"><label>Address Line 4</label><input name="shipping_address4" maxlength="255" value="<?=bk_e((string)($_POST['shipping_address4']??($shippingData['address4']??'')))?>"></div>
+        <div class="su-field"><label for="shippingArea">Area</label><input id="shippingArea" name="shipping_area" maxlength="120" value="<?=bk_e((string)($_POST['shipping_area']??($shippingData['area']??'')))?>"></div>
+        <div class="su-field"><label for="shippingPin">Pin</label><input id="shippingPin" name="shipping_pin" maxlength="6" value="<?=bk_e((string)($_POST['shipping_pin']??($shippingData['pin']??'')))?>"></div>
+        <div class="su-field"><label for="shippingCountry">Country</label><select id="shippingCountry" name="shipping_country"><option value="India" <?=((string)($_POST['shipping_country']??($shippingData['country']??'India'))==='India'?'selected':'')?>>India</option><option value="Other" <?=((string)($_POST['shipping_country']??($shippingData['country']??''))==='Other'?'selected':'')?>>Other</option></select></div>
+        <div class="su-field"><label for="shippingState">State</label><select id="shippingState" name="shipping_state"><option value=""></option><?php foreach($indianStates as $stateOption):?><option value="<?=bk_e($stateOption)?>" <?=((string)($_POST['shipping_state']??($shippingData['state']??''))===$stateOption?'selected':'')?>><?=bk_e($stateOption)?></option><?php endforeach;?></select></div>
+        <div class="su-field"><label for="shippingCity">City</label><select id="shippingCity" name="shipping_city"><option value=""></option><?php foreach($bkCityOptions as $cityOption):?><option value="<?=bk_e($cityOption)?>" <?=((string)($_POST['shipping_city']??($shippingData['city']??''))===$cityOption?'selected':'')?>><?=bk_e($cityOption)?></option><?php endforeach;?></select></div>
+        <div class="su-field"><label>Phone / Mobile</label><div class="su-inline"><input name="shipping_phone" aria-label="Shipping Phone" value="<?=bk_e((string)($_POST['shipping_phone']??($shippingData['phone']??'')))?>"><input name="shipping_mobile" aria-label="Shipping Mobile" value="<?=bk_e((string)($_POST['shipping_mobile']??($shippingData['mobile']??'')))?>"></div></div>
+        <div class="su-field"><label for="shippingEmail">Email</label><input id="shippingEmail" type="email" name="shipping_email" value="<?=bk_e((string)($_POST['shipping_email']??($shippingData['email']??'')))?>"></div>
+       </div>
+      </section>
      </div>
     </div>
     <aside class="su-side-actions" aria-label="Supplier actions">
-     <button type="button" id="supplierSettings" disabled title="Supplier settings are not configured yet"><i class="bi bi-tools"></i><span>Settings</span><small>F12</small></button>
-     <button type="button" id="supplierEditFocus" title="Focus supplier name"><i class="bi bi-pencil-fill"></i><span>Edit</span><small>F2</small></button>
+     <button type="button" id="supplierSettings"><i class="bi bi-tools"></i><span>Settings</span><small>F12</small></button>
+     <button type="button" id="supplierEditFocus" title="Edit Supplier"><i class="bi bi-pencil-fill"></i><span>Edit</span><small>F2</small></button>
      <button type="button" id="supplierAddAddress"><i class="bi bi-plus-circle-fill"></i><span>Add Address</span></button>
-     <button type="button" disabled title="File attachments are not enabled yet"><i class="bi bi-paperclip"></i><span>Attach</span></button>
+     <button type="button" id="supplierAttach"><i class="bi bi-paperclip"></i><span>Attach</span></button><input type="file" id="supplierAttachment" name="supplier_attachment" accept=".pdf,.jpg,.jpeg,.png,.webp" hidden>
     </aside>
    </div>
    <div class="su-bottom-actions">
@@ -455,9 +503,35 @@ body.supplier-entry-active .supplier-window{
   <div class="su-resize-handle su-resize-se" data-resize="se" aria-hidden="true"></div>
   <div class="su-resize-handle su-resize-sw" data-resize="sw" aria-hidden="true"></div>
  </section>
-</div><?php endif;?><script>
+</div><?php endif;?>
+<div class="supplier-modal-backdrop" id="supplierSelectionBackdrop" hidden></div>
+<section class="supplier-modal" id="supplierSelection" aria-label="Supplier Selection" hidden>
+ <div class="supplier-modal-title"><span>Supplier Selection</span><button type="button" data-supplier-modal-close="selection">×</button></div>
+ <div class="supplier-modal-body"><input type="search" id="supplierSelectionSearch" class="supplier-selection-search" autocomplete="off" aria-label="Search Supplier"><div class="supplier-selection-grid"><table><thead><tr><th>Name</th><th>Mobile No</th><th>GST No</th><th>Short Name</th></tr></thead><tbody id="supplierSelectionRows">
+  <?php foreach($rows as $row):?><tr data-search="<?=bk_e(strtolower((string)$row['supplier_name'].' '.(string)$row['phone'].' '.(string)$row['gstin'].' '.(string)$row['short_name']))?>" data-href="/suppliers.php?business_id=<?=$businessId?>&amp;branch_id=<?=$branchId?>&amp;edit=<?=(int)$row['id']?>"><td><?=bk_e($row['supplier_name'])?></td><td><?=bk_e((string)$row['phone'])?></td><td><?=bk_e((string)$row['gstin'])?></td><td><?=bk_e((string)$row['short_name'])?></td></tr><?php endforeach;?>
+ </tbody></table><?php if(!$rows):?><div class="supplier-selection-empty">No suppliers found.</div><?php endif;?></div></div>
+</section>
+<div class="supplier-modal-backdrop" id="supplierSettingsBackdrop" hidden></div>
+<section class="supplier-modal supplier-settings-modal" id="supplierSettingsDialog" aria-label="System Configuration" hidden>
+ <div class="supplier-modal-title"><span>System Configuration</span><button type="button" data-supplier-modal-close="settings">×</button></div>
+ <form method="post"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="business_id" value="<?=$businessId?>"><input type="hidden" name="branch_id" value="<?=$branchId?>">
+  <div class="supplier-modal-body"><div class="supplier-settings-box"><h3>Supplier</h3><label><span>Items Link Applicable</span><input type="checkbox" name="items_link_applicable" value="1" <?=!empty($supplierSettings['items_link_applicable'])?'checked':''?>></label></div></div>
+  <div class="supplier-modal-actions"><button type="submit" name="save_supplier_settings" value="1"><i class="bi bi-floppy-fill"></i>Save [F10]</button><button type="button" data-supplier-modal-close="settings"><i class="bi bi-door-open-fill"></i>Exit</button></div>
+ </form>
+</section>
+<script>
 (function(){
  const form=document.getElementById('supplierForm');
+ const selection=document.getElementById('supplierSelection'),selectionBackdrop=document.getElementById('supplierSelectionBackdrop');
+ const settings=document.getElementById('supplierSettingsDialog'),settingsBackdrop=document.getElementById('supplierSettingsBackdrop');
+ const search=document.getElementById('supplierSelectionSearch'),selectionRows=[...document.querySelectorAll('#supplierSelectionRows tr')];
+ function openModal(which){if(which==='settings'){settings.hidden=false;settingsBackdrop.hidden=false;}else{selection.hidden=false;selectionBackdrop.hidden=false;search?.focus();}}
+ function closeModal(which){if(which==='settings'){settings.hidden=true;settingsBackdrop.hidden=true;}else{selection.hidden=true;selectionBackdrop.hidden=true;}}
+ document.querySelectorAll('[data-supplier-modal-close]').forEach(button=>button.addEventListener('click',()=>closeModal(button.dataset.supplierModalClose)));
+ search?.addEventListener('input',()=>{const q=search.value.toLowerCase();selectionRows.forEach(row=>row.hidden=!row.dataset.search.includes(q));});
+ selectionRows.forEach(row=>row.addEventListener('click',()=>{selectionRows.forEach(item=>item.style.background='');row.style.background='#ffe5a0';}));
+ selectionRows.forEach(row=>row.addEventListener('dblclick',()=>location.href=row.dataset.href));
+ if(<?=json_encode(isset($_GET['select']))?>)openModal('selection');if(<?=json_encode(isset($_GET['settings']))?>)openModal('settings');
  if(!form)return;
  const tabs=Array.from(form.querySelectorAll('[data-supplier-tab]'));
  const panels=Array.from(form.querySelectorAll('[data-supplier-panel]'));
@@ -467,17 +541,23 @@ body.supplier-entry-active .supplier-window{
  }
  tabs.forEach(tab=>tab.addEventListener('click',()=>openTab(tab.dataset.supplierTab)));
  const addAddress=document.getElementById('supplierAddAddress');
- if(addAddress)addAddress.addEventListener('click',()=>{openTab('mailing');form.querySelector('#mailAddress1')?.focus();});
+ if(addAddress)addAddress.addEventListener('click',()=>{const shippingTab=document.getElementById('supplierShippingTab');if(shippingTab)shippingTab.hidden=false;openTab('shipping');form.querySelector('#shippingName')?.focus();});
  const editFocus=document.getElementById('supplierEditFocus');
- if(editFocus)editFocus.addEventListener('click',()=>{openTab('basic');form.querySelector('#supplierName')?.focus();});
+ if(editFocus)editFocus.addEventListener('click',()=>openModal('selection'));
+ const settingsButton=document.getElementById('supplierSettings');if(settingsButton)settingsButton.addEventListener('click',()=>openModal('settings'));
+ const attachButton=document.getElementById('supplierAttach'),attachInput=document.getElementById('supplierAttachment'),nameInput=document.getElementById('supplierName');
+ if(attachButton&&attachInput)attachButton.addEventListener('click',()=>{if(!nameInput.value.trim()){alert('Name Cannot be blank');nameInput.focus();return;}attachInput.click();});
+ if(attachInput)attachInput.addEventListener('change',()=>{if(attachInput.files&&attachInput.files[0])attachButton.querySelector('span').textContent=attachInput.files[0].name;});
  const clearButton=form.querySelector('button[type="reset"]');
  if(clearButton)clearButton.addEventListener('click',()=>{window.setTimeout(()=>{openTab('basic');form.querySelector('#supplierName')?.focus();},0);});
  const saveButton=document.getElementById('supplierSaveStay');
  document.addEventListener('keydown',function(event){
   if(event.altKey||event.ctrlKey||event.metaKey)return;
-  if(event.key==='F10'){event.preventDefault();form.requestSubmit(saveButton);}
-  else if(event.key==='F2'){event.preventDefault();openTab('basic');form.querySelector('#supplierName')?.focus();}
-  else if(event.key==='F12'){event.preventDefault();document.getElementById('supplierSettings')?.focus();}
+  if(event.key==='F10'){event.preventDefault();if(!settings.hidden){settings.querySelector('button[name=save_supplier_settings]')?.click();}else form.requestSubmit(saveButton);}
+  else if(event.key==='F2'){event.preventDefault();openModal('selection');}
+  else if(event.key==='F12'){event.preventDefault();openModal('settings');}
+  else if(event.key==='Escape'){if(!settings.hidden)closeModal('settings');else if(!selection.hidden)closeModal('selection');}
+  else if(event.key==='Enter'&&selection&&!selection.hidden&&event.target===search){const visible=selectionRows.filter(row=>!row.hidden);if(visible.length)location.href=visible[0].dataset.href;}
  });
  const state=document.getElementById('supplierState'),place=document.getElementById('placeOfSupply');
  if(state&&place)state.addEventListener('change',()=>{if(!place.value)place.value=state.value;});
