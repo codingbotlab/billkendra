@@ -54,6 +54,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     }
     $next[$prefix . 'price_basis'] = (string)($_POST[$prefix . 'price_basis'] ?? 'mrp');
     $next[$prefix . 'default_payment_mode'] = (string)($_POST[$prefix . 'default_payment_mode'] ?? 'Cash');
+    $next[$prefix . 'tax_mode'] = (string)($_POST[$prefix . 'tax_mode'] ?? 'inclusive');
+    $next[$prefix . 'round_off_method'] = (string)($_POST[$prefix . 'round_off_method'] ?? 'normal');
+    $next[$prefix . 'round_off_nearest'] = (string)($_POST[$prefix . 'round_off_nearest'] ?? '0.00');
     if (bk_pos_settings_save($db, $uid, $businessId, $next)) {
         $settingsRoute = $profile === 'exchange' ? '/exchange-pos-settings.php' : '/sales-pos-settings.php';
         header('Location: '.$settingsRoute.'?business_id='.$businessId.($branchId>0?'&branch_id='.$branchId:'').'&saved=1', true, 303);
@@ -267,8 +270,11 @@ body{margin:0;background:var(--bk-page,#f3f6f3);color:var(--bk-text,#243129);fon
       <div class="select-grid">
         <div class="field"><label for="priceBasis">Selling Price</label><select id="priceBasis" name="<?=$prefix?>price_basis"><option value="mrp" <?=$settings[$prefix.'price_basis']==='mrp'?'selected':''?>>MRP</option><option value="sale_rate" <?=$settings[$prefix.'price_basis']==='sale_rate'?'selected':''?>>Sale Rate</option></select></div>
         <div class="field"><label for="defaultPayment">Default Payment Mode</label><select id="defaultPayment" name="<?=$prefix?>default_payment_mode"><?php foreach(['Cash','UPI','Card'] as $mode):?><option value="<?=$mode?>" <?=$settings[$prefix.'default_payment_mode']===$mode?'selected':''?>><?=$mode?></option><?php endforeach;?></select></div>
+        <div class="field"><label for="taxMode">GST Price Calculation</label><select id="taxMode" name="<?=$prefix?>tax_mode"><option value="inclusive" <?=($settings[$prefix.'tax_mode']??'inclusive')==='inclusive'?'selected':''?>>GST included in selling price</option><option value="exclusive" <?=($settings[$prefix.'tax_mode']??'inclusive')==='exclusive'?'selected':''?>>Add GST on selling price</option></select></div>
+        <div class="field"><label for="roundOffMethod">Bill Round-Off Method</label><select id="roundOffMethod" name="<?=$prefix?>round_off_method"><?php foreach(['none'=>'No Round Off','normal'=>'Normal','up'=>'Round Up','down'=>'Round Down'] as $value=>$label):?><option value="<?=$value?>" <?=($settings[$prefix.'round_off_method']??'normal')===$value?'selected':''?>><?=$label?></option><?php endforeach;?></select></div>
+        <div class="field"><label for="roundOffNearest">Round Off Nearest To (₹)</label><input id="roundOffNearest" name="<?=$prefix?>round_off_nearest" type="number" min="0" max="1000" step="0.01" value="<?=bk_e((string)($settings[$prefix.'round_off_nearest']??'0.00'))?>"></div>
       </div>
-      <div class="hint">Product Search is kept available because it is the way to add products to the current bill. Core totals and stock validation are also always active.</div>
+      <div class="hint">GST mode and round-off are applied to the invoice totals, saved invoice and tax breakdown. A round-off value of ₹0.00 disables rounding. Product Search, core totals and stock validation remain active.</div>
     </section>
     <div class="actions"><button class="btn" type="submit"><i class="bi bi-check2-circle"></i> Save <?=$profileTitle?> Settings</button></div>
   </form>
