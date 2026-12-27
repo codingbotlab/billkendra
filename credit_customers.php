@@ -193,7 +193,7 @@ $attachmentPath=(string)$get('attachment_path','');
 body{font-family:var(--cc-font);font-size:12px;background:#eef2f6;color:#172d40;margin:0}
 header.top{height:48px;display:flex;align-items:center;padding:0 16px;background:#fff;border-bottom:1px solid #dfe7ed}
 header.top .logo{font-weight:800;color:#155b83;text-decoration:none;font-size:17px}header.top .logo b{display:inline-grid;place-items:center;width:27px;height:27px;margin-right:5px;background:#d6ecf8;border-radius:6px}
-.cc-form-screen{position:fixed;inset:88px var(--bk-qb-rail,194px) 28px 0;z-index:6100;overflow:hidden;padding:8px;background:#898989}
+.cc-form-screen{position:fixed;inset:88px var(--bk-qb-rail,194px) 28px 0;z-index:4900;overflow:hidden;padding:8px;background:#898989}
 #bkCreditWindow{position:absolute;left:8px;top:8px;width:674px;height:610px;min-width:560px;min-height:550px;max-width:calc(100% - 16px);max-height:calc(100% - 16px);margin:0;overflow:hidden;background:#c6dcf8;border:1px solid #638fb9;box-shadow:2px 3px 9px #193a572b;display:flex;flex-direction:column}
 .cc-title{height:39px;flex:0 0 39px;display:flex;align-items:center;justify-content:space-between;padding:0 7px;background:linear-gradient(#8dc8f3,#176eb7);color:#fff;font-size:17px;font-weight:700;cursor:move;touch-action:none;user-select:none}
 .cc-title button{border:0;background:transparent;color:#fff;font-size:14px;cursor:pointer}
