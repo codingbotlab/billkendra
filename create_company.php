@@ -108,7 +108,12 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
 }
 function field(string $label,string $name,string $type='text',string $extra=''): void {
  global $old;
- $value=(string)($old[$name]??($name==='country'?'India':''));
+ $default=$name==='country'?'India':'';
+ if(in_array($name,['financial_year_from','books_beginning_from'],true)){
+  $fyYear=(int)date('Y');if((int)date('n')<4)$fyYear--;
+  $default=sprintf('%04d-04-01',$fyYear);
+ }
+ $value=(string)($old[$name]??$default);
  echo '<label class="field"><span>'.bk_e($label).'</span>';
  if($type==='textarea') echo '<textarea name="'.bk_e($name).'" '.$extra.'>'.bk_e($value).'</textarea>';
  else echo '<input type="'.bk_e($type).'" name="'.bk_e($name).'" value="'.bk_e($value).'" '.$extra.'>';
@@ -139,8 +144,8 @@ html,body{margin:0;min-height:100%;background:#888!important;color:#102e49;font:
 .bk-company-fields .field textarea{height:64px;min-height:64px;resize:vertical}
 .bk-company-pair{display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:0}
 .bk-company-pair .field{grid-template-columns:78px minmax(0,1fr)}
-.bk-company-logo{position:absolute;right:5px;top:123px;width:105px;display:flex;flex-direction:column;align-items:stretch;gap:4px}
-.bk-company-logo-preview{width:100px;height:100px;display:flex;align-items:center;justify-content:center;border:1px solid #9bb9d6;background:#fff;color:#55748e;overflow:hidden}
+.bk-company-logo{position:absolute;right:28px;top:150px;width:120px;display:flex;flex-direction:column;align-items:stretch;gap:4px}
+.bk-company-logo-preview{width:120px;height:120px;display:flex;align-items:center;justify-content:center;border:1px solid #9bb9d6;background:#fff;color:#55748e;overflow:hidden}
 .bk-company-logo-preview img{max-width:100%;max-height:100%;object-fit:contain}
 .bk-company-logo input{width:100%;font:10px Tahoma,Arial}
 .bk-company-logo label{font-size:11px;color:#173c5e}
