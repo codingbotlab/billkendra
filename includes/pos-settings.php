@@ -232,5 +232,9 @@ function bk_pos_global_settings_load(mysqli $db): array {
         if (!empty($salesDefaults['require_'.$field])) $salesDefaults['show_'.$field] = 1;
     }
     if (!in_array($salesDefaults['price_basis'], ['mrp','sale_rate'], true)) $salesDefaults['price_basis'] = 'mrp';
+    if (!in_array($salesDefaults['tax_mode'] ?? 'inclusive', ['inclusive','exclusive'], true)) $salesDefaults['tax_mode'] = 'inclusive';
+    if (!in_array($salesDefaults['round_off_method'] ?? 'normal', ['none','normal','up','down'], true)) $salesDefaults['round_off_method'] = 'normal';
+    $nearest = is_numeric($salesDefaults['round_off_nearest'] ?? null) ? (float)$salesDefaults['round_off_nearest'] : 0.0;
+    $salesDefaults['round_off_nearest'] = number_format(max(0.0, min(1000.0, $nearest)), 2, '.', '');
     return $salesDefaults;
 }
