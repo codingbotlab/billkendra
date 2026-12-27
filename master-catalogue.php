@@ -16,6 +16,9 @@ $types=[
  'item-factor'=>['title'=>'Item Price Factor','singular'=>'Item Price Factor','fields'=>['name','code','rate','value_text']],
  'bill-offer'=>['title'=>'Bill Level Offers','singular'=>'Bill Level Offer','fields'=>['name','code','rate','value_text']],
  'addons'=>['title'=>'Addons / Deductions','singular'=>'Addon / Deduction','fields'=>['name','code','rate','value_text']],
+ 'ledger'=>['title'=>'Ledger Master','singular'=>'Ledger','fields'=>['name','code','value_text']],
+ 'group'=>['title'=>'Ledger Groups','singular'=>'Group','fields'=>['name','code','value_text']],
+ 'service'=>['title'=>'Service Item Master','singular'=>'Service Item','fields'=>['name','code','rate','value_text']],
 ];
 $type=(string)($_GET['type']??$_POST['type']??'uom');if(!isset($types[$type]))$type='uom';$meta=$types[$type];
 $businesses=[];$q=$db->prepare('SELECT id,business_name FROM bk_businesses WHERE user_id=? ORDER BY business_name');$q->bind_param('i',$uid);$q->execute();$rr=$q->get_result();while($x=$rr->fetch_assoc())$businesses[]=$x;$q->close();if(!$businesses)bk_redirect('/businesses.php?add=1');
