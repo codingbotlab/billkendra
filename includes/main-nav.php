@@ -402,7 +402,7 @@ $bkSplitTiles=[
    <div class="bk-submenu">
     <?php if($bkNavCanPage('products.php')):?>
      <a class="<?=$bkNavActive('item-master.php')?>" href="/item-master.php<?=$bkNavBusinessContext?>"><i class="bi bi-box-seam"></i> Item Master</a>
-     <a href="/master-catalogue.php?type=service&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-wrench"></i> Service Item</a>
+     <a href="/service-item.php?business_id=<?=$bkNavBusiness?>"><i class="bi bi-wrench"></i> Service Item</a>
      <a href="/products.php<?=$bkNavContext?>" title="Opens the shared Item Master; separate multi-item entry is not available yet."><i class="bi bi-boxes"></i> Item Master-Multiple</a>
      <a href="/master-catalogue.php?type=uom&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-rulers"></i> UOM Catalogue</a>
      <a href="/master-catalogue.php?type=gst&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-percent"></i> GST Catalogue</a>
