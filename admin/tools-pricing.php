@@ -73,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         try {
             $db->begin_transaction();
-            $save = $db->prepare("UPDATE bk_tools_catalog SET is_free=?,price_paise=?,updated_by=? WHERE tool_slug=?");
+            $save = $db->prepare("UPDATE bk_tools_catalog SET is_free=?,price_paise=?,price_monthly_paise=?,price_6month_paise=?,price_yearly_paise=?,updated_by=? WHERE tool_slug=?");
             if (!$save) throw new RuntimeException('Could not prepare tool pricing update.');
             $posted = is_array($_POST['tools'] ?? null) ? $_POST['tools'] : [];
             foreach ($tools as $slug=>$tool) {
@@ -91,7 +91,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $save->close();
             $db->commit();
-            $notice = 'Tool access and prices saved. Free tools stay open; paid tools require an active All Tools Pass when paid access is enabled.';
+            $notice = 'Each tool's Free/Paid status and Monthly, 6 Months, and Yearly prices have been saved.';
         } catch (Throwable $ex) {
             $db->rollback();
             error_log('BillKendra tool pricing save failed: '.$ex->getMessage());
@@ -100,7 +100,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 $rows = [];
-$res = $db->query("SELECT tool_slug,tool_name,category,tool_url,is_free,price_paise FROM bk_tools_catalog ORDER BY category,tool_name");
+$res = $db->query("SELECT tool_slug,tool_name,category,tool_url,is_free,price_paise,price_monthly_paise,price_6month_paise,price_yearly_paise FROM bk_tools_catalog ORDER BY category,tool_name");
 if ($res) while ($row=$res->fetch_assoc()) $rows[]=$row;
 $freeCount=0; $paidCount=0;
 foreach ($rows as $row) { if ((int)$row['is_free']===1) $freeCount++; else $paidCount++; }
@@ -111,19 +111,19 @@ foreach ($rows as $row) { if ((int)$row['is_free']===1) $freeCount++; else $paid
 *{box-sizing:border-box}body{margin:0;background:#dceef7;color:#172b20;font:14px/1.5 system-ui,Arial}.wrap{max-width:1250px;margin:auto;padding:25px 18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}.brand{font-size:20px;font-weight:850;color:#173d31;text-decoration:none}.card{background:#eaf5fb;border:1px solid #9fc5da;border-radius:13px;padding:18px;margin:14px 0}.muted{color:#60766e}.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{background:#f5fbff;border:1px solid #c4dce9;border-radius:9px;padding:10px 14px;font-weight:750}.tools{width:100%;border-collapse:collapse;min-width:700px}.tools th,.tools td{padding:11px 9px;border-bottom:1px solid #c8dce7;text-align:left;vertical-align:middle}.tools th{font-size:12px;color:#526b77}.tools input[type=number]{width:105px;padding:8px;border:1px solid #a9c8d9;border-radius:7px;background:#fff;font:inherit}.tools input[type=checkbox]{width:18px;height:18px;vertical-align:middle;accent-color:#176b4b}.tablewrap{overflow:auto}.btn{border:0;background:#176b4b;color:#fff;border-radius:8px;padding:11px 17px;font-weight:800;cursor:pointer}.btn.alt{background:#fff;color:#174b68;border:1px solid #9fc5da}.notice,.error{padding:12px;border-radius:8px;margin:12px 0}.notice{background:#e6f7ec;color:#17633e}.error{background:#fff0ed;color:#a1342e}.search{padding:10px;border:1px solid #a9c8d9;border-radius:8px;width:min(100%,350px);font:inherit;background:#fff}.badge{display:inline-block;padding:4px 8px;border-radius:20px;font-size:11px;font-weight:800;background:#e8f7ed;color:#17633e}.badge.paid{background:#fff2db;color:#8a5a12}.actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
 </style></head><body><main class="wrap">
 <header class="top"><a class="brand" href="/admin/">← BillKendra / Super Admin</a><div class="actions"><a class="btn alt" href="/tools/" style="text-decoration:none">Open Tools Center</a><a class="btn alt" href="/logout.php" style="text-decoration:none">Logout</a></div></header>
-<section class="card"><h1 style="margin:0 0 5px">Tools Pricing & Access</h1><p class="muted">Choose which individual tools are Free or Paid, and set a list price for each paid tool. The All Tools Pass includes every tool marked Paid. New tools are automatically listed here as Free until you change them.</p>
+<section class="card"><h1 style="margin:0 0 5px">Tools Pricing & Access</h1><p class="muted">Manage every tool independently. Choose Free or Paid and set its own Monthly, 6 Months and Yearly prices. New tools are automatically listed here as Free until you change them.</p>
 <div class="stats"><span class="stat">Total tools: <?=count($rows)?></span><span class="stat">Free: <?=$freeCount?></span><span class="stat">Paid: <?=$paidCount?></span></div>
 <?php if($notice!==''):?><div class="notice"><?=$esc($notice)?></div><?php endif;?>
 <?php if($error!==''):?><div class="error"><?=$esc($error)?></div><?php endif;?>
 </section>
 <form method="post" class="card"><input type="hidden" name="csrf_token" value="<?=$esc(bk_csrf_token())?>">
 <div class="actions" style="justify-content:space-between;margin-bottom:12px"><input class="search" id="toolFilter" type="search" placeholder="Search tool name or category"><button class="btn" type="submit">Save All Tool Settings</button></div>
-<p class="muted" style="font-size:12px">Free checkbox ON = free. Checkbox OFF = paid. Price is the individual tool's list price in ₹; it is stored separately from the monthly All Tools Pass price.</p>
-<div class="tablewrap"><table class="tools" id="toolTable"><thead><tr><th>Tool</th><th>Category</th><th>Free?</th><th>Individual price (₹)</th><th>Current type</th></tr></thead><tbody>
-<?php foreach($rows as $row):?><tr data-search="<?=$esc(strtolower($row['tool_name'].' '.$row['category'].' '.$row['tool_slug']))?>"><td><strong><?=$esc($row['tool_name'])?></strong><br><small class="muted"><?=$esc($row['tool_slug'])?></small></td><td><?=$esc($row['category'])?></td><td><label><input type="checkbox" name="tools[<?=$esc($row['tool_slug'])?>][is_free]" value="1" <?=$row['is_free']?'checked':''?>> Free</label></td><td><input type="number" min="0" max="1000000" step="0.01" name="tools[<?=$esc($row['tool_slug'])?>][price]" value="<?=number_format((int)$row['price_paise']/100,2,'.','')?>"></td><td><span class="badge <?=$row['is_free']?'':'paid'?>"><?=$row['is_free']?'FREE':'PAID'?></span></td></tr><?php endforeach;?>
-<?php if(!$rows):?><tr><td colspan="5" class="muted">No tools found in the Tools Center catalogue.</td></tr><?php endif;?>
+<p class="muted" style="font-size:12px">Free checkbox ON = free. Checkbox OFF = paid. Each paid tool has its own three subscription prices in ₹.</p>
+<div class="tablewrap"><table class="tools" id="toolTable"><thead><tr><th>Tool</th><th>Category</th><th>Free?</th><th>Monthly (₹)</th><th>6 Months (₹)</th><th>Yearly (₹)</th><th>Current type</th></tr></thead><tbody>
+<?php foreach($rows as $row):?><tr data-search="<?=$esc(strtolower($row['tool_name'].' '.$row['category'].' '.$row['tool_slug']))?>"><td><strong><?=$esc($row['tool_name'])?></strong><br><small class="muted"><?=$esc($row['tool_slug'])?></small></td><td><?=$esc($row['category'])?></td><td><label><input type="checkbox" name="tools[<?=$esc($row['tool_slug'])?>][is_free]" value="1" <?=$row['is_free']?'checked':''?>> Free</label></td><td><input type="number" min="0" max="1000000" step="0.01" name="tools[<?=$esc($row['tool_slug'])?>][monthly]" value="<?=number_format((int)$row['price_monthly_paise']/100,2,'.','')?>"></td><td><input type="number" min="0" max="1000000" step="0.01" name="tools[<?=$esc($row['tool_slug'])?>][6month]" value="<?=number_format((int)$row['price_6month_paise']/100,2,'.','')?>"></td><td><input type="number" min="0" max="1000000" step="0.01" name="tools[<?=$esc($row['tool_slug'])?>][yearly]" value="<?=number_format((int)$row['price_yearly_paise']/100,2,'.','')?>"></td><td><span class="badge <?=$row['is_free']?'':'paid'?>"><?=$row['is_free']?'FREE':'PAID'?></span></td></tr><?php endforeach;?>
+<?php if(!$rows):?><tr><td colspan="7" class="muted">No tools found in the Tools Center catalogue.</td></tr><?php endif;?>
 </tbody></table></div><div style="margin-top:16px"><button class="btn" type="submit">Save All Tool Settings</button></div></form>
-<section class="card"><h2 style="margin-top:0">All Tools Pass</h2><p class="muted">The All Tools Pass monthly price is managed separately. A valid Pass unlocks all tools marked Paid; Free tools do not require membership. The payment and access-enforcement switches remain disabled until an authorised adult/business owner enables the payment arrangement.</p><a href="/tools/pass-admin.php" class="btn alt" style="display:inline-block;text-decoration:none">Manage All Tools Pass monthly price</a></section>
+
 </main><script>
 document.getElementById('toolFilter').addEventListener('input',function(){const q=this.value.toLowerCase();document.querySelectorAll('#toolTable tbody tr[data-search]').forEach(row=>{row.hidden=!row.dataset.search.includes(q);});});
 </script></body></html>
