@@ -41,9 +41,29 @@ textarea,input,select{font:inherit;color:#172033}textarea{display:block;width:10
 </div>
 <script>
 (() => {
-
 const $=id=>document.getElementById(id);
-function generate(){let s=$('source').value.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').trim();if($('lower').checked)s=s.toLocaleLowerCase();const sep=$('separator').value;s=s.replace(/[^\p{L}\p{N}]+/gu,sep).replace(new RegExp('^'+(sep==='-'?'\\-':'_')+'+|'+(sep==='-'?'\\-':'_')+'+</script>
+function generate(){
+ let s=$('source').value.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').trim();
+ if($('lower').checked)s=s.toLocaleLowerCase();
+ const sep=$('separator').value;
+ s=s.replace(/[^\p{L}\p{N}]+/gu,sep);
+ if(sep==='-')s=s.replace(/^-+|-+$/g,'');else s=s.replace(/^_+|_+$/g,'');
+ $('output').value=s;
+ $('status').textContent=s?'Slug generated.':'Enter a title or phrase first.';
+ $('status').className='status show'+(s?' good':'');
+}
+$('generate').addEventListener('click',generate);
+$('source').addEventListener('input',generate);
+$('separator').addEventListener('change',generate);
+$('lower').addEventListener('change',generate);
+$('copy').addEventListener('click',async()=>{
+ if(!$('output').value){$('status').textContent='Generate a slug first.';$('status').className='status show';return;}
+ try{await navigator.clipboard.writeText($('output').value);$('status').textContent='Slug copied.';$('status').className='status show good';}
+ catch(e){$('output').select();document.execCommand('copy');}
+});
+$('clear').addEventListener('click',()=>{$('source').value='';$('output').value='';$('status').className='status';});
+})();
+</script>
 </body>
 </html>
 ,'g'),'');$('output').value=s;$('status').textContent=s?'Slug generated.':'Enter a title or phrase first.';$('status').className='status show'+(s?' good':'');}
