@@ -702,7 +702,6 @@ body{background:#e9eff4!important;color:#24384d!important;font-family:Tahoma,Ari
   updateEmpty();calculate();
  });
  resultsBox.addEventListener('click',e=>{const btn=e.target.closest('[data-product-id]');if(!btn)return;const p=availableProducts.find(x=>Number(x.id)===Number(btn.dataset.productId));if(p)addProduct(p);scanner.value='';resultsBox.style.display='none';resultsBox.innerHTML='';scanner.focus();});
- scanner.addEventListener('keydown',e=>{if(e.key!=='Enter'||scanMode!=='sell')return;e.preventDefault();const list=matches();if(!list.length){alert('No matching replacement product found.');return;}const exact=list.find(p=>fields.some(k=>String(p[k]??'').toLowerCase()===scanner.value.trim().toLowerCase()));if(exact||list.length===1){addProduct(exact||list[0]);scanner.value='';resultsBox.style.display='none';resultsBox.innerHTML='';}else showMatches();});
  document.addEventListener('click',e=>{if(!e.target.closest('.compact-scan'))resultsBox.style.display='none';});
  form.addEventListener('submit',e=>{const x=calculate();if(!x.returnCount){e.preventDefault();alert('Select at least one returned product.');return;}if(!x.newCount){e.preventDefault();alert('Select at least one replacement product.');return;}});
  calculate();
