@@ -66,6 +66,7 @@ else if(type==='select'){el=document.createElement('select');(id==='from'||id===
 else{el=document.createElement('input');el.type=type;if(type!=='file')el.value=val;}
 if(type==='file')el.accept='image/*';el.id=id;wrap.append(l,el);fields.append(wrap)}
 list.forEach(addField);
+if(key==='invoice-number-generator'){const el=document.getElementById('date'),now=new Date();el.value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');}
 const v=id=>document.getElementById(id)?.value??'', n=id=>{const raw=v(id).trim();if(raw==='')throw Error('Enter a value for '+id+'.');const x=Number(raw);if(!Number.isFinite(x))throw Error('Enter a valid number for '+id+'.');return x;};
 const fmt=x=>Number(x).toLocaleString('en-IN',{maximumFractionDigits:4});
 function parseCsv(text){
