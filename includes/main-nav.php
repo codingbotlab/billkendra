@@ -51,6 +51,7 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
 .bk-main-nav .bk-nav-parent .bi-chevron-down{font-size:9px;margin-left:1px}
 .bk-main-nav .bk-submenu{display:none;position:absolute;z-index:120;top:100%;left:0;min-width:220px;padding:5px;background:var(--bk-surface,#fff);border:1px solid #dfe7e1;border-radius:6px;box-shadow:0 8px 22px #14251b20}
 .bk-main-nav .bk-submenu a{min-height:36px;padding:8px 11px;font-size:12px;border-radius:4px}
+.bk-main-nav .bk-submenu-category{padding:8px 11px 5px;margin:4px 5px 2px;border-bottom:1px solid #9fc5da;color:#315d75;font-size:10px;font-weight:800;letter-spacing:.08em}
 .bk-main-nav .bk-nav-group:hover>.bk-submenu,.bk-main-nav .bk-nav-group:focus-within>.bk-submenu{display:block}
 .bk-main-nav .bk-nav-group.bk-sub-open>.bk-submenu{display:block}
 .bk-main-nav .is-active{color:var(--bk-primary,#176b4b)!important;background:color-mix(in srgb,var(--bk-primary,#176b4b) 9%,var(--bk-surface,#fff));font-weight:750}
@@ -494,7 +495,7 @@ $bkSplitTiles=[
 
  <?php $salesPages=['sales.php','sale_invoices.php'];if($bkNavGroupHas($salesPages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='sales'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-receipt-cutoff"></i> Sales <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
-  <?php if($bkNavCanPage('sales.php')):?><a class="<?=$bkNavActive('sales.php')?>" href="/sales.php<?=$bkNavContext?>"><i class="bi bi-calculator"></i> Sale POS</a><?php endif;?>
+  <?php if($bkNavCanPage('sales.php')):?><a class="<?=$bkNavActive('sales.php')?>" href="/sales.php<?=$bkNavContext?>"><i class="bi bi-calculator"></i> POS</a><?php endif;?>
   <?php if($bkNavCanPage('sale_invoices.php')):?><a class="<?=$bkNavActive('sale_invoices.php')?>" href="/sale_invoices.php<?=$bkNavContext?>"><i class="bi bi-receipt"></i> Sale Register</a><?php endif;?>
   <a class="<?=$bkNavActive('reports.php','type','sales')?>" href="/reports.php?type=sales&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-bar-chart-line"></i> Sales Report</a>
   <?php if($bkNavCanPage('sale_exchanges.php')):?><a class="<?=$bkNavActive('sale_exchanges.php')?>" href="/sale_exchanges.php<?=$bkNavContext?>"><i class="bi bi-arrow-left-right"></i> Exchange Register</a><?php endif;?>
@@ -947,7 +948,7 @@ html body .bk-main-nav .bk-nav-parent.is-active{
  masters:{business_master:'Business Master',branch_master:'Branch Master',supplier_master:'Supplier Master',customer_master:'Customer Master'},
  purchase:{purchase_invoice:'Purchase Invoice',purchase_products:'Purchase Product List',purchase_report:'Purchase Report'},
  purchase_returns:{return_invoice:'Purchase Return Invoice',return_products:'Purchase Return Product List',return_report:'Purchase Return Report'},
- sales:{sale_pos:'Sale POS',sale_register:'Sale Register',sales_report:'Sales Report',exchange_register:'Exchange Register',exchange_report:'Exchange Report'},
+ sales:{sale_pos:'POS',sale_register:'Sale Register',sales_report:'Sales Report',exchange_register:'Exchange Register',exchange_report:'Exchange Report'},
  expenses:{expense_add:'Add Expense',expense_register:'Expense Register',expense_categories:'Expense Categories',expense_report:'Expense Report'},
  inventory:{stock_summary:'Stock Summary',stock_verification:'Stock Verification',barcode_print:'Barcode Print',barcode_settings:'Barcode Settings'},
  ledgers:{customer_ledger:'Customer Ledger Summary',supplier_ledger:'Supplier Ledger Summary',party_ledger:'Party Ledger Summary'},
@@ -990,6 +991,20 @@ html body .bk-main-nav .bk-nav-parent.is-active{
    return ao-bo;
   });
   links.forEach(function(el){menu.appendChild(el);});
+  // Add clear category captions after the configurable submenu order is applied.
+  if(menu.closest('.bk-nav-group') && menu.closest('.bk-nav-group').querySelector(':scope > .bk-nav-parent')?.textContent.includes('Sales')){
+   menu.querySelectorAll('.bk-submenu-category').forEach(function(h){h.remove();});
+   var saleFirst=allSubLinks.sale_pos||allSubLinks.sale_register||allSubLinks.sales_report;
+   var exchangeFirst=allSubLinks.exchange_register||allSubLinks.exchange_report;
+   if(saleFirst&&menu.contains(saleFirst)){
+    var saleHeading=document.createElement('div');saleHeading.className='bk-submenu-category';saleHeading.textContent='SALE';
+    menu.insertBefore(saleHeading,saleFirst);
+   }
+   if(exchangeFirst&&menu.contains(exchangeFirst)){
+    var exchangeHeading=document.createElement('div');exchangeHeading.className='bk-submenu-category';exchangeHeading.textContent='EXCHANGE';
+    menu.insertBefore(exchangeHeading,exchangeFirst);
+   }
+  }
  });
  var defaults={dashboard:'Dashboard',masters:'Masters',purchase:'Purchase',purchase_returns:'Purchase Return',sales:'Sales',expenses:'Expenses',inventory:'Inventory',ledgers:'Ledgers',staff:'Staff',reports:'Reports',settings:'Settings',help:'Help',app:'App',super_admin:'Super Admin'};
  var elements={};
