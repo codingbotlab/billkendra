@@ -119,29 +119,22 @@ function bk_tools_pass_safe_return(string $candidate): string {
 }
 
 function bk_tools_pass_require_access(): void {
-    // Tools remain available in preview mode until an authorised owner enables billing.
+    // Preview mode keeps every tool open until payment/access is deliberately enabled.
     if (!bk_tools_pass_access_required()) return;
 
     require_once dirname(__DIR__, 2) . '/includes/bootstrap.php';
-    $user = bk_user();
-    if (!$user) {
-        $requested = (string)($_SERVER['REQUEST_URI'] ?? '/tools/');
-        $_SESSION['bk_tools_return_to'] = bk_tools_pass_safe_return($requested);
-        bk_redirect('/login.php');
-    }
-
     $db = bk_db();
     bk_tools_pass_schema($db);
 
-    // Each tool can be independently marked Free or Paid in the Super Admin panel.
-    // Unknown/new tools default to Free until an administrator changes their setting.
+    // Resolve the current tool before asking for login: Free tools remain public.
     $requestPath = (string)(parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) ?? '');
-    $toolSlug = '';
     if (str_contains($requestPath, '/tools/extra-tool/')) {
         $toolSlug = preg_replace('/[^a-z0-9-]/', '', strtolower((string)($_GET['tool'] ?? '')));
     } else {
         $toolSlug = preg_replace('/[^a-z0-9-]/', '', strtolower(basename(rtrim($requestPath, '/'))));
     }
+
+    // Unknown/new tools default to Free until the administrator classifies them.
     if ($toolSlug !== '') {
         $toolCheck = $db->prepare("SELECT is_free FROM bk_tools_catalog WHERE tool_slug=? LIMIT 1");
         if ($toolCheck) {
@@ -153,6 +146,12 @@ function bk_tools_pass_require_access(): void {
         }
     }
 
+    // Only Paid tools require a signed-in account and active All Tools Pass.
+    $user = bk_user();
+    if (!$user) {
+        $_SESSION['bk_tools_return_to'] = bk_tools_pass_safe_return((string)($_SERVER['REQUEST_URI'] ?? '/tools/'));
+        bk_redirect('/login.php');
+    }
     if (!bk_tools_pass_active($db, (int)$user['id'])) {
         $_SESSION['bk_tools_return_to'] = bk_tools_pass_safe_return((string)($_SERVER['REQUEST_URI'] ?? '/tools/'));
         bk_redirect('/tools/pass.php?required=1');
