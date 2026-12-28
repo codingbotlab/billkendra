@@ -16,6 +16,7 @@ $tools = [
     ['name' => 'Image Tools', 'category' => 'Files', 'description' => 'Resize, crop and compress images directly in your browser.', 'icon' => 'image', 'status' => 'Use now', 'url' => '/tools/image-tools/'],
     ['name' => 'Word Counter', 'category' => 'Text', 'description' => 'Count words, characters, sentences and paragraphs with reading-time estimates.', 'icon' => 'text', 'status' => 'Use now', 'url' => '/tools/word-counter/'],
     ['name' => 'Age & Date Calculator', 'category' => 'Date & Time', 'description' => 'Calculate age, date differences, and add or subtract days from a date.', 'icon' => 'calendar', 'status' => 'Use now', 'url' => '/tools/age-date-calculator/'],
+    ['name' => 'Unit Converter', 'category' => 'Calculators', 'description' => 'Convert length, weight, temperature, area, volume and speed units instantly.', 'icon' => 'chart', 'status' => 'Use now', 'url' => '/tools/unit-converter/'],
     ['name' => 'JSON Formatter', 'category' => 'Developer', 'description' => 'Format, minify and validate JSON with instant syntax checks.', 'icon' => 'code', 'status' => 'Use now', 'url' => '/tools/json-formatter/'],
 ];
 $categories = ['All tools', 'Calculators', 'Business', 'Files', 'Text', 'Date & Time', 'Developer'];
