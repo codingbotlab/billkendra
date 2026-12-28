@@ -546,7 +546,7 @@ body{background:#e9eff4!important;color:#24384d!important;font-family:Tahoma,Ari
 .exchange-sold-scan-form .btn{height:48px!important;min-width:165px}
 @media(max-width:600px){.exchange-sold-scan-form{grid-template-columns:1fr}.exchange-sold-scan-form .btn{width:100%}}
 .exchange-original-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;padding:8px 10px;margin:0 0 9px;background:#eef7fc;border:1px solid #c9e2f1;border-radius:5px}.exchange-original-info>div{display:flex;flex-direction:column;gap:2px;min-width:0}.exchange-original-info b{font-size:10px;color:#536b7b;font-weight:600}.exchange-original-info strong{font-size:12px;color:#172b3a;overflow-wrap:anywhere}@media(max-width:520px){.exchange-original-info{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style></head><body>
+</style><style id="bk-exchange-scan-status">.exchange-scan-modes{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:5px 0 8px}.exchange-scan-mode{min-width:105px}.exchange-scan-mode.active{background:#176b4b!important;color:#fff!important;border-color:#176b4b!important}#exchangeScanStatus{padding:6px 10px;border-radius:20px;background:#e9f5ee;color:#176b4b;font-weight:700}#exchangeUnifiedScanner{width:100%;min-height:46px;font-size:16px}</style></head><body>
 <header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a></header>
 <?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap">
@@ -567,7 +567,7 @@ body{background:#e9eff4!important;color:#24384d!important;font-family:Tahoma,Ari
 <?php else:?>
 <section class="panel">
 
-<div class="field" style="margin-bottom:8px"><label for="returnBarcodeScan">Scan all returned products here — one by one</label><input type="text" id="returnBarcodeScan" autocomplete="off" aria-label="Scan returned product barcode" placeholder="Scan next returned product barcode"></div>
+<div class="field" style="margin-bottom:8px"><label for="exchangeUnifiedScanner">Exchange Scanner</label><div class="exchange-scan-modes" role="group" aria-label="Scan status"><button type="button" class="btn exchange-scan-mode active" data-scan-mode="return">Return</button><button type="button" class="btn alt exchange-scan-mode" data-scan-mode="sell">Sell</button><span id="exchangeScanStatus">Status: Return</span></div><input type="text" id="exchangeUnifiedScanner" autocomplete="off" aria-label="Scan exchange product barcode" placeholder="Scan original sold product to Return"><small id="exchangeScanHelp" class="muted">Return mode: scan a product from the original invoice.</small></div>
 <form method="post" id="exchangeForm">
 <input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>">
 <input type="hidden" name="business_id" value="<?=$businessId?>"><input type="hidden" name="branch_id" value="<?=$branchId?>"><input type="hidden" name="sale_id" value="<?=$saleId?>"><input type="hidden" name="scan_item_id" value="<?=$scanItemId?>">
@@ -582,11 +582,7 @@ body{background:#e9eff4!important;color:#24384d!important;font-family:Tahoma,Ari
 <?php endforeach;?><?php if(!$sold):?><tr><td colspan="13">No items found in this invoice.</td></tr><?php endif;?></tbody></table></div></section><div class="exchange-pos-grid">
 <section class="panel replacement-pos pos-shell">
  <div class="pos-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span><i class="bi bi-bag-plus"></i> Replacement Products POS</span><?php if($showClearBill):?><button type="button" class="btn alt" id="clearExchange" style="padding:5px 8px;font-size:10px">Clear Bill</button><?php endif;?></div>
- <div class="field compact-scan">
-  <label>Search Product Details</label>
-  <input id="barcodeScan" type="search" autocomplete="off" placeholder="Name, Size, Color, SKU, Barcode, Brand, HSN…" aria-controls="productSearchResults">
-  <div id="productSearchResults" class="product-search-results" role="listbox"></div>
- </div>
+ <div id="productSearchResults" class="product-search-results" role="listbox"></div>
  <div class="bill-items">
   <table class="bill-table" id="newTable">
    <thead><tr><th style="width:42px">Sr. No.</th><th>Product</th><th>Qty</th><th><?=$priceBasis==='mrp'?'MRP':'Sale Rate'?></th><th style="<?=$allowItemDiscount?'':'display:none'?>">Disc %</th><th>Total</th><?php if($showSoldByStaff):?><th>Sold By</th><?php endif;?><th>Action</th></tr></thead>
@@ -632,28 +628,15 @@ body{background:#e9eff4!important;color:#24384d!important;font-family:Tahoma,Ari
  const money=n=>'₹'+(Number(n)||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
  function filter(input,table,hideUntilSearch=false){if(!input||!table)return;const apply=()=>{const term=input.value.trim().toLowerCase();table.querySelectorAll('tbody tr[data-search]').forEach(row=>row.hidden=(hideUntilSearch&&!term)||!row.dataset.search.includes(term));};input.addEventListener('input',apply);apply();}
  const soldScanner=document.getElementById('soldBarcodeScan');if(soldScanner){soldScanner.focus();soldScanner.select();}
- const returnBarcodeScan=document.getElementById('returnBarcodeScan');
- if(returnBarcodeScan){
-  returnBarcodeScan.focus();
-  returnBarcodeScan.addEventListener('keydown',event=>{
-   if(event.key!=='Enter')return;
-   event.preventDefault();
-   const code=returnBarcodeScan.value.trim().toLowerCase();
-   if(!code)return;
-   const matches=[...document.querySelectorAll('#returnTable tbody tr[data-barcode],#returnTable tbody tr[data-sku]')].filter(row=>
-    (row.dataset.barcode||'').trim().toLowerCase()===code||(row.dataset.sku||'').trim().toLowerCase()===code
-   );
-   if(!matches.length){alert('Scanned barcode/SKU is this original invoice mein nahi mila.');returnBarcodeScan.select();return;}
-   const target=matches.find(row=>{const input=row.querySelector('.return-qty');return input&&!input.disabled&&(Number(input.value)||0)<(Number(input.max)||0);});
-   const qty=target&&target.querySelector('.return-qty');
-   if(!qty){alert('Is item ki return quantity available nahi hai.');returnBarcodeScan.select();return;}
-   target.hidden=false;
-   const current=Math.max(0,Number(qty.value)||0),max=Math.max(0,Number(qty.max)||0);
-   if(current+1>max){alert('Available return quantity '+max+' PCS hai.');returnBarcodeScan.value='';returnBarcodeScan.focus();return;}
-   qty.value=String(current+1);qty.dispatchEvent(new Event('input',{bubbles:true}));qty.dispatchEvent(new Event('change',{bubbles:true}));
-   returnBarcodeScan.value='';returnBarcodeScan.focus();
-  });
- }
+ const unifiedScanner=document.getElementById('exchangeUnifiedScanner');
+ let scanMode='return';
+ const modeButtons=[...document.querySelectorAll('[data-scan-mode]')];
+ const statusBadge=document.getElementById('exchangeScanStatus'),scanHelp=document.getElementById('exchangeScanHelp');
+ function setScanMode(mode){scanMode=mode==='sell'?'sell':'return';modeButtons.forEach(b=>{const active=b.dataset.scanMode===scanMode;b.classList.toggle('active',active);b.classList.toggle('alt',!active);});statusBadge.textContent='Status: '+(scanMode==='return'?'Return':'Sell');scanHelp.textContent=scanMode==='return'?'Return mode: scan a product from the original invoice.':'Sell mode: scan/search a replacement product from this branch stock.';unifiedScanner.placeholder=scanMode==='return'?'Scan original sold product to Return':'Scan replacement product to Sell';unifiedScanner.focus();unifiedScanner.select();}
+ modeButtons.forEach(b=>b.addEventListener('click',()=>setScanMode(b.dataset.scanMode)));
+ if(unifiedScanner){unifiedScanner.focus();unifiedScanner.addEventListener('keydown',event=>{if(event.key!=='Enter')return;event.preventDefault();const code=unifiedScanner.value.trim();if(!code)return;
+ if(scanMode==='return'){const normalized=code.toLowerCase();const rows=[...document.querySelectorAll('#returnTable tbody tr[data-barcode],#returnTable tbody tr[data-sku]')].filter(row=>(row.dataset.barcode||'').trim().toLowerCase()===normalized||(row.dataset.sku||'').trim().toLowerCase()===normalized);if(!rows.length){alert('Scanned barcode/SKU is not in the original invoice.');unifiedScanner.select();return;}const target=rows.find(row=>{const input=row.querySelector('.return-qty');return input&&!input.disabled&&(Number(input.value)||0)<(Number(input.max)||0);});const qty=target&&target.querySelector('.return-qty');if(!qty){alert('No return quantity is available for this item.');unifiedScanner.select();return;}target.hidden=false;qty.value=String((Number(qty.value)||0)+1);qty.dispatchEvent(new Event('input',{bubbles:true}));qty.dispatchEvent(new Event('change',{bubbles:true}));unifiedScanner.value='';unifiedScanner.focus();return;}
+ scanner.value=code;const list=matches();const exact=list.find(p=>fields.some(k=>String(p[k]??'').toLowerCase()===code.toLowerCase()));if(exact||list.length===1){addProduct(exact||list[0]);scanner.value='';resultsBox.style.display='none';resultsBox.innerHTML='';}else showMatches();unifiedScanner.value='';unifiedScanner.focus();});}
  const form=document.getElementById('exchangeForm');if(!form)return;
  const collectBox=document.getElementById('collectBox'),refundBox=document.getElementById('refundBox'),evenBox=document.getElementById('evenBox');
 
@@ -674,7 +657,7 @@ body{background:#e9eff4!important;color:#24384d!important;font-family:Tahoma,Ari
  }
  form.querySelectorAll('.return-qty').forEach(input=>input.addEventListener('input',calculate));
  const availableProducts=<?=json_encode($availableProducts,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)?>;
- const scanner=document.getElementById('barcodeScan'),resultsBox=document.getElementById('productSearchResults');
+ const scanner=unifiedScanner,resultsBox=document.getElementById('productSearchResults');
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const exchangeStaff=<?=json_encode($activeStaff,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)?>;
  const SHOW_SOLD_BY_STAFF=<?=$showSoldByStaff?'true':'false'?>,REQUIRE_SOLD_BY_STAFF=<?=$requireSoldByStaff?'true':'false'?>,REQUIRE_BILLED_BY_STAFF=<?=$requireBilledByStaff?'true':'false'?>,DEFAULT_PAYMENT_MODE=<?=json_encode($defaultPaymentMode)?>;
@@ -712,14 +695,14 @@ body{background:#e9eff4!important;color:#24384d!important;font-family:Tahoma,Ari
   document.querySelectorAll('#returnTable .return-qty').forEach(input=>{if(!input.disabled)input.value=0;});
   document.getElementById('replacementRows').innerHTML='';
   const billDiscount=document.getElementById('replacementBillDiscount');if(billDiscount)billDiscount.value='0';
-  const scannerField=document.getElementById('barcodeScan');if(scannerField)scannerField.value='';
+  const scannerField=document.getElementById('exchangeUnifiedScanner');if(scannerField)scannerField.value='';
   const billed=document.querySelector('[name="billed_by_staff_id"]');if(billed)billed.value=REQUIRE_BILLED_BY_STAFF?'':'0';
   ['customer_name','customer_phone','reason'].forEach(name=>{const field=form.elements.namedItem(name);if(field)field.value='';});
   const payment=form.elements.namedItem('payment_mode');if(payment)payment.value=DEFAULT_PAYMENT_MODE;
   updateEmpty();calculate();
  });
  resultsBox.addEventListener('click',e=>{const btn=e.target.closest('[data-product-id]');if(!btn)return;const p=availableProducts.find(x=>Number(x.id)===Number(btn.dataset.productId));if(p)addProduct(p);scanner.value='';resultsBox.style.display='none';resultsBox.innerHTML='';scanner.focus();});
- scanner.addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const list=matches();if(!list.length){alert('No matching product found.');return;}const exact=list.find(p=>fields.some(k=>String(p[k]??'').toLowerCase()===scanner.value.trim().toLowerCase()));if(exact||list.length===1){addProduct(exact||list[0]);scanner.value='';resultsBox.style.display='none';resultsBox.innerHTML='';}else showMatches();});
+ scanner.addEventListener('keydown',e=>{if(e.key!=='Enter'||scanMode!=='sell')return;e.preventDefault();const list=matches();if(!list.length){alert('No matching replacement product found.');return;}const exact=list.find(p=>fields.some(k=>String(p[k]??'').toLowerCase()===scanner.value.trim().toLowerCase()));if(exact||list.length===1){addProduct(exact||list[0]);scanner.value='';resultsBox.style.display='none';resultsBox.innerHTML='';}else showMatches();});
  document.addEventListener('click',e=>{if(!e.target.closest('.compact-scan'))resultsBox.style.display='none';});
  form.addEventListener('submit',e=>{const x=calculate();if(!x.returnCount){e.preventDefault();alert('Select at least one returned product.');return;}if(!x.newCount){e.preventDefault();alert('Select at least one replacement product.');return;}});
  calculate();
