@@ -506,6 +506,104 @@ body.purchase-entry-window .purchase-form-actions>button{min-width:200px!importa
  body.purchase-entry-window .purchase-form-panel .items input,
  body.purchase-entry-window .purchase-form-panel .items select{font-size:14px!important}
 }
+
+/* Purchase register cards: clear hierarchy and grouped actions */
+#purchaseInvoiceTable.purchase-invoice-cards{
+ display:block!important;width:100%!important;min-width:0!important;
+ border:0!important;border-collapse:separate!important;background:transparent!important;
+}
+#purchaseInvoiceTable.purchase-invoice-cards thead{display:none!important}
+#purchaseInvoiceTable.purchase-invoice-cards tbody{
+ display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))!important;
+ gap:14px!important;width:100%!important;align-items:stretch!important;
+}
+#purchaseInvoiceTable.purchase-invoice-cards tbody tr{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ grid-template-areas:
+  "invoice invoice invoice amount"
+  "supplier supplier supplier supplier"
+  "date suppdate suppno suppno"
+  "products excel csv print"!important;
+ gap:0 12px!important;width:100%!important;min-width:0!important;
+ margin:0!important;padding:15px!important;background:#fff!important;
+ border:1px solid #b7d1df!important;border-radius:12px!important;
+ box-shadow:0 4px 14px rgba(31,70,91,.09)!important;overflow:hidden!important;
+}
+#purchaseInvoiceTable.purchase-invoice-cards tbody td{
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ justify-content:center!important;gap:5px!important;min-width:0!important;width:auto!important;
+ padding:10px 3px!important;margin:0!important;background:transparent!important;
+ border:0!important;border-bottom:1px solid #e7eff4!important;
+ color:#243d4b!important;font:12px/1.4 Tahoma,"Segoe UI",Arial,sans-serif!important;
+ white-space:normal!important;overflow-wrap:anywhere!important;text-align:left!important;
+}
+#purchaseInvoiceTable.purchase-invoice-cards tbody td:before{
+ content:attr(data-label)!important;display:block!important;flex:none!important;
+ color:#718795!important;font-size:10px!important;font-weight:700!important;
+ line-height:1.2!important;text-transform:uppercase!important;letter-spacing:.35px!important;
+}
+#purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(1){grid-area:date}
+#purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(2){grid-area:invoice;padding-top:2px!important}
+#purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(2) strong{
+ color:#174f70!important;font-size:17px!important;font-weight:800!important;line-height:1.25!important;
+}
+#purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(3){grid-area:suppdate}
+#purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(4){grid-area:suppno}
+#purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(5){
+ grid-area:supplier;background:#f0f7fb!important;border:1px solid #e0edf4!important;
+ border-radius:7px!important;padding:10px!important;margin:5px 0!important;
+ color:#173e55!important;font-size:14px!important;font-weight:700!important;
+}
+#purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(5):before{color:#637e8d!important}
+#purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(6){
+ grid-area:amount;align-items:flex-end!important;text-align:right!important;
+ border-bottom:0!important;padding-top:2px!important;
+}
+#purchaseInvoiceTable.purchase-invoice-cards tbody td.purchase-card-amount{
+ color:#12633f!important;font-size:18px!important;font-weight:800!important;
+}
+#purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(7){grid-area:products}
+#purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(8){grid-area:excel}
+#purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(9){grid-area:csv}
+#purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(10){grid-area:print}
+#purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(n+7){
+ border:0!important;padding:10px 2px 0!important;align-items:stretch!important;
+}
+#purchaseInvoiceTable.purchase-invoice-cards .btn{
+ display:flex!important;width:100%!important;min-width:0!important;max-width:100%!important;
+ min-height:38px!important;height:auto!important;padding:8px 5px!important;
+ border:1px solid #b4cedd!important;border-radius:7px!important;
+ background:#edf6fb!important;color:#21465b!important;
+ font:700 11px/1.2 Tahoma,"Segoe UI",Arial,sans-serif!important;
+ white-space:normal!important;text-align:center!important;box-shadow:none!important;
+}
+#purchaseInvoiceTable.purchase-invoice-cards td:nth-child(7) .btn,
+#purchaseInvoiceTable.purchase-invoice-cards td:nth-child(10) .btn{
+ background:#dceef8!important;border-color:#9fc5da!important;color:#174b68!important;
+}
+#purchaseInvoiceTable.purchase-invoice-cards .btn:hover{background:#d6eaf5!important}
+@media(max-width:760px){
+ #purchaseInvoiceTable.purchase-invoice-cards tbody{grid-template-columns:minmax(0,1fr)!important}
+ #purchaseInvoiceTable.purchase-invoice-cards tbody tr{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-template-areas:
+   "invoice amount"
+   "supplier supplier"
+   "date suppdate"
+   "suppno suppno"
+   "products excel"
+   "csv print"!important;
+  gap:0 10px!important;padding:12px!important;
+ }
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(6){align-items:flex-end!important}
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(n+7){padding-top:8px!important}
+}
+@media(max-width:380px){
+ #purchaseInvoiceTable.purchase-invoice-cards tbody tr{padding:9px!important;gap:0 7px!important}
+ #purchaseInvoiceTable.purchase-invoice-cards .btn{font-size:10px!important;padding:7px 3px!important}
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(2) strong{font-size:14px!important}
+}
+
 </style><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
 
 
