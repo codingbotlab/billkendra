@@ -78,21 +78,21 @@ function parseCsv(text){
    else cell+=ch;
   }else if(ch==='"'&&cell===''){quoted=true;}
   else if(ch===','){row.push(cell);cell='';}
-  else if(ch==='\\n'||ch==='\\r'){
-   if(ch==='\\r'&&text[i+1]==='\\n')i++;
+  else if(ch==='\n'||ch==='\r'){
+   if(ch==='\r'&&text[i+1]==='\n')i++;
    row.push(cell);rows.push(row);row=[];cell='';
   }else cell+=ch;
  }
  if(quoted)throw Error('CSV has an unmatched quotation mark.');
- row.push(cell);if(row.some(x=>x!== '')||rows.length===0)rows.push(row);
+ row.push(cell);if(row.some(x=>x!=='')||rows.length===0)rows.push(row);
  return rows;
 }
 function createTextPdf(text){
- const clean=String(text).replace(/\\r\\n?/g,'\\n').replace(/[^\\x20-\\x7E\\n\\t]/g,'?');
+ const clean=String(text).replace(/\r\n?/g,'\n').replace(/[^\x20-\x7E\n\t]/g,'?');
  const wrapped=[];
- clean.split('\\n').forEach(line=>{
+ clean.split('\n').forEach(line=>{
   let current='';
-  for(const word of line.split(/\\s+/)){
+  for(const word of line.split(/\s+/)){
    if(!word){if(!current)wrapped.push('');continue;}
    if((current?current.length+1:0)+word.length>88&&current){wrapped.push(current);current=word;}
    else current+=(current?' ':'')+word;
@@ -107,14 +107,14 @@ function createTextPdf(text){
   const pageId=4+i*2,contentId=pageId+1;kids.push(pageId+' 0 R');
   const commands='BT /F1 10 Tf 50 790 Td 14 TL '+lines.map((line,j)=>(j?'T* ':'')+'('+line.replace(/[\\()]/g,'\\$&')+') Tj').join(' ')+' ET';
   objects[pageId]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents '+contentId+' 0 R >>';
-  objects[contentId]='<< /Length '+commands.length+' >>\\nstream\\n'+commands+'\\nendstream';
+  objects[contentId]='<< /Length '+commands.length+' >>\nstream\n'+commands+'\nendstream';
  });
  objects[2]='<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+pages.length+' >>';
- let pdf='%PDF-1.4\\n',offsets=[0];
- for(let id=1;id<objects.length;id++){offsets[id]=pdf.length;pdf+=id+' 0 obj\\n'+objects[id]+'\\nendobj\\n';}
- const xref=pdf.length;pdf+='xref\\n0 '+objects.length+'\\n0000000000 65535 f \\n';
- for(let id=1;id<objects.length;id++)pdf+=String(offsets[id]).padStart(10,'0')+' 00000 n \\n';
- pdf+='trailer\\n<< /Size '+objects.length+' /Root 1 0 R >>\\nstartxref\\n'+xref+'\\n%%EOF';
+ let pdf='%PDF-1.4\n',offsets=[0];
+ for(let id=1;id<objects.length;id++){offsets[id]=pdf.length;pdf+=id+' 0 obj\n'+objects[id]+'\nendobj\n';}
+ const xref=pdf.length;pdf+='xref\n0 '+objects.length+'\n0000000000 65535 f \n';
+ for(let id=1;id<objects.length;id++)pdf+=String(offsets[id]).padStart(10,'0')+' 00000 n \n';
+ pdf+='trailer\n<< /Size '+objects.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
  return new Blob([pdf],{type:'application/pdf'});
 }
 function run(){
