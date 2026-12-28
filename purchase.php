@@ -635,6 +635,78 @@ body.purchase-entry-window .purchase-form-actions>button{min-width:200px!importa
  #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(n+7) .btn{font-size:9px!important;min-height:40px!important}
 }
 
+
+/* Polished responsive Purchase Invoice cards */
+#purchaseInvoiceTable.purchase-invoice-cards tbody tr{position:relative!important}
+@media(max-width:760px){
+ #purchaseInvoiceTable.purchase-invoice-cards tbody tr{
+  position:relative!important;isolation:isolate!important;
+  background:linear-gradient(180deg,#ffffff 0%,#fbfdff 100%)!important;
+  border:1px solid #c9dce8!important;border-radius:13px!important;
+  box-shadow:0 3px 12px rgba(35,76,99,.08)!important;
+  padding:13px!important;row-gap:0!important;
+ }
+ #purchaseInvoiceTable.purchase-invoice-cards tbody tr:before{
+  content:"";position:absolute;z-index:-1;left:0;top:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,#3c8db5,#9cc9df)!important;border-radius:13px 0 0 13px;
+ }
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td{
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+  justify-content:center!important;gap:4px!important;padding:9px 7px!important;
+  border-bottom:1px solid #edf2f6!important;background:transparent!important;
+  font-size:12px!important;line-height:1.35!important;
+ }
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td:before{
+  font-size:9px!important;line-height:1.2!important;letter-spacing:.45px!important;
+  color:#758b99!important;font-weight:800!important;
+ }
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(2){padding-left:7px!important}
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(2) strong{
+  font-size:16px!important;color:#174f70!important;letter-spacing:.15px!important;
+ }
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(6){
+  justify-content:center!important;align-items:flex-end!important;text-align:right!important;
+  background:#edf7f1!important;border:1px solid #d6eadf!important;
+  border-radius:9px!important;margin:4px 0!important;padding:8px!important;
+ }
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(6):before{align-self:flex-end!important;color:#557b66!important}
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td.purchase-card-amount{
+  color:#17633f!important;font-size:16px!important;font-weight:800!important;
+ }
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(5){
+  margin:5px 0!important;padding:10px 11px!important;
+  background:#f0f7fb!important;border:1px solid #e0edf4!important;
+  border-radius:9px!important;font-size:13px!important;font-weight:700!important;
+ }
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(5):before{font-size:9px!important}
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(1),
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(3),
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(4){min-height:56px!important}
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(4){border-bottom:0!important}
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(n+7){
+  border:0!important;padding:8px 3px 0!important;align-items:stretch!important;
+ }
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(n+7) .btn{
+  min-height:43px!important;border-radius:8px!important;
+  font-size:10px!important;font-weight:800!important;letter-spacing:.05px!important;
+  box-shadow:0 1px 2px rgba(24,62,83,.06)!important;
+ }
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(7) .btn,
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(10) .btn{
+  background:#e3f1f8!important;border-color:#b2d0e0!important;
+ }
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(8) .btn,
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(9) .btn{
+  background:#f5f9fc!important;
+ }
+}
+@media(max-width:380px){
+ #purchaseInvoiceTable.purchase-invoice-cards tbody tr{padding:10px!important}
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td{padding:8px 5px!important;font-size:11px!important}
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(2) strong{font-size:14px!important}
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(n+7) .btn{font-size:9px!important;padding:6px 2px!important}
+}
+
 </style><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
 
 
