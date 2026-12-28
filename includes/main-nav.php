@@ -493,11 +493,16 @@ $bkSplitTiles=[
   <a class="<?=$bkNavActive('reports.php','type','purchase-returns')?>" href="/reports.php?type=purchase-returns&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-bar-chart-line"></i> Purchase Return Report</a>
  </div></div><?php endif;?>
 
- <?php $salesPages=['sales.php','sale_invoices.php'];if($bkNavGroupHas($salesPages)):?>
- <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='sales'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-receipt-cutoff"></i> Sales <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
-  <?php if($bkNavCanPage('sales.php')):?><a class="<?=$bkNavActive('sales.php')?>" href="/sales.php<?=$bkNavContext?>"><i class="bi bi-calculator"></i> POS</a><?php endif;?>
+ <?php if($bkNavCanPage('sales.php')):?><a class="bk-nav-link<?=$bkNavActive('sales.php')?>" href="/sales.php<?=$bkNavContext?>"><i class="bi bi-calculator"></i> POS</a><?php endif;?>
+
+ <?php $saleRegisterPages=['sale_invoices.php'];if($bkNavGroupHas($saleRegisterPages)):?>
+ <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='sales'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-receipt"></i> SALE <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <?php if($bkNavCanPage('sale_invoices.php')):?><a class="<?=$bkNavActive('sale_invoices.php')?>" href="/sale_invoices.php<?=$bkNavContext?>"><i class="bi bi-receipt"></i> Sale Register</a><?php endif;?>
   <a class="<?=$bkNavActive('reports.php','type','sales')?>" href="/reports.php?type=sales&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-bar-chart-line"></i> Sales Report</a>
+ </div></div><?php endif;?>
+
+ <?php $exchangePages=['sale_exchanges.php'];if($bkNavGroupHas($exchangePages)):?>
+ <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='sales'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-arrow-left-right"></i> EXCHANGE <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <?php if($bkNavCanPage('sale_exchanges.php')):?><a class="<?=$bkNavActive('sale_exchanges.php')?>" href="/sale_exchanges.php<?=$bkNavContext?>"><i class="bi bi-arrow-left-right"></i> Exchange Register</a><?php endif;?>
   <a class="<?=$bkNavActive('reports.php','type','exchanges')?>" href="/reports.php?type=exchanges&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-bar-chart-line"></i> Exchange Report</a>
  </div></div><?php endif;?>
@@ -948,7 +953,8 @@ html body .bk-main-nav .bk-nav-parent.is-active{
  masters:{business_master:'Business Master',branch_master:'Branch Master',supplier_master:'Supplier Master',customer_master:'Customer Master'},
  purchase:{purchase_invoice:'Purchase Invoice',purchase_products:'Purchase Product List',purchase_report:'Purchase Report'},
  purchase_returns:{return_invoice:'Purchase Return Invoice',return_products:'Purchase Return Product List',return_report:'Purchase Return Report'},
- sales:{sale_pos:'POS',sale_register:'Sale Register',sales_report:'Sales Report',exchange_register:'Exchange Register',exchange_report:'Exchange Report'},
+ sale:{sale_register:'Sale Register',sales_report:'Sales Report'},
+ exchange:{exchange_register:'Exchange Register',exchange_report:'Exchange Report'},
  expenses:{expense_add:'Add Expense',expense_register:'Expense Register',expense_categories:'Expense Categories',expense_report:'Expense Report'},
  inventory:{stock_summary:'Stock Summary',stock_verification:'Stock Verification',barcode_print:'Barcode Print',barcode_settings:'Barcode Settings'},
  ledgers:{customer_ledger:'Customer Ledger Summary',supplier_ledger:'Supplier Ledger Summary',party_ledger:'Party Ledger Summary'},
@@ -957,7 +963,7 @@ html body .bk-main-nav .bk-nav-parent.is-active{
  help:{help_assistant:'Help Assistant',new_ticket:'New Ticket',my_requests:'My Requests',feedback:'Feedback',user_manual:'User Manual',about:'About BillKendra'},
  app:{install_app:'Install App'}
  };
- var parentLabels={masters:'Masters',purchase:'Purchase',purchase_returns:'Purchase Return',sales:'Sales',expenses:'Expenses',inventory:'Inventory',ledgers:'Ledgers',staff:'Staff',reports:'Reports',settings:'Settings',help:'Help',app:'App'};
+ var parentLabels={masters:'Masters',purchase:'Purchase',purchase_returns:'Purchase Return',sale:'SALE',exchange:'EXCHANGE',expenses:'Expenses',inventory:'Inventory',ledgers:'Ledgers',staff:'Staff',reports:'Reports',settings:'Settings',help:'Help',app:'App'};
  var allSubLinks={};
  Object.keys(subDefaults).forEach(function(defaultParent){
   var group=Array.from(nav.querySelectorAll('.bk-nav-group')).find(function(g){var p=g.querySelector(':scope > .bk-nav-parent');return p&&p.textContent.replace(/\\s+/g,' ').trim().startsWith(parentLabels[defaultParent]);});
