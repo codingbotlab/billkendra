@@ -3,9 +3,6 @@ declare(strict_types=1);
 require_once __DIR__ . '/includes/bootstrap.php';
 $user=bk_require_login(); $uid=(int)$user['id']; $db=bk_db();
 require_once __DIR__ . '/includes/subscriptions.php';
-// Extended branch profile columns (safe for existing databases).
-$branchColumns=['country'=>"VARCHAR(100) NOT NULL DEFAULT 'India'",'dealer_type'=>"VARCHAR(60) NOT NULL DEFAULT ''",'contact_person'=>"VARCHAR(150) NOT NULL DEFAULT ''",'alternate_phone'=>"VARCHAR(25) NOT NULL DEFAULT ''",'website'=>"VARCHAR(190) NOT NULL DEFAULT ''",'city'=>"VARCHAR(100) NOT NULL DEFAULT ''",'district'=>"VARCHAR(100) NOT NULL DEFAULT ''",'pincode'=>"VARCHAR(12) NOT NULL DEFAULT ''",'landmark'=>"VARCHAR(190) NOT NULL DEFAULT ''",'address_line2'=>"VARCHAR(255) NOT NULL DEFAULT ''",'logo_path'=>"VARCHAR(255) NOT NULL DEFAULT ''"];
-foreach($branchColumns as $column=>$definition){$safeColumn=$db->real_escape_string($column);$exists=$db->query("SHOW COLUMNS FROM bk_branches LIKE '{$safeColumn}'");if($exists && !$exists->num_rows){$db->query("ALTER TABLE bk_branches ADD COLUMN {$column} {$definition}");}}
 $s=$db->prepare('SELECT id,business_name FROM bk_businesses WHERE user_id=? ORDER BY id');
 $s->bind_param('i',$uid); $s->execute(); $rs=$s->get_result(); $businesses=[];
 while($r=$rs->fetch_assoc()) $businesses[]=$r; $s->close();
@@ -38,45 +35,26 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  $name=trim((string)($_POST['branch_name']??'')); $phone=trim((string)($_POST['phone']??''));
  $email=trim((string)($_POST['email']??'')); $gstin=strtoupper(trim((string)($_POST['gstin']??'')));
  $address=trim((string)($_POST['address']??'')); $state=trim((string)($_POST['state']??''));
- $country=trim((string)($_POST['country']??'India')); $dealerType=trim((string)($_POST['dealer_type']??''));
- $contactPerson=trim((string)($_POST['contact_person']??'')); $alternatePhone=trim((string)($_POST['alternate_phone']??''));
- $website=trim((string)($_POST['website']??'')); $city=trim((string)($_POST['city']??'')); $district=trim((string)($_POST['district']??''));
- $pincode=trim((string)($_POST['pincode']??'')); $landmark=trim((string)($_POST['landmark']??'')); $addressLine2=trim((string)($_POST['address_line2']??''));
- $logoPath=(string)($editing['logo_path']??'');
- $branchLimitExceeded=false;
- if(!$id){bk_subscription_schema($db);$branchLimitExceeded=!bk_subscription_limit_status($db,$uid,'branches')['allowed'];}
  if(!isset($owned[$targetBusinessId])) $error='Please select a valid business.';
  elseif($name==='') $error='Branch name is required.';
- elseif($country==='') $error='Country is required.';
- elseif($state==='') $error='State is required.';
- elseif($dealerType==='') $error='Dealer type is required.';
  elseif($email!==''&&!filter_var($email,FILTER_VALIDATE_EMAIL)) $error='Enter a valid email address.';
- elseif($website!==''&&!filter_var($website,FILTER_VALIDATE_URL)) $error='Enter a valid website URL including https://.';
  elseif($gstin!==''&&!preg_match('/^[0-9A-Z]{15}$/',$gstin)) $error='GSTIN must contain 15 letters/numbers.';
- elseif($branchLimitExceeded) $error='Your current plan has reached its branch limit. Upgrade your plan to add another branch.';
+ $branchLimitExceeded=false;
+ if(!$id){bk_subscription_schema($db);$branchLimitExceeded=!bk_subscription_limit_status($db,$uid,'branches')['allowed'];}
+ if($error===' '){$error='';}
+ if(!$error && $branchLimitExceeded) $error='Your current plan has reached its branch limit. Upgrade your plan to add another branch.';
  else{
-  if(isset($_FILES['branch_logo']) && (int)($_FILES['branch_logo']['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_NO_FILE){
-   $file=$_FILES['branch_logo'];
-   if((int)$file['error']!==UPLOAD_ERR_OK || (int)$file['size']>3145728){$error='Branch logo upload failed. Maximum size is 3 MB.';}
-   else{$mime=(new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);$extensions=['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp'];
-    if(!isset($extensions[$mime]))$error='Logo must be JPG, PNG or WEBP.';
-    else{$uploadDir=__DIR__.'/uploads/branches';if(!is_dir($uploadDir)&&!mkdir($uploadDir,0755,true)&&!is_dir($uploadDir))$error='Could not create branch logo folder.';
-     else{$fileName='branch-'.$uid.'-'.bin2hex(random_bytes(12)).'.'.$extensions[$mime];if(move_uploaded_file($file['tmp_name'],$uploadDir.'/'.$fileName))$logoPath='uploads/branches/'.$fileName;else $error='Could not save branch logo.';}
-    }
-   }
-  }
-  if($error===''){
-   if($id){
-   $q=$db->prepare('UPDATE bk_branches SET business_id=?,branch_name=?,phone=?,email=?,gstin=?,address=?,state=?,country=?,dealer_type=?,contact_person=?,alternate_phone=?,website=?,city=?,district=?,pincode=?,landmark=?,address_line2=?,logo_path=?,updated_at=NOW() WHERE id=? AND user_id=?');
-   $q->bind_param('isssssssssssssssssii',$targetBusinessId,$name,$phone,$email,$gstin,$address,$state,$country,$dealerType,$contactPerson,$alternatePhone,$website,$city,$district,$pincode,$landmark,$addressLine2,$logoPath,$id,$uid);
+  if($id){
+   $q=$db->prepare('UPDATE bk_branches SET business_id=?,branch_name=?,phone=?,email=?,gstin=?,address=?,state=?,updated_at=NOW() WHERE id=? AND user_id=?');
+   $q->bind_param('issssssii',$targetBusinessId,$name,$phone,$email,$gstin,$address,$state,$id,$uid);
    $q->execute(); $q->close(); $notice='Branch updated and linked to '.$owned[$targetBusinessId].'.';
   }else{
-   $q=$db->prepare('INSERT INTO bk_branches (user_id,business_id,branch_name,phone,email,gstin,address,state,country,dealer_type,contact_person,alternate_phone,website,city,district,pincode,landmark,address_line2,logo_path) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
-   $q->bind_param('iisssssssssssssssss',$uid,$targetBusinessId,$name,$phone,$email,$gstin,$address,$state,$country,$dealerType,$contactPerson,$alternatePhone,$website,$city,$district,$pincode,$landmark,$addressLine2,$logoPath);
+   $q=$db->prepare('INSERT INTO bk_branches (user_id,business_id,branch_name,phone,email,gstin,address,state) VALUES (?,?,?,?,?,?,?,?)');
+   $q->bind_param('iissssss',$uid,$targetBusinessId,$name,$phone,$email,$gstin,$address,$state);
    $q->execute(); $q->close(); $notice='Branch added under '.$owned[$targetBusinessId].'.';
   }
-   $businessId=$targetBusinessId; $editId=0; $editing=null; bk_redirect('/branches.php?business_id='.$targetBusinessId.'&saved=1');
-  }
+  $businessId=$targetBusinessId; $editId=0; $editing=null; bk_redirect('/branches.php?business_id='.$targetBusinessId.'&saved=1');
+ }
  }
 }
 $show=isset($_GET['add'])||$editId>0||($error!==''&&(string)($_POST['action']??'save')!=='delete');
@@ -131,33 +109,16 @@ body .bi{color:#111!important}
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1>Branch Master</h1><div class="muted"></div></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><form method="get" class="picker"><label for="branchBusiness">Business</label><select id="branchBusiness" class="select" name="business_id" onchange="this.form.submit()"><?php foreach($businesses as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===$businessId?'selected':'')?>><?=bk_e($b['business_name'])?></option><?php endforeach;?></select></form><span class="muted"><?=count($branches)?> branches</span><a class="btn primary" href="/branches.php?add=1<?=($businessId?'&business_id='.$businessId:'')?>"><i class="bi bi-plus-lg"></i> Add Branch</a></div></div>
 <?php if($notice):?><div class="alert"><?=bk_e($notice)?></div><?php endif;?><?php if($error):?><div class="alert err"><?=bk_e($error)?></div><?php endif;?>
-<section class="panel"><?php if(!$branches):?><div class="empty">No branches found. Add a branch and choose its business.</div><?php else:?><div class="tablewrap"><table><thead><tr><th>Logo</th><th>Business</th><th>Branch Name</th><th>Dealer Type</th><th>GSTIN</th><th>Phone</th><th>Email</th><th>City / District</th><th>Country / State</th><th>Full Address</th><th>Actions</th></tr></thead><tbody><?php foreach($branches as $br):?><tr><td><?php if(!empty($br['logo_path'])):?><img src="/<?=bk_e($br['logo_path'])?>" alt="Branch logo" style="width:42px;height:42px;object-fit:contain;background:#fff;border:1px solid #c6dce8;border-radius:4px;padding:3px"><?php else:?>—<?php endif;?></td><td><strong><?=bk_e($br['business_name'])?></strong></td><td><strong><?=bk_e($br['branch_name'])?></strong></td><td><?=bk_e($br['dealer_type']?:'—')?></td><td><?=bk_e($br['gstin']?:'—')?></td><td><?=bk_e($br['phone']?:'—')?></td><td><?=bk_e($br['email']?:'—')?></td><td><?=bk_e(trim(($br['city']??'').' / '.($br['district']??''),' /')?:'—')?></td><td><?=bk_e(trim(($br['country']??'').' / '.($br['state']??''),' /')?:'—')?></td><td class="address"><?=bk_e(trim(($br['address']??'').' '.($br['address_line2']??'').' '.($br['landmark']??''))?:'—')?></td><td><div class="row-actions"><a class="row-action edit-action" href="/branches.php?business_id=<?=(int)$br['business_id']?>&edit=<?=(int)$br['id']?>"><i class="bi bi-pencil"></i><span>Edit</span></a><form method="post" onsubmit="return confirm('Are you sure you want to delete this branch? Linked records will block deletion until they are moved or removed.');"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?=(int)$br['id']?>"><input type="hidden" name="business_id" value="<?=(int)$br['business_id']?>"><button class="row-action delete-action" type="submit"><i class="bi bi-trash3"></i><span>Delete</span></button></form></div></td></tr><?php endforeach;?></tbody></table></div><?php endif;?></section></main>
-<?php if($show):?><div class="form-screen"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px"><div><h2 style="margin:0 0 5px"><?= $editing?'Edit Branch':'Add Branch'?></h2><div class="muted">Choose which business owns this branch.</div></div><a class="btn secondary" href="/branches.php<?=($businessId?'?business_id='.$businessId:'')?>">Close</a></div><section class="panel"><form method="post" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="id" value="<?=(int)($editing['id']??0)?>"><div class="form-grid">
+<section class="panel"><?php if(!$branches):?><div class="empty">No branches found. Add a branch and choose its business.</div><?php else:?><div class="tablewrap"><table><thead><tr><th>Business</th><th>Branch Name</th><th>GSTIN</th><th>Phone</th><th>Email</th><th>Full Address</th><th>State</th><th>Actions</th></tr></thead><tbody><?php foreach($branches as $br):?><tr><td><strong><?=bk_e($br['business_name'])?></strong></td><td><strong><?=bk_e($br['branch_name'])?></strong></td><td><?=bk_e($br['gstin']?:'—')?></td><td><?=bk_e($br['phone']?:'—')?></td><td><?=bk_e($br['email']?:'—')?></td><td class="address"><?=bk_e($br['address']?:'—')?></td><td><?=bk_e($br['state']?:'—')?></td><td><div class="row-actions"><a class="row-action edit-action" href="/branches.php?business_id=<?=(int)$br['business_id']?>&edit=<?=(int)$br['id']?>"><i class="bi bi-pencil"></i><span>Edit</span></a><form method="post" onsubmit="return confirm('Are you sure you want to delete this branch? Linked records will block deletion until they are moved or removed.');"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?=(int)$br['id']?>"><input type="hidden" name="business_id" value="<?=(int)$br['business_id']?>"><button class="row-action delete-action" type="submit"><i class="bi bi-trash3"></i><span>Delete</span></button></form></div></td></tr><?php endforeach;?></tbody></table></div><?php endif;?></section></main>
+<?php if($show):?><div class="form-screen"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px"><div><h2 style="margin:0 0 5px"><?= $editing?'Edit Branch':'Add Branch'?></h2><div class="muted">Choose which business owns this branch.</div></div><a class="btn secondary" href="/branches.php<?=($businessId?'?business_id='.$businessId:'')?>">Close</a></div><section class="panel"><form method="post"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="id" value="<?=(int)($editing['id']??0)?>"><div class="form-grid">
 <div class="field span2"><label>Business *</label><select name="business_id" required><?php foreach($businesses as $b):?><option value="<?=(int)$b['id']?>" <?=((int)$b['id']===(int)($editing['business_id']??($_POST['business_id']??$businessId))?'selected':'')?>><?=bk_e($b['business_name'])?></option><?php endforeach;?></select></div>
 <div class="field"><label>Branch Name *</label><input name="branch_name" required maxlength="180" value="<?=bk_e($editing['branch_name']??$_POST['branch_name']??'')?>"></div>
-<div class="field"><label>Dealer Type *</label><select name="dealer_type" required><option value="">Select dealer type</option><?php foreach(['Retailer','Wholesaler','Distributor','Manufacturer','Franchise','Service Provider','Branch / Office','Other'] as $dt):?><option value="<?=bk_e($dt)?>" <?=((string)($editing['dealer_type']??$_POST['dealer_type']??'')===$dt?'selected':'')?>><?=bk_e($dt)?></option><?php endforeach;?></select></div>
-<div class="field"><label>Contact Person</label><input name="contact_person" maxlength="150" value="<?=bk_e($editing['contact_person']??$_POST['contact_person']??'')?>"></div>
 <div class="field"><label>Phone</label><input name="phone" maxlength="25" value="<?=bk_e($editing['phone']??$_POST['phone']??'')?>"></div>
-<div class="field"><label>Alternate Phone</label><input name="alternate_phone" maxlength="25" value="<?=bk_e($editing['alternate_phone']??$_POST['alternate_phone']??'')?>"></div>
 <div class="field"><label>Email</label><input type="email" name="email" maxlength="190" value="<?=bk_e($editing['email']??$_POST['email']??'')?>"></div>
-<div class="field"><label>Website</label><input type="url" name="website" maxlength="190" placeholder="https://" value="<?=bk_e($editing['website']??$_POST['website']??'')?>"></div>
 <div class="field"><label>GSTIN</label><input name="gstin" maxlength="15" value="<?=bk_e($editing['gstin']??$_POST['gstin']??'')?>"></div>
-<div class="field"><label>Country *</label><select name="country" id="branchCountry" required><?php foreach(['India','United Arab Emirates','United States','United Kingdom','Nepal','Bangladesh','Other'] as $co):?><option value="<?=bk_e($co)?>" <?=((string)($editing['country']??$_POST['country']??'India')===$co?'selected':'')?>><?=bk_e($co)?></option><?php endforeach;?></select></div>
-<div class="field"><label>State / Province *</label><select name="state" id="branchState" required data-selected="<?=bk_e($editing['state']??$_POST['state']??'')?>"><option value="">Select state</option></select><input type="text" id="branchStateOther" name="state_other" maxlength="100" placeholder="Enter state / province" value="<?=bk_e($editing['state']??$_POST['state']??'')?>" style="display:none" disabled></div>
-<div class="field"><label>City</label><input name="city" maxlength="100" value="<?=bk_e($editing['city']??$_POST['city']??'')?>"></div>
-<div class="field"><label>District</label><input name="district" maxlength="100" value="<?=bk_e($editing['district']??$_POST['district']??'')?>"></div>
-<div class="field"><label>PIN / ZIP Code</label><input name="pincode" maxlength="12" value="<?=bk_e($editing['pincode']??$_POST['pincode']??'')?>"></div>
-<div class="field"><label>Landmark</label><input name="landmark" maxlength="190" value="<?=bk_e($editing['landmark']??$_POST['landmark']??'')?>"></div>
-<div class="field span2"><label>Address Line 1</label><textarea name="address" maxlength="255"><?=bk_e($editing['address']??$_POST['address']??'')?></textarea></div>
-<div class="field span2"><label>Address Line 2</label><input name="address_line2" maxlength="255" value="<?=bk_e($editing['address_line2']??$_POST['address_line2']??'')?>"></div>
-<div class="field span2"><label>Branch Logo (JPG, PNG, WEBP · Max 3 MB)</label><input type="file" name="branch_logo" accept="image/jpeg,image/png,image/webp"><?php if(!empty($editing['logo_path'])):?><div style="display:flex;align-items:center;gap:12px;margin-top:9px"><img src="/<?=bk_e($editing['logo_path'])?>" alt="Branch logo" style="width:76px;height:76px;object-fit:contain;border:1px solid #b7cfdd;background:#fff;padding:5px;border-radius:5px"><span class="muted">Current logo · Upload a new image to replace it.</span></div><?php endif;?></div>
+<div class="field"><label>State</label><input name="state" maxlength="100" value="<?=bk_e($editing['state']??$_POST['state']??'')?>"></div>
+<div class="field span2"><label>Branch Address</label><textarea name="address" maxlength="255"><?=bk_e($editing['address']??$_POST['address']??'')?></textarea></div>
 <div class="actions"><button class="btn primary" type="submit"><?= $editing?'Update Branch':'Save Branch'?></button><a class="btn secondary" href="/branches.php<?=($businessId?'?business_id='.$businessId:'')?>">Cancel</a></div></div></form></section></div><?php endif;?>
-<script>(function(){
-const country=document.getElementById('branchCountry'),state=document.getElementById('branchState');if(!country||!state)return;
-const india=['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Andaman and Nicobar Islands','Chandigarh','Dadra and Nagar Haveli and Daman and Diu','Delhi','Jammu and Kashmir','Ladakh','Lakshadweep','Puducherry'];
-const other=document.getElementById('branchStateOther');
-function fill(){const selected=state.dataset.selected||state.value;state.innerHTML='<option value="">Select state</option>';if(country.value==='India'){state.disabled=false;state.name='state';state.required=true;other.disabled=true;other.name='state_other';other.required=false;other.style.display='none';india.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;state.appendChild(o);});if(selected)state.value=selected;}else{state.disabled=true;state.name='state_india';state.required=false;other.disabled=false;other.name='state';other.required=true;other.style.display='block';}}
-fill();country.addEventListener('change',()=>{state.dataset.selected='';if(country.value!=='India')other.value='';fill();});
-})();</script><script src="/includes/analytics.js" defer></script>  <script src="/assets/js/mobile-nav.js?v=1" defer></script>
+<script src="/includes/analytics.js" defer></script>  <script src="/assets/js/mobile-nav.js?v=1" defer></script>
   <script src="/assets/js/mobile-cards.js?v=1" defer></script>
 </body></html>
