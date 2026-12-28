@@ -126,11 +126,56 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 <div class="field span2"><label>Address Line 2</label><input name="address_line2" maxlength="255" value="<?=bk_e($editing['address_line2']??$_POST['address_line2']??'')?>"></div>
 <div class="field"><label>City</label><input name="city" maxlength="100" value="<?=bk_e($editing['city']??$_POST['city']??'')?>"></div>
 <div class="field"><label>District</label><input name="district" maxlength="100" value="<?=bk_e($editing['district']??$_POST['district']??'')?>"></div>
-<div class="field"><label>State</label><input name="state" maxlength="100" value="<?=bk_e($editing['state']??$_POST['state']??'')?>"></div>
+<div class="field"><label>State / Province</label><?php $currentState=$editing['state']??$_POST['state']??''; ?><select id="business-state-select" aria-label="Select state or province"><option value="">Select State / Province</option></select><input id="business-state-manual" name="state" maxlength="100" placeholder="Enter state / province" value="<?=bk_e($currentState)?>" style="display:none"></div>
 <div class="field"><label>PIN Code</label><input name="pincode" inputmode="numeric" maxlength="12" value="<?=bk_e($editing['pincode']??$_POST['pincode']??'')?>"></div>
 <div class="field"><label>Landmark</label><input name="landmark" maxlength="180" value="<?=bk_e($editing['landmark']??$_POST['landmark']??'')?>"></div>
 <div class="field"><label>Country</label><?php $countryOptions=['India','Afghanistan','Albania','Algeria','Argentina','Australia','Austria','Bahrain','Bangladesh','Belgium','Bhutan','Brazil','Canada','China','Denmark','Egypt','Finland','France','Germany','Ghana','Indonesia','Iran','Iraq','Ireland','Israel','Italy','Japan','Kenya','Kuwait','Malaysia','Maldives','Mauritius','Mexico','Nepal','Netherlands','New Zealand','Nigeria','Norway','Oman','Pakistan','Philippines','Poland','Portugal','Qatar','Russia','Saudi Arabia','Singapore','South Africa','South Korea','Spain','Sri Lanka','Sweden','Switzerland','Thailand','Turkey','UAE','United Kingdom','United States','Vietnam']; $selectedCountry=$editing['country']??$_POST['country']??'India'; ?><select name="country"><?php foreach($countryOptions as $countryOption):?><option value="<?=bk_e($countryOption)?>" <?=$selectedCountry===$countryOption?'selected':''?>><?=bk_e($countryOption)?></option><?php endforeach;?></select></div>
 <div class="actions"><button class="btn primary" type="submit"><?= $editing?'Update Business':'Save Business'?></button><a class="btn secondary" href="/businesses.php">Cancel</a></div></div></form></section></div><?php endif;?>
+<script>
+(function(){
+ const country=document.querySelector('select[name="country"]');
+ const stateSelect=document.getElementById('business-state-select');
+ const stateManual=document.getElementById('business-state-manual');
+ if(!country||!stateSelect||!stateManual)return;
+ const regions={
+ 'India':['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Andaman and Nicobar Islands','Chandigarh','Dadra and Nagar Haveli and Daman and Diu','Delhi','Jammu and Kashmir','Ladakh','Lakshadweep','Puducherry'],
+ 'United States':['Alabama','Alaska','Arizona','Arkansas','California','Colorado','Connecticut','Delaware','Florida','Georgia','Hawaii','Idaho','Illinois','Indiana','Iowa','Kansas','Kentucky','Louisiana','Maine','Maryland','Massachusetts','Michigan','Minnesota','Mississippi','Missouri','Montana','Nebraska','Nevada','New Hampshire','New Jersey','New Mexico','New York','North Carolina','North Dakota','Ohio','Oklahoma','Oregon','Pennsylvania','Rhode Island','South Carolina','South Dakota','Tennessee','Texas','Utah','Vermont','Virginia','Washington','West Virginia','Wisconsin','Wyoming','District of Columbia'],
+ 'United Kingdom':['England','Scotland','Wales','Northern Ireland'],
+ 'Canada':['Alberta','British Columbia','Manitoba','New Brunswick','Newfoundland and Labrador','Northwest Territories','Nova Scotia','Nunavut','Ontario','Prince Edward Island','Quebec','Saskatchewan','Yukon'],
+ 'Australia':['Australian Capital Territory','New South Wales','Northern Territory','Queensland','South Australia','Tasmania','Victoria','Western Australia'],
+ 'Pakistan':['Balochistan','Khyber Pakhtunkhwa','Punjab','Sindh','Islamabad Capital Territory','Azad Jammu and Kashmir','Gilgit-Baltistan'],
+ 'Nepal':['Koshi','Madhesh','Bagmati','Gandaki','Lumbini','Karnali','Sudurpashchim'],
+ 'Bangladesh':['Barishal','Chattogram','Dhaka','Khulna','Mymensingh','Rajshahi','Rangpur','Sylhet'],
+ 'Malaysia':['Johor','Kedah','Kelantan','Kuala Lumpur','Labuan','Melaka','Negeri Sembilan','Pahang','Penang','Perak','Perlis','Putrajaya','Sabah','Sarawak','Selangor','Terengganu'],
+ 'United Arab Emirates':['Abu Dhabi','Ajman','Dubai','Fujairah','Ras Al Khaimah','Sharjah','Umm Al Quwain'],
+ 'Saudi Arabia':['Riyadh','Makkah','Madinah','Eastern Province','Asir','Tabuk','Hail','Northern Borders','Jazan','Najran','Al Bahah','Al Jouf','Qassim'],
+ 'South Africa':['Eastern Cape','Free State','Gauteng','KwaZulu-Natal','Limpopo','Mpumalanga','Northern Cape','North West','Western Cape'],
+ 'Germany':['Baden-Württemberg','Bavaria','Berlin','Brandenburg','Bremen','Hamburg','Hesse','Lower Saxony','Mecklenburg-Vorpommern','North Rhine-Westphalia','Rhineland-Palatinate','Saarland','Saxony','Saxony-Anhalt','Schleswig-Holstein','Thuringia']
+ };
+ function update(){
+  const list=regions[country.value];
+  const saved=stateManual.value.trim();
+  stateSelect.innerHTML='';
+  if(list){
+   stateSelect.add(new Option('Select State / Province',''));
+   list.forEach(v=>stateSelect.add(new Option(v,v)));
+   if(saved&&!list.includes(saved))stateSelect.add(new Option(saved,saved));
+   stateSelect.value=saved||'';
+   stateSelect.style.display='';
+   stateSelect.name='state';
+   stateManual.style.display='none';
+   stateManual.removeAttribute('name');
+  }else{
+   stateSelect.style.display='none';
+   stateSelect.removeAttribute('name');
+   stateManual.style.display='';
+   stateManual.name='state';
+  }
+ }
+ country.addEventListener('change',function(){stateManual.value='';update();});
+ update();
+})();
+</script>
 <script src="/includes/analytics.js" defer></script><script src="/assets/js/mobile-nav.js?v=1" defer></script><script src="/assets/js/mobile-cards.js?v=1" defer></script>
 
 </body></html>
