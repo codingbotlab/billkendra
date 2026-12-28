@@ -111,6 +111,14 @@ html body main.wrap .invoice{max-width:1000px!important;background:#fff!importan
 .sale-register-empty strong{color:#17384a}
 @media(max-width:520px){.invoice-register-cards{grid-template-columns:minmax(0,1fr);gap:9px}.sale-register-card{padding:11px}.sale-card-customer{grid-template-columns:1fr 1fr}.sale-card-customer>div:first-child{grid-column:1/-1}.sale-card-amounts{gap:7px}.sale-card-amounts>div{font-size:10px}.sale-card-amounts strong{font-size:11px}.sale-card-amounts .sale-card-grand strong{font-size:16px}}
 
+
+/* Keep every register-card information row on the same column grid */
+.sale-card-customer,.sale-card-staff,.sale-card-amounts{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+@media(max-width:520px){
+ .sale-card-customer,.sale-card-staff,.sale-card-amounts{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .sale-card-customer>div:first-child{grid-column:1/-1!important}
+ .sale-card-amounts .sale-card-grand{grid-column:1/-1!important}
+}
 /* Refined Sale Invoice Register layout */
 html body main.wrap{max-width:1500px!important;margin:0 auto!important;padding:20px 24px!important}
 html body main.wrap>.head{min-height:58px!important;padding:14px 18px!important;border-radius:9px!important}
