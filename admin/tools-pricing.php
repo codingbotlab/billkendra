@@ -79,19 +79,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             foreach ($tools as $slug=>$tool) {
                 $row = is_array($posted[$slug] ?? null) ? $posted[$slug] : [];
                 $isFree = isset($row['is_free']) ? 1 : 0;
-                $rawPrice = trim((string)($row['price'] ?? '0'));
-                if ($rawPrice === '' || !preg_match('/^\d{1,7}(?:\.\d{1,2})?$/', $rawPrice)) {
-                    throw new RuntimeException('Invalid price for '.$tool['name'].'.');
+                $prices = [];
+                foreach (['monthly','6month','yearly'] as $term) {
+                    $raw = trim((string)($row[$term] ?? '0'));
+                    if ($raw === '' || !preg_match('/^\\d{1,7}(?:\\.\\d{1,2})?$/', $raw)) {
+                        throw new RuntimeException('Invalid '.$term.' price for '.$tool['name'].'.');
+                    }
+                    $value = (int)round((float)$raw * 100);
+                    if ($value > 100000000) throw new RuntimeException('Price is too high for '.$tool['name'].'.');
+                    $prices[] = $value;
                 }
-                $pricePaise = (int)round((float)$rawPrice * 100);
-                if ($pricePaise > 100000000) throw new RuntimeException('Price is too high for '.$tool['name'].'.');
+                $pricePaise = $prices[0];
+                $monthlyPaise = $prices[0];
+                $sixMonthPaise = $prices[1];
+                $yearlyPaise = $prices[2];
                 $adminId = (int)$user['id'];
-                $save->bind_param('iiis',$isFree,$pricePaise,$adminId,$slug);
+                $save->bind_param('iiiiiis',$isFree,$pricePaise,$monthlyPaise,$sixMonthPaise,$yearlyPaise,$adminId,$slug);
                 if (!$save->execute()) throw new RuntimeException('Could not save '.$tool['name'].'.');
             }
             $save->close();
             $db->commit();
-            $notice = 'Each tool's Free/Paid status and Monthly, 6 Months, and Yearly prices have been saved.';
+            $notice = 'Each tool Free/Paid status and Monthly, 6 Months, and Yearly prices have been saved.';
         } catch (Throwable $ex) {
             $db->rollback();
             error_log('BillKendra tool pricing save failed: '.$ex->getMessage());
