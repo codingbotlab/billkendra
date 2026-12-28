@@ -181,7 +181,8 @@ function bk_tools_pass_require_access(): void {
         $_SESSION['bk_tools_return_to'] = bk_tools_pass_safe_return((string)($_SERVER['REQUEST_URI'] ?? '/tools/'));
         header('Location: /login.php'); exit;
     }
-    if (bk_tools_pass_is_admin($user)) return;
+    // Admin preview is opt-in; normal visits must obey the same paid access gate.
+    if (bk_tools_pass_is_admin($user) && (string)($_GET['bk_preview'] ?? '') === '1') return;
     $access = $db->prepare("SELECT id FROM bk_tool_access
         WHERE user_id=? AND tool_slug=? AND status='active'
           AND starts_at<=NOW() AND (expires_at IS NULL OR expires_at>NOW()) LIMIT 1");
