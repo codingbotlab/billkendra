@@ -38,20 +38,41 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  $name=trim((string)($_POST['branch_name']??'')); $phone=trim((string)($_POST['phone']??''));
  $email=trim((string)($_POST['email']??'')); $gstin=strtoupper(trim((string)($_POST['gstin']??'')));
  $address=trim((string)($_POST['address']??'')); $state=trim((string)($_POST['state']??''));
+ $country=trim((string)($_POST['country']??'India')); $dealerType=trim((string)($_POST['dealer_type']??''));
+ $contactPerson=trim((string)($_POST['contact_person']??'')); $alternatePhone=trim((string)($_POST['alternate_phone']??''));
+ $website=trim((string)($_POST['website']??'')); $city=trim((string)($_POST['city']??'')); $district=trim((string)($_POST['district']??''));
+ $pincode=trim((string)($_POST['pincode']??'')); $landmark=trim((string)($_POST['landmark']??'')); $addressLine2=trim((string)($_POST['address_line2']??''));
+ $logoPath=(string)($editing['logo_path']??'');
  if(!isset($owned[$targetBusinessId])) $error='Please select a valid business.';
  elseif($name==='') $error='Branch name is required.';
+ elseif($country==='') $error='Country is required.';
+ elseif($state==='') $error='State is required.';
+ elseif($dealerType==='') $error='Dealer type is required.';
  elseif($email!==''&&!filter_var($email,FILTER_VALIDATE_EMAIL)) $error='Enter a valid email address.';
+ elseif($website!==''&&!filter_var($website,FILTER_VALIDATE_URL)) $error='Enter a valid website URL including https://.';
  elseif($gstin!==''&&!preg_match('/^[0-9A-Z]{15}$/',$gstin)) $error='GSTIN must contain 15 letters/numbers.';
  elseif(!$id && !bk_subscription_limit_status($db,$uid,'branches')['allowed']) $error='Your current plan has reached its branch limit. Upgrade your plan to add another branch.';
  else{
-  if($id){
-   $q=$db->prepare('UPDATE bk_branches SET business_id=?,branch_name=?,phone=?,email=?,gstin=?,address=?,state=?,updated_at=NOW() WHERE id=? AND user_id=?');
-   $q->bind_param('issssssii',$targetBusinessId,$name,$phone,$email,$gstin,$address,$state,$id,$uid);
+  if(isset($_FILES['branch_logo']) && (int)($_FILES['branch_logo']['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_NO_FILE){
+   $file=$_FILES['branch_logo'];
+   if((int)$file['error']!==UPLOAD_ERR_OK || (int)$file['size']>3145728){$error='Branch logo upload failed. Maximum size is 3 MB.';}
+   else{$mime=(new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);$extensions=['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp'];
+    if(!isset($extensions[$mime]))$error='Logo must be JPG, PNG or WEBP.';
+    else{$uploadDir=__DIR__.'/uploads/branches';if(!is_dir($uploadDir)&&!mkdir($uploadDir,0755,true)&&!is_dir($uploadDir))$error='Could not create branch logo folder.';
+     else{$fileName='branch-'.$uid.'-'.bin2hex(random_bytes(12)).'.'.$extensions[$mime];if(move_uploaded_file($file['tmp_name'],$uploadDir.'/'.$fileName))$logoPath='uploads/branches/'.$fileName;else $error='Could not save branch logo.';}
+    }
+   }
+  }
+  if($error===''){
+   if($id){
+   $q=$db->prepare('UPDATE bk_branches SET business_id=?,branch_name=?,phone=?,email=?,gstin=?,address=?,state=?,country=?,dealer_type=?,contact_person=?,alternate_phone=?,website=?,city=?,district=?,pincode=?,landmark=?,address_line2=?,logo_path=?,updated_at=NOW() WHERE id=? AND user_id=?');
+   $q->bind_param('isssssssssssssssssii',$targetBusinessId,$name,$phone,$email,$gstin,$address,$state,$country,$dealerType,$contactPerson,$alternatePhone,$website,$city,$district,$pincode,$landmark,$addressLine2,$logoPath,$id,$uid);
    $q->execute(); $q->close(); $notice='Branch updated and linked to '.$owned[$targetBusinessId].'.';
   }else{
-   $q=$db->prepare('INSERT INTO bk_branches (user_id,business_id,branch_name,phone,email,gstin,address,state) VALUES (?,?,?,?,?,?,?,?)');
-   $q->bind_param('iissssss',$uid,$targetBusinessId,$name,$phone,$email,$gstin,$address,$state);
+   $q=$db->prepare('INSERT INTO bk_branches (user_id,business_id,branch_name,phone,email,gstin,address,state,country,dealer_type,contact_person,alternate_phone,website,city,district,pincode,landmark,address_line2,logo_path) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
+   $q->bind_param('iisssssssssssssssss',$uid,$targetBusinessId,$name,$phone,$email,$gstin,$address,$state,$country,$dealerType,$contactPerson,$alternatePhone,$website,$city,$district,$pincode,$landmark,$addressLine2,$logoPath);
    $q->execute(); $q->close(); $notice='Branch added under '.$owned[$targetBusinessId].'.';
+  }
   }
   $businessId=$targetBusinessId; $editId=0; $editing=null; bk_redirect('/branches.php?business_id='.$targetBusinessId.'&saved=1');
  }
