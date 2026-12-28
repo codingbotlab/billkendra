@@ -13,7 +13,7 @@ $tools = [
     ['name' => 'QR Generator', 'category' => 'Business', 'description' => 'Create and download QR codes for website links, text and contact details.', 'icon' => 'qr', 'status' => 'Use now', 'url' => '/tools/qr-generator/'],
     ['name' => 'Barcode Generator', 'category' => 'Business', 'description' => 'Create printable Code 128 barcodes for product labels and internal records.', 'icon' => 'barcode', 'status' => 'Use now', 'url' => '/tools/barcode-generator/'],
     ['name' => 'PDF Tools', 'category' => 'Files', 'description' => 'Merge, split and compress PDF files.', 'icon' => 'file', 'status' => 'Coming soon'],
-    ['name' => 'Image Tools', 'category' => 'Files', 'description' => 'Resize, crop and compress images.', 'icon' => 'image', 'status' => 'Coming soon'],
+    ['name' => 'Image Tools', 'category' => 'Files', 'description' => 'Resize, crop and compress images directly in your browser.', 'icon' => 'image', 'status' => 'Use now', 'url' => '/tools/image-tools/'],
     ['name' => 'Word Counter', 'category' => 'Text', 'description' => 'Count words, characters, sentences and paragraphs with reading-time estimates.', 'icon' => 'text', 'status' => 'Use now', 'url' => '/tools/word-counter/'],
     ['name' => 'Age & Date Calculator', 'category' => 'Date & Time', 'description' => 'Calculate age, date differences, and add or subtract days from a date.', 'icon' => 'calendar', 'status' => 'Use now', 'url' => '/tools/age-date-calculator/'],
     ['name' => 'JSON Formatter', 'category' => 'Developer', 'description' => 'Format, minify and validate JSON with instant syntax checks.', 'icon' => 'code', 'status' => 'Use now', 'url' => '/tools/json-formatter/'],
