@@ -151,6 +151,76 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
  .form-screen>div:first-child .btn{min-height:34px;padding:6px 9px;font-size:12px}
  .form-grid>.actions{grid-template-columns:1fr}
 }
+
+/* Mobile-first override for the Business Add/Edit screen */
+@media only screen and (max-width:767px){
+ html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!important}
+ .form-screen{
+  position:fixed!important;inset:0!important;display:flex!important;
+  width:100%!important;height:100vh!important;height:100dvh!important;
+  min-height:0!important;max-height:100dvh!important;
+  padding:0!important;margin:0!important;overflow-y:auto!important;overflow-x:hidden!important;
+  align-items:stretch!important;justify-content:flex-start!important;
+  -webkit-overflow-scrolling:touch!important;
+ }
+ .form-screen>div:first-child{
+  position:sticky!important;top:0!important;z-index:20!important;
+  display:flex!important;width:100%!important;min-height:56px!important;height:auto!important;
+  flex:0 0 auto!important;align-items:center!important;justify-content:space-between!important;
+  gap:8px!important;padding:8px 10px!important;margin:0!important;box-sizing:border-box!important;
+ }
+ .form-screen>div:first-child h2{font-size:17px!important;line-height:1.2!important}
+ .form-screen>div:first-child .muted{font-size:11px!important}
+ .form-screen>div:first-child .btn{min-height:36px!important;padding:6px 10px!important;font-size:12px!important}
+ .form-screen>section.panel{
+  display:block!important;width:100%!important;min-width:0!important;
+  min-height:0!important;height:auto!important;flex:1 0 auto!important;
+  padding:12px 10px 26px!important;margin:0!important;overflow:visible!important;
+  box-sizing:border-box!important;
+ }
+ .form-screen>section.panel form{display:block!important;width:100%!important;max-width:none!important;margin:0!important}
+ .form-screen .form-grid{
+  display:grid!important;width:100%!important;max-width:none!important;
+  grid-template-columns:minmax(0,1fr)!important;gap:0!important;margin:0!important;
+ }
+ .form-screen .form-grid>.field,
+ .form-screen .form-grid>.field.span2{
+  display:block!important;grid-column:1/-1!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  margin:0 0 12px!important;padding:0!important;
+ }
+ .form-screen .form-grid>.field label{
+  display:block!important;width:100%!important;margin:0 0 5px!important;
+  font-size:13px!important;line-height:1.35!important;
+ }
+ .form-screen .form-grid>.field input:not([type=file]),
+ .form-screen .form-grid>.field select,
+ .form-screen .form-grid>.field textarea{
+  display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;
+  min-height:44px!important;height:auto!important;padding:10px 11px!important;
+  margin:0!important;font-size:16px!important;box-sizing:border-box!important;
+ }
+ .form-screen .form-grid>.field textarea{min-height:88px!important;resize:vertical!important}
+ .form-screen .form-grid>.field input[type=file]{
+  display:block!important;width:100%!important;max-width:100%!important;
+  min-height:44px!important;padding:8px!important;font-size:14px!important;
+  white-space:normal!important;box-sizing:border-box!important;
+ }
+ .form-screen .form-grid>.field small{display:block;overflow-wrap:anywhere}
+ .form-screen .form-grid>.actions{
+  display:grid!important;grid-column:1/-1!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  width:100%!important;gap:8px!important;padding:8px 0 0!important;
+ }
+ .form-screen .form-grid>.actions .btn{
+  display:flex!important;width:100%!important;min-width:0!important;
+  min-height:46px!important;justify-content:center!important;
+  padding:9px 6px!important;white-space:normal!important;text-align:center!important;
+ }
+}
+@media only screen and (max-width:360px){
+ .form-screen .form-grid>.actions{grid-template-columns:minmax(0,1fr)!important}
+}
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
