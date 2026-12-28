@@ -1,5 +1,7 @@
 <?php
 declare(strict_types=1);
+require_once dirname(__DIR__) . '/includes/pass.php';
+bk_tools_pass_require_access();
 // BillKendra Tools — standalone profit and margin calculator.
 ?><!doctype html>
 <html lang="en">
