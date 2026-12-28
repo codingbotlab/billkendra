@@ -14,7 +14,17 @@ $error='';$notice=isset($_GET['saved'])?'Supplier saved successfully.':(isset($_
 if($_SERVER['REQUEST_METHOD']==='POST'){
  if(!bk_verify_csrf()){http_response_code(419);exit('Session expired. Refresh and try again.');}
  $action=(string)($_POST['action']??'save');
- if($action==='toggle_status'){$toggleId=(int)($_POST['id']??0);$newStatus=(int)($_POST['is_active']??0)===1?1:0;$ok=false;$message='Could not update supplier status.';if($toggleId>0&&$businessId>0&&$branchId>0){$q=$db->prepare('UPDATE bk_suppliers SET is_active=? WHERE id=? AND user_id=? AND business_id=? AND branch_id=?');if($q){$q->bind_param('iiiii',$newStatus,$toggleId,$uid,$businessId,$branchId);if($q->execute()){$q->close();$verify=$db->prepare('SELECT is_active FROM bk_suppliers WHERE id=? AND user_id=? AND business_id=? AND branch_id=? LIMIT 1');if($verify){$verify->bind_param('iiii',$toggleId,$uid,$businessId,$branchId);if($verify->execute()){$saved=$verify->get_result()->fetch_assoc();if($saved!==null&&(int)$saved['is_active']===$newStatus){$ok=true;$message='Supplier status saved.';}else{$message='Supplier not found in the selected business/branch.';}}$verify->close();}}else{$message='Database could not save supplier status.';$q->close();}}else{$message='Supplier status field is not available. Please reload the page.';}}header('Content-Type: application/json; charset=utf-8');if(ob_get_length())ob_clean();echo json_encode(['success'=>$ok,'is_active'=>$newStatus,'message'=>$message]);exit;}
+ if($action==='toggle_status'){
+  $toggleId=(int)($_POST['id']??0);$newStatus=(int)($_POST['is_active']??0)===1?1:0;$ok=false;$message='Supplier status could not be saved.';
+  if($toggleId>0){
+   $owned=$db->prepare('SELECT id FROM bk_suppliers WHERE id=? AND user_id=? LIMIT 1');
+   if($owned){$owned->bind_param('ii',$toggleId,$uid);if($owned->execute()){$exists=$owned->get_result()->fetch_assoc();$owned->close();if($exists){
+    $update=$db->prepare('UPDATE bk_suppliers SET is_active=? WHERE id=? AND user_id=?');
+    if($update){$update->bind_param('iii',$newStatus,$toggleId,$uid);if($update->execute()){$update->close();$check=$db->prepare('SELECT is_active FROM bk_suppliers WHERE id=? AND user_id=? LIMIT 1');if($check){$check->bind_param('ii',$toggleId,$uid);if($check->execute()){$saved=$check->get_result()->fetch_assoc();if($saved!==null&&(int)$saved['is_active']===$newStatus){$ok=true;$message='Supplier status saved.';}else{$message='Database value did not change. Check the suppliers table and any database triggers.';}}$check->close();}}else{$message='Database update failed: '.$update->error;$update->close();}}
+   }else{$message='Supplier record not found for this account.';}}else{$message='Could not verify supplier ownership.';$owned->close();}}
+  }
+  header('Content-Type: application/json; charset=utf-8');if(ob_get_length())ob_clean();echo json_encode(['success'=>$ok,'is_active'=>$newStatus,'message'=>$message]);exit;
+ }
  if($action==='delete'){
   $deleteId=(int)($_POST['id']??0);
   $used=0;$check=$db->prepare('SELECT COUNT(*) n FROM bk_purchases WHERE supplier_id=? AND user_id=? AND business_id=? AND branch_id=?');
