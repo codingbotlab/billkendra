@@ -236,6 +236,10 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         $db->rollback();
         $error='Sale Exchange save nahi ho paya. '.$e->getMessage();
     }
+    if($error!==''){
+        $_SESSION['bk_sales_exchange_error']=$error;
+        bk_redirect('/sales.php?business_id='.$businessId.'&branch_id='.$branchId);
+    }
 }
 
 $chosen=null;$sold=[];
