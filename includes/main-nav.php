@@ -413,7 +413,7 @@ $bkSplitTiles=[
 ['purchase_return_invoice','Purchase Return Invoice','receipt','/purchase_return.php'.$bkNavContext,'purchase_return.php','add',''],
 ['purchase_return_products','Purchase Return Product List','box-seam','/purchase_return_products.php'.$bkNavContext,'purchase_return_products.php',null,null],
 ['purchase_return_report','Purchase Return Report','bar-chart-line','/reports.php?type=purchase-returns&business_id='.$bkNavBusiness.'&branch_id='.$bkNavBranch,'reports.php','type','purchase-returns'],
-['sale_pos','Sale POS','calculator','/sales.php'.$bkNavContext,'sales.php',null,null],
+['sale_pos','POS','calculator','/sales.php'.$bkNavContext,'sales.php',null,null],
 ['sale_register','Sale Register','receipt','/sale_invoices.php'.$bkNavContext,'sale_invoices.php',null,null],
 ['sales_report','Sales Report','bar-chart-line','/reports.php?type=sales&business_id='.$bkNavBusiness.'&branch_id='.$bkNavBranch,'reports.php','type','sales'],
 
