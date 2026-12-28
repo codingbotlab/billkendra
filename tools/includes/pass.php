@@ -30,6 +30,18 @@ function bk_tools_pass_schema(mysqli $db): void {
         updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
+    $db->query("CREATE TABLE IF NOT EXISTS bk_tools_catalog (
+        tool_slug VARCHAR(120) NOT NULL PRIMARY KEY,
+        tool_name VARCHAR(180) NOT NULL,
+        category VARCHAR(80) NOT NULL DEFAULT '',
+        tool_url VARCHAR(255) NOT NULL,
+        is_free TINYINT(1) NOT NULL DEFAULT 1,
+        price_paise BIGINT UNSIGNED NOT NULL DEFAULT 0,
+        updated_by BIGINT UNSIGNED DEFAULT NULL,
+        updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        INDEX idx_tools_catalog_access (is_free, category)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
     $db->query("CREATE TABLE IF NOT EXISTS bk_tools_pass_memberships (
         id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
         user_id BIGINT UNSIGNED NOT NULL,
@@ -120,6 +132,27 @@ function bk_tools_pass_require_access(): void {
 
     $db = bk_db();
     bk_tools_pass_schema($db);
+
+    // Each tool can be independently marked Free or Paid in the Super Admin panel.
+    // Unknown/new tools default to Free until an administrator changes their setting.
+    $requestPath = (string)(parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) ?? '');
+    $toolSlug = '';
+    if (str_contains($requestPath, '/tools/extra-tool/')) {
+        $toolSlug = preg_replace('/[^a-z0-9-]/', '', strtolower((string)($_GET['tool'] ?? '')));
+    } else {
+        $toolSlug = preg_replace('/[^a-z0-9-]/', '', strtolower(basename(rtrim($requestPath, '/'))));
+    }
+    if ($toolSlug !== '') {
+        $toolCheck = $db->prepare("SELECT is_free FROM bk_tools_catalog WHERE tool_slug=? LIMIT 1");
+        if ($toolCheck) {
+            $toolCheck->bind_param('s', $toolSlug);
+            $toolCheck->execute();
+            $toolRow = $toolCheck->get_result()->fetch_assoc();
+            $toolCheck->close();
+            if (!$toolRow || (int)$toolRow['is_free'] === 1) return;
+        }
+    }
+
     if (!bk_tools_pass_active($db, (int)$user['id'])) {
         $_SESSION['bk_tools_return_to'] = bk_tools_pass_safe_return((string)($_SERVER['REQUEST_URI'] ?? '/tools/'));
         bk_redirect('/tools/pass.php?required=1');
