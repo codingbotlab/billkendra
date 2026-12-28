@@ -7,7 +7,7 @@ declare(strict_types=1);
  * bootstrap or modify its database/session.
  */
 $tools = [
-    ['name' => 'GST Calculator', 'category' => 'Calculators', 'description' => 'Calculate GST-inclusive and GST-exclusive amounts.', 'icon' => 'percent', 'status' => 'Coming soon'],
+    ['name' => 'GST Calculator', 'category' => 'Calculators', 'description' => 'Calculate GST-inclusive and GST-exclusive amounts with CGST, SGST and IGST breakup.', 'icon' => 'percent', 'status' => 'Open tool', 'url' => 'gst-calculator/'],
     ['name' => 'Discount Calculator', 'category' => 'Calculators', 'description' => 'Work out discounts and final selling prices.', 'icon' => 'tag', 'status' => 'Coming soon'],
     ['name' => 'Profit & Margin Calculator', 'category' => 'Business', 'description' => 'Calculate profit, markup and margin.', 'icon' => 'chart', 'status' => 'Coming soon'],
     ['name' => 'PDF Tools', 'category' => 'Files', 'description' => 'Merge, split and compress PDF files.', 'icon' => 'file', 'status' => 'Coming soon'],
@@ -58,7 +58,7 @@ h1{font-size:clamp(32px,5vw,48px);letter-spacing:-1.8px;margin:9px 0 8px}
   <main>
     <section class="hero">
       <div><div class="eyebrow">Your everyday workspace</div><h1>Tools Center</h1><p class="sub">Simple, useful tools for business, office and everyday work — all in one place.</p></div>
-      <div class="count"><?= count($tools) ?> tools planned</div>
+      <div class="count"><?= count(array_filter($tools, static fn($tool) => $tool["status"] === "Open tool")) ?> live · <?= count($tools) ?> tools</div>
     </section>
     <label class="searchbox"><span>⌕</span><input id="toolSearch" type="search" placeholder="Search tools..." aria-label="Search tools"></label>
     <nav class="filters" aria-label="Tool categories">
@@ -72,7 +72,7 @@ h1{font-size:clamp(32px,5vw,48px);letter-spacing:-1.8px;margin:9px 0 8px}
           <div class="icon" aria-hidden="true"><?= htmlspecialchars(match($tool['icon']) {'percent'=>'%','tag'=>'◇','chart'=>'↗','file'=>'▤','image'=>'▧','qr'=>'▦','barcode'=>'▥','text'=>'T','calendar'=>'▣','code'=>'{}',default=>'•'}, ENT_QUOTES, 'UTF-8') ?></div>
           <h2><?= htmlspecialchars($tool['name'], ENT_QUOTES, 'UTF-8') ?></h2>
           <p><?= htmlspecialchars($tool['description'], ENT_QUOTES, 'UTF-8') ?></p>
-          <div class="meta"><span class="cat"><?= htmlspecialchars($tool['category'], ENT_QUOTES, 'UTF-8') ?></span><span class="status"><?= htmlspecialchars($tool['status'], ENT_QUOTES, 'UTF-8') ?></span></div>
+          <div class="meta"><span class="cat"><?= htmlspecialchars($tool['category'], ENT_QUOTES, 'UTF-8') ?></span><?php if (!empty($tool['url'])): ?><a class="status" style="background:#e9f8f1;color:#087443;text-decoration:none" href="<?= htmlspecialchars($tool['url'], ENT_QUOTES, 'UTF-8') ?>">Open tool ↗</a><?php else: ?><span class="status"><?= htmlspecialchars($tool['status'], ENT_QUOTES, 'UTF-8') ?></span><?php endif; ?></div>
         </article>
       <?php endforeach; ?>
       <div class="empty" id="emptyState">No tools found. Try another search.</div>
