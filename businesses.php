@@ -54,7 +54,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  }
 }
 if($editId){$s=$db->prepare('SELECT * FROM bk_businesses WHERE id=? AND user_id=?');$s->bind_param('ii',$editId,$uid);$s->execute();$editing=$s->get_result()->fetch_assoc();$s->close();if(!$editing)$editId=0;}
-$s=$db->prepare('SELECT b.*,COUNT(DISTINCT br.id) AS branch_count FROM bk_businesses b LEFT JOIN bk_branches br ON br.business_id=b.id AND br.user_id=b.user_id WHERE b.user_id=? GROUP BY b.id ORDER BY b.id');$s->bind_param('i',$uid);$s->execute();$res=$s->get_result();$items=[];while($r=$res->fetch_assoc())$items[]=$r;$s->close();
+$s=$db->prepare('SELECT b.*,(SELECT COUNT(*) FROM bk_branches br WHERE br.business_id=b.id AND br.user_id=b.user_id) AS branch_count FROM bk_businesses b WHERE b.user_id=? ORDER BY b.id');$s->bind_param('i',$uid);$s->execute();$res=$s->get_result();$items=[];while($r=$res->fetch_assoc())$items[]=$r;$s->close();
 $show=isset($_GET['add'])||$editId>0||($error!=='' && (string)($_POST['action']??'save')==='save');
 ?><!doctype html><html lang="en"><head><?php require_once __DIR__.'/includes/theme-runtime.php'; ?><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Businesses | BillKendra</title><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"><style>
 *{box-sizing:border-box}
