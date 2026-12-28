@@ -68,6 +68,55 @@ el.id=id;wrap.append(l,el);fields.append(wrap)}
 list.forEach(addField);
 const v=id=>document.getElementById(id)?.value??'', n=id=>Number(v(id));
 const fmt=x=>Number(x).toLocaleString('en-IN',{maximumFractionDigits:4});
+function parseCsv(text){
+ if(!text.trim())throw Error('Paste CSV content first.');
+ const rows=[];let row=[],cell='',quoted=false;
+ for(let i=0;i<text.length;i++){
+  const ch=text[i];
+  if(quoted){
+   if(ch==='"'){if(text[i+1]==='"'){cell+='"';i++;}else quoted=false;}
+   else cell+=ch;
+  }else if(ch==='"'&&cell===''){quoted=true;}
+  else if(ch===','){row.push(cell);cell='';}
+  else if(ch==='\\n'||ch==='\\r'){
+   if(ch==='\\r'&&text[i+1]==='\\n')i++;
+   row.push(cell);rows.push(row);row=[];cell='';
+  }else cell+=ch;
+ }
+ if(quoted)throw Error('CSV has an unmatched quotation mark.');
+ row.push(cell);if(row.some(x=>x!== '')||rows.length===0)rows.push(row);
+ return rows;
+}
+function createTextPdf(text){
+ const clean=String(text).replace(/\\r\\n?/g,'\\n').replace(/[^\\x20-\\x7E\\n\\t]/g,'?');
+ const wrapped=[];
+ clean.split('\\n').forEach(line=>{
+  let current='';
+  for(const word of line.split(/\\s+/)){
+   if(!word){if(!current)wrapped.push('');continue;}
+   if((current?current.length+1:0)+word.length>88&&current){wrapped.push(current);current=word;}
+   else current+=(current?' ':'')+word;
+  }
+  wrapped.push(current);
+ });
+ const pages=[];for(let i=0;i<wrapped.length;i+=50)pages.push(wrapped.slice(i,i+50));
+ if(!pages.length)pages.push(['']);
+ const objects=[null,'<< /Type /Catalog /Pages 2 0 R >>','', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+ const kids=[];
+ pages.forEach((lines,i)=>{
+  const pageId=4+i*2,contentId=pageId+1;kids.push(pageId+' 0 R');
+  const commands='BT /F1 10 Tf 50 790 Td 14 TL '+lines.map((line,j)=>(j?'T* ':'')+'('+line.replace(/[\\\\()]/g,'\\\\const fmt=x=>Number(x).toLocaleString('en-IN',{maximumFractionDigits:4});')+') Tj').join(' ')+' ET';
+  objects[pageId]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents '+contentId+' 0 R >>';
+  objects[contentId]='<< /Length '+commands.length+' >>\\nstream\\n'+commands+'\\nendstream';
+ });
+ objects[2]='<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+pages.length+' >>';
+ let pdf='%PDF-1.4\\n',offsets=[0];
+ for(let id=1;id<objects.length;id++){offsets[id]=pdf.length;pdf+=id+' 0 obj\\n'+objects[id]+'\\nendobj\\n';}
+ const xref=pdf.length;pdf+='xref\\n0 '+objects.length+'\\n0000000000 65535 f \\n';
+ for(let id=1;id<objects.length;id++)pdf+=String(offsets[id]).padStart(10,'0')+' 00000 n \\n';
+ pdf+='trailer\\n<< /Size '+objects.length+' /Root 1 0 R >>\\nstartxref\\n'+xref+'\\n%%EOF';
+ return new Blob([pdf],{type:'application/pdf'});
+}
 function run(){
 err.textContent='';let result='';
 try{
@@ -84,17 +133,17 @@ case 'markup-calculator':{let price=n('cost')*(1+n('markup')/100);result='Markup
 case 'cash-denomination-counter':{let total=0,lines=[];[500,200,100,50,20,10,5,2,1].forEach(x=>{let q=n('n'+x);total+=x*q;lines.push('₹'+x+' × '+q+' = ₹'+fmt(x*q))});result=lines.join('\n')+'\nTotal cash: ₹'+fmt(total);break}
 case 'salary-calculator':{let gross=n('basic')+n('hra')+n('other'),net=gross-n('deduct');result='Monthly gross: ₹'+fmt(gross)+'\nMonthly after entered deductions: ₹'+fmt(net)+'\nAnnual gross: ₹'+fmt(gross*12)+'\nAnnual after entered deductions: ₹'+fmt(net*12);break}
 case 'business-day-sales-target':{let remain=Math.max(0,n('target')-n('achieved')),days=n('days');if(days<=0)throw Error('Working days must be greater than zero.');result='Remaining target: ₹'+fmt(remain)+'\nRequired average per working day: ₹'+fmt(remain/days);break}
-case 'csv-viewer':case 'csv-to-json-converter':{let rows=v('text').trim().split(/\r?\n/).map(x=>x.split(','));if(!rows.length||!rows[0].length)throw Error('Enter CSV content.');let headers=rows[0].map(x=>x.trim());let data=rows.slice(1).map(r=>Object.fromEntries(headers.map((h,i)=>[h,(r[i]||'').trim()])));result=key==='csv-viewer'?'Rows: '+data.length+'\nColumns: '+headers.join(', ')+'\n\n'+JSON.stringify(data,null,2):JSON.stringify(data,null,2);break}
+case 'csv-viewer':case 'csv-to-json-converter':{let rows=parseCsv(v('text'));if(rows.length<2)throw Error('CSV must include a header row and at least one data row.');let headers=rows[0].map(x=>x.trim());if(headers.some(x=>!x))throw Error('Every CSV column needs a header.');if(new Set(headers).size!==headers.length)throw Error('CSV column headers must be unique.');let data=rows.slice(1).filter(r=>r.some(x=>x!=='')).map(r=>Object.fromEntries(headers.map((h,i)=>[h,r[i]??''])));if(key==='csv-viewer'){result='Rows: '+data.length+'\\nColumns: '+headers.join(', ')+'\\n\\n'+JSON.stringify(data.slice(0,100),null,2)+(data.length>100?'\\nShowing first 100 rows.':'')}else result=JSON.stringify(data,null,2);break}
 case 'json-to-csv-converter':{let a=JSON.parse(v('text'));if(!Array.isArray(a)||!a.length)throw Error('Enter a non-empty JSON array of objects.');let h=[...new Set(a.flatMap(o=>Object.keys(o)))];result=[h.join(','),...a.map(o=>h.map(k=>'"'+String(o[k]??'').replaceAll('"','""')+'"').join(','))].join('\n');break}
 case 'image-to-base64':case 'image-dimension-checker':case 'image-format-converter':{let f=document.getElementById('file').files[0];if(!f)throw Error('Choose an image first.');let url=URL.createObjectURL(f),img=new Image();img.onload=()=>{if(key==='image-dimension-checker'){out.textContent='File: '+f.name+'\nWidth: '+img.width+' px\nHeight: '+img.height+' px\nAspect ratio: '+(img.width/img.height).toFixed(4);URL.revokeObjectURL(url)}else if(key==='image-format-converter'){let canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;canvas.getContext('2d').drawImage(img,0,0);canvas.toBlob(blob=>{URL.revokeObjectURL(url);if(!blob){err.textContent='Could not convert this image.';return}let a=document.createElement('a'),objectUrl=URL.createObjectURL(blob);a.href=objectUrl;a.download='converted-image.'+(v('format')==='image/jpeg'?'jpg':v('format')==='image/webp'?'webp':'png');a.click();setTimeout(()=>URL.revokeObjectURL(objectUrl),1000);out.textContent='Image converted. Download started.'},v('format'),0.92)}else{let reader=new FileReader();reader.onload=()=>{out.textContent=String(reader.result);URL.revokeObjectURL(url)};reader.onerror=()=>{err.textContent='Could not read this image.';URL.revokeObjectURL(url)};reader.readAsDataURL(f)}};img.onerror=()=>{URL.revokeObjectURL(url);err.textContent='Could not read this image.'};img.src=url;return}
-case 'text-to-pdf':{let t=v('text');if(!t.trim())throw Error('Enter text first.');let safe=t.replace(/[\\()]/g,'\\$&').replace(/\r/g,'');let lines=safe.split('\n'),stream='BT /F1 11 Tf 50 790 Td 14 TL '+lines.map((x,i)=>(i?'T* ':'')+'('+x+') Tj').join(' ')+' ET';let objs=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>','<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream'];let pdf='%PDF-1.4\n',offs=[0];objs.forEach((o,i)=>{offs.push(pdf.length);pdf+=(i+1)+' 0 obj\n'+o+'\nendobj\n'});let xref=pdf.length;pdf+='xref\n0 6\n0000000000 65535 f \n'+offs.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';let blob=new Blob([pdf],{type:'application/pdf'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='billkendra-text.pdf';a.click();result='PDF created and download started.';break}
+case 'text-to-pdf':{let t=v('text');if(!t.trim())throw Error('Enter text first.');let blob=createTextPdf(t),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='billkendra-text.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);result='PDF created and download started. Standard PDF fonts do not support every script; unsupported characters are shown as question marks.';break}
 case 'file-size-converter':{let mult={bytes:1,KB:1024,MB:1048576,GB:1073741824};result=fmt(n('size')*mult[v('from')]/mult[v('to')])+' '+v('to');break}
 case 'text-reverser':result=[...v('text')].reverse().join('');break;
 case 'find-replace':{let t=v('text'),f=v('find');if(!f)throw Error('Enter the text to find.');result=t.split(f).join(v('replace'));break}
 case 'line-sorter':{let a=v('text').split(/\r?\n/).filter(x=>x.trim());a.sort(v('order')==='numeric'?(x,y)=>Number(x)-Number(y):(x,y)=>x.localeCompare(y,undefined,{numeric:true,sensitivity:'base'}));if(v('order')==='desc' )a.reverse();result=a.join('\n');break}
 case 'whitespace-cleaner':result=v('text').split(/\r?\n/).map(x=>x.trim().replace(/\s+/g,' ')).filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n').trim();break;
 case 'character-frequency-counter':{let m=new Map();for(let c of v('text'))m.set(c,(m.get(c)||0)+1);result=[...m].map(([c,n])=>(c===' '?'[space]':c==='\n'?'[newline]':c)+' : '+n).join('\n')||'No characters entered.';break}
-case 'add-subtract-dates':{let d=new Date(v('date')+'T12:00:00');let a=n('amount')*(v('op')==='subtract'?-1:1);if(v('unit')==='days')d.setDate(d.getDate()+a);if(v('unit')==='weeks')d.setDate(d.getDate()+a*7);if(v('unit')==='months')d.setMonth(d.getMonth()+a);result=d.toLocaleDateString('en-IN',{dateStyle:'full'});break}
+case 'add-subtract-dates':{let raw=v('date'),parts=raw.split('-').map(Number);if(parts.length!==3)throw Error('Choose a valid date.');let [y,m,day]=parts,d=new Date(y,m-1,day);if(d.getFullYear()!==y||d.getMonth()!==m-1||d.getDate()!==day)throw Error('Choose a valid date.');let a=n('amount')*(v('op')==='subtract'?-1:1);if(!Number.isInteger(a))throw Error('Enter a whole number of days, weeks or months.');if(v('unit')==='days')d.setDate(d.getDate()+a);else if(v('unit')==='weeks')d.setDate(d.getDate()+a*7);else{let originalDay=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+a);let last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(originalDay,last));}result=d.toLocaleDateString('en-IN',{dateStyle:'full'});break}
 case 'leap-year-checker':{let y=n('year'),yes=y%4===0&&(y%100!==0||y%400===0);result=y+' is '+(yes?'a leap year.':'not a leap year.');break}
 case 'week-number-calculator':{let d=new Date(v('date')+'T12:00:00');let t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));let yearStart=new Date(Date.UTC(t.getUTCFullYear(),0,1));let week=Math.ceil((((t-yearStart)/86400000)+1)/7);result='ISO week: '+week+'\nWeek year: '+t.getUTCFullYear()+'\nWeekday: '+d.toLocaleDateString('en-IN',{weekday:'long'});break}
 case 'days-until-birthday':{let now=new Date(),d=new Date(v('date')+'T12:00:00'),next=new Date(now.getFullYear(),d.getMonth(),d.getDate());if(next<new Date(now.getFullYear(),now.getMonth(),now.getDate()))next.setFullYear(next.getFullYear()+1);result='Next date: '+next.toLocaleDateString('en-IN',{dateStyle:'long'})+'\nDays remaining: '+Math.ceil((next-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/86400000);break}
