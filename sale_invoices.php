@@ -48,13 +48,13 @@ if($billedByFilter==='0'){$sql.=' AND (s.billed_by_staff_id IS NULL OR s.billed_
 if($soldByFilter==='0'){$sql.=' AND EXISTS (SELECT 1 FROM bk_sale_items sif WHERE sif.sale_id=s.id AND (sif.sold_by_staff_id IS NULL OR sif.sold_by_staff_id=0))';}elseif($soldByFilter!==''){$sql.=' AND EXISTS (SELECT 1 FROM bk_sale_items sif WHERE sif.sale_id=s.id AND sif.sold_by_staff_id=?)';$types.='i';$params[]=(int)$soldByFilter;}
 $sql.=' ORDER BY s.invoice_date DESC,s.id DESC LIMIT 500';$rows=[];$q=$db->prepare($sql);if(!$q)throw new RuntimeException('Sale invoice query failed: '.$db->error);$bindValues=[];$bindValues[]=&$types;foreach($params as &$paramValue)$bindValues[]=&$paramValue;unset($paramValue);call_user_func_array([$q,'bind_param'],$bindValues);$q->execute();$r=$q->get_result();while($x=$r->fetch_assoc())$rows[]=$x;$q->close();
 ?><!doctype html><html lang="en"><head><?php require_once __DIR__.'/includes/theme-runtime.php'; ?><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sale Invoice Register | BillKendra</title><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"><style>*{box-sizing:border-box}body{margin:0;background:#f3f6f3;color:#243129;font:13px Arial}.top{height:54px;background:#172b25;color:white;padding:0 20px;display:flex;align-items:center}.logo{font-size:19px;color:white;font-weight:bold;text-decoration:none}.logo b{color:#b7e47d}.nav{display:flex;flex-wrap:wrap;background:white;border-bottom:1px solid #ddd;padding:0 16px}.nav a{padding:14px 12px;text-decoration:none;color:#536158;font-weight:bold}.group{position:relative}.sub{display:none;position:absolute;top:100%;left:0;z-index:5;background:white;min-width:180px;box-shadow:0 5px 15px #0002}.group:hover .sub,.group:focus-within .sub{display:block}.sub a{display:block;padding:10px}.wrap{padding:20px}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.head h1{margin:0;font-size:21px}.panel{background:white;border:1px solid #e1e8e2;border-radius:7px;padding:15px;margin-bottom:14px}.btn{display:inline-block;padding:9px 13px;background:#176b4b;color:white;text-decoration:none;border:0;border-radius:4px;cursor:pointer;font-weight:bold}.btn.alt{background:#edf2ed;color:#46564b}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:800px}th,td{text-align:left;padding:9px;border-bottom:1px solid #e8eee9;font-size:11px}th{background:#f4f8f4}.muted{font-size:11px;color:#78847d}.right{text-align:right}.invoice{max-width:900px;margin:auto}.invoice h2{text-align:center}.invoice .totals{margin-left:auto;width:280px;line-height:2}.invoice .totals div{display:flex;justify-content:space-between}@media print{.top,.nav,.bk-main-nav,.bk-nav-toggle,.head,.no-print{display:none!important}body{background:white}.wrap{padding:0}.panel{border:0}.invoice{max-width:none}.tablewrap{overflow:visible!important}}
-/* Keep Create Return and Back button labels white */
-.no-print a.btn.alt,
-.no-print a.btn.alt:visited,
-.no-print a.btn.alt:hover,
-.no-print a.btn.alt:focus {
-  color:#fff!important;
-  -webkit-text-fill-color:#fff!important;
+/* Sale Exchange and Back button labels — black */
+.invoice.bk-professional-invoice .no-print a.btn.alt,
+.invoice.bk-professional-invoice .no-print a.btn.alt:visited,
+.invoice.bk-professional-invoice .no-print a.btn.alt:hover,
+.invoice.bk-professional-invoice .no-print a.btn.alt:focus {
+  color:#000!important;
+  -webkit-text-fill-color:#000!important;
 }
 </style><style id="bk-invoice-print-settings"><?= $bkPrintCss ?></style><style id="bk-professional-tax-invoice">
 .invoice.bk-professional-invoice{max-width:1100px!important;padding:26px!important;color:#172b25!important;font-family:Arial,sans-serif!important;border:1px solid #d8e2dc!important;border-radius:8px!important}
