@@ -33,6 +33,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  if(!empty($_FILES['business_logo']['name'])&&is_uploaded_file($_FILES['business_logo']['tmp_name'])){if((int)$_FILES['business_logo']['size']>2097152){$error='Business logo must be 2 MB or smaller.';}else{$mime=(new finfo(FILEINFO_MIME_TYPE))->file($_FILES['business_logo']['tmp_name']);$extensions=['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp'];if(!isset($extensions[$mime])){$error='Upload logo as JPG, PNG or WEBP.';}else{$dir=__DIR__.'/uploads/business-logos';if(!is_dir($dir)&&!mkdir($dir,0755,true)&&!is_dir($dir)){$error='Could not create logo upload folder.';}else{$fileName='business_'.$uid.'_'.bin2hex(random_bytes(8)).'.'.$extensions[$mime];if(move_uploaded_file($_FILES['business_logo']['tmp_name'],$dir.'/'.$fileName))$logoPath='/uploads/business-logos/'.$fileName;else $error='Business logo upload failed.';}}}}
 
  if($name==='') $error='Business name is required.';
+ elseif($state==='') $error='State / Province is required.';
  elseif($email!==''&&!filter_var($email,FILTER_VALIDATE_EMAIL)) $error='Enter a valid email address.';
  elseif($website!==''&&!filter_var($website,FILTER_VALIDATE_URL)) $error='Enter a valid website URL including https://.';
  elseif($pincode!==''&&!preg_match('/^[0-9]{4,12}$/',$pincode)) $error='Enter a valid PIN code.';
@@ -126,7 +127,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 <div class="field span2"><label>Address Line 2</label><input name="address_line2" maxlength="255" value="<?=bk_e($editing['address_line2']??$_POST['address_line2']??'')?>"></div>
 <div class="field"><label>City</label><?php $currentCity=$editing['city']??$_POST['city']??''; ?><select id="business-city-select" aria-label="Select city"><option value="">Select City</option></select><input id="business-city-manual" name="city" maxlength="100" placeholder="Enter city" value="<?=bk_e($currentCity)?>" style="display:none"></div>
 <div class="field"><label>District</label><?php $currentDistrict=$editing['district']??$_POST['district']??''; ?><select id="business-district-select" aria-label="Select district"><option value="">Select District</option></select><input id="business-district-manual" name="district" maxlength="100" placeholder="Enter district" value="<?=bk_e($currentDistrict)?>" style="display:none"></div>
-<div class="field"><label>State / Province</label><?php $currentState=$editing['state']??$_POST['state']??''; ?><select id="business-state-select" aria-label="Select state or province"><option value="">Select State / Province</option></select><input id="business-state-manual" name="state" maxlength="100" placeholder="Enter state / province" value="<?=bk_e($currentState)?>" style="display:none"></div>
+<div class="field"><label>State / Province</label><?php $currentState=$editing['state']??$_POST['state']??''; ?><select id="business-state-select" aria-label="Select state or province" required><option value="">Select State / Province</option></select><input id="business-state-manual" name="state" maxlength="100" required placeholder="Enter state / province" value="<?=bk_e($currentState)?>" style="display:none"></div>
 <div class="field"><label>PIN Code</label><input name="pincode" inputmode="numeric" maxlength="12" value="<?=bk_e($editing['pincode']??$_POST['pincode']??'')?>"></div>
 <div class="field"><label>Landmark</label><input name="landmark" maxlength="180" value="<?=bk_e($editing['landmark']??$_POST['landmark']??'')?>"></div>
 <div class="field"><label>Country</label><?php $countryOptions=['India','Afghanistan','Albania','Algeria','Argentina','Australia','Austria','Bahrain','Bangladesh','Belgium','Bhutan','Brazil','Canada','China','Denmark','Egypt','Finland','France','Germany','Ghana','Indonesia','Iran','Iraq','Ireland','Israel','Italy','Japan','Kenya','Kuwait','Malaysia','Maldives','Mauritius','Mexico','Nepal','Netherlands','New Zealand','Nigeria','Norway','Oman','Pakistan','Philippines','Poland','Portugal','Qatar','Russia','Saudi Arabia','Singapore','South Africa','South Korea','Spain','Sri Lanka','Sweden','Switzerland','Thailand','Turkey','UAE','United Kingdom','United States','Vietnam']; $selectedCountry=$editing['country']??$_POST['country']??'India'; ?><select name="country"><?php foreach($countryOptions as $countryOption):?><option value="<?=bk_e($countryOption)?>" <?=$selectedCountry===$countryOption?'selected':''?>><?=bk_e($countryOption)?></option><?php endforeach;?></select></div>
@@ -163,12 +164,16 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
    stateSelect.value=saved||'';
    stateSelect.style.display='';
    stateSelect.name='state';
+   stateSelect.required=true;
    stateManual.style.display='none';
+   stateManual.required=false;
    stateManual.removeAttribute('name');
   }else{
    stateSelect.style.display='none';
+   stateSelect.required=false;
    stateSelect.removeAttribute('name');
    stateManual.style.display='';
+   stateManual.required=true;
    stateManual.name='state';
   }
  }
