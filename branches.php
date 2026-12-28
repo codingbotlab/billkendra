@@ -3,6 +3,9 @@ declare(strict_types=1);
 require_once __DIR__ . '/includes/bootstrap.php';
 $user=bk_require_login(); $uid=(int)$user['id']; $db=bk_db();
 require_once __DIR__ . '/includes/subscriptions.php'; bk_subscription_schema($db);
+// Extended branch profile columns (safe for existing databases).
+$branchColumns=['country'=>"VARCHAR(100) NOT NULL DEFAULT 'India'",'dealer_type'=>"VARCHAR(60) NOT NULL DEFAULT ''",'contact_person'=>"VARCHAR(150) NOT NULL DEFAULT ''",'alternate_phone'=>"VARCHAR(25) NOT NULL DEFAULT ''",'website'=>"VARCHAR(190) NOT NULL DEFAULT ''",'city'=>"VARCHAR(100) NOT NULL DEFAULT ''",'district'=>"VARCHAR(100) NOT NULL DEFAULT ''",'pincode'=>"VARCHAR(12) NOT NULL DEFAULT ''",'landmark'=>"VARCHAR(190) NOT NULL DEFAULT ''",'address_line2'=>"VARCHAR(255) NOT NULL DEFAULT ''",'logo_path'=>"VARCHAR(255) NOT NULL DEFAULT ''"];
+foreach($branchColumns as $column=>$definition){$safeColumn=$db->real_escape_string($column);$exists=$db->query("SHOW COLUMNS FROM bk_branches LIKE '{$safeColumn}'");if($exists && !$exists->num_rows){$db->query("ALTER TABLE bk_branches ADD COLUMN {$column} {$definition}");}}
 $s=$db->prepare('SELECT id,business_name FROM bk_businesses WHERE user_id=? ORDER BY id');
 $s->bind_param('i',$uid); $s->execute(); $rs=$s->get_result(); $businesses=[];
 while($r=$rs->fetch_assoc()) $businesses[]=$r; $s->close();
