@@ -329,6 +329,55 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
   justify-content:flex-start!important;align-self:stretch!important;
  }
 }
+
+/* Mobile menu final override: use element classes directly (not body-child selectors). */
+@media screen and (max-width:760px){
+ .bk-nav-toggle{
+  display:flex!important;position:relative!important;z-index:2000!important;
+  width:calc(100% - 20px)!important;min-height:46px!important;
+  margin:7px 10px!important;padding:10px 14px!important;
+  align-items:center!important;justify-content:flex-start!important;
+  gap:9px!important;box-sizing:border-box!important;cursor:pointer!important;
+ }
+ #bk-main-nav{
+  display:none!important;position:relative!important;top:auto!important;left:auto!important;
+  width:100%!important;max-width:100%!important;height:auto!important;max-height:70vh!important;
+  overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important;
+  flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;
+  padding:7px 10px 12px!important;margin:0!important;gap:2px!important;
+ }
+ #bk-main-nav.bk-open{display:flex!important}
+ #bk-main-nav>.bk-nav-link,
+ #bk-main-nav>.bk-nav-group,
+ #bk-main-nav>.bk-nav-group>.bk-nav-parent{
+  display:flex!important;width:100%!important;min-width:0!important;
+  min-height:44px!important;height:auto!important;box-sizing:border-box!important;
+  align-items:center!important;justify-content:flex-start!important;
+  padding:10px 12px!important;margin:0!important;white-space:normal!important;
+  text-align:left!important;
+ }
+ #bk-main-nav>.bk-nav-group{flex-direction:column!important;align-items:stretch!important}
+ #bk-main-nav .bk-submenu{
+  display:none!important;position:static!important;top:auto!important;left:auto!important;
+  width:auto!important;min-width:0!important;max-width:100%!important;
+  margin:0 0 5px 12px!important;padding:4px 7px!important;
+  border:0!important;border-left:3px solid #7eabc3!important;border-radius:0!important;
+  box-shadow:none!important;box-sizing:border-box!important;
+ }
+ #bk-main-nav .bk-nav-group.bk-sub-open>.bk-submenu{display:block!important}
+ #bk-main-nav .bk-submenu a,
+ #bk-main-nav .bk-mobile-install-app{
+  display:flex!important;width:100%!important;min-height:42px!important;height:auto!important;
+  box-sizing:border-box!important;align-items:center!important;justify-content:flex-start!important;
+  padding:9px 10px!important;white-space:normal!important;overflow-wrap:anywhere!important;
+ }
+ #bk-main-nav .bk-nav-sale-shortcut{width:100%!important;margin:5px 0 0!important}
+ .bk-split-launcher{display:none!important}
+}
+@media screen and (min-width:761px) and (max-width:1024px){
+ .bk-split-launcher{display:none!important}
+ #bk-main-nav{display:flex!important;position:relative!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;flex-wrap:wrap!important}
+}
 </style>
 <button type="button" class="bk-nav-toggle" aria-expanded="false" aria-controls="bk-main-nav"><i class="bi bi-list"></i> Menu</button>
 <?php if(!empty($_SESSION['bk_impersonation']['admin_user']) && is_array($_SESSION['bk_impersonation']['admin_user'])): ?><div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:9px 12px;background:#fff3d9;color:#714d08;border-bottom:1px solid #ead39d;font:700 12px system-ui,Arial"> <i class="bi bi-eye"></i> View as user: <?=bk_e(bk_user()['email']??'Customer')?> <form method="post" action="/admin/view-as.php" style="margin:0"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="action" value="stop"><button type="submit" style="border:0;border-radius:5px;padding:6px 10px;background:#714d08;color:#fff;font-weight:800;cursor:pointer">Exit View As</button></form></div><?php endif; ?>
