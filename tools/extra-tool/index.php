@@ -29,12 +29,12 @@ const defs={
 'break-even-calculator':[['Fixed costs','fixed','number','10000'],['Selling price per unit','price','number','100'],['Variable cost per unit','variable','number','60']],
 'average-calculator':[['Numbers (comma or line separated)','list','textarea','12, 15, 18, 20']],
 'gstin-format-checker':[['GSTIN','gstin','text','09ABCDE1234F1Z5']],
-'invoice-number-generator':[['Prefix','prefix','text','BK-SAL'],['Starting number','start','number','1'],['How many numbers?','count','number','5']],
+'invoice-number-generator':[['Prefix','prefix','text','BK-SAL'],['Invoice date','date','date',''],['Starting number','start','number','1'],['How many numbers?','count','number','5']],
 'stock-reorder-calculator':[['Current stock','stock','number','40'],['Average daily usage','usage','number','5'],['Supplier lead time (days)','lead','number','7'],['Safety stock (units)','safety','number','10']],
 'markup-calculator':[['Cost price','cost','number','500'],['Markup (%)','markup','number','30']],
 'cash-denomination-counter':[['₹500 notes quantity','n500','number','0'],['₹200 notes quantity','n200','number','0'],['₹100 notes quantity','n100','number','0'],['₹50 notes quantity','n50','number','0'],['₹20 notes quantity','n20','number','0'],['₹10 notes quantity','n10','number','0'],['₹5 coins quantity','n5','number','0'],['₹2 coins quantity','n2','number','0'],['₹1 coins quantity','n1','number','0']],
 'salary-calculator':[['Basic monthly pay','basic','number','20000'],['HRA','hra','number','5000'],['Other allowances','other','number','2000'],['Monthly deductions','deduct','number','1500']],
-'business-day-sales-target':[['Monthly sales target','target','number','300000'],['Working days in month','days','number','26'],['Sales achieved so far','achieved','number','0']],
+'business-day-sales-target':[['Monthly sales target','target','number','300000'],['Working days remaining','days','number','26'],['Sales achieved so far','achieved','number','0']],
 'csv-viewer':[['CSV text','text','textarea','name,city\nAsha,Delhi\nRavi,Moradabad']],
 'csv-to-json-converter':[['CSV text','text','textarea','name,city\nAsha,Delhi\nRavi,Moradabad']],
 'json-to-csv-converter':[['JSON array','text','textarea','[{"name":"Asha","city":"Delhi"},{"name":"Ravi","city":"Moradabad"}]']],
@@ -64,7 +64,7 @@ function addField(d){const [label,id,type,val]=d,wrap=document.createElement('di
 if(type==='textarea'){el=document.createElement('textarea');el.value=val;}
 else if(type==='select'){el=document.createElement('select');(id==='from'||id==='to'?['bytes','KB','MB','GB']:id==='order'?['asc','desc','numeric']:id==='op'?['add','subtract']:id==='unit'?['days','weeks','months']:id==='format'?['image/png','image/jpeg','image/webp']:id==='mode'?['characters','words']:[]).forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;el.append(o)});el.value=val;}
 else{el=document.createElement('input');el.type=type;if(type!=='file')el.value=val;}
-el.id=id;wrap.append(l,el);fields.append(wrap)}
+if(type==='file')el.accept='image/*';el.id=id;wrap.append(l,el);fields.append(wrap)}
 list.forEach(addField);
 const v=id=>document.getElementById(id)?.value??'', n=id=>{const raw=v(id).trim();if(raw==='')throw Error('Enter a value for '+id+'.');const x=Number(raw);if(!Number.isFinite(x))throw Error('Enter a valid number for '+id+'.');return x;};
 const fmt=x=>Number(x).toLocaleString('en-IN',{maximumFractionDigits:4});
@@ -127,7 +127,7 @@ case 'compound-interest-calculator':{if(n('p')<0||n('r')<0||n('t')<0||n('n')<=0|
 case 'break-even-calculator':{if(n('fixed')<0||n('variable')<0||n('price')<0)throw Error('Costs and selling price cannot be negative.');let c=n('price')-n('variable');if(c<=0)throw Error('Selling price must be greater than variable cost.');let units=n('fixed')/c;result='Break-even units: '+Math.ceil(units)+'\nBreak-even sales: ₹'+fmt(Math.ceil(units)*n('price'));break}
 case 'average-calculator':{let a=v('list').split(/[\s,;]+/).filter(Boolean).map(Number);if(!a.length||a.some(x=>!Number.isFinite(x)))throw Error('Enter valid numbers separated by commas or lines.');result='Count: '+a.length+'\nSum: '+fmt(a.reduce((x,y)=>x+y,0))+'\nAverage: '+fmt(a.reduce((x,y)=>x+y,0)/a.length)+'\nMinimum: '+fmt(Math.min(...a))+'\nMaximum: '+fmt(Math.max(...a));break}
 case 'gstin-format-checker':{let s=v('gstin').trim().toUpperCase();let ok=/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(s);result=ok?'GSTIN structure looks valid. This does not confirm registration status.':'GSTIN format is invalid. Expected 15 characters in the standard GSTIN pattern.';break}
-case 'invoice-number-generator':{let count=n('count'),start=n('start');if(!Number.isInteger(count)||count<1||count>100||!Number.isInteger(start)||start<0)throw Error('Enter a whole starting number and a count from 1 to 100.');result=Array.from({length:count},(_,i)=>v('prefix')+'-'+String(start+i).padStart(6,'0')).join('\n');break}
+case 'invoice-number-generator':{let count=n('count'),start=n('start'),date=v('date');if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isInteger(count)||count<1||count>100||!Number.isInteger(start)||start<0)throw Error('Choose a valid date, whole starting number and count from 1 to 100.');let stamp=date.replaceAll('-','');result=Array.from({length:count},(_,i)=>v('prefix')+'-'+stamp+'-'+String(start+i).padStart(6,'0')).join('\n');break}
 case 'stock-reorder-calculator':{if(n('stock')<0||n('usage')<0||n('lead')<0||n('safety')<0)throw Error('Stock, usage, lead time and safety stock cannot be negative.');let need=n('usage')*n('lead')+n('safety');result='Reorder point: '+fmt(need)+' units\nSuggested order quantity to reach reorder point: '+fmt(Math.max(0,need-n('stock')))+' units';break}
 case 'markup-calculator':{if(n('cost')<0||n('markup')<0)throw Error('Cost and markup cannot be negative.');let price=n('cost')*(1+n('markup')/100);result='Markup amount: '+fmt(price-n('cost'))+'\nSelling price: '+fmt(price);break}
 case 'cash-denomination-counter':{let total=0,lines=[];[500,200,100,50,20,10,5,2,1].forEach(x=>{let q=n('n'+x);if(q<0||!Number.isInteger(q))throw Error('Each denomination quantity must be a non-negative whole number.');total+=x*q;lines.push('₹'+x+' × '+q+' = ₹'+fmt(x*q))});result=lines.join('\n')+'\nTotal cash: ₹'+fmt(total);break}
