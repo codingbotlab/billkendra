@@ -97,9 +97,9 @@ if($_SERVER['REQUEST_METHOD']==='GET' && isset($_GET['ajax_exchange_scan'])){
  echo json_encode($item?['ok'=>true,'item'=>$item]:['ok'=>false,'message'=>'Pending sold item not found in this branch.']);exit;
 }
 
-if(!empty($_SESSION['bk_sales_exchange_error'])){$error=(string)$_SESSION['bk_sales_exchange_error'];unset($_SESSION['bk_sales_exchange_error']);}
 if($_SERVER['REQUEST_METHOD']==='POST' && (string)($_POST['pos_action']??'')==='exchange'){require __DIR__.'/sale_return.php';exit;}
 $error='';$notice='';
+if(!empty($_SESSION['bk_sales_exchange_error'])){$error=(string)$_SESSION['bk_sales_exchange_error'];unset($_SESSION['bk_sales_exchange_error']);}
 if($_SERVER['REQUEST_METHOD']==='POST'){
  if(!bk_verify_csrf()){http_response_code(419);exit('Session expired. Refresh and try again.');}
  $date=date('Y-m-d');$billedByStaffId=(int)($_POST['billed_by_staff_id']??0);if($requireBilledByStaff&&$billedByStaffId<1)$error='Please select the staff member who billed this invoice.';if($billedByStaffId>0&&!isset($activeStaffMap[$billedByStaffId]))$error='Selected Billed By staff is not active in this branch.';$paymentMode=(string)($_POST['payment_mode']??$defaultPaymentMode);if(!in_array($paymentMode,$allowedPaymentModes,true))$paymentMode=$defaultPaymentMode;$customer=trim((string)($_POST['customer_name']??''));$phone=trim((string)($_POST['customer_phone']??''));if($requireCustomerName&&$customer==='')$error='Customer name is required. Please enter the customer name before saving this bill.';if($requireCustomerPhone&&$phone==='')$error='Customer mobile number is required. Please enter the mobile number before saving this bill.';$customerGstin=trim((string)($_POST['customer_gstin']??''));$customerState=trim((string)($_POST['customer_state']??''));$customerAddress=trim((string)($_POST['customer_address']??''));$notes=trim((string)($_POST['notes']??''));$billDiscount=$allowBillDiscount?max(0,(float)($_POST['bill_discount']??0)):0;$items=$_POST['items']??[];$clean=[];$subtotal=0;$tax=0;$discountTotal=0;
