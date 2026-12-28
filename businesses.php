@@ -111,6 +111,46 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 
 .business-panel{padding:14px}.business-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}.business-card{min-width:0;background:linear-gradient(#fff,#f4f9fc);border:1px solid #9fc5da;border-radius:6px;box-shadow:inset 0 1px #fff,0 2px 6px #31576c18;overflow:hidden}.business-card.is-inactive{opacity:.48;filter:grayscale(.85);transition:opacity .2s,filter .2s}.business-card-logo{width:100%;height:150px;display:flex;align-items:center;justify-content:center;padding:10px 14px;background:#fff;border-bottom:1px solid #c5dce9;overflow:hidden}.business-card-logo img{display:block;width:100%;height:100%;object-fit:fill}.business-card-head{display:flex;align-items:center;gap:11px;padding:14px 15px;background:linear-gradient(#fafdff,#dceef7);border-bottom:1px solid #c5dce9}.business-mark{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border:1px solid #9fc5da;border-radius:5px;background:#eaf5fb;color:#174b68;font-size:20px;overflow:hidden}.business-mark img{width:100%;height:100%;object-fit:fill;background:#fff}.business-title{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}.business-title strong{color:#102b3b;font-size:16px;overflow-wrap:anywhere}.business-title span{color:#526b79;font-size:12px}.branch-count{flex:0 0 auto;padding:6px 8px;border:1px solid #a9c8d9;border-radius:4px;background:#fff;color:#174b68;font-size:11px;font-weight:700;white-space:nowrap}.business-details{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;padding:15px}.business-details[hidden]{display:none!important}.business-detail{display:flex;align-items:flex-start;gap:8px;min-width:0;color:#263f4d;font-size:13px;overflow-wrap:anywhere}.business-detail i{flex:0 0 15px;color:#367493;font-size:14px}.business-detail span{min-width:0}.business-detail small{display:block;margin:0 0 3px;color:#617987;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.35px}.business-detail a{color:#17658b;text-decoration:underline;overflow-wrap:anywhere}.address-detail{grid-column:1/-1}.business-card-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:11px 15px;background:#edf6fb;border-top:1px solid #d2e4ee;justify-content:space-between}.business-card-actions form{display:inline-flex;margin:0}.status-toggle{display:inline-flex;align-items:center;gap:8px;margin-right:auto;cursor:pointer;font-weight:700;color:#24536b;font-size:12px}.status-toggle input{position:absolute;opacity:0;width:1px;height:1px}.status-switch{position:relative;width:38px;height:21px;border-radius:20px;background:#aab8c1;transition:background .18s;flex:0 0 38px}.status-switch:after{content:"";position:absolute;top:3px;left:3px;width:15px;height:15px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .18s}.status-toggle input:checked+.status-switch{background:#198754}.status-toggle input:checked+.status-switch:after{transform:translateX(17px)}.status-toggle input:focus-visible+.status-switch{outline:2px solid #438eb8;outline-offset:2px}.status-toggle.is-saving{opacity:.55;pointer-events:none}.status-toggle.is-error .status-switch{background:#b42318}.business-card-actions .row-action{min-height:33px;padding:6px 10px;font-size:12px}
 @media(max-width:520px){.business-panel{padding:9px}.business-grid{grid-template-columns:1fr;gap:10px}.business-card-head{padding:12px}.business-details{grid-template-columns:1fr;gap:10px;padding:12px}.address-detail{grid-column:auto}.business-card-actions{padding:10px 12px}.business-card-actions .row-action{flex:1;justify-content:center}}
+
+/* Responsive Add/Edit Business form */
+.form-screen{overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+.form-screen>div:first-child{position:sticky;top:0;z-index:5;flex-wrap:wrap;min-width:0}
+.form-screen>div:first-child>div{min-width:0}
+.form-screen>div:first-child .btn{flex:0 0 auto}
+.form-screen>section.panel{min-width:0;overflow:visible}
+.form-screen>section.panel form{width:100%;max-width:1500px;margin:0 auto}
+.form-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(12px,2vw,28px);row-gap:8px}
+.form-grid>.field{min-width:0}
+.form-grid>.field input,.form-grid>.field select,.form-grid>.field textarea{display:block;max-width:100%;min-width:0}
+.form-grid>.field input[type=file]{width:100%;padding:7px;background:#fff}
+.form-grid>.actions{grid-column:1/-1;flex-wrap:wrap}
+@media (min-width:1100px){
+ .form-screen>section.panel{padding:24px clamp(24px,4vw,64px)}
+ .form-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 22px}
+ .form-grid>.field.span2{grid-column:span 2}
+ .form-grid>.actions{grid-column:1/-1}
+}
+@media (max-width:760px){
+ .form-screen{position:fixed;inset:0;width:100%;height:100%;height:100dvh;min-height:0;padding:0}
+ .form-screen>div:first-child{min-height:58px;padding:9px 12px;gap:8px}
+ .form-screen>div:first-child h2{font-size:18px;line-height:1.2}
+ .form-screen>div:first-child .muted{font-size:12px}
+ .form-screen>section.panel{width:100%;min-height:0;padding:12px 12px 24px}
+ .form-screen>section.panel form{max-width:none}
+ .form-grid{width:100%;grid-template-columns:minmax(0,1fr);gap:0}
+ .form-grid>.field,.form-grid>.field.span2{grid-column:1;min-width:0;margin-bottom:11px}
+ .form-grid>.field label{font-size:13px;margin-bottom:5px}
+ .form-grid>.field input,.form-grid>.field select,.form-grid>.field textarea{width:100%;min-height:44px;font-size:16px;padding:10px}
+ .form-grid>.field textarea{min-height:88px}
+ .form-grid>.field input[type=file]{font-size:14px;padding:8px}
+ .form-grid>.actions{grid-column:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 0 4px}
+ .form-grid>.actions .btn{width:100%;min-height:44px;padding:9px 8px;white-space:normal}
+}
+@media (max-width:380px){
+ .form-screen>div:first-child{align-items:flex-start}
+ .form-screen>div:first-child .btn{min-height:34px;padding:6px 9px;font-size:12px}
+ .form-grid>.actions{grid-template-columns:1fr}
+}
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
