@@ -83,7 +83,7 @@ html body main.wrap i.bi,html body main.wrap .bi,html body main.wrap [class^="bi
 </article>
 <?php endforeach;?>
 <?php if(!$rows):?><div class="exchange-empty"><i class="bi bi-arrow-left-right"></i><strong>No sale exchanges recorded yet.</strong><span>New exchange bills will appear here.</span></div><?php endif;?>
-</div>></section></main>
+</div></section></main>
 <script>
 (()=>{const search=document.getElementById('exchangeSearch'),from=document.getElementById('fromDate'),to=document.getElementById('toDate'),billed=document.getElementById('billedByFilter'),sold=document.getElementById('soldByFilter'),reset=document.getElementById('resetFilters'),rows=[...document.querySelectorAll('#exchangeRegister .exchange-card[data-search]')],label=document.getElementById('countLabel');function apply(){const term=search.value.trim().toLowerCase(),a=from.value,b=to.value,bv=billed.value,sv=sold.value;let count=0;rows.forEach(row=>{const d=row.dataset.date||'',soldIds=(row.dataset.sold||'0').split(',').map(x=>x.trim()),ok=(!term||row.dataset.search.includes(term))&&(!a||d>=a)&&(!b||d<=b)&&(!bv||row.dataset.billed===bv)&&(!sv||soldIds.includes(sv));row.hidden=!ok;if(ok)count++;});label.textContent='Showing '+count+' matching exchanges (latest 500)';} [search,from,to,billed,sold].forEach(x=>x.addEventListener('input',apply));reset.addEventListener('click',()=>{search.value='';from.value='';to.value='';billed.value='';sold.value='';apply();});})();
 </script><script src="/assets/js/mobile-cards.js?v=2" defer></script></body></html>
