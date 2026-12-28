@@ -18,6 +18,7 @@ $tools = [
     ['name' => 'Age & Date Calculator', 'category' => 'Date & Time', 'description' => 'Calculate age, date differences, and add or subtract days from a date.', 'icon' => 'calendar', 'status' => 'Use now', 'url' => '/tools/age-date-calculator/'],
     ['name' => 'Unit Converter', 'category' => 'Calculators', 'description' => 'Convert length, weight, temperature, area, volume and speed units instantly.', 'icon' => 'chart', 'status' => 'Use now', 'url' => '/tools/unit-converter/'],
     ['name' => 'EMI Calculator', 'category' => 'Calculators', 'description' => 'Estimate monthly loan EMI, total interest and total repayment from amount, rate and tenure.', 'icon' => 'chart', 'status' => 'Use now', 'url' => '/tools/emi-calculator/'],
+    ['name' => 'Percentage Calculator', 'category' => 'Calculators', 'description' => 'Calculate a percentage of a number, percentage ratios, and percentage increase or decrease.', 'icon' => 'percent', 'status' => 'Use now', 'url' => '/tools/percentage-calculator/'],
     ['name' => 'JSON Formatter', 'category' => 'Developer', 'description' => 'Format, minify and validate JSON with instant syntax checks.', 'icon' => 'code', 'status' => 'Use now', 'url' => '/tools/json-formatter/'],
 ];
 $categories = ['All tools', 'Calculators', 'Business', 'Files', 'Text', 'Date & Time', 'Developer'];
