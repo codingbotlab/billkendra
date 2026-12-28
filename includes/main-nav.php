@@ -22,8 +22,7 @@ $bkNavGroup = '';
 if ($bkNavPage === 'businesses.php' || $bkNavPage === 'branches.php' || $bkNavPage === 'suppliers.php' || $bkNavPage === 'customers.php') $bkNavGroup='masters';
 elseif ($bkNavPage === 'purchase.php' || $bkNavPage === 'products.php') $bkNavGroup='purchase';
 elseif ($bkNavPage === 'purchase_return.php' || $bkNavPage === 'purchase_return_products.php') $bkNavGroup='purchase-returns';
-elseif ($bkNavPage === 'sales.php' || $bkNavPage === 'sale_invoices.php') $bkNavGroup='sales';
-elseif ($bkNavPage === 'sale_return.php' || $bkNavPage === 'sale_exchanges.php' || $bkNavPage === 'sale_exchange_invoice.php') $bkNavGroup='exchanges';
+elseif ($bkNavPage === 'sales.php' || $bkNavPage === 'sale_invoices.php' || $bkNavPage === 'sale_exchanges.php' || $bkNavPage === 'sale_exchange_invoice.php') $bkNavGroup='sales';
 elseif ($bkNavPage === 'barcode-qr.php') $bkNavGroup='inventory';
 elseif ($bkNavPage === 'inventory.php' || $bkNavPage === 'stock-audit.php') $bkNavGroup='inventory';
 elseif ($bkNavPage === 'expenses.php') $bkNavGroup='expenses';
@@ -33,7 +32,7 @@ elseif ($bkNavPage === 'staff.php' || $bkNavPage === 'staff_management.php') $bk
 elseif (in_array($bkNavPage,['support.php','help-assistant.php','new-ticket.php','my-requests.php','feedback.php','user-manual.php','about.php'],true)) $bkNavGroup='help';
 elseif ($bkNavPage === 'reports.php') $bkNavGroup='reports';
 elseif ($bkNavPage === 'user-manual.php' || $bkNavPage === 'about.php') $bkNavGroup='help';
-elseif ($bkNavPage === 'pos-settings.php') $bkNavGroup=((string)($_GET['profile'] ?? 'sales')==='exchange'?'exchanges':'sales');
+elseif ($bkNavPage === 'pos-settings.php') $bkNavGroup='sales';
 elseif ($bkNavPage === 'barcode-settings.php') $bkNavGroup='inventory';
 elseif ($bkNavPage === 'themes.php' || $bkNavPage === 'print-settings.php' || $bkNavPage === 'subscription.php' || $bkNavPage === 'devices.php') $bkNavGroup='settings';
 $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
@@ -417,7 +416,7 @@ $bkSplitTiles=[
 ['sale_register','Sale Register','receipt','/sale_invoices.php'.$bkNavContext,'sale_invoices.php',null,null],
 ['sales_report','Sales Report','bar-chart-line','/reports.php?type=sales&business_id='.$bkNavBusiness.'&branch_id='.$bkNavBranch,'reports.php','type','sales'],
 
-['sale_exchanges','Sale Exchanges','arrow-left-right','/sale_exchanges.php'.$bkNavContext,'sale_exchanges.php',null,null],
+['sale_exchanges','Exchange Register','arrow-left-right','/sale_exchanges.php'.$bkNavContext,'sale_exchanges.php',null,null],
 ['exchange_report','Exchange Report','clipboard-data','/reports.php?type=exchanges&business_id='.$bkNavBusiness.'&branch_id='.$bkNavBranch,'reports.php','type','exchanges'],
 ['expenses_add','Add Expense','plus-circle','/expenses.php?add=1&business_id='.$bkNavBusiness.'&branch_id='.$bkNavBranch,'expenses.php','add','1'],
 ['expenses','Expense Register','wallet2','/expenses.php'.$bkNavContext,'expenses.php',null,null],
@@ -498,13 +497,8 @@ $bkSplitTiles=[
   <?php if($bkNavCanPage('sales.php')):?><a class="<?=$bkNavActive('sales.php')?>" href="/sales.php<?=$bkNavContext?>"><i class="bi bi-calculator"></i> Sale POS</a><?php endif;?>
   <?php if($bkNavCanPage('sale_invoices.php')):?><a class="<?=$bkNavActive('sale_invoices.php')?>" href="/sale_invoices.php<?=$bkNavContext?>"><i class="bi bi-receipt"></i> Sale Register</a><?php endif;?>
   <a class="<?=$bkNavActive('reports.php','type','sales')?>" href="/reports.php?type=sales&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-bar-chart-line"></i> Sales Report</a>
- </div></div><?php endif;?>
-
- <?php $exchangePages=['sale_return.php','sale_exchanges.php','sale_exchange_invoice.php','pos-settings.php'];if($bkNavGroupHas($exchangePages)):?>
- <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='exchanges'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-arrow-left-right"></i> Exchange <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
-  <?php if($bkNavCanPage('sale_exchanges.php')):?><a class="<?=$bkNavActive('sale_exchanges.php')?>" href="/sale_exchanges.php<?=$bkNavContext?>"><i class="bi bi-journal-text"></i> Exchange Register</a><?php endif;?>
+  <?php if($bkNavCanPage('sale_exchanges.php')):?><a class="<?=$bkNavActive('sale_exchanges.php')?>" href="/sale_exchanges.php<?=$bkNavContext?>"><i class="bi bi-arrow-left-right"></i> Exchange Register</a><?php endif;?>
   <a class="<?=$bkNavActive('reports.php','type','exchanges')?>" href="/reports.php?type=exchanges&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-bar-chart-line"></i> Exchange Report</a>
-  <?php if($bkNavCanPage('pos-settings.php')):?><a class="<?=$bkNavActive('pos-settings.php')?>" href="/exchange-pos-settings.php<?=$bkNavContext?>"><i class="bi bi-sliders"></i> Exchange POS Settings</a><?php endif;?>
  </div></div><?php endif;?>
 
  <?php $expensePages=['expenses.php','expense-categories.php'];if($bkNavGroupHas($expensePages)):?>
@@ -953,8 +947,7 @@ html body .bk-main-nav .bk-nav-parent.is-active{
  masters:{business_master:'Business Master',branch_master:'Branch Master',supplier_master:'Supplier Master',customer_master:'Customer Master'},
  purchase:{purchase_invoice:'Purchase Invoice',purchase_products:'Purchase Product List',purchase_report:'Purchase Report'},
  purchase_returns:{return_invoice:'Purchase Return Invoice',return_products:'Purchase Return Product List',return_report:'Purchase Return Report'},
- sales:{sale_pos:'Sale POS',sale_register:'Sale Register',sales_report:'Sales Report'},
- exchanges:{exchange_register:'Exchange Register',exchange_report:'Exchange Report',exchange_settings:'Exchange POS Settings'},
+ sales:{sale_pos:'Sale POS',sale_register:'Sale Register',sales_report:'Sales Report',exchange_register:'Exchange Register',exchange_report:'Exchange Report'},
  expenses:{expense_add:'Add Expense',expense_register:'Expense Register',expense_categories:'Expense Categories',expense_report:'Expense Report'},
  inventory:{stock_summary:'Stock Summary',stock_verification:'Stock Verification',barcode_print:'Barcode Print',barcode_settings:'Barcode Settings'},
  ledgers:{customer_ledger:'Customer Ledger Summary',supplier_ledger:'Supplier Ledger Summary',party_ledger:'Party Ledger Summary'},
@@ -963,7 +956,7 @@ html body .bk-main-nav .bk-nav-parent.is-active{
  help:{help_assistant:'Help Assistant',new_ticket:'New Ticket',my_requests:'My Requests',feedback:'Feedback',user_manual:'User Manual',about:'About BillKendra'},
  app:{install_app:'Install App'}
  };
- var parentLabels={masters:'Masters',purchase:'Purchase',purchase_returns:'Purchase Return',sales:'Sales',exchanges:'Exchange',expenses:'Expenses',inventory:'Inventory',ledgers:'Ledgers',staff:'Staff',reports:'Reports',settings:'Settings',help:'Help',app:'App'};
+ var parentLabels={masters:'Masters',purchase:'Purchase',purchase_returns:'Purchase Return',sales:'Sales',expenses:'Expenses',inventory:'Inventory',ledgers:'Ledgers',staff:'Staff',reports:'Reports',settings:'Settings',help:'Help',app:'App'};
  var allSubLinks={};
  Object.keys(subDefaults).forEach(function(defaultParent){
   var group=Array.from(nav.querySelectorAll('.bk-nav-group')).find(function(g){var p=g.querySelector(':scope > .bk-nav-parent');return p&&p.textContent.replace(/\\s+/g,' ').trim().startsWith(parentLabels[defaultParent]);});
@@ -998,7 +991,7 @@ html body .bk-main-nav .bk-nav-parent.is-active{
   });
   links.forEach(function(el){menu.appendChild(el);});
  });
- var defaults={dashboard:'Dashboard',masters:'Masters',purchase:'Purchase',purchase_returns:'Purchase Return',sales:'Sales',exchanges:'Exchange',expenses:'Expenses',inventory:'Inventory',ledgers:'Ledgers',staff:'Staff',reports:'Reports',settings:'Settings',help:'Help',app:'App',super_admin:'Super Admin'};
+ var defaults={dashboard:'Dashboard',masters:'Masters',purchase:'Purchase',purchase_returns:'Purchase Return',sales:'Sales',expenses:'Expenses',inventory:'Inventory',ledgers:'Ledgers',staff:'Staff',reports:'Reports',settings:'Settings',help:'Help',app:'App',super_admin:'Super Admin'};
  var elements={};
  Array.from(nav.children).forEach(function(el){
   var a=el.matches('a')?el:el.querySelector(':scope > .bk-nav-parent');
