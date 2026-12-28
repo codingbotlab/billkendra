@@ -44,9 +44,9 @@ textarea,input,select{font:inherit;color:#172033}textarea{display:block;width:10
 (() => {
 
 const $=id=>document.getElementById(id);
-function run(){const lines=$('source').value.split(/\\r?\\n/),seen=new Set(),out=[];
+function run(){const lines=$('source').value.split(/\r?\n/),seen=new Set(),out=[];
 for(const line of lines){if(line.trim()===''){out.push(line);continue;}let key=$('trim').checked?line.trim():line;if($('ignoreCase').checked)key=key.toLocaleLowerCase();if(!seen.has(key)){seen.add(key);out.push(line);}}
-$('output').value=out.join('\\n');$('before').textContent=lines.length.toLocaleString();$('after').textContent=out.length.toLocaleString();$('removed').textContent=(lines.length-out.length).toLocaleString();$('status').textContent='Duplicate lines removed. Original order preserved.';$('status').className='status show good';}
+$('output').value=out.join('\n');$('before').textContent=lines.length.toLocaleString();$('after').textContent=out.length.toLocaleString();$('removed').textContent=(lines.length-out.length).toLocaleString();$('status').textContent='Duplicate lines removed. Original order preserved.';$('status').className='status show good';}
 $('remove').addEventListener('click',run);
 $('copy').addEventListener('click',async()=>{if(!$('output').value){$('status').textContent='Create the cleaned list first.';$('status').className='status show';return;}try{await navigator.clipboard.writeText($('output').value);$('status').textContent='Cleaned list copied.';$('status').className='status show good';}catch(e){$('output').select();document.execCommand('copy');}});
 $('clear').addEventListener('click',()=>{$('source').value='';$('output').value='';['before','after','removed'].forEach(id=>$(id).textContent='0');$('status').className='status';});
