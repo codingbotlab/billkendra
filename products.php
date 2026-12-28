@@ -213,4 +213,83 @@ body>main.wrap input:focus-visible{
 </style>
 
 
+
+<style id="bk-purchase-product-polished-layout">
+/* Purchase Product: clearer workspace and readable inventory records */
+html body{background:#eaf2f7!important;color:#183247!important}
+html body main.wrap{padding:18px 22px!important}
+html body main.wrap>.head{align-items:center!important;padding:14px 17px!important;background:linear-gradient(110deg,#fff 0%,#e8f5fc 100%)!important;border:1px solid #c4dce9!important;border-radius:10px!important;box-shadow:0 3px 12px #244b6010!important}
+html body main.wrap>.head h1{font-size:22px!important;letter-spacing:.1px!important}
+html body main.wrap>.head .muted{display:block!important;margin-top:4px!important;color:#688296!important;font-size:11px!important}
+html body main.wrap>.head #openProductSettings{min-height:38px!important;padding:8px 15px!important}
+html body main.wrap .panel{border:1px solid #c7dce8!important;border-radius:9px!important;background:#fff!important;box-shadow:0 2px 9px #244b600d!important;padding:14px!important}
+html body main.wrap .filters{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:end!important;gap:12px!important}
+html body main.wrap .filters>.field{width:auto!important;min-width:0!important}
+html body main.wrap .field label{margin-bottom:6px!important;color:#476579!important;font-size:10px!important;letter-spacing:.25px!important}
+html body main.wrap .field input,html body main.wrap .field select{width:100%!important;min-width:0!important;height:39px!important;border:1px solid #c5d8e4!important;border-radius:6px!important;background:#fbfdff!important;font-size:12px!important}
+html body main.wrap .field input:focus,html body main.wrap .field select:focus{background:#fff!important;border-color:#4d9bc3!important;box-shadow:0 0 0 3px #dceff8!important;outline:0!important}
+html body main.wrap .stats{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:9px!important;padding:0!important;min-width:0!important}
+html body main.wrap .stats span{display:flex!important;flex-direction:column!important;gap:3px!important;min-width:104px!important;padding:7px 11px!important;border:1px solid #cfe2ed!important;border-radius:7px!important;background:#f1f8fc!important;color:#668195!important;font-size:10px!important;font-weight:700!important}
+html body main.wrap .stats strong{font-size:17px!important;color:#164b6b!important;line-height:1.1!important}
+html body main.wrap .tablewrap{max-height:calc(100vh - 290px)!important;min-height:240px!important;border:1px solid #c6dce8!important;border-radius:8px!important;background:#fff!important;overflow:auto!important}
+html body main.wrap #productTable{min-width:1550px!important;border-collapse:separate!important;border-spacing:0!important}
+html body main.wrap #productTable thead th{top:0!important;padding:10px 9px!important;background:#e5f2f9!important;border-right:1px solid #c8dce8!important;border-bottom:1px solid #b8d1df!important;color:#254d65!important;font-size:10px!important;letter-spacing:.2px!important;text-transform:uppercase!important;white-space:nowrap!important}
+html body main.wrap #productTable tbody td{padding:9px!important;border-bottom:1px solid #e7eff4!important;color:#294253!important;font-size:11px!important;white-space:nowrap!important}
+html body main.wrap #productTable tbody tr:nth-child(even) td{background:#f8fbfd!important}
+html body main.wrap #productTable tbody tr:hover td{background:#edf7fc!important}
+html body main.wrap #productTable tbody td:first-child{font-weight:700!important;color:#173f59!important}
+html body main.wrap #productTable .thumb{width:38px!important;height:38px!important;object-fit:cover!important;border:1px solid #c8dce8!important;border-radius:6px!important;vertical-align:middle!important;margin-right:5px!important}
+html body main.wrap #productTable td.num{text-align:right!important;font-variant-numeric:tabular-nums!important}
+html body main.wrap .empty{padding:45px 15px!important;text-align:center!important;color:#698295!important}
+html body .settings-drawer{width:min(440px,94vw)!important}
+@media(max-width:1100px){
+ html body main.wrap .filters{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ html body main.wrap .stats{grid-column:1/-1!important;justify-content:flex-start!important}
+}
+@media(max-width:760px){
+ html body main.wrap{padding:10px!important}
+ html body main.wrap>.head{padding:12px!important;gap:10px!important}
+ html body main.wrap>.head h1{font-size:19px!important}
+ html body main.wrap>.head>div:last-child{width:100%!important}
+ html body main.wrap>.head #openProductSettings{width:100%!important}
+ html body main.wrap .panel{padding:10px!important;margin-bottom:9px!important}
+ html body main.wrap .filters{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ html body main.wrap .filters>.field{width:100%!important;min-width:0!important}
+ html body main.wrap .filters>.field:nth-child(4),
+ html body main.wrap .filters>.field:nth-child(5){grid-column:1/-1!important}
+ html body main.wrap .stats{grid-column:1/-1!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%!important}
+ html body main.wrap .stats span{min-width:0!important}
+ html body main.wrap .tablewrap{max-height:none!important;min-height:0!important;overflow:visible!important;border:0!important;background:transparent!important}
+ html body main.wrap #productTable.bk-mobile-cards{display:block!important;width:100%!important;min-width:0!important;white-space:normal!important;border:0!important;background:transparent!important}
+ html body main.wrap #productTable.bk-mobile-cards thead{display:none!important}
+ html body main.wrap #productTable.bk-mobile-cards tbody{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:11px!important;width:100%!important}
+ html body main.wrap #productTable.bk-mobile-cards tbody tr.bk-mobile-card{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 11px!important;width:100%!important;min-width:0!important;margin:0!important;padding:12px!important;border:1px solid #c7dce8!important;border-radius:10px!important;background:#fff!important;box-shadow:0 3px 10px #244b6010!important;overflow:hidden!important}
+ html body main.wrap #productTable.bk-mobile-cards tbody tr.bk-mobile-card td{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:4px!important;min-width:0!important;width:auto!important;max-width:100%!important;padding:8px 5px!important;border:0!important;border-bottom:1px solid #edf2f6!important;background:transparent!important;color:#25465b!important;text-align:left!important;white-space:normal!important;overflow-wrap:anywhere!important;font-size:11px!important;line-height:1.35!important}
+ html body main.wrap #productTable.bk-mobile-cards tbody tr.bk-mobile-card td:before{content:attr(data-label)!important;display:block!important;color:#7790a0!important;font-size:9px!important;font-weight:800!important;letter-spacing:.35px!important;text-transform:uppercase!important;line-height:1.2!important}
+ html body main.wrap #productTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-child(1){grid-column:1/-1!important;display:block!important;padding:11px!important;margin-bottom:5px!important;border:1px solid #d8e9f2!important;border-radius:7px!important;background:#f0f8fc!important;color:#163f59!important;font-size:14px!important;font-weight:800!important;line-height:1.4!important}
+ html body main.wrap #productTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-child(1):before{margin-bottom:6px!important}
+ html body main.wrap #productTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-child(1) .thumb{width:46px!important;height:46px!important;margin:0 8px 0 0!important;float:left!important}
+ html body main.wrap #productTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-child(5),
+ html body main.wrap #productTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-child(6){grid-column:1/-1!important}
+ html body main.wrap #productTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-child(10),
+ html body main.wrap #productTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-child(11){border:1px solid #d7e9f2!important;border-radius:6px!important;background:#f3f9fc!important;margin-top:5px!important;padding:9px!important}
+ html body main.wrap #productTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-child(10){color:#17613f!important;font-weight:800!important}
+ html body main.wrap #productTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-child(11){color:#a04d3b!important;font-weight:800!important}
+ html body main.wrap #productTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-child(20),
+ html body main.wrap #productTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-child(21),
+ html body main.wrap #productTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-child(22),
+ html body main.wrap #productTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-child(23),
+ html body main.wrap #productTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-child(24){background:#f8fbfd!important}
+ html body main.wrap #productTable.bk-mobile-cards tbody tr.bk-mobile-card td:last-child{border-bottom:0!important}
+}
+@media(max-width:380px){
+ html body main.wrap .filters{grid-template-columns:minmax(0,1fr)!important}
+ html body main.wrap .filters>.field:nth-child(4),
+ html body main.wrap .filters>.field:nth-child(5){grid-column:1!important}
+ html body main.wrap #productTable.bk-mobile-cards tbody tr.bk-mobile-card{padding:9px!important;gap:0 7px!important}
+ html body main.wrap #productTable.bk-mobile-cards tbody tr.bk-mobile-card td{padding:7px 3px!important;font-size:10px!important}
+ html body main.wrap #productTable.bk-mobile-cards tbody tr.bk-mobile-card td:nth-child(1){font-size:13px!important;padding:9px!important}
+}
+</style>
+
 </body></html>
