@@ -416,7 +416,7 @@ $bkSplitTiles=[
 ['sale_pos','Sale POS','calculator','/sales.php'.$bkNavContext,'sales.php',null,null],
 ['sale_register','Sale Register','receipt','/sale_invoices.php'.$bkNavContext,'sale_invoices.php',null,null],
 ['sales_report','Sales Report','bar-chart-line','/reports.php?type=sales&business_id='.$bkNavBusiness.'&branch_id='.$bkNavBranch,'reports.php','type','sales'],
-['exchange_pos','Exchange POS','arrow-left-right','/sale_return.php'.$bkNavContext,'sale_return.php',null,null],
+
 ['sale_exchanges','Sale Exchanges','arrow-left-right','/sale_exchanges.php'.$bkNavContext,'sale_exchanges.php',null,null],
 ['exchange_report','Exchange Report','clipboard-data','/reports.php?type=exchanges&business_id='.$bkNavBusiness.'&branch_id='.$bkNavBranch,'reports.php','type','exchanges'],
 ['expenses_add','Add Expense','plus-circle','/expenses.php?add=1&business_id='.$bkNavBusiness.'&branch_id='.$bkNavBranch,'expenses.php','add','1'],
@@ -502,7 +502,6 @@ $bkSplitTiles=[
 
  <?php $exchangePages=['sale_return.php','sale_exchanges.php','sale_exchange_invoice.php','pos-settings.php'];if($bkNavGroupHas($exchangePages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='exchanges'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-arrow-left-right"></i> Exchange <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
-  <?php if($bkNavCanPage('sale_return.php')):?><a class="<?=$bkNavActive('sale_return.php')?>" href="/sale_return.php<?=$bkNavContext?>"><i class="bi bi-calculator"></i> Exchange POS</a><?php endif;?>
   <?php if($bkNavCanPage('sale_exchanges.php')):?><a class="<?=$bkNavActive('sale_exchanges.php')?>" href="/sale_exchanges.php<?=$bkNavContext?>"><i class="bi bi-journal-text"></i> Exchange Register</a><?php endif;?>
   <a class="<?=$bkNavActive('reports.php','type','exchanges')?>" href="/reports.php?type=exchanges&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-bar-chart-line"></i> Exchange Report</a>
   <?php if($bkNavCanPage('pos-settings.php')):?><a class="<?=$bkNavActive('pos-settings.php')?>" href="/exchange-pos-settings.php<?=$bkNavContext?>"><i class="bi bi-sliders"></i> Exchange POS Settings</a><?php endif;?>
@@ -955,7 +954,7 @@ html body .bk-main-nav .bk-nav-parent.is-active{
  purchase:{purchase_invoice:'Purchase Invoice',purchase_products:'Purchase Product List',purchase_report:'Purchase Report'},
  purchase_returns:{return_invoice:'Purchase Return Invoice',return_products:'Purchase Return Product List',return_report:'Purchase Return Report'},
  sales:{sale_pos:'Sale POS',sale_register:'Sale Register',sales_report:'Sales Report'},
- exchanges:{exchange_pos:'Exchange POS',exchange_register:'Exchange Register',exchange_report:'Exchange Report',exchange_settings:'Exchange POS Settings'},
+ exchanges:{exchange_register:'Exchange Register',exchange_report:'Exchange Report',exchange_settings:'Exchange POS Settings'},
  expenses:{expense_add:'Add Expense',expense_register:'Expense Register',expense_categories:'Expense Categories',expense_report:'Expense Report'},
  inventory:{stock_summary:'Stock Summary',stock_verification:'Stock Verification',barcode_print:'Barcode Print',barcode_settings:'Barcode Settings'},
  ledgers:{customer_ledger:'Customer Ledger Summary',supplier_ledger:'Supplier Ledger Summary',party_ledger:'Party Ledger Summary'},
