@@ -45,10 +45,16 @@ function bk_tools_pass_schema(mysqli $db): void {
         INDEX idx_tools_catalog_access (is_free, category)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
-    // Upgrade older catalogues safely; the legacy price_paise column is retained for compatibility.
-    $db->query("ALTER TABLE bk_tools_catalog ADD COLUMN IF NOT EXISTS price_monthly_paise BIGINT UNSIGNED NOT NULL DEFAULT 0");
-    $db->query("ALTER TABLE bk_tools_catalog ADD COLUMN IF NOT EXISTS price_6month_paise BIGINT UNSIGNED NOT NULL DEFAULT 0");
-    $db->query("ALTER TABLE bk_tools_catalog ADD COLUMN IF NOT EXISTS price_yearly_paise BIGINT UNSIGNED NOT NULL DEFAULT 0");
+    // Upgrade older catalogues using SHOW COLUMNS for MySQL/MariaDB compatibility.
+    foreach ([
+        'price_monthly_paise' => "ALTER TABLE bk_tools_catalog ADD COLUMN price_monthly_paise BIGINT UNSIGNED NOT NULL DEFAULT 0",
+        'price_6month_paise' => "ALTER TABLE bk_tools_catalog ADD COLUMN price_6month_paise BIGINT UNSIGNED NOT NULL DEFAULT 0",
+        'price_yearly_paise' => "ALTER TABLE bk_tools_catalog ADD COLUMN price_yearly_paise BIGINT UNSIGNED NOT NULL DEFAULT 0"
+    ] as $column => $alterSql) {
+        $check = $db->query("SHOW COLUMNS FROM bk_tools_catalog LIKE '".$db->real_escape_string($column)."'");
+        if ($check && $check->num_rows === 0) $db->query($alterSql);
+        if ($check) $check->free();
+    }
 
     $db->query("CREATE TABLE IF NOT EXISTS bk_tool_access (
         id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -141,8 +147,18 @@ function bk_tools_pass_safe_return(string $candidate): string {
 }
 
 function bk_tools_pass_require_access(): void {
-    require_once dirname(__DIR__, 2) . '/includes/bootstrap.php';
-    $db = bk_db();
+    // Keep standalone tools isolated from the full billing-app bootstrap.
+    if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+    $configFile = dirname(__DIR__, 2) . '/config.php';
+    if (!is_file($configFile)) { http_response_code(503); exit('BillKendra configuration is unavailable.'); }
+    require_once $configFile;
+    foreach (['BK_DB_HOST','BK_DB_NAME','BK_DB_USER','BK_DB_PASS'] as $key) {
+        if (!defined($key)) { http_response_code(503); exit('Tool service configuration is incomplete.'); }
+    }
+    mysqli_report(MYSQLI_REPORT_OFF);
+    $db = new mysqli(BK_DB_HOST, BK_DB_USER, BK_DB_PASS, BK_DB_NAME);
+    if ($db->connect_errno) { http_response_code(503); exit('Tool service is temporarily unavailable.'); }
+    $db->set_charset('utf8mb4');
     bk_tools_pass_schema($db);
 
     $requestPath = (string)(parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) ?? '');
@@ -152,42 +168,31 @@ function bk_tools_pass_require_access(): void {
         $toolSlug = preg_replace('/[^a-z0-9-]/', '', strtolower(basename(rtrim($requestPath, '/'))));
     }
     if ($toolSlug === '') return;
-
-    // Unknown tools remain public until they are added to the administrator catalogue.
     $toolCheck = $db->prepare("SELECT is_free FROM bk_tools_catalog WHERE tool_slug=? LIMIT 1");
-    if (!$toolCheck) return;
+    if (!$toolCheck) { http_response_code(503); exit('Tool access is temporarily unavailable.'); }
     $toolCheck->bind_param('s', $toolSlug);
     $toolCheck->execute();
     $toolRow = $toolCheck->get_result()->fetch_assoc();
     $toolCheck->close();
     if (!$toolRow || (int)$toolRow['is_free'] === 1) return;
 
-    $user = bk_user();
+    $user = isset($_SESSION['user']) && is_array($_SESSION['user']) ? $_SESSION['user'] : null;
     if (!$user) {
         $_SESSION['bk_tools_return_to'] = bk_tools_pass_safe_return((string)($_SERVER['REQUEST_URI'] ?? '/tools/'));
-        bk_redirect('/login.php');
+        header('Location: /login.php'); exit;
     }
-
-    // The administrator can preview paid tools. Customers need an active entitlement
-    // for this exact tool; access to one tool never unlocks another.
     if (bk_tools_pass_is_admin($user)) return;
-
     $access = $db->prepare("SELECT id FROM bk_tool_access
         WHERE user_id=? AND tool_slug=? AND status='active'
-          AND starts_at<=NOW() AND (expires_at IS NULL OR expires_at>NOW())
-        LIMIT 1");
-    if (!$access) {
-        http_response_code(503);
-        exit('Tool access is temporarily unavailable. Please try again later.');
-    }
-    $userId = (int)$user['id'];
+          AND starts_at<=NOW() AND (expires_at IS NULL OR expires_at>NOW()) LIMIT 1");
+    if (!$access) { http_response_code(503); exit('Tool access is temporarily unavailable.'); }
+    $userId = (int)($user['id'] ?? 0);
     $access->bind_param('is', $userId, $toolSlug);
     $access->execute();
     $hasAccess = (bool)$access->get_result()->fetch_assoc();
     $access->close();
-
     if (!$hasAccess) {
         $_SESSION['bk_tools_return_to'] = bk_tools_pass_safe_return((string)($_SERVER['REQUEST_URI'] ?? '/tools/'));
-        bk_redirect('/tools/tool-access.php?tool=' . rawurlencode($toolSlug));
+        header('Location: /tools/tool-access.php?tool=' . rawurlencode($toolSlug)); exit;
     }
 }
