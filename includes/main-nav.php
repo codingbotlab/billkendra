@@ -991,11 +991,13 @@ html body .bk-main-nav .bk-nav-parent.is-active{
    return ao-bo;
   });
   links.forEach(function(el){menu.appendChild(el);});
-  // Add clear category captions after the configurable submenu order is applied.
+  // Keep POS standalone, then group registers and reports under SALE / EXCHANGE.
   if(menu.closest('.bk-nav-group') && menu.closest('.bk-nav-group').querySelector(':scope > .bk-nav-parent')?.textContent.includes('Sales')){
    menu.querySelectorAll('.bk-submenu-category').forEach(function(h){h.remove();});
-   var saleFirst=allSubLinks.sale_pos||allSubLinks.sale_register||allSubLinks.sales_report;
+   var salePos=allSubLinks.sale_pos;
+   var saleFirst=allSubLinks.sale_register||allSubLinks.sales_report;
    var exchangeFirst=allSubLinks.exchange_register||allSubLinks.exchange_report;
+   if(salePos&&menu.contains(salePos))menu.insertBefore(salePos,menu.firstChild);
    if(saleFirst&&menu.contains(saleFirst)){
     var saleHeading=document.createElement('div');saleHeading.className='bk-submenu-category';saleHeading.textContent='SALE';
     menu.insertBefore(saleHeading,saleFirst);
