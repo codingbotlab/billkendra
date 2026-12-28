@@ -513,6 +513,16 @@ footer{background:#eaf5fb;border-color:#b8d3e2}
 @media(max-width:430px){.tools-3d-stage{height:355px;transform:scale(.91);transform-origin:top center;margin-bottom:-28px}.tools-3d-card{width:135px;min-height:105px;padding:11px}.card-gst{top:22px}.card-qr{top:25px}.card-pdf,.card-profit{bottom:38px}.tools-3d-center{width:165px;height:145px}}
 @media(prefers-reduced-motion:reduce){.tools-3d-card{animation:none}}
 </style>
+
+<style>
+/* Tools Center promotional toast */
+.bk-tools-toast{position:fixed;left:22px;bottom:22px;z-index:9999;width:min(360px,calc(100vw - 32px));display:flex;gap:13px;align-items:flex-start;padding:16px 42px 16px 15px;border:1px solid rgba(50,190,130,.35);border-radius:17px;background:rgba(12,28,24,.96);color:#f5fff9;box-shadow:0 18px 55px rgba(0,0,0,.28);backdrop-filter:blur(14px);transform:translateY(24px);opacity:0;pointer-events:none;transition:opacity .35s ease,transform .35s ease}
+.bk-tools-toast.is-visible{opacity:1;transform:translateY(0);pointer-events:auto}
+.bk-tools-toast-icon{flex:0 0 42px;height:42px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(135deg,#24c88a,#087b5a);font-size:22px;font-weight:800}
+.bk-tools-toast-copy{min-width:0}.bk-tools-toast-copy strong{display:block;font-size:14px;line-height:1.35;margin:1px 0 4px}.bk-tools-toast-copy p{font-size:12px;line-height:1.5;color:#c8ddd3;margin:0 0 9px}.bk-tools-toast-copy a{display:inline-flex;align-items:center;gap:6px;color:#7ff0bd;font-size:12px;font-weight:800;text-decoration:none}.bk-tools-toast-close{position:absolute;right:10px;top:8px;border:0;background:transparent;color:#c8ddd3;font-size:21px;line-height:1;cursor:pointer;padding:4px}.bk-tools-toast-close:hover{color:#fff}
+@media(max-width:600px){.bk-tools-toast{left:12px;bottom:12px;width:calc(100vw - 24px);padding:13px 38px 13px 12px;border-radius:14px}.bk-tools-toast-icon{flex-basis:38px;height:38px}}
+@media(prefers-reduced-motion:reduce){.bk-tools-toast{transition:none}}
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -659,4 +669,13 @@ footer{background:#eaf5fb;border-color:#b8d3e2}
 <script src="/assets/js/seasonal-offers.js?v=20261222" defer></script>
 <script src="/assets/js/header-auth.js" defer></script>
 <script src="/assets/js/pwa.js?v=2" defer></script>
+
+<div class="bk-tools-toast" id="bkToolsToast" role="region" aria-label="BillKendra Tools Center promotion" aria-live="polite">
+ <div class="bk-tools-toast-icon" aria-hidden="true">✦</div>
+ <div class="bk-tools-toast-copy"><strong>Have you tried BillKendra Tools Center?</strong><p>GST, discount, profit, QR and many useful free online tools — all in one place.</p><a href="/tools/">Explore Tools Center <span aria-hidden="true">↗</span></a></div>
+ <button class="bk-tools-toast-close" id="bkToolsToastClose" type="button" aria-label="Close promotion">×</button>
+</div>
+<script>
+(()=>{const toast=document.getElementById('bkToolsToast');const close=document.getElementById('bkToolsToastClose');if(!toast||location.pathname.startsWith('/tools'))return;let dismissed=false;try{dismissed=sessionStorage.getItem('bkToolsToastDismissed')==='1'}catch(e){}if(dismissed)return;const show=()=>toast.classList.add('is-visible');const hide=()=>{toast.classList.remove('is-visible');try{sessionStorage.setItem('bkToolsToastDismissed','1')}catch(e){}};window.setTimeout(show,2600);close?.addEventListener('click',hide);})();
+</script>
 </body></html>
