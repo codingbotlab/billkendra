@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once dirname(__DIR__) . '/includes/bootstrap.php';
+require_once dirname(__DIR__) . '/includes/subscriptions.php';
 require_once dirname(__DIR__) . '/tools/includes/pass.php';
 
 $user = bk_require_login();
