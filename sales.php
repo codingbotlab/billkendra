@@ -83,6 +83,20 @@ $showBilledByStaff=false;
 $showSoldByStaff=(int)$posSettings['show_sold_by_staff']===1||$requireSoldByStaff;
 $showItemDiscount=$allowItemDiscount;
 $showBillDiscount=$allowBillDiscount;
+
+if($_SERVER['REQUEST_METHOD']==='GET' && isset($_GET['ajax_exchange_scan'])){
+ header('Content-Type: application/json; charset=utf-8');
+ $code=trim((string)$_GET['ajax_exchange_scan']);
+ $q=$db->prepare("SELECT si.id AS sale_item_id,si.sale_id,si.product_name,si.sku,si.barcode,si.qty,si.sale_rate,si.gst_percent,si.line_total,sh.invoice_no,sh.customer_name,sh.customer_phone,
+ si.qty-COALESCE((SELECT SUM(sri.qty) FROM bk_sale_return_items sri WHERE sri.sale_item_id=si.id),0)-COALESCE((SELECT SUM(eri.qty) FROM bk_sale_exchange_return_items eri JOIN bk_sale_exchanges ex ON ex.id=eri.exchange_id WHERE eri.sale_item_id=si.id AND ex.user_id=? AND ex.business_id=? AND ex.branch_id=?),0) AS remaining
+ FROM bk_sale_items si JOIN bk_sales sh ON sh.id=si.sale_id
+ WHERE sh.user_id=? AND sh.business_id=? AND sh.branch_id=? AND (TRIM(COALESCE(si.barcode,''))=? OR TRIM(COALESCE(si.sku,''))=?)
+ HAVING remaining>0 ORDER BY sh.id DESC,si.id DESC LIMIT 1");
+ $q->bind_param('iiiiiiss',$uid,$businessId,$branchId,$uid,$businessId,$branchId,$code,$code);
+ $q->execute();$item=$q->get_result()->fetch_assoc();$q->close();
+ echo json_encode($item?['ok'=>true,'item'=>$item]:['ok'=>false,'message'=>'Pending sold item not found in this branch.']);exit;
+}
+
 if(!empty($_SESSION['bk_sales_exchange_error'])){$error=(string)$_SESSION['bk_sales_exchange_error'];unset($_SESSION['bk_sales_exchange_error']);}
 if($_SERVER['REQUEST_METHOD']==='POST' && (string)($_POST['pos_action']??'')==='exchange'){require __DIR__.'/sale_return.php';exit;}
 $error='';$notice='';
