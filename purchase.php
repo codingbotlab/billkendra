@@ -604,6 +604,37 @@ body.purchase-entry-window .purchase-form-actions>button{min-width:200px!importa
  #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(2) strong{font-size:14px!important}
 }
 
+
+/* Final mobile layout for Purchase Invoice register */
+.purchase-invoice-grid{width:100%!important;max-width:100%!important;overflow-x:hidden!important}
+#purchaseInvoiceTable.purchase-invoice-cards{table-layout:fixed!important}
+@media(max-width:760px){
+ .purchase-invoice-grid{padding:0!important}
+ #purchaseInvoiceTable.purchase-invoice-cards tbody{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+ #purchaseInvoiceTable.purchase-invoice-cards tbody tr{
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  grid-template-areas:"invoice amount" "supplier supplier" "date suppdate" "suppno suppno" "products excel" "csv print"!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;
+  padding:11px!important;gap:0 9px!important;
+ }
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td{min-width:0!important;max-width:100%!important;overflow-wrap:anywhere!important}
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(2) strong{overflow-wrap:anywhere!important}
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(n+7){min-width:0!important;padding:8px 0 0!important}
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(n+7) .btn{
+  width:100%!important;min-height:42px!important;padding:7px 4px!important;
+  font-size:10px!important;line-height:1.2!important;overflow-wrap:anywhere!important;
+ }
+ .invoice-search-wrap{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+ .invoice-search-wrap .field,.invoice-search-wrap .btn{width:100%!important;max-width:none!important}
+}
+@media(max-width:380px){
+ #purchaseInvoiceTable.purchase-invoice-cards tbody tr{padding:9px!important;gap:0 6px!important}
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td{font-size:11px!important}
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td:before{font-size:9px!important;letter-spacing:0!important}
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(2) strong{font-size:13px!important}
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(n+7) .btn{font-size:9px!important;min-height:40px!important}
+}
+
 </style><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
 
 
