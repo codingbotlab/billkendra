@@ -42,7 +42,7 @@ h1{font-size:clamp(32px,5vw,48px);letter-spacing:-1.8px;margin:9px 0 8px}
 .sub{color:#667085;margin:0;line-height:1.6}.count{background:#edf0ff;color:#4c5ed0;padding:9px 13px;border-radius:30px;font-size:13px;font-weight:700;white-space:nowrap}
 .searchbox{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e5e8f0;border-radius:13px;padding:0 15px;max-width:520px;margin:25px 0 20px;box-shadow:0 4px 16px #18264a08}
 .searchbox span{color:#8992a5;font-size:20px}.searchbox input{border:0;outline:0;width:100%;padding:15px 0;font:inherit;background:transparent}
-.filters{display:flex;gap:8px;overflow:auto;padding:2px 0 16px}.filter{border:1px solid #e3e7ef;background:#fff;color:#586174;border-radius:30px;padding:9px 14px;font:600 13px inherit;white-space:nowrap;cursor:pointer}.filter.active{background:#202b49;color:#fff;border-color:#202b49}
+.filters{display:flex;gap:8px;overflow:auto;padding:2px 0 16px}.filter{border:1px solid #e3e7ef;background:#fff;color:#586174;border-radius:30px;padding:9px 14px;font:600 13px inherit;white-space:nowrap;cursor:pointer}.filter.active{background:#202b49;color:#fff;border-color:#202b49}.filter-count{display:inline-grid;place-items:center;min-width:19px;height:19px;margin-left:6px;padding:0 5px;border-radius:20px;background:#eef0f5;color:#657087;font-size:11px;font-weight:800}.filter.active .filter-count{background:#fff;color:#202b49}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
 .card{background:#fff;border:1px solid #e8eaf1;border-radius:16px;padding:19px;min-height:178px;display:flex;flex-direction:column;transition:.18s}
 .card:hover{transform:translateY(-2px);box-shadow:0 10px 28px #17264a0d;border-color:#d8ddf4}
@@ -67,7 +67,7 @@ h1{font-size:clamp(32px,5vw,48px);letter-spacing:-1.8px;margin:9px 0 8px}
     <label class="searchbox"><span>⌕</span><input id="toolSearch" type="search" placeholder="Search tools..." aria-label="Search tools"></label>
     <nav class="filters" aria-label="Tool categories">
       <?php foreach ($categories as $i => $category): ?>
-        <button class="filter<?= $i === 0 ? ' active' : '' ?>" type="button" data-category="<?= htmlspecialchars($category, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($category, ENT_QUOTES, 'UTF-8') ?></button>
+        <button class="filter<?= $i === 0 ? ' active' : '' ?>" type="button" data-category="<?= htmlspecialchars($category, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($category, ENT_QUOTES, 'UTF-8') ?><span class="filter-count" aria-label="tool count"><?= $category === 'All tools' ? count($tools) : count(array_filter($tools, static fn($tool) => $tool['category'] === $category)) ?></span></button>
       <?php endforeach; ?>
     </nav>
     <section class="grid" id="toolGrid">
