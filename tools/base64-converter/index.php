@@ -43,7 +43,7 @@ textarea,input,select{font:inherit;color:#172033}textarea{display:block;width:10
 
 const $=id=>document.getElementById(id);
 function encodeUtf8(s){const bytes=new TextEncoder().encode(s);let bin='';for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(bin);}
-function decodeUtf8(s){const bin=atob(s.replace(/\\s+/g,'')),bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));return new TextDecoder('utf-8',{fatal:true}).decode(bytes);}
+function decodeUtf8(s){const bin=atob(s.replace(/\s+/g,'')),bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));return new TextDecoder('utf-8',{fatal:true}).decode(bytes);}
 $('encode').addEventListener('click',()=>{try{$('output').value=encodeUtf8($('input').value);$('status').textContent='Text encoded successfully.';$('status').className='status show good';}catch(e){$('status').textContent='Could not encode this text.';$('status').className='status show bad';}});
 $('decode').addEventListener('click',()=>{try{$('output').value=decodeUtf8($('input').value);$('status').textContent='Base64 decoded successfully.';$('status').className='status show good';}catch(e){$('status').textContent='Invalid Base64 or the content is not valid UTF-8 text.';$('status').className='status show bad';}});
 $('copy').addEventListener('click',async()=>{if(!$('output').value)return;try{await navigator.clipboard.writeText($('output').value);$('status').textContent='Output copied.';$('status').className='status show good';}catch(e){$('output').select();document.execCommand('copy');}});
