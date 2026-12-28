@@ -26,6 +26,8 @@ if ($html !== '' && preg_match_all('~<article[^>]*>(.*?)</article>~si', $html, $
         $name = trim(strip_tags($nameMatch[1]));
         $url = html_entity_decode($urlMatch[1], ENT_QUOTES, 'UTF-8');
         $path = (string)(parse_url($url, PHP_URL_PATH) ?? '');
+        // Shared-runner tools are registered from its JSON catalogue below.
+        if (str_contains($path, '/extra-tool/')) continue;
         $slug = preg_replace('/[^a-z0-9-]/', '', strtolower(basename(rtrim($path, '/'))));
         if ($slug === '' || $name === '') continue;
         $category = '';
