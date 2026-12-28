@@ -83,6 +83,8 @@ $showBilledByStaff=false;
 $showSoldByStaff=(int)$posSettings['show_sold_by_staff']===1||$requireSoldByStaff;
 $showItemDiscount=$allowItemDiscount;
 $showBillDiscount=$allowBillDiscount;
+if(!empty($_SESSION['bk_sales_exchange_error'])){$error=(string)$_SESSION['bk_sales_exchange_error'];unset($_SESSION['bk_sales_exchange_error']);}
+if($_SERVER['REQUEST_METHOD']==='POST' && (string)($_POST['pos_action']??'')==='exchange'){require __DIR__.'/sale_return.php';exit;}
 $error='';$notice='';
 if($_SERVER['REQUEST_METHOD']==='POST'){
  if(!bk_verify_csrf()){http_response_code(419);exit('Session expired. Refresh and try again.');}
