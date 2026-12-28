@@ -138,6 +138,34 @@ body>main.wrap input:focus-visible{
  outline-offset:2px!important;
 }
 </style>
+
+<style id="bk-returned-product-cards">
+/* Returned product lines: convert every table row into a readable detail card */
+html body main.wrap .tablewrap{max-height:none!important;overflow:visible!important;border:0!important;background:transparent!important}
+html body main.wrap #returnedProductsTable{display:block!important;width:100%!important;min-width:0!important;white-space:normal!important;background:transparent!important}
+html body main.wrap #returnedProductsTable thead{display:none!important}
+html body main.wrap #returnedProductsTable tbody{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;align-items:stretch!important}
+html body main.wrap #returnedProductsTable tbody tr{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-content:start!important;gap:0 12px!important;min-width:0!important;padding:12px!important;background:#fff!important;border:1px solid #a9c8d9!important;border-radius:7px!important;box-shadow:0 2px 5px #31576c18!important}
+html body main.wrap #returnedProductsTable tbody tr:hover{border-color:#6da8c7!important;box-shadow:0 3px 9px #31576c24!important}
+html body main.wrap #returnedProductsTable tbody td{display:flex!important;flex-direction:column!important;justify-content:center!important;gap:4px!important;min-width:0!important;padding:7px 5px!important;border:0!important;border-bottom:1px solid #e2edf3!important;background:transparent!important;white-space:normal!important;overflow-wrap:anywhere!important;text-align:left!important;font:12px Tahoma,"Segoe UI",Arial,sans-serif!important}
+html body main.wrap #returnedProductsTable tbody td:before{content:attr(data-label);display:block!important;color:#547184!important;font:700 10px Tahoma,"Segoe UI",Arial,sans-serif!important;text-transform:uppercase!important;letter-spacing:.25px!important}
+html body main.wrap #returnedProductsTable tbody td:nth-child(3){grid-column:1/-1!important;background:#edf6fb!important;border-radius:4px!important;padding:10px 9px!important;margin-bottom:4px!important;color:#102b3b!important;font-size:14px!important}
+html body main.wrap #returnedProductsTable tbody td:nth-child(3):before{content:"PRODUCT"!important;color:#426b80!important}
+html body main.wrap #returnedProductsTable tbody td:nth-child(2){font-weight:700!important;color:#176b4b!important}
+html body main.wrap #returnedProductsTable tbody td:nth-child(15){font-weight:800!important;color:#145b40!important;font-size:14px!important}
+html body main.wrap #returnedProductsTable tbody td:nth-child(12),html body main.wrap #returnedProductsTable tbody td:nth-child(13),html body main.wrap #returnedProductsTable tbody td:nth-child(14),html body main.wrap #returnedProductsTable tbody td:nth-child(15){font-variant-numeric:tabular-nums!important}
+html body main.wrap #returnedProductsTable tbody tr td.empty{grid-column:1/-1!important;display:block!important;text-align:center!important;padding:28px!important;color:#435c69!important}
+html body main.wrap #returnedProductsTable tbody tr td.empty:before{content:none!important}
+@media(max-width:760px){
+ html body main.wrap #returnedProductsTable tbody{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+ html body main.wrap #returnedProductsTable tbody tr{grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:10px!important;gap:0 9px!important}
+ html body main.wrap #returnedProductsTable tbody td{font-size:12px!important}
+}
+@media(max-width:390px){
+ html body main.wrap #returnedProductsTable tbody tr{grid-template-columns:minmax(0,1fr)!important}
+ html body main.wrap #returnedProductsTable tbody td:nth-child(3){grid-column:1!important}
+}
+</style>
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><?=bk_e($user['name']??'Account')?> · <a href="/logout.php" style="color:#fff">Logout</a></span></header>
 <?php require __DIR__.'/includes/main-nav.php'; ?>
 <main class="wrap"><div class="head"><div><h1><?= $selectedReturn ? "Returned Products — ".bk_e($selectedReturn['return_no']) : "Purchase Return Product" ?></h1></div><div style="display:flex;gap:7px;flex-wrap:wrap"><?php if($returnId>0):?><a class="btn secondary" href="/purchase_return_products.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>">All Returned Products</a><?php endif;?></div></div>
@@ -173,6 +201,26 @@ body>main.wrap input:focus-visible{
  input.addEventListener('search',applySearch);
  input.addEventListener('change',applySearch);
  applySearch();
+})();
+</script>
+
+<script id="bk-returned-product-card-converter">
+(function(){
+ const table=document.getElementById('returnedProductsTable');
+ if(!table||!table.tHead||!table.tBodies.length)return;
+ const labels=Array.from(table.tHead.rows[0].cells).map(cell=>(cell.textContent||'').trim());
+ function convert(){
+  Array.from(table.tBodies[0].rows).forEach(row=>{
+   if(row.querySelector('.empty'))return;
+   row.classList.add('bk-returned-product-card');
+   Array.from(row.cells).forEach((cell,index)=>{
+    if(labels[index])cell.setAttribute('data-label',labels[index]);
+   });
+  });
+ }
+ convert();
+ const observer=new MutationObserver(convert);
+ observer.observe(table.tBodies[0],{childList:true});
 })();
 </script>
 </body></html>
