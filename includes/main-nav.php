@@ -64,6 +64,10 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
 .bk-main-nav .is-active{color:var(--bk-primary,#176b4b)!important;background:color-mix(in srgb,var(--bk-primary,#176b4b) 9%,var(--bk-surface,#fff));font-weight:750}
 .bk-main-nav .bk-nav-parent.is-active{background:color-mix(in srgb,var(--bk-primary,#176b4b) 8%,var(--bk-surface,#fff))}
 .bk-main-nav .bk-menu-divider{height:1px;background:#e7ede8;margin:4px 6px}
+.bk-main-nav .bk-nav-disabled{display:flex;align-items:center;gap:7px;min-height:36px;padding:8px 11px;font-size:12px;color:var(--bk-muted,#8a948e);white-space:nowrap;cursor:not-allowed;opacity:.78}
+.bk-main-nav .bk-nav-disabled small{margin-left:auto;font-size:9px;font-weight:600;color:var(--bk-muted,#8a948e);text-transform:uppercase;letter-spacing:.3px}
+.bk-main-nav .bk-nav-nested>.bk-submenu .bk-nav-disabled{min-width:220px}
+
 .bk-main-nav .bk-mobile-install-group{display:flex}
 .bk-main-nav .bk-mobile-install-app{display:flex;width:100%;align-items:center;gap:7px;min-height:38px;padding:8px 11px;border:0;border-radius:4px;background:transparent;color:inherit;text-align:left;font:600 12px var(--bk-font,system-ui,Arial);cursor:pointer}
 .bk-main-nav .bk-mobile-install-app:hover{background:color-mix(in srgb,var(--bk-accent,#2f9b72) 10%,var(--bk-surface,#fff));color:var(--bk-primary,#176b4b)}
@@ -482,6 +486,29 @@ if($bkNavGroupHas($bkTransactionPages)):
   <a class="<?=$bkNavActive('reports.php','type','expenses')?>" href="/reports.php?type=expenses&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-bar-chart-line"></i> Expense Report</a>
  </div></div><?php endif;?>
 
+  <div class="bk-menu-divider"></div>
+  <span class="bk-nav-disabled"><i class="bi bi-arrow-return-left"></i> Sales Return <small>Coming soon</small></span>
+  <span class="bk-nav-disabled"><i class="bi bi-truck"></i> Delivery Note <small>Coming soon</small></span>
+  <div class="bk-nav-group bk-nav-nested">
+   <a class="bk-nav-parent" href="#" aria-haspopup="true"><i class="bi bi-journal-text"></i> Accounting <i class="bi bi-chevron-right" style="margin-left:auto"></i></a>
+   <div class="bk-submenu">
+    <span class="bk-nav-disabled"><i class="bi bi-cash-stack"></i> Receipt (F6) <small>Coming soon</small></span>
+    <span class="bk-nav-disabled"><i class="bi bi-cash"></i> Payment (F5) <small>Coming soon</small></span>
+    <span class="bk-nav-disabled"><i class="bi bi-safe"></i> Deposit Cash (F4) <small>Coming soon</small></span>
+    <span class="bk-nav-disabled"><i class="bi bi-wallet2"></i> Withdraw Cash <small>Coming soon</small></span>
+    <span class="bk-nav-disabled"><i class="bi bi-bank"></i> Bank Transfer <small>Coming soon</small></span>
+    <span class="bk-nav-disabled"><i class="bi bi-arrow-left-right"></i> Cash Transfer <small>Coming soon</small></span>
+    <span class="bk-nav-disabled"><i class="bi bi-journal"></i> Journal (F7) <small>Coming soon</small></span>
+    <span class="bk-nav-disabled"><i class="bi bi-card-list"></i> Tender Summary <small>Coming soon</small></span>
+    <span class="bk-nav-disabled"><i class="bi bi-calculator"></i> Till Closure <small>Coming soon</small></span>
+    <span class="bk-nav-disabled"><i class="bi bi-receipt"></i> Credit Note <small>Coming soon</small></span>
+    <span class="bk-nav-disabled"><i class="bi bi-receipt-cutoff"></i> Debit Note <small>Coming soon</small></span>
+   </div>
+  </div>
+  <span class="bk-nav-disabled"><i class="bi bi-arrow-left-right"></i> Stock Journal <small>Coming soon</small></span>
+  <span class="bk-nav-disabled"><i class="bi bi-files"></i> Multi Vouchers <small>Coming soon</small></span>
+  <span class="bk-nav-disabled"><i class="bi bi-printer"></i> Doc / Label Designer <small>Coming soon</small></span>
+  <span class="bk-nav-disabled"><i class="bi bi-check2-square"></i> Delivery Note Closure <small>Coming soon</small></span>
   </div></div><?php endif; ?>
 
  <?php $inventoryPages=['inventory.php','stock-audit.php','barcode-qr.php','barcode-settings.php'];if($bkNavGroupHas($inventoryPages)):?>
