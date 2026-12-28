@@ -35,14 +35,13 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  $name=trim((string)($_POST['branch_name']??'')); $phone=trim((string)($_POST['phone']??''));
  $email=trim((string)($_POST['email']??'')); $gstin=strtoupper(trim((string)($_POST['gstin']??'')));
  $address=trim((string)($_POST['address']??'')); $state=trim((string)($_POST['state']??''));
+ $branchLimitExceeded=false;
+ if(!$id){bk_subscription_schema($db);$branchLimitExceeded=!bk_subscription_limit_status($db,$uid,'branches')['allowed'];}
  if(!isset($owned[$targetBusinessId])) $error='Please select a valid business.';
  elseif($name==='') $error='Branch name is required.';
  elseif($email!==''&&!filter_var($email,FILTER_VALIDATE_EMAIL)) $error='Enter a valid email address.';
  elseif($gstin!==''&&!preg_match('/^[0-9A-Z]{15}$/',$gstin)) $error='GSTIN must contain 15 letters/numbers.';
- $branchLimitExceeded=false;
- if(!$id){bk_subscription_schema($db);$branchLimitExceeded=!bk_subscription_limit_status($db,$uid,'branches')['allowed'];}
- if($error===' '){$error='';}
- if(!$error && $branchLimitExceeded) $error='Your current plan has reached its branch limit. Upgrade your plan to add another branch.';
+ elseif($branchLimitExceeded) $error='Your current plan has reached its branch limit. Upgrade your plan to add another branch.';
  else{
   if($id){
    $q=$db->prepare('UPDATE bk_branches SET business_id=?,branch_name=?,phone=?,email=?,gstin=?,address=?,state=?,updated_at=NOW() WHERE id=? AND user_id=?');
