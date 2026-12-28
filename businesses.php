@@ -124,7 +124,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 <div class="field"><label>Website</label><input type="url" name="website" placeholder="https://example.com" maxlength="190" value="<?=bk_e($editing['website']??$_POST['website']??'')?>"></div>
 <div class="field"><label>Business Logo (JPG, PNG, WEBP · Max 2 MB)</label><input type="file" name="business_logo" accept="image/jpeg,image/png,image/webp"><?php if(!empty($editing['logo_path'])):?><small>Current logo: <a href="<?=bk_e($editing['logo_path'])?>" target="_blank" rel="noopener">View logo</a></small><?php endif;?></div>
 <div class="field span2"><label>Address Line 2</label><input name="address_line2" maxlength="255" value="<?=bk_e($editing['address_line2']??$_POST['address_line2']??'')?>"></div>
-<div class="field"><label>City</label><input name="city" maxlength="100" value="<?=bk_e($editing['city']??$_POST['city']??'')?>"></div>
+<div class="field"><label>City</label><?php $currentCity=$editing['city']??$_POST['city']??''; ?><select id="business-city-select" aria-label="Select city"><option value="">Select City</option></select><input id="business-city-manual" name="city" maxlength="100" placeholder="Enter city" value="<?=bk_e($currentCity)?>" style="display:none"></div>
 <div class="field"><label>District</label><?php $currentDistrict=$editing['district']??$_POST['district']??''; ?><select id="business-district-select" aria-label="Select district"><option value="">Select District</option></select><input id="business-district-manual" name="district" maxlength="100" placeholder="Enter district" value="<?=bk_e($currentDistrict)?>" style="display:none"></div>
 <div class="field"><label>State / Province</label><?php $currentState=$editing['state']??$_POST['state']??''; ?><select id="business-state-select" aria-label="Select state or province"><option value="">Select State / Province</option></select><input id="business-state-manual" name="state" maxlength="100" placeholder="Enter state / province" value="<?=bk_e($currentState)?>" style="display:none"></div>
 <div class="field"><label>PIN Code</label><input name="pincode" inputmode="numeric" maxlength="12" value="<?=bk_e($editing['pincode']??$_POST['pincode']??'')?>"></div>
@@ -174,6 +174,55 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
  }
  country.addEventListener('change',function(){stateManual.value='';update();});
  update();
+ const citySelect=document.getElementById('business-city-select');
+ const cityManual=document.getElementById('business-city-manual');
+ const cities={
+ 'Moradabad':['Moradabad','Kanth','Thakurdwara','Bilari','Chandausi Road','Kundarki','Umri Kalan','Pakbara','Agwanpur',' भोजपुर'],
+ 'Agra':['Agra','Fatehabad','Kiraoli','Etmadpur','Bah','Pinahat','Shamsabad'],
+ 'Aligarh':['Aligarh','Atrauli','Khair','Iglas','Gabhana'],
+ 'Amroha':['Amroha','Dhanaura','Hasanpur','Bachhraun','Gajraula','Joya'],
+ 'Bareilly':['Bareilly','Aonla','Baheri','Faridpur','Nawabganj','Meerganj'],
+ 'Bijnor':['Bijnor','Najibabad','Nagina','Dhampur','Chandpur','Noorpur'],
+ 'Rampur':['Rampur','Bilaspur','Milak','Shahabad','Suar','Tanda'],
+ 'Sambhal':['Sambhal','Chandausi','Gunnaur','Babrala'],
+ 'Meerut':['Meerut','Mawana','Sardhana','Daurala'],
+ 'Ghaziabad':['Ghaziabad','Modinagar','Muradnagar','Loni'],
+ 'Gautam Buddha Nagar':['Noida','Greater Noida','Dadri','Jewar'],
+ 'Lucknow':['Lucknow','Mohanlalganj','Malihabad','Bakshi Ka Talab'],
+ 'Varanasi':['Varanasi','Ramnagar','Pindra'],
+ 'Prayagraj':['Prayagraj','Phulpur','Handia','Koraon','Soraon'],
+ 'Kanpur Nagar':['Kanpur','Bilhaur','Ghatampur'],
+ 'Gorakhpur':['Gorakhpur','Sahjanwa','Chauri Chaura','Campierganj'],
+ 'Saharanpur':['Saharanpur','Deoband','Gangoh','Nakur','Behat'],
+ 'Muzaffarnagar':['Muzaffarnagar',' खतौली','Budhana','Jansath','Shamli Road'],
+ 'Mathura':['Mathura','Vrindavan','Chhata','Govardhan','Kosi Kalan'],
+ 'Firozabad':['Firozabad','Shikohabad','Tundla','Jasrana'],
+ 'Jhansi':['Jhansi','Mauranipur','Garautha','Moth'],
+ 'Jaunpur':['Jaunpur','Shahganj','Machhlishahr','Mariahu','Kerakat'],
+ 'Azamgarh':['Azamgarh','Lalganj','Nizamabad','Phoolpur'],
+ 'Ghazipur':['Ghazipur','Zamania','Saidpur','Mohammadabad'],
+ 'Ballia':['Ballia','Rasra','Bansdih','Belthara Road'],
+ 'Deoria':['Deoria','Rudrapur','Salempur',' बरहज'],
+ 'Ayodhya':['Ayodhya','Rudauli','Bikapur','Sohawal']
+ };
+ function updateCity(){
+  if(!citySelect||!cityManual)return;
+  const chosenDistrict=districtSelect&&districtSelect.style.display!=='none'?districtSelect.value:districtManual.value.trim();
+  const list=country.value==='India'?cities[chosenDistrict]:null;
+  const saved=cityManual.value.trim();
+  citySelect.innerHTML='';
+  if(list){
+   citySelect.add(new Option('Select City',''));
+   list.forEach(v=>citySelect.add(new Option(v,v)));
+   if(saved&&!list.includes(saved))citySelect.add(new Option(saved,saved));
+   citySelect.value=saved||'';
+   citySelect.style.display='';citySelect.name='city';
+   cityManual.style.display='none';cityManual.removeAttribute('name');
+  }else{
+   citySelect.style.display='none';citySelect.removeAttribute('name');
+   cityManual.style.display='';cityManual.name='city';
+  }
+ }
  const districtSelect=document.getElementById('business-district-select');
  const districtManual=document.getElementById('business-district-manual');
  const districts={
@@ -217,7 +266,13 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
    districtManual.name='district';
   }
  }
- stateSelect.addEventListener('change',function(){districtManual.value='';updateDistrict();});
+ stateSelect.addEventListener('change',function(){districtManual.value='';updateDistrict();updateCity();});
+ stateManual.addEventListener('change',function(){districtManual.value='';updateDistrict();updateCity();});
+ districtSelect.addEventListener('change',function(){cityManual.value='';updateCity();});
+ districtManual.addEventListener('change',function(){cityManual.value='';updateCity();});
+ country.addEventListener('change',function(){cityManual.value='';updateCity();});
+ updateCity();
+
  stateManual.addEventListener('change',function(){districtManual.value='';updateDistrict();});
  country.addEventListener('change',function(){districtManual.value='';updateDistrict();});
  const oldCountryHandler=country.onchange;
