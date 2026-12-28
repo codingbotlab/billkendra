@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/includes/bootstrap.php';
 $user=bk_require_login(); $uid=(int)$user['id']; $db=bk_db();
-require_once __DIR__ . '/includes/subscriptions.php'; bk_subscription_schema($db);
+require_once __DIR__ . '/includes/subscriptions.php';
 // Extended branch profile columns (safe for existing databases).
 $branchColumns=['country'=>"VARCHAR(100) NOT NULL DEFAULT 'India'",'dealer_type'=>"VARCHAR(60) NOT NULL DEFAULT ''",'contact_person'=>"VARCHAR(150) NOT NULL DEFAULT ''",'alternate_phone'=>"VARCHAR(25) NOT NULL DEFAULT ''",'website'=>"VARCHAR(190) NOT NULL DEFAULT ''",'city'=>"VARCHAR(100) NOT NULL DEFAULT ''",'district'=>"VARCHAR(100) NOT NULL DEFAULT ''",'pincode'=>"VARCHAR(12) NOT NULL DEFAULT ''",'landmark'=>"VARCHAR(190) NOT NULL DEFAULT ''",'address_line2'=>"VARCHAR(255) NOT NULL DEFAULT ''",'logo_path'=>"VARCHAR(255) NOT NULL DEFAULT ''"];
 foreach($branchColumns as $column=>$definition){$safeColumn=$db->real_escape_string($column);$exists=$db->query("SHOW COLUMNS FROM bk_branches LIKE '{$safeColumn}'");if($exists && !$exists->num_rows){$db->query("ALTER TABLE bk_branches ADD COLUMN {$column} {$definition}");}}
@@ -51,7 +51,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  elseif($email!==''&&!filter_var($email,FILTER_VALIDATE_EMAIL)) $error='Enter a valid email address.';
  elseif($website!==''&&!filter_var($website,FILTER_VALIDATE_URL)) $error='Enter a valid website URL including https://.';
  elseif($gstin!==''&&!preg_match('/^[0-9A-Z]{15}$/',$gstin)) $error='GSTIN must contain 15 letters/numbers.';
- elseif(!$id && !bk_subscription_limit_status($db,$uid,'branches')['allowed']) $error='Your current plan has reached its branch limit. Upgrade your plan to add another branch.';
+ elseif(!$id && (bk_subscription_schema($db)===null) && !bk_subscription_limit_status($db,$uid,'branches')['allowed']) $error='Your current plan has reached its branch limit. Upgrade your plan to add another branch.';
  else{
   if(isset($_FILES['branch_logo']) && (int)($_FILES['branch_logo']['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_NO_FILE){
    $file=$_FILES['branch_logo'];
