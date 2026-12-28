@@ -1186,6 +1186,15 @@ html,body{font-family:Tahoma,Arial,sans-serif!important;font-size:11px!important
 #invoiceForm .pos-bill .pos-footer-row .pos-notes{display:none!important}
 
 </style>
+
+<style id="bk-pos-bill-items-order-fix">
+@media screen and (max-width: 1099px) {
+    #invoiceForm .pos-bill > .bill-items {
+        order: 3 !important;
+        min-height: 400px !important;
+    }
+}
+</style>
 </head><body>
 <div id="bkClearBillModal" aria-hidden="true" role="presentation"><div class="bk-alert-card" role="alertdialog" aria-modal="true" aria-labelledby="bkClearBillTitle" aria-describedby="bkClearBillText"><div class="bk-alert-icon"><i class="bi bi-exclamation-circle"></i></div><h3 id="bkClearBillTitle">Clear this bill?</h3><p id="bkClearBillText">All products and entered bill details will be removed. This action cannot be undone.</p><div class="bk-alert-actions"><button type="button" id="bkKeepBill">Keep Bill</button><button type="button" id="bkConfirmClearBill">Yes, Clear Bill</button></div></div></div>
 <header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span>Sales Invoice</span><span style="margin-left:auto"><?=bk_e($user['name']??'Account')?></span></header>
