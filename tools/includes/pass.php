@@ -50,6 +50,20 @@ function bk_tools_pass_schema(mysqli $db): void {
     $db->query("ALTER TABLE bk_tools_catalog ADD COLUMN IF NOT EXISTS price_6month_paise BIGINT UNSIGNED NOT NULL DEFAULT 0");
     $db->query("ALTER TABLE bk_tools_catalog ADD COLUMN IF NOT EXISTS price_yearly_paise BIGINT UNSIGNED NOT NULL DEFAULT 0");
 
+    $db->query("CREATE TABLE IF NOT EXISTS bk_tool_access (
+        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        user_id BIGINT UNSIGNED NOT NULL,
+        tool_slug VARCHAR(120) NOT NULL,
+        plan_term VARCHAR(20) NOT NULL DEFAULT 'monthly',
+        status VARCHAR(20) NOT NULL DEFAULT 'active',
+        starts_at DATETIME NOT NULL,
+        expires_at DATETIME DEFAULT NULL,
+        source VARCHAR(20) NOT NULL DEFAULT 'manual',
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_tool_access_user (user_id, tool_slug, status, expires_at),
+        UNIQUE KEY uq_user_tool_access (user_id, tool_slug)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
     $db->query("CREATE TABLE IF NOT EXISTS bk_tools_pass_memberships (
         id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
         user_id BIGINT UNSIGNED NOT NULL,
@@ -127,41 +141,53 @@ function bk_tools_pass_safe_return(string $candidate): string {
 }
 
 function bk_tools_pass_require_access(): void {
-    // Preview mode keeps every tool open until payment/access is deliberately enabled.
-    if (!bk_tools_pass_access_required()) return;
-
     require_once dirname(__DIR__, 2) . '/includes/bootstrap.php';
     $db = bk_db();
     bk_tools_pass_schema($db);
 
-    // Resolve the current tool before asking for login: Free tools remain public.
     $requestPath = (string)(parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) ?? '');
     if (str_contains($requestPath, '/tools/extra-tool/')) {
         $toolSlug = preg_replace('/[^a-z0-9-]/', '', strtolower((string)($_GET['tool'] ?? '')));
     } else {
         $toolSlug = preg_replace('/[^a-z0-9-]/', '', strtolower(basename(rtrim($requestPath, '/'))));
     }
+    if ($toolSlug === '') return;
 
-    // Unknown/new tools default to Free until the administrator classifies them.
-    if ($toolSlug !== '') {
-        $toolCheck = $db->prepare("SELECT is_free FROM bk_tools_catalog WHERE tool_slug=? LIMIT 1");
-        if ($toolCheck) {
-            $toolCheck->bind_param('s', $toolSlug);
-            $toolCheck->execute();
-            $toolRow = $toolCheck->get_result()->fetch_assoc();
-            $toolCheck->close();
-            if (!$toolRow || (int)$toolRow['is_free'] === 1) return;
-        }
-    }
+    // Unknown tools remain public until they are added to the administrator catalogue.
+    $toolCheck = $db->prepare("SELECT is_free FROM bk_tools_catalog WHERE tool_slug=? LIMIT 1");
+    if (!$toolCheck) return;
+    $toolCheck->bind_param('s', $toolSlug);
+    $toolCheck->execute();
+    $toolRow = $toolCheck->get_result()->fetch_assoc();
+    $toolCheck->close();
+    if (!$toolRow || (int)$toolRow['is_free'] === 1) return;
 
-    // Only Paid tools require a signed-in account and active All Tools Pass.
     $user = bk_user();
     if (!$user) {
         $_SESSION['bk_tools_return_to'] = bk_tools_pass_safe_return((string)($_SERVER['REQUEST_URI'] ?? '/tools/'));
         bk_redirect('/login.php');
     }
-    if (!bk_tools_pass_active($db, (int)$user['id'])) {
+
+    // The administrator can preview paid tools. Customers need an active entitlement
+    // for this exact tool; access to one tool never unlocks another.
+    if (bk_tools_pass_is_admin($user)) return;
+
+    $access = $db->prepare("SELECT id FROM bk_tool_access
+        WHERE user_id=? AND tool_slug=? AND status='active'
+          AND starts_at<=NOW() AND (expires_at IS NULL OR expires_at>NOW())
+        LIMIT 1");
+    if (!$access) {
+        http_response_code(503);
+        exit('Tool access is temporarily unavailable. Please try again later.');
+    }
+    $userId = (int)$user['id'];
+    $access->bind_param('is', $userId, $toolSlug);
+    $access->execute();
+    $hasAccess = (bool)$access->get_result()->fetch_assoc();
+    $access->close();
+
+    if (!$hasAccess) {
         $_SESSION['bk_tools_return_to'] = bk_tools_pass_safe_return((string)($_SERVER['REQUEST_URI'] ?? '/tools/'));
-        bk_redirect('/tools/pass.php?required=1');
+        bk_redirect('/tools/tool-access.php?tool=' . rawurlencode($toolSlug));
     }
 }
