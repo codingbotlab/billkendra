@@ -69,6 +69,24 @@ $tools = [
     ['name' => 'SQL Formatter', 'category' => 'Developer', 'description' => 'Format common SQL clauses onto readable lines.', 'icon' => 'code', 'status' => 'Use now', 'url' => '/tools/extra-tool/?tool=sql-formatter'],
 ];
 $categories = ['All tools', 'Calculators', 'Business', 'Files', 'Text', 'Date & Time', 'Developer'];
+$categoryCounts = array();
+foreach ($categories as $categoryName) {
+    $categoryCounts[$categoryName] = 0;
+}
+$liveCount = 0;
+foreach ($tools as $toolItem) {
+    if (!empty($toolItem['url'])) {
+        $liveCount++;
+    }
+    if (isset($categoryCounts[$toolItem['category']])) {
+        $categoryCounts[$toolItem['category']]++;
+    }
+}
+$iconSymbols = array(
+    'percent' => '%', 'tag' => '◇', 'chart' => '↗', 'file' => '▤',
+    'image' => '▧', 'qr' => '▦', 'barcode' => '▥', 'text' => 'T',
+    'calendar' => '▣', 'code' => '{}'
+);
 ?>
 <!doctype html>
 <html lang="en">
@@ -109,18 +127,18 @@ h1{font-size:clamp(32px,5vw,48px);letter-spacing:-1.8px;margin:9px 0 8px}
   <main>
     <section class="hero">
       <div><div class="eyebrow">Your everyday workspace</div><h1>Tools Center</h1><p class="sub">Simple, useful tools for business, office and everyday work — all in one place.</p></div>
-      <div class="count"><?= count(array_filter($tools, static fn($tool) => !empty($tool['url']))) ?> live · <?= count($tools) ?> tools</div>
+      <div class="count"><?= $liveCount ?> live · <?= count($tools) ?> tools</div>
     </section>
     <label class="searchbox"><span>⌕</span><input id="toolSearch" type="search" placeholder="Search tools..." aria-label="Search tools"></label>
     <nav class="filters" aria-label="Tool categories">
       <?php foreach ($categories as $i => $category): ?>
-        <button class="filter<?= $i === 0 ? ' active' : '' ?>" type="button" data-category="<?= htmlspecialchars($category, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($category, ENT_QUOTES, 'UTF-8') ?><span class="filter-count" aria-label="tool count"><?= $category === 'All tools' ? count($tools) : count(array_filter($tools, static fn($tool) => $tool['category'] === $category)) ?></span></button>
+        <button class="filter<?= $i === 0 ? ' active' : '' ?>" type="button" data-category="<?= htmlspecialchars($category, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($category, ENT_QUOTES, 'UTF-8') ?><span class="filter-count" aria-label="tool count"><?= $category === 'All tools' ? count($tools) : $categoryCounts[$category] ?></span></button>
       <?php endforeach; ?>
     </nav>
     <section class="grid" id="toolGrid">
       <?php foreach ($tools as $tool): ?>
         <article class="card" data-name="<?= htmlspecialchars(strtolower($tool['name'].' '.$tool['description']), ENT_QUOTES, 'UTF-8') ?>" data-category="<?= htmlspecialchars($tool['category'], ENT_QUOTES, 'UTF-8') ?>">
-          <div class="icon" aria-hidden="true"><?= htmlspecialchars(match($tool['icon']) {'percent'=>'%','tag'=>'◇','chart'=>'↗','file'=>'▤','image'=>'▧','qr'=>'▦','barcode'=>'▥','text'=>'T','calendar'=>'▣','code'=>'{}',default=>'•'}, ENT_QUOTES, 'UTF-8') ?></div>
+          <div class="icon" aria-hidden="true"><?= htmlspecialchars((isset($iconSymbols[$tool['icon']]) ? $iconSymbols[$tool['icon']] : '•'), ENT_QUOTES, 'UTF-8') ?></div>
           <h2><?= htmlspecialchars($tool['name'], ENT_QUOTES, 'UTF-8') ?></h2>
           <p><?= htmlspecialchars($tool['description'], ENT_QUOTES, 'UTF-8') ?></p>
           <div class="meta"><span class="cat"><?= htmlspecialchars($tool['category'], ENT_QUOTES, 'UTF-8') ?></span><?php if (!empty($tool['url'])): ?><a class="status" style="background:#e9f8f1;color:#087443;text-decoration:none" href="<?= htmlspecialchars($tool['url'], ENT_QUOTES, 'UTF-8') ?>">Open tool ↗</a><?php else: ?><span class="status"><?= htmlspecialchars($tool['status'], ENT_QUOTES, 'UTF-8') ?></span><?php endif; ?></div>
