@@ -43,14 +43,14 @@ textarea,input,select{font:inherit;color:#172033}textarea{display:block;width:10
 (() => {
 
 const $=id=>document.getElementById(id);
-function compare(){const a=$('left').value.split(/\\r?\\n/),b=$('right').value.split(/\\r?\\n/);
+function compare(){const a=$('left').value.split(/\r?\n/),b=$('right').value.split(/\r?\n/);
 if(a.length>500||b.length>500){$('status').textContent='For smooth comparison, keep each version to 500 lines or fewer.';$('status').className='status show bad';return;}
 const dp=Array.from({length:a.length+1},()=>new Uint16Array(b.length+1));
 for(let i=a.length-1;i>=0;i--)for(let j=b.length-1;j>=0;j--)dp[i][j]=a[i]===b[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
 let i=0,j=0,added=0,removed=0,rows=[];
 while(i<a.length&&j<b.length){if(a[i]===b[j]){rows.push('  '+a[i]);i++;j++;}else if(dp[i+1][j]>=dp[i][j+1]){rows.push('- '+a[i]);removed++;i++;}else{rows.push('+ '+b[j]);added++;j++;}}
 while(i<a.length){rows.push('- '+a[i++]);removed++;}while(j<b.length){rows.push('+ '+b[j++]);added++;}
-$('diff').textContent=rows.join('\\n');$('result').hidden=false;$('added').textContent=added.toLocaleString();$('removed').textContent=removed.toLocaleString();$('status').textContent='Comparison complete. Lines beginning with + were added; lines beginning with − were removed.';$('status').className='status show good';}
+$('diff').textContent=rows.join('\n');$('result').hidden=false;$('added').textContent=added.toLocaleString();$('removed').textContent=removed.toLocaleString();$('status').textContent='Comparison complete. Lines beginning with + were added; lines beginning with − were removed.';$('status').className='status show good';}
 $('compare').addEventListener('click',compare);$('clear').addEventListener('click',()=>{$('left').value='';$('right').value='';$('result').hidden=true;$('diff').textContent='';$('added').textContent='0';$('removed').textContent='0';$('status').className='status';});
 
 })();
