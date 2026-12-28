@@ -11,6 +11,7 @@ $tools = [
     ['name' => 'Discount Calculator', 'category' => 'Calculators', 'description' => 'Work out percentage or fixed discounts, final prices and total savings.', 'icon' => 'tag', 'status' => 'Use now', 'url' => '/tools/discount-calculator/'],
     ['name' => 'Profit & Margin Calculator', 'category' => 'Business', 'description' => 'Calculate profit or loss, profit margin, markup and totals by quantity.', 'icon' => 'chart', 'status' => 'Use now', 'url' => '/tools/profit-margin-calculator/'],
     ['name' => 'QR Generator', 'category' => 'Business', 'description' => 'Create and download QR codes for website links, text and contact details.', 'icon' => 'qr', 'status' => 'Use now', 'url' => '/tools/qr-generator/'],
+    ['name' => 'Barcode Generator', 'category' => 'Business', 'description' => 'Create printable Code 128 barcodes for product labels and internal records.', 'icon' => 'barcode', 'status' => 'Use now', 'url' => '/tools/barcode-generator/'],
     ['name' => 'PDF Tools', 'category' => 'Files', 'description' => 'Merge, split and compress PDF files.', 'icon' => 'file', 'status' => 'Coming soon'],
     ['name' => 'Image Tools', 'category' => 'Files', 'description' => 'Resize, crop and compress images.', 'icon' => 'image', 'status' => 'Coming soon'],
     ['name' => 'QR Generator', 'category' => 'Business', 'description' => 'Create QR codes for links and contact details.', 'icon' => 'qr', 'status' => 'Coming soon'],
