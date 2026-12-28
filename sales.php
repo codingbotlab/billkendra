@@ -1210,17 +1210,29 @@ html,body{font-family:Tahoma,Arial,sans-serif!important;font-size:11px!important
 <?php if(!empty($posSettings['show_clear_bill'])):?><button type="button" class="btn light" id="clearCart"><i class="bi bi-trash"></i> Clear Bill</button><?php endif;?> <button class="btn save-bill" type="submit"><i class="bi bi-check2-circle"></i> Save Sales Invoice</button></div>
 </aside>
 <aside class="quickbill-action-rail" aria-label="Sales actions">
-  <div class="quickbill-action-column">
-    <button type="button" data-pos-action="new"><i class="bi bi-file-earmark-plus"></i><span>New</span></button>
-    <a href="/sale_invoices.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-pencil-square"></i><span>Edit</span></a>
-    <button type="button" data-pos-action="cancel"><i class="bi bi-x-circle"></i><span>Cancel</span></button>
-    <button type="button" data-pos-action="print"><i class="bi bi-printer"></i><span>Print / Save</span></button>
-  </div>
-  <div class="quickbill-action-column">
-    <button type="button" data-pos-action="hold"><i class="bi bi-pause-circle"></i><span>Hold</span></button>
-    <button type="button" data-pos-action="recall"><i class="bi bi-arrow-counterclockwise"></i><span>Recall</span></button>
-    <a href="/sale_return.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-arrow-return-left"></i><span>Return Items</span></a>
-    <a href="/sale_invoices.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-list-ul"></i><span>Invoice Register</span></a>
+  <div class="qb-rail-heading"><input type="text" value="<?=bk_e($activeBusinessName)?>" readonly aria-label="Current business"><button type="button" title="Business selector" disabled><i class="bi bi-chevron-down"></i></button></div>
+  <div class="quickbill-action-columns">
+    <div class="quickbill-action-column">
+      <a href="/sale_return.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-arrow-return-left"></i><span>Return Items</span></a>
+      <button type="button" data-pos-action="new"><i class="bi bi-file-earmark-plus"></i><span>New</span></button>
+      <a href="/sale_invoices.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-pencil-square"></i><span>Edit</span></a>
+      <button type="button" data-pos-action="cancel"><i class="bi bi-x-circle"></i><span>Cancel</span></button>
+      <button type="button" data-pos-action="print"><i class="bi bi-printer"></i><span>Print</span></button>
+      <button type="button" data-pos-action="hold"><i class="bi bi-pause-circle"></i><span>Hold</span></button>
+      <button type="button" data-pos-action="recall"><i class="bi bi-arrow-counterclockwise"></i><span>Recall</span></button>
+      <button type="button" disabled title="Prefill action is not implemented yet"><i class="bi bi-clipboard2-plus"></i><span>Prefill</span></button>
+      <button type="button" disabled title="Attach action is not implemented yet"><i class="bi bi-paperclip"></i><span>Attach</span></button>
+    </div>
+    <div class="quickbill-action-column">
+      <button type="button" disabled><i class="bi bi-gear"></i><span>Settings</span></button>
+      <button type="button" disabled><i class="bi bi-receipt"></i><span>Vch. Type</span></button>
+      <button type="button" disabled><i class="bi bi-printer"></i><span>Print Config</span></button>
+      <button type="button" disabled><i class="bi bi-printer-fill"></i><span>Change Printer</span></button>
+      <a href="/sale_invoices.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-chevron-left"></i><span>Previous</span></a>
+      <a href="/sale_invoices.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>"><i class="bi bi-chevron-right"></i><span>Next</span></a>
+      <button type="button" disabled><i class="bi bi-upload"></i><span>Import</span></button>
+      <button type="button" disabled><i class="bi bi-credit-card"></i><span>Edit Paymode</span></button>
+    </div>
   </div>
 </aside>
 </div></form></section>
@@ -1454,4 +1466,20 @@ restoreCart();
 #invoiceForm .quickbill-action-column{display:flex;flex-direction:column;gap:5px}
 #invoiceForm .quickbill-action-column button,#invoiceForm .quickbill-action-column a{min-height:45px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;padding:4px 2px;font-size:10px}
 @media(max-width:900px){#invoiceForm .qb-doc-row{grid-template-columns:minmax(0,1fr);gap:5px;padding:5px 0}#invoiceForm .qb-payment-footer{justify-content:flex-start;flex-wrap:wrap}#invoiceForm .qb-payment-footer .payment-methods{flex-wrap:wrap}#invoiceForm .bill-summary{grid-template-columns:1fr}#invoiceForm .bill-summary .billing-location-note,#invoiceForm .bill-summary>div:not(.billing-location-note){grid-column:1;grid-row:auto}}
+
+/* QuickBill reference: fixed two-column action panel with the same command order. */
+#invoiceForm .quickbill-action-rail{display:flex!important;flex-direction:column!important;gap:5px!important;min-width:184px!important;width:184px!important;padding:4px!important;border:1px solid #b9c3cb!important;border-radius:2px!important;background:#eef2f5!important;box-sizing:border-box!important}
+#invoiceForm .qb-rail-heading{height:28px;display:flex;gap:3px;flex:0 0 28px}
+#invoiceForm .qb-rail-heading input{min-width:0;flex:1;height:25px;padding:2px 5px;border:1px solid #9aaab7;border-radius:0;background:#fff;font:10px Tahoma,Arial,sans-serif}
+#invoiceForm .qb-rail-heading button{width:27px;border:1px solid #9aaab7;border-radius:0;background:#e2e8ee}
+#invoiceForm .quickbill-action-columns{display:grid;grid-template-columns:1fr 1fr;gap:4px;flex:1;min-height:0}
+#invoiceForm .quickbill-action-column{display:grid;grid-template-rows:repeat(9,minmax(0,1fr));gap:3px;min-height:0}
+#invoiceForm .quickbill-action-column button,#invoiceForm .quickbill-action-column a{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:0!important;min-height:0!important;padding:3px 2px!important;border:1px solid #9eabb7!important;border-radius:2px!important;background:linear-gradient(#fff,#e8edf1)!important;color:#253746!important;text-decoration:none!important;font:10px Tahoma,Arial,sans-serif!important;white-space:normal!important;line-height:1.1!important;box-shadow:inset 0 1px #fff!important}
+#invoiceForm .quickbill-action-column button:disabled{opacity:.62!important;cursor:not-allowed!important}
+#invoiceForm .quickbill-action-column i{font-size:16px!important;color:#38566d!important}
+#invoiceForm .quickbill-action-column span{text-align:center!important}
+#invoiceForm .pos-grid{grid-template-columns:minmax(0,1fr) 184px!important;gap:6px!important}
+#invoiceForm .pos-bill{grid-column:1!important;min-width:0!important}
+#invoiceForm .quickbill-action-rail{grid-column:2!important;grid-row:1!important}
+@media(max-width:900px){#invoiceForm .pos-grid{grid-template-columns:minmax(0,1fr)!important}#invoiceForm .quickbill-action-rail{grid-column:1!important;grid-row:auto!important;width:100%!important}#invoiceForm .quickbill-action-columns{grid-template-columns:repeat(2,minmax(0,1fr))}#invoiceForm .quickbill-action-column{grid-template-rows:repeat(5,54px)}}
 </style>
