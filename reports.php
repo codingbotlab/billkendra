@@ -104,17 +104,39 @@ if($branchId){
   $columns=['invoice_no'=>'Invoice No.','invoice_date'=>'Date','party'=>'Customer','customer_phone'=>'Mobile','customer_gstin'=>'Customer GSTIN','customer_state'=>'Customer State','customer_address'=>'Customer Address','payment_mode'=>'Payment','notes'=>'Invoice Notes'];
   foreach($rows as $x){$total+=(float)$x['grand_total'];$secondaryTotal+=(float)$x['tax_total'];}
  }elseif($type==='purchase'){
-  $q=$db->prepare("SELECT p.id,p.our_invoice_no,p.invoice_no,p.invoice_date,s.supplier_name party,s.gstin supplier_gstin,s.state supplier_state,br.gstin branch_gstin,br.state branch_state,b.gstin business_gstin,p.subtotal,p.tax_total,p.grand_total FROM bk_purchases p LEFT JOIN bk_suppliers s ON s.id=p.supplier_id AND s.user_id=p.user_id AND s.business_id=p.business_id AND s.branch_id=p.branch_id LEFT JOIN bk_branches br ON br.id=p.branch_id AND br.user_id=p.user_id AND br.business_id=p.business_id LEFT JOIN bk_businesses b ON b.id=p.business_id AND b.user_id=p.user_id WHERE p.user_id=? AND p.business_id=? AND p.branch_id=? AND p.invoice_date BETWEEN ? AND ? ORDER BY p.invoice_date DESC,p.id DESC");
-  $q->bind_param('iiiss',$uid,$businessId,$branchId,$from,$to);$q->execute();$rs=$q->get_result();while($x=$rs->fetch_assoc())$rows[]=$x;$q->close();
+  // Guard every purchase-report statement: a missing legacy column must not take down the entire report page.
+  $purchaseSql="SELECT p.id,p.our_invoice_no,p.invoice_no,p.invoice_date,s.supplier_name party,s.gstin supplier_gstin,s.state supplier_state,br.gstin branch_gstin,br.state branch_state,b.gstin business_gstin,p.subtotal,p.tax_total,p.grand_total FROM bk_purchases p LEFT JOIN bk_suppliers s ON s.id=p.supplier_id AND s.user_id=p.user_id AND s.business_id=p.business_id AND s.branch_id=p.branch_id LEFT JOIN bk_branches br ON br.id=p.branch_id AND br.user_id=p.user_id AND br.business_id=p.business_id LEFT JOIN bk_businesses b ON b.id=p.business_id AND b.user_id=p.user_id WHERE p.user_id=? AND p.business_id=? AND p.branch_id=? AND p.invoice_date BETWEEN ? AND ? ORDER BY p.invoice_date DESC,p.id DESC";
+  $q=$db->prepare($purchaseSql);
+  if(!$q){
+   error_log('BillKendra purchase report prepare failed: '.$db->error);
+   $error='Purchase Report is temporarily unavailable because its database query could not be prepared. Please contact support.';
+  }elseif(!$q->bind_param('iiiss',$uid,$businessId,$branchId,$from,$to)||!$q->execute()){
+   error_log('BillKendra purchase report query failed: '.$q->error);
+   $error='Purchase Report is temporarily unavailable because its database query failed. Please contact support.';
+   $q->close();
+  }else{
+   $rs=$q->get_result();while($x=$rs->fetch_assoc())$rows[]=$x;$q->close();
+  }
   $purchaseTaxById=[];
-  if($rows){
-   $pq=$db->prepare("SELECT pi.purchase_id,pi.qty,pi.purchase_rate,pi.gst_percent FROM bk_purchase_items pi JOIN bk_purchases p ON p.id=pi.purchase_id AND p.user_id=? AND p.business_id=? AND p.branch_id=? WHERE p.invoice_date BETWEEN ? AND ?");
-   $pq->bind_param('iiiss',$uid,$businessId,$branchId,$from,$to);$pq->execute();$pr=$pq->get_result();
-   while($it=$pr->fetch_assoc()){
-    $pid=(int)$it['purchase_id'];if(!isset($purchaseTaxById[$pid]))$purchaseTaxById[$pid]=['item_gst'=>0.0];
-    $base=(float)$it['qty']*(float)$it['purchase_rate'];$purchaseTaxById[$pid]['item_gst']+=$base*(float)$it['gst_percent']/100;
+  if($rows&&!$error){
+   $taxSql="SELECT pi.purchase_id,pi.qty,pi.purchase_rate,pi.gst_percent FROM bk_purchase_items pi JOIN bk_purchases p ON p.id=pi.purchase_id AND p.user_id=? AND p.business_id=? AND p.branch_id=? WHERE p.invoice_date BETWEEN ? AND ?";
+   $pq=$db->prepare($taxSql);
+   if(!$pq){
+    error_log('BillKendra purchase report tax prepare failed: '.$db->error);
+    $error='Purchase Report GST details are temporarily unavailable. Please contact support.';
+    $rows=[];
+   }elseif(!$pq->bind_param('iiiss',$uid,$businessId,$branchId,$from,$to)||!$pq->execute()){
+    error_log('BillKendra purchase report tax query failed: '.$pq->error);
+    $error='Purchase Report GST details are temporarily unavailable. Please contact support.';
+    $pq->close();$rows=[];
+   }else{
+    $pr=$pq->get_result();
+    while($it=$pr->fetch_assoc()){
+     $pid=(int)$it['purchase_id'];if(!isset($purchaseTaxById[$pid]))$purchaseTaxById[$pid]=['item_gst'=>0.0];
+     $base=(float)$it['qty']*(float)$it['purchase_rate'];$purchaseTaxById[$pid]['item_gst']+=$base*(float)$it['gst_percent']/100;
+    }
+    $pq->close();
    }
-   $pq->close();
   }
   $columns=['our_invoice_no'=>'BillKendra No.','invoice_no'=>'Supplier Invoice','invoice_date'=>'Date','party'=>'Supplier','subtotal'=>'Taxable','cgst'=>'CGST','sgst'=>'SGST','igst'=>'IGST','pending_gst'=>'GST Pending','tax_total'=>'GST Total','grand_total'=>'Total'];
   foreach($rows as &$x){
