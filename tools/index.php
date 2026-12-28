@@ -10,6 +10,7 @@ $tools = [
     ['name' => 'GST Calculator', 'category' => 'Calculators', 'description' => 'Calculate GST-inclusive and GST-exclusive amounts with CGST, SGST and IGST breakup.', 'icon' => 'percent', 'status' => 'Use now', 'url' => '/tools/gst-calculator/'],
     ['name' => 'Discount Calculator', 'category' => 'Calculators', 'description' => 'Work out percentage or fixed discounts, final prices and total savings.', 'icon' => 'tag', 'status' => 'Use now', 'url' => '/tools/discount-calculator/'],
     ['name' => 'Profit & Margin Calculator', 'category' => 'Business', 'description' => 'Calculate profit or loss, profit margin, markup and totals by quantity.', 'icon' => 'chart', 'status' => 'Use now', 'url' => '/tools/profit-margin-calculator/'],
+    ['name' => 'QR Generator', 'category' => 'Business', 'description' => 'Create and download QR codes for website links, text and contact details.', 'icon' => 'qr', 'status' => 'Use now', 'url' => '/tools/qr-generator/'],
     ['name' => 'PDF Tools', 'category' => 'Files', 'description' => 'Merge, split and compress PDF files.', 'icon' => 'file', 'status' => 'Coming soon'],
     ['name' => 'Image Tools', 'category' => 'Files', 'description' => 'Resize, crop and compress images.', 'icon' => 'image', 'status' => 'Coming soon'],
     ['name' => 'QR Generator', 'category' => 'Business', 'description' => 'Create QR codes for links and contact details.', 'icon' => 'qr', 'status' => 'Coming soon'],
@@ -58,7 +59,7 @@ h1{font-size:clamp(32px,5vw,48px);letter-spacing:-1.8px;margin:9px 0 8px}
   <main>
     <section class="hero">
       <div><div class="eyebrow">Your everyday workspace</div><h1>Tools Center</h1><p class="sub">Simple, useful tools for business, office and everyday work — all in one place.</p></div>
-      <div class="count"><?= count(array_filter($tools, static fn($tool) => $tool["status"] === "Open tool")) ?> live · <?= count($tools) ?> tools</div>
+      <div class="count"><?= count(array_filter($tools, static fn($tool) => !empty($tool['url']))) ?> live · <?= count($tools) ?> tools</div>
     </section>
     <label class="searchbox"><span>⌕</span><input id="toolSearch" type="search" placeholder="Search tools..." aria-label="Search tools"></label>
     <nav class="filters" aria-label="Tool categories">
