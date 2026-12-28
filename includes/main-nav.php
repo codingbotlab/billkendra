@@ -991,21 +991,37 @@ html body .bk-main-nav .bk-nav-parent.is-active{
    return ao-bo;
   });
   links.forEach(function(el){menu.appendChild(el);});
-  // POS is a direct item in the Sales dropdown; SALE and EXCHANGE label their subgroups.
-  if(menu.closest('.bk-nav-group') && menu.closest('.bk-nav-group').querySelector(':scope > .bk-nav-parent')?.textContent.includes('Sales')){
+  // Rebuild the Sales dropdown in a fixed, predictable hierarchy.
+  var salesParent=menu.closest('.bk-nav-group')?.querySelector(':scope > .bk-nav-parent');
+  if(salesParent && salesParent.textContent.indexOf('Sales')!==-1){
    menu.querySelectorAll('.bk-submenu-category').forEach(function(h){h.remove();});
-   var salePos=allSubLinks.sale_pos;
-   var saleFirst=allSubLinks.sale_register||allSubLinks.sales_report;
-   var exchangeFirst=allSubLinks.exchange_register||allSubLinks.exchange_report;
-   if(salePos&&menu.contains(salePos))menu.insertBefore(salePos,menu.firstChild);
-   if(saleFirst&&menu.contains(saleFirst)){
-    var saleHeading=document.createElement('div');saleHeading.className='bk-submenu-category';saleHeading.textContent='SALE';
-    menu.insertBefore(saleHeading,saleFirst);
+   var pos=allSubLinks.sale_pos;
+   var saleRegister=allSubLinks.sale_register;
+   var saleReport=allSubLinks.sales_report;
+   var exchangeRegister=allSubLinks.exchange_register;
+   var exchangeReport=allSubLinks.exchange_report;
+   function addCategory(label){
+    var heading=document.createElement('div');
+    heading.className='bk-submenu-category';
+    heading.textContent=label;
+    menu.appendChild(heading);
    }
-   if(exchangeFirst&&menu.contains(exchangeFirst)){
-    var exchangeHeading=document.createElement('div');exchangeHeading.className='bk-submenu-category';exchangeHeading.textContent='EXCHANGE';
-    menu.insertBefore(exchangeHeading,exchangeFirst);
+   // Remove only the known Sales links, then add them back in the requested order.
+   [pos,saleRegister,saleReport,exchangeRegister,exchangeReport].forEach(function(el){
+    if(el&&el.parentNode===menu)menu.removeChild(el);
+   });
+   if(pos)menu.appendChild(pos);
+   if(saleRegister||saleReport){
+    addCategory('SALE');
+    if(saleRegister)menu.appendChild(saleRegister);
+    if(saleReport)menu.appendChild(saleReport);
    }
+   if(exchangeRegister||exchangeReport){
+    addCategory('EXCHANGE');
+    if(exchangeRegister)menu.appendChild(exchangeRegister);
+    if(exchangeReport)menu.appendChild(exchangeReport);
+   }
+  }
   }
  });
  var defaults={dashboard:'Dashboard',masters:'Masters',purchase:'Purchase',purchase_returns:'Purchase Return',sales:'Sales',expenses:'Expenses',inventory:'Inventory',ledgers:'Ledgers',staff:'Staff',reports:'Reports',settings:'Settings',help:'Help',app:'App',super_admin:'Super Admin'};
