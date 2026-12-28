@@ -292,4 +292,69 @@ html body .settings-drawer{width:min(440px,94vw)!important}
 }
 </style>
 
+
+<style id="bk-product-cards-all-screens">
+/* Product Master: render every product as a card on desktop, tablet and mobile */
+html body main.wrap .tablewrap{display:block!important;max-height:none!important;min-height:0!important;overflow:visible!important;border:0!important;background:transparent!important}
+html body main.wrap #productTable.bk-product-card-table{display:block!important;width:100%!important;min-width:0!important;border:0!important;border-collapse:separate!important;border-spacing:0!important;white-space:normal!important;background:transparent!important}
+html body main.wrap #productTable.bk-product-card-table thead{display:none!important}
+html body main.wrap #productTable.bk-product-card-table tbody{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch!important;gap:14px!important;width:100%!important}
+html body main.wrap #productTable.bk-product-card-table tbody tr.bk-product-card{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-content:start!important;gap:0 12px!important;min-width:0!important;width:100%!important;margin:0!important;padding:14px!important;border:1px solid #c7dce8!important;border-radius:10px!important;background:#fff!important;box-shadow:0 3px 12px rgba(30,70,95,.08)!important;overflow:hidden!important;transition:box-shadow .15s ease,border-color .15s ease!important}
+html body main.wrap #productTable.bk-product-card-table tbody tr.bk-product-card:hover{border-color:#8ebbd2!important;box-shadow:0 5px 16px rgba(30,70,95,.13)!important}
+html body main.wrap #productTable.bk-product-card-table tbody tr.bk-product-card td{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:4px!important;min-width:0!important;width:auto!important;max-width:100%!important;padding:8px 5px!important;border:0!important;border-bottom:1px solid #edf2f6!important;background:transparent!important;color:#29475a!important;text-align:left!important;white-space:normal!important;overflow-wrap:anywhere!important;font-size:11px!important;line-height:1.35!important}
+html body main.wrap #productTable.bk-product-card-table tbody tr.bk-product-card td:before{content:attr(data-label)!important;display:block!important;color:#7890a0!important;font-size:9px!important;font-weight:800!important;letter-spacing:.35px!important;text-transform:uppercase!important;line-height:1.2!important}
+html body main.wrap #productTable.bk-product-card-table tbody tr.bk-product-card td:first-child{grid-column:1/-1!important;display:block!important;padding:12px!important;margin-bottom:6px!important;border:1px solid #d8e9f2!important;border-radius:7px!important;background:#f0f8fc!important;color:#173f59!important;font-size:14px!important;font-weight:800!important;line-height:1.4!important}
+html body main.wrap #productTable.bk-product-card-table tbody tr.bk-product-card td:first-child:before{margin-bottom:6px!important}
+html body main.wrap #productTable.bk-product-card-table tbody tr.bk-product-card td:first-child .thumb{width:48px!important;height:48px!important;object-fit:cover!important;float:left!important;margin:0 9px 5px 0!important;border:1px solid #c8dce8!important;border-radius:6px!important}
+html body main.wrap #productTable.bk-product-card-table tbody tr.bk-product-card td:nth-child(5),
+html body main.wrap #productTable.bk-product-card-table tbody tr.bk-product-card td:nth-child(6){grid-column:1/-1!important}
+html body main.wrap #productTable.bk-product-card-table tbody tr.bk-product-card td:nth-child(10),
+html body main.wrap #productTable.bk-product-card-table tbody tr.bk-product-card td:nth-child(11){padding:10px!important;margin-top:6px!important;border:1px solid #d8e9f2!important;border-radius:7px!important;background:#f1f8fc!important;font-weight:800!important}
+html body main.wrap #productTable.bk-product-card-table tbody tr.bk-product-card td:nth-child(10){color:#17613f!important}
+html body main.wrap #productTable.bk-product-card-table tbody tr.bk-product-card td:nth-child(11){color:#a04d3b!important}
+html body main.wrap #productTable.bk-product-card-table tbody tr.bk-product-card td:last-child{border-bottom:0!important}
+html body main.wrap #productTable.bk-product-card-table tbody tr.bk-card-message{display:block!important;grid-column:1/-1!important}
+html body main.wrap #productTable.bk-product-card-table tbody tr.bk-card-message td{display:block!important;text-align:center!important}
+@media(max-width:1150px){
+ html body main.wrap #productTable.bk-product-card-table tbody{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:760px){
+ html body main.wrap #productTable.bk-product-card-table tbody{grid-template-columns:minmax(0,1fr)!important;gap:11px!important}
+ html body main.wrap #productTable.bk-product-card-table tbody tr.bk-product-card{padding:12px!important}
+}
+@media(max-width:380px){
+ html body main.wrap #productTable.bk-product-card-table tbody tr.bk-product-card{padding:9px!important;gap:0 7px!important}
+ html body main.wrap #productTable.bk-product-card-table tbody tr.bk-product-card td{padding:7px 3px!important;font-size:10px!important}
+ html body main.wrap #productTable.bk-product-card-table tbody tr.bk-product-card td:first-child{font-size:13px!important;padding:9px!important}
+}
+</style>
+<script>
+(function(){
+ function convertProductRowsToCards(){
+  var table=document.getElementById('productTable');
+  if(!table||!table.tHead||!table.tBodies.length)return;
+  var headers=Array.from(table.tHead.rows[0].cells).map(function(cell){return cell.textContent.trim()||'Detail';});
+  Array.from(table.tBodies).forEach(function(body){
+   Array.from(body.rows).forEach(function(row){
+    if(row.classList.contains('bk-card-message'))return;
+    Array.from(row.cells).forEach(function(cell,index){
+     if(cell.colSpan>1)return;
+     cell.setAttribute('data-label',headers[index]||('Field '+(index+1)));
+    });
+    row.classList.add('bk-product-card');
+   });
+  });
+  table.classList.add('bk-product-card-table');
+ }
+ convertProductRowsToCards();
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',convertProductRowsToCards);
+ if(window.MutationObserver){
+  var table=document.getElementById('productTable');
+  if(table&&table.tBodies.length){
+   new MutationObserver(convertProductRowsToCards).observe(table.tBodies[0],{childList:true});
+  }
+ }
+})();
+</script>
+
 </body></html>
