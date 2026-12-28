@@ -87,14 +87,19 @@ $showBillDiscount=$allowBillDiscount;
 if($_SERVER['REQUEST_METHOD']==='GET' && isset($_GET['ajax_exchange_scan'])){
  header('Content-Type: application/json; charset=utf-8');
  $code=trim((string)$_GET['ajax_exchange_scan']);
- $q=$db->prepare("SELECT si.id AS sale_item_id,si.sale_id,si.product_name,si.sku,si.barcode,si.qty,si.sale_rate,si.gst_percent,si.line_total,sh.invoice_no,sh.customer_name,sh.customer_phone,
- si.qty-COALESCE((SELECT SUM(sri.qty) FROM bk_sale_return_items sri WHERE sri.sale_item_id=si.id),0)-COALESCE((SELECT SUM(eri.qty) FROM bk_sale_exchange_return_items eri JOIN bk_sale_exchanges ex ON ex.id=eri.exchange_id WHERE eri.sale_item_id=si.id AND ex.user_id=? AND ex.business_id=? AND ex.branch_id=?),0) AS remaining
- FROM bk_sale_items si JOIN bk_sales sh ON sh.id=si.sale_id
- WHERE sh.user_id=? AND sh.business_id=? AND sh.branch_id=? AND (TRIM(COALESCE(si.barcode,''))=? OR TRIM(COALESCE(si.sku,''))=?)
- HAVING remaining>0 ORDER BY sh.id DESC,si.id DESC LIMIT 1");
- $q->bind_param('iiiiiiss',$uid,$businessId,$branchId,$uid,$businessId,$branchId,$code,$code);
- $q->execute();$item=$q->get_result()->fetch_assoc();$q->close();
- echo json_encode($item?['ok'=>true,'item'=>$item]:['ok'=>false,'message'=>'Pending sold item not found in this branch.']);exit;
+ try{
+  $q=$db->prepare("SELECT si.id AS sale_item_id,si.sale_id,si.product_name,si.sku,si.barcode,si.qty,si.sale_rate,si.gst_percent,si.discount_percent,si.line_total,sh.invoice_no,sh.customer_name,sh.customer_phone,
+  si.qty-COALESCE((SELECT SUM(sri.qty) FROM bk_sale_return_items sri WHERE sri.sale_item_id=si.id),0)-COALESCE((SELECT SUM(eri.qty) FROM bk_sale_exchange_return_items eri JOIN bk_sale_exchanges ex ON ex.id=eri.exchange_id WHERE eri.sale_item_id=si.id AND ex.user_id=? AND ex.business_id=? AND ex.branch_id=?),0) AS remaining
+  FROM bk_sale_items si JOIN bk_sales sh ON sh.id=si.sale_id
+  WHERE sh.user_id=? AND sh.business_id=? AND sh.branch_id=? AND (UPPER(TRIM(COALESCE(si.barcode,'')))=UPPER(?) OR UPPER(TRIM(COALESCE(si.sku,'')))=UPPER(?))
+  HAVING remaining>0 ORDER BY sh.id DESC,si.id DESC LIMIT 1");
+  $q->bind_param('iiiiiiss',$uid,$businessId,$branchId,$uid,$businessId,$branchId,$code,$code);
+  $q->execute();$item=$q->get_result()->fetch_assoc();$q->close();
+  echo json_encode($item?['ok'=>true,'item'=>$item]:['ok'=>false,'message'=>'Is SKU / barcode ka pending sold item is branch mein nahi mila.']);exit;
+ }catch(Throwable $e){
+  http_response_code(500);
+  echo json_encode(['ok'=>false,'message'=>'Return lookup error: '.$e->getMessage()]);exit;
+ }
 }
 
 if($_SERVER['REQUEST_METHOD']==='POST' && (string)($_POST['pos_action']??'')==='exchange'){require __DIR__.'/sale_return.php';exit;}
@@ -1273,25 +1278,54 @@ let posMode='sell',scanMode='sell',exchangeReturnTotal=0;
 const scanner=document.getElementById('posUnifiedScanner');
 function setPosMode(mode){posMode=mode;if(mode==='exchange')scanMode='return';document.getElementById('posAction').value=mode==='exchange'?'exchange':'sale';document.getElementById('exchangeScanModes').style.display=mode==='exchange'?'flex':'none';document.getElementById('exchangeInvoiceLabel').style.display=mode==='exchange'?'inline':'none';document.getElementById('toggleExchangeMode').textContent=mode==='exchange'?'Exit Exchange':'Exchange Mode';document.getElementById('posScanStatus').textContent='Status: '+(mode==='exchange'&&scanMode==='return'?'Return':'Sell');scanner.placeholder=mode==='exchange'?'Scan sold item for Return / new product for Sell':'Scan product barcode / SKU';}
 function setScanMode(mode){scanMode=mode;document.getElementById('posScanStatus').textContent='Status: '+(mode==='return'?'Return':'Sell');}
-document.getElementById('toggleExchangeMode').addEventListener('click',()=>{setPosMode(posMode==='exchange'?'sell':'exchange');scanner.focus();});
-document.getElementById('scanReturnMode').addEventListener('click',()=>{setScanMode('return');scanner.focus();});
-document.getElementById('scanSellMode').addEventListener('click',()=>{setScanMode('sell');scanner.focus();});
+document.getElementById('toggleExchangeMode').addEventListener('click',()=>{setPosMode(posMode==='exchange'?'sell':'exchange');if(scanner.value.trim())processUnifiedScan();else scanner.focus();});
+document.getElementById('scanReturnMode').addEventListener('click',()=>{setScanMode('return');if(scanner.value.trim())processUnifiedScan();else scanner.focus();});
+document.getElementById('scanSellMode').addEventListener('click',()=>{setScanMode('sell');if(scanner.value.trim())processUnifiedScan();else scanner.focus();});
+let scanBusy=false;
 function addReturnScan(it){
  const sid=Number(it.sale_id),rid=Number(it.sale_item_id),current=Number(document.getElementById('exchangeSaleId').value||0);
- if(current&&current!==sid){alert('Ek exchange mein ek hi original invoice ke items return ho sakte hain.');return;}
- document.getElementById('exchangeSaleId').value=String(sid);document.getElementById('exchangeInvoiceLabel').textContent='Original Invoice: '+it.invoice_no;
+ if(current&&current!==sid){alert('Ek exchange mein ek hi original invoice ke items return ho sakte hain.');return false;}
  let row=document.querySelector('#saleRows tr[data-return-id="'+rid+'"]');
- if(row){const input=row.querySelector('input[name^="return_qty"]');const next=Number(input.value||0)+1;if(next>Number(it.remaining)){alert('Return quantity remaining se zyada nahi ho sakti.');return;}input.value=next;row.querySelector('.return-qty-label').textContent=String(next);}
- else{row=document.createElement('tr');row.dataset.returnId=String(rid);row.dataset.returnUnit=String(Number(it.line_total||0)/Math.max(1,Number(it.qty||1)));
- row.innerHTML='<td data-label="Sr. No.">R</td><td data-label="Product"><strong>'+esc(it.product_name)+'</strong><small style="display:block">'+esc(it.invoice_no)+'</small><input type="hidden" name="return_qty['+rid+']" value="1"></td><td data-label="Status"><b style="color:#b45309">Return</b></td><td data-label="Qty"><span class="return-qty-label">1</span> / '+Number(it.remaining)+'</td><td data-label="Rate">₹'+Number(it.sale_rate||0).toFixed(2)+'</td><td data-label="Discount">—</td><td data-label="Total">-₹'+Number(row.dataset.returnUnit).toFixed(2)+'</td>'+(POS_SETTINGS.show_sold_by_staff?'<td data-label="Sold By">—</td>':'')+'<td data-label="Action"><button type="button" class="btn light remove">×</button></td>';
- document.getElementById('saleRows').insertBefore(row,document.querySelector('#saleRows tr[data-search-row]')||null);row.querySelector('.remove').addEventListener('click',()=>{row.remove();calc();});}
- calc();
+ if(row){
+  const input=row.querySelector('input[name^="return_qty"]'),next=Number(input.value||0)+1;
+  if(next>Number(it.remaining)){alert('Return quantity remaining se zyada nahi ho sakti.');return false;}
+  input.value=next;row.querySelector('.return-qty-label').textContent=String(next);
+  row.querySelector('.return-total').textContent='-₹'+(Number(row.dataset.returnUnit)*next).toFixed(2);
+ }else{
+  document.getElementById('exchangeSaleId').value=String(sid);
+  row=document.createElement('tr');row.dataset.returnId=String(rid);row.dataset.returnUnit=String(Number(it.line_total||0)/Math.max(1,Number(it.qty||1)));
+  const details=['SKU: '+(it.sku||'—'),'Barcode: '+(it.barcode||'—'),'Sold Qty: '+Number(it.qty||0),'Returnable: '+Number(it.remaining||0),'GST: '+Number(it.gst_percent||0)+'%','Discount: '+Number(it.discount_percent||0)+'%'];
+  const customer=it.customer_name||it.customer_phone?('Customer: '+[it.customer_name,it.customer_phone].filter(Boolean).join(' · ')):'';
+  row.innerHTML='<td data-label="Sr. No.">R</td><td data-label="Product"><strong>'+esc(it.product_name)+'</strong><small style="display:block;color:#526779">Invoice: '+esc(it.invoice_no||'—')+'</small><small style="display:block;color:#526779">'+details.map(esc).join(' · ')+'</small>'+(customer?'<small style="display:block;color:#526779">'+esc(customer)+'</small>':'')+'<input type="hidden" name="return_qty['+rid+']" value="1"></td><td data-label="Status"><b style="color:#b45309">Return</b></td><td data-label="Qty"><span class="return-qty-label">1</span> / '+Number(it.remaining)+'</td><td data-label="Rate">₹'+Number(it.sale_rate||0).toFixed(2)+'</td><td data-label="Discount">'+Number(it.discount_percent||0).toFixed(2)+'%</td><td data-label="Total"><strong class="return-total">-₹'+Number(row.dataset.returnUnit).toFixed(2)+'</strong></td>'+(POS_SETTINGS.show_sold_by_staff?'<td data-label="Sold By">—</td>':'')+'<td data-label="Action"><button type="button" class="btn light remove">×</button></td>';
+  document.getElementById('saleRows').insertBefore(row,document.querySelector('#saleRows tr[data-search-row]')||null);
+  row.querySelector('.remove').addEventListener('click',()=>{row.remove();if(!document.querySelector('#saleRows tr[data-return-id]')){document.getElementById('exchangeSaleId').value='0';document.getElementById('exchangeInvoiceLabel').textContent='';}calc();});
+ }
+ document.getElementById('exchangeSaleId').value=String(sid);
+ document.getElementById('exchangeInvoiceLabel').textContent='Original Invoice: '+(it.invoice_no||'—');
+ document.getElementById('posScanStatus').textContent='Status: Return · Added '+(it.sku||it.product_name);
+ calc();return true;
 }
-scanner.addEventListener('keydown',async e=>{if(e.key!=='Enter')return;e.preventDefault();const code=scanner.value.trim();if(!code)return;
- if(posMode==='exchange'&&scanMode==='return'){try{const u=new URL(location.href);u.searchParams.set('ajax_exchange_scan',code);const r=await fetch(u.toString());const d=await r.json();if(!d.ok){alert(d.message||'Sold item not found.');return;}addReturnScan(d.item);}catch(err){alert('Barcode lookup failed.');}}
- else{const matches=productMatches(code);const exact=matches.filter(p=>[p.barcode,p.sku].some(v=>String(v||'').trim().toLowerCase()===code.toLowerCase()));const p=exact[0]||matches[0];if(!p){alert('Product not found.');return;}addProductToBill(p);}
- scanner.value='';scanner.focus();
-});
+async function processUnifiedScan(){
+ const code=scanner.value.trim();if(!code||scanBusy)return;
+ scanBusy=true;scanner.disabled=true;
+ try{
+  if(posMode==='exchange'&&scanMode==='return'){
+   const u=new URL(location.href);u.searchParams.set('ajax_exchange_scan',code);
+   const r=await fetch(u.toString(),{headers:{'Accept':'application/json'}});
+   const d=await r.json();
+   if(!r.ok||!d.ok){document.getElementById('posScanStatus').textContent='Status: Return · Not found';alert(d.message||'Is SKU ka pending sold item nahi mila.');return;}
+   if(addReturnScan(d.item))scanner.value='';
+  }else{
+   const matches=productMatches(code),exact=matches.filter(p=>[p.barcode,p.sku].some(v=>String(v||'').trim().toLowerCase()===code.toLowerCase()));
+   const p=exact[0]||matches[0];
+   if(!p){document.getElementById('posScanStatus').textContent='Status: Sell · Not found';alert('Product not found.');return;}
+   addProductToBill(p);scanner.value='';
+   document.getElementById('posScanStatus').textContent='Status: Sell · Added '+(p.sku||p.product_name);
+  }
+ }catch(err){alert('SKU lookup failed: '+(err?.message||'Please retry.'));}
+ finally{scanner.disabled=false;scanner.focus();}
+}
+scanner.addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();processUnifiedScan();});
 function calc(){let sub=0,discount=0;document.querySelectorAll('#saleRows tr[data-pid]').forEach((tr,index)=>{const serial=tr.querySelector('.sr-number');if(serial)serial.textContent=String(index+1);});document.querySelectorAll('#saleRows tr[data-pid]').forEach(tr=>{const p=products.find(x=>String(x.id)===tr.dataset.pid),q=Math.max(0,Math.round(Number(tr.querySelector('[name$="[qty]"]').value)||0)),r=posPrice(p||{}),d=POS_SETTINGS.allow_item_discount?Math.max(0,Math.min(100,Number(tr.querySelector('[name$="[discount_percent]"]')?.value)||0)):0,base=q*r,off=base*d/100;const lineEl=tr.querySelector('.line-total');if(lineEl)lineEl.textContent='₹'+(base-off).toFixed(2);sub+=base;discount+=off;});const billOff=POS_SETTINGS.allow_bill_discount?Math.min(Math.max(0,Number(document.getElementById('billDiscount')?.value)||0),Math.max(0,sub-discount)):0;let tax=0,netTaxable=0;document.querySelectorAll('#saleRows tr[data-pid]').forEach(tr=>{const p=products.find(x=>String(x.id)===tr.dataset.pid),q=Math.max(0,Math.round(Number(tr.querySelector('[name$="[qty]"]').value)||0)),r=posPrice(p||{}),d=POS_SETTINGS.allow_item_discount?Math.max(0,Math.min(100,Number(tr.querySelector('[name$="[discount_percent]"]')?.value)||0)):0,g=Number(p?.gst_percent)||0,base=q*r,after=base-base*d/100,share=(sub-discount)>0?billOff*(after/(sub-discount)):0,gross=Math.max(0,after-share),taxable=gross/(1+g/100),gstAmount=gross-taxable;netTaxable+=taxable;tax+=gstAmount;});document.getElementById('emptyBill').style.display=document.querySelectorAll('#saleRows tr[data-pid]').length?'none':'none';document.getElementById('sub').textContent='₹'+sub.toFixed(2);document.getElementById('discountTotal').textContent='-₹'+(discount+billOff).toFixed(2);document.getElementById('tax').textContent='₹'+tax.toFixed(2);exchangeReturnTotal=[...document.querySelectorAll('#saleRows tr[data-return-id]')].reduce((sum,tr)=>sum+(Number(tr.dataset.returnUnit)||0)*(Number(tr.querySelector('input[name^="return_qty"]')?.value)||0),0);const sellTotal=netTaxable+tax;document.getElementById('grand').textContent='₹'+(posMode==='exchange'?sellTotal-exchangeReturnTotal:sellTotal).toFixed(2);saveCart();}
  
 const customerNameInput=document.getElementById('customerName'),customerPhoneInput=document.getElementById('customerPhone');
