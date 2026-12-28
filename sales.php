@@ -1185,6 +1185,16 @@ html,body{font-family:Tahoma,Arial,sans-serif!important;font-size:11px!important
 }
 #invoiceForm .pos-bill .pos-footer-row .pos-notes{display:none!important}
 
+
+/* Exchange workflow opens inside Sales POS so the operator stays in the POS workspace */
+#bkExchangePosModal{display:none;position:fixed;inset:0;z-index:100000;background:#17231dcc;padding:12px}
+#bkExchangePosModal.show{display:flex;align-items:stretch;justify-content:center}
+#bkExchangePosModal .bk-exchange-window{display:flex;flex-direction:column;width:min(1500px,100%);height:100%;min-height:0;background:#fff;border:1px solid #9aabb7;box-shadow:0 12px 40px #0005}
+#bkExchangePosModal .bk-exchange-toolbar{height:46px;flex:0 0 46px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 12px;background:#244b68;color:#fff;font-weight:700}
+#bkExchangePosModal .bk-exchange-toolbar button{height:32px;padding:4px 12px;border:1px solid #d6e1e9;background:#fff;color:#173e5c;font-weight:700;cursor:pointer}
+#bkExchangePosFrame{display:block;flex:1 1 auto;width:100%;height:0;min-height:0;border:0;background:#fff}
+@media(max-width:650px){#bkExchangePosModal{padding:0}#bkExchangePosModal .bk-exchange-window{width:100%;height:100%;border:0}#bkExchangePosModal .bk-exchange-toolbar{height:48px;flex-basis:48px}}
+
 </style>
 
 <style id="bk-pos-bill-items-order-fix">
@@ -1197,9 +1207,17 @@ html,body{font-family:Tahoma,Arial,sans-serif!important;font-size:11px!important
 </style>
 </head><body>
 <div id="bkClearBillModal" aria-hidden="true" role="presentation"><div class="bk-alert-card" role="alertdialog" aria-modal="true" aria-labelledby="bkClearBillTitle" aria-describedby="bkClearBillText"><div class="bk-alert-icon"><i class="bi bi-exclamation-circle"></i></div><h3 id="bkClearBillTitle">Clear this bill?</h3><p id="bkClearBillText">All products and entered bill details will be removed. This action cannot be undone.</p><div class="bk-alert-actions"><button type="button" id="bkKeepBill">Keep Bill</button><button type="button" id="bkConfirmClearBill">Yes, Clear Bill</button></div></div></div>
+
+<div id="bkExchangePosModal" aria-hidden="true">
+ <div class="bk-exchange-window" role="dialog" aria-modal="true" aria-labelledby="bkExchangePosTitle">
+  <div class="bk-exchange-toolbar"><span id="bkExchangePosTitle"><i class="bi bi-arrow-left-right"></i> Sale Exchange · POS</span><button type="button" id="closeExchangePOS"><i class="bi bi-x-lg"></i> Close Exchange</button></div>
+  <iframe id="bkExchangePosFrame" title="Sale Exchange POS workflow" loading="lazy"></iframe>
+ </div>
+</div>
+
 <header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span>Sales Invoice</span><span style="margin-left:auto"><?=bk_e($user['name']??'Account')?></span></header>
 <?php require __DIR__.'/includes/main-nav.php'; ?>
-<main class="page"><?php if(!empty($posSettings['show_location_selector'])):?><?php endif;?><div class="head"><div><h1>Sales POS</h1></div></div>
+<main class="page"><?php if(!empty($posSettings['show_location_selector'])):?><?php endif;?><div class="head"><div><h1>Sales POS</h1></div><button type="button" class="btn" id="openExchangePOS" style="background:#8056a8"><i class="bi bi-arrow-left-right"></i> Sale Exchange</button></div>
 <?php if($error):?><div class="msg err"><?=bk_e($error)?></div><?php endif;?><?php if($notice):?><div class="msg"><?=bk_e($notice)?></div><?php endif;?>
 <section id="saleForm" class="pos-shell">
 <form method="post" id="invoiceForm">
@@ -1248,7 +1266,12 @@ document.getElementById('clearCart')?.addEventListener('click',clearCart);
 document.getElementById('bkKeepBill').addEventListener('click',closeClearBill);
 document.getElementById('bkConfirmClearBill').addEventListener('click',confirmClearBill);
 document.getElementById('bkClearBillModal').addEventListener('click',e=>{if(e.target.id==='bkClearBillModal')closeClearBill();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeClearBill();});
+function openExchangePOS(){const modal=document.getElementById('bkExchangePosModal');const frame=document.getElementById('bkExchangePosFrame');frame.src='/sale_return.php?business_id=<?=$businessId?>&branch_id=<?=$branchId?>&embed=1';modal.classList.add('show');modal.setAttribute('aria-hidden','false');document.getElementById('closeExchangePOS').focus();}
+function closeExchangePOS(){const modal=document.getElementById('bkExchangePosModal');modal.classList.remove('show');modal.setAttribute('aria-hidden','true');document.getElementById('bkExchangePosFrame').src='about:blank';document.getElementById('openExchangePOS')?.focus();}
+document.getElementById('openExchangePOS')?.addEventListener('click',openExchangePOS);
+document.getElementById('closeExchangePOS')?.addEventListener('click',closeExchangePOS);
+document.getElementById('bkExchangePosModal')?.addEventListener('click',e=>{if(e.target.id==='bkExchangePosModal')closeExchangePOS();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeClearBill();if(document.getElementById('bkExchangePosModal')?.classList.contains('show'))closeExchangePOS();}});
 function calc(){let sub=0,discount=0;document.querySelectorAll('#saleRows tr[data-pid]').forEach((tr,index)=>{const serial=tr.querySelector('.sr-number');if(serial)serial.textContent=String(index+1);});document.querySelectorAll('#saleRows tr[data-pid]').forEach(tr=>{const p=products.find(x=>String(x.id)===tr.dataset.pid),q=Math.max(0,Math.round(Number(tr.querySelector('[name$="[qty]"]').value)||0)),r=posPrice(p||{}),d=POS_SETTINGS.allow_item_discount?Math.max(0,Math.min(100,Number(tr.querySelector('[name$="[discount_percent]"]')?.value)||0)):0,base=q*r,off=base*d/100;const lineEl=tr.querySelector('.line-total');if(lineEl)lineEl.textContent='₹'+(base-off).toFixed(2);sub+=base;discount+=off;});const billOff=POS_SETTINGS.allow_bill_discount?Math.min(Math.max(0,Number(document.getElementById('billDiscount')?.value)||0),Math.max(0,sub-discount)):0;let tax=0,netTaxable=0;document.querySelectorAll('#saleRows tr[data-pid]').forEach(tr=>{const p=products.find(x=>String(x.id)===tr.dataset.pid),q=Math.max(0,Math.round(Number(tr.querySelector('[name$="[qty]"]').value)||0)),r=posPrice(p||{}),d=POS_SETTINGS.allow_item_discount?Math.max(0,Math.min(100,Number(tr.querySelector('[name$="[discount_percent]"]')?.value)||0)):0,g=Number(p?.gst_percent)||0,base=q*r,after=base-base*d/100,share=(sub-discount)>0?billOff*(after/(sub-discount)):0,gross=Math.max(0,after-share),taxable=gross/(1+g/100),gstAmount=gross-taxable;netTaxable+=taxable;tax+=gstAmount;});document.getElementById('emptyBill').style.display=document.querySelectorAll('#saleRows tr[data-pid]').length?'none':'none';document.getElementById('sub').textContent='₹'+sub.toFixed(2);document.getElementById('discountTotal').textContent='-₹'+(discount+billOff).toFixed(2);document.getElementById('tax').textContent='₹'+tax.toFixed(2);document.getElementById('grand').textContent='₹'+(netTaxable+tax).toFixed(2);saveCart();}
  
 const customerNameInput=document.getElementById('customerName'),customerPhoneInput=document.getElementById('customerPhone');
