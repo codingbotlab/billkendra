@@ -1357,6 +1357,26 @@ restoreCart();
  #invoiceForm .quickbill-action-rail button:hover,#invoiceForm .quickbill-action-rail a:hover{background:linear-gradient(#e4f3fc,#c5deef);border-color:#5785a5}
  #invoiceForm .quickbill-action-rail i{font-size:18px}
 }
+/* QuickBill Sales workspace: full-width invoice grid with a fixed two-column action dock. */
+@media(min-width:1100px){
+ #invoiceForm .pos-grid{grid-template-columns:minmax(0,1fr) 184px!important;grid-template-rows:minmax(0,1fr)!important;gap:6px!important}
+ #invoiceForm .pos-bill{display:flex!important;flex-direction:column!important;min-height:0!important;padding:5px!important;border:0!important;border-radius:0!important;background:#fff!important}
+ #invoiceForm .bill-items{flex:1 1 auto!important;min-height:0!important;max-height:none!important;margin:0!important;overflow:auto!important;border:1px solid #aebdca!important}
+ #invoiceForm .bill-table{width:100%!important;min-width:100%!important;border-collapse:collapse!important;font-size:12px!important}
+ #invoiceForm .bill-table th{height:28px!important;background:#e7edf2!important;color:#253e50!important;border:1px solid #c5d0d9!important;white-space:nowrap}
+ #invoiceForm .bill-table td{height:27px!important;border:1px solid #d5dde4!important}
+ #invoiceForm .bill-summary{flex:0 0 auto!important;display:grid!important;grid-template-columns:minmax(0,1fr) 220px!important;gap:3px 12px!important;align-items:center!important;margin:5px 0 0!important;padding:5px 8px!important;background:#f4f6f8!important;border:1px solid #c5d0d9!important;line-height:1.5!important}
+ #invoiceForm .bill-summary .billing-location-note{grid-column:1/-1!important}
+ #invoiceForm .bill-summary .grand{font-size:17px!important;color:#183e59!important;border-top:1px solid #b8c5cf!important}
+ #invoiceForm .pos-footer-row{flex:0 0 auto!important;margin-top:4px!important}
+ #invoiceForm .quickbill-action-rail{grid-template-columns:1fr 1fr!important;grid-auto-rows:minmax(55px,1fr)!important;align-content:stretch!important;min-height:0!important;height:100%!important;padding:5px!important;gap:4px!important}
+ #invoiceForm .quickbill-action-column{gap:4px!important}
+ #invoiceForm .quickbill-action-rail button,#invoiceForm .quickbill-action-rail a{min-height:54px!important;font-size:10px!important}
+}
+@media(max-width:1099px){
+ #invoiceForm .pos-grid{grid-template-columns:minmax(0,1fr)!important}
+ #invoiceForm .bill-items{max-height:45vh!important}
+}
 @media(max-width:1099px){
  #invoiceForm .pos-grid{display:flex!important;flex-direction:column!important}
  #invoiceForm .quickbill-action-rail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:6px;border:1px solid #9bb2c5;background:#eaf1f6}
