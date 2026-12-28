@@ -707,6 +707,57 @@ body.purchase-entry-window .purchase-form-actions>button{min-width:200px!importa
  #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(n+7) .btn{font-size:9px!important;padding:6px 2px!important}
 }
 
+
+/* Final responsive layout for Purchase Invoice register */
+body.purchase-register-window{overflow-x:hidden!important}
+body.purchase-register-window .purchase-register-full{width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:12px!important;box-sizing:border-box!important}
+body.purchase-register-window .purchase-register-full>.head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;flex-wrap:wrap!important}
+body.purchase-register-window .purchase-register-full>.head>div{min-width:0!important}
+body.purchase-register-window .purchase-register-full>.head h1{font-size:clamp(17px,2.2vw,22px)!important}
+body.purchase-register-window .purchase-register-full>.head .actions{display:flex!important;flex-wrap:wrap!important}
+body.purchase-register-window .purchase-register-full>.panel{width:100%!important;max-width:100%!important;min-width:0!important;padding:12px!important;overflow:visible!important}
+body.purchase-register-window .purchase-list-filters{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;width:100%!important}
+body.purchase-register-window .purchase-list-filters .field{width:100%!important;min-width:0!important}
+body.purchase-register-window .invoice-search-wrap{display:flex!important;align-items:flex-end!important;gap:10px!important;flex-wrap:wrap!important}
+body.purchase-register-window .invoice-search-wrap .field{flex:1 1 240px!important;width:auto!important;min-width:0!important}
+body.purchase-register-window .invoice-search-wrap input{width:100%!important;min-width:0!important}
+body.purchase-register-window .purchase-invoice-grid{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow:visible!important}
+body.purchase-register-window #purchaseInvoiceTable.purchase-invoice-cards{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;table-layout:fixed!important}
+body.purchase-register-window #purchaseInvoiceTable.purchase-invoice-cards thead{display:none!important}
+body.purchase-register-window #purchaseInvoiceTable.purchase-invoice-cards tbody{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;width:100%!important}
+body.purchase-register-window #purchaseInvoiceTable.purchase-invoice-cards tbody tr{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 12px!important;width:100%!important;min-width:0!important;margin:0!important;padding:13px!important;border:1px solid #c5dbe8!important;border-radius:12px!important;background:#fff!important;box-shadow:0 3px 12px rgba(25,65,87,.08)!important;overflow:hidden!important}
+body.purchase-register-window #purchaseInvoiceTable.purchase-invoice-cards tbody td{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:4px!important;width:auto!important;min-width:0!important;max-width:100%!important;padding:9px 7px!important;border:0!important;border-bottom:1px solid #edf2f6!important;white-space:normal!important;overflow-wrap:anywhere!important;text-align:left!important;font-size:12px!important;line-height:1.35!important}
+body.purchase-register-window #purchaseInvoiceTable.purchase-invoice-cards tbody td:before{content:attr(data-label)!important;display:block!important;flex:none!important;color:#718695!important;font-size:9px!important;font-weight:800!important;letter-spacing:.35px!important;line-height:1.25!important}
+body.purchase-register-window #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(2){grid-column:1/-1!important;order:-3!important;background:#f1f8fc!important;border-radius:8px!important;padding:11px!important;margin-bottom:5px!important}
+body.purchase-register-window #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(2) strong{font-size:16px!important;color:#174f70!important}
+body.purchase-register-window #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(5){grid-column:1/-1!important;background:#f5f9fc!important;border-radius:8px!important;margin:5px 0!important;padding:10px!important;font-weight:700!important}
+body.purchase-register-window #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(6){grid-column:1/-1!important;align-items:flex-end!important;background:#edf7f1!important;border:1px solid #d6eadf!important;border-radius:8px!important;margin:4px 0 7px!important;padding:10px!important;color:#17633f!important;font-size:16px!important;font-weight:800!important}
+body.purchase-register-window #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(6):before{align-self:flex-end!important;color:#557b66!important}
+body.purchase-register-window #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(n+7){display:flex!important;grid-column:auto!important;align-items:stretch!important;padding:7px 2px 0!important;border:0!important}
+body.purchase-register-window #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(n+7) .btn{display:flex!important;width:100%!important;max-width:100%!important;min-width:0!important;min-height:42px!important;padding:7px 5px!important;white-space:normal!important;overflow-wrap:anywhere!important;text-align:center!important;justify-content:center!important;border-radius:8px!important;font-size:10px!important;line-height:1.25!important}
+body.purchase-register-window #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(n+7):before{display:none!important}
+@media(max-width:900px){
+ body.purchase-register-window .purchase-list-filters{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:620px){
+ body.purchase-register-window .purchase-register-full{padding:8px!important}
+ body.purchase-register-window .purchase-register-full>.head{align-items:stretch!important;flex-direction:column!important}
+ body.purchase-register-window .purchase-register-full>.head .actions,
+ body.purchase-register-window .purchase-register-full>.head .actions .btn{width:100%!important}
+ body.purchase-register-window .purchase-register-full>.panel{padding:9px!important}
+ body.purchase-register-window .purchase-list-filters{grid-template-columns:minmax(0,1fr)!important;gap:9px!important}
+ body.purchase-register-window .invoice-search-wrap{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+ body.purchase-register-window .invoice-search-wrap .field,
+ body.purchase-register-window .invoice-search-wrap .btn{width:100%!important;max-width:none!important}
+ body.purchase-register-window #purchaseInvoiceTable.purchase-invoice-cards tbody{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+ body.purchase-register-window #purchaseInvoiceTable.purchase-invoice-cards tbody tr{grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:11px!important;gap:0 9px!important}
+}
+@media(max-width:360px){
+ body.purchase-register-window #purchaseInvoiceTable.purchase-invoice-cards tbody tr{padding:8px!important;gap:0 6px!important}
+ body.purchase-register-window #purchaseInvoiceTable.purchase-invoice-cards tbody td{padding:8px 5px!important;font-size:11px!important}
+ body.purchase-register-window #purchaseInvoiceTable.purchase-invoice-cards tbody td:nth-child(n+7) .btn{font-size:9px!important;min-height:44px!important}
+}
+
 </style><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
 
 
