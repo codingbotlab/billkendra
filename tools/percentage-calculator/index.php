@@ -1,5 +1,7 @@
 <?php
 declare(strict_types=1);
+require_once dirname(__DIR__) . '/includes/pass.php';
+bk_tools_pass_require_access();
 /** Standalone percentage calculator. All calculations run locally in the browser. */
 ?>
 <!doctype html>
