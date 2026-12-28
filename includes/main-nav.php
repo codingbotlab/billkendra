@@ -21,7 +21,7 @@ $bkNavReportType = (string)($_GET['type'] ?? 'sales');
 $bkNavGroup = '';
 if ($bkNavPage === 'businesses.php' || $bkNavPage === 'create_company.php' || $bkNavPage === 'company-data.php') $bkNavGroup='company';
 elseif ($bkNavPage === 'branches.php' || $bkNavPage === 'suppliers.php' || $bkNavPage === 'customers.php' || $bkNavPage === 'credit_customers.php') $bkNavGroup='masters';
-elseif ($bkNavPage === 'products.php' || $bkNavPage === 'item-master.php' || $bkNavPage === 'item-master-multiple.php' || $bkNavPage === 'master-catalogue.php') $bkNavGroup='masters';
+elseif ($bkNavPage === 'products.php' || $bkNavPage === 'item-master.php' || $bkNavPage === 'item-master-multiple.php' || $bkNavPage === 'master-catalogue.php' || $bkNavPage === 'uom-creation.php') $bkNavGroup='masters';
 elseif ($bkNavPage === 'purchase.php') $bkNavGroup='purchase';
 elseif ($bkNavPage === 'purchase_return.php' || $bkNavPage === 'purchase_return_products.php') $bkNavGroup='purchase-returns';
 elseif ($bkNavPage === 'sales.php' || $bkNavPage === 'sale_invoices.php') $bkNavGroup='sales';
@@ -404,7 +404,7 @@ $bkSplitTiles=[
      <a class="<?=$bkNavActive('item-master.php')?>" href="/item-master.php<?=$bkNavBusinessContext?>"><i class="bi bi-box-seam"></i> Item Master</a>
      <a href="/service-item.php?business_id=<?=$bkNavBusiness?>"><i class="bi bi-wrench"></i> Service Item</a>
      <a class="<?=$bkNavActive('item-master-multiple.php')?>" href="/item-master-multiple.php<?=$bkNavBusinessContext?>"><i class="bi bi-boxes"></i> Item Master-Multiple</a>
-     <a href="/master-catalogue.php?type=uom&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-rulers"></i> UOM Catalogue</a>
+     <a href="/uom-creation.php?business_id=<?=$bkNavBusiness?>"><i class="bi bi-rulers"></i> UOM Creation</a><a href="/master-catalogue.php?type=uom&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-list-ul"></i> UOM Catalogue</a>
      <a href="/master-catalogue.php?type=gst&amp;business_id=<?=$bkNavBusiness?>"><i class="bi bi-percent"></i> GST Catalogue</a>
     <?php endif;?>
     <div class="bk-nav-group bk-nav-nested">
