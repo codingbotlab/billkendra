@@ -536,6 +536,7 @@ $bkSplitTiles=[
   <div class="bk-submenu-category">LEDGERS</div>
   <a class="<?=$bkNavActive('reports.php','type','customer-ledger')?>" href="/reports.php?type=customer-ledger&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-person-lines-fill"></i> Customer Ledger Summary</a>
   <a class="<?=$bkNavActive('reports.php','type','supplier-ledger')?>" href="/reports.php?type=supplier-ledger&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-truck"></i> Supplier Ledger Summary</a>
+  <a class="<?=$bkNavActive('reports.php','type','daybook')?>" href="/reports.php?type=daybook&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-calendar3"></i> Transaction Day Book</a>
   <a class="<?=$bkNavActive('reports.php','type','parties')?>" href="/reports.php?type=parties&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-journal-text"></i> Party Ledger Summary</a>
   <div class="bk-submenu-category">GST</div>
   <a class="<?=$bkNavActive('reports.php','type','gst')?>" href="/reports.php?type=gst&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-file-earmark-spreadsheet"></i> GST Summary</a>
@@ -952,7 +953,7 @@ html body .bk-main-nav .bk-nav-parent.is-active{
  inventory:{stock_summary:'Stock Summary',stock_verification:'Stock Verification',barcode_print:'Barcode Print',barcode_settings:'Barcode Settings'},
  
  staff:{staff_master:'Staff Master',attendance:'Attendance',leave_management:'Leave Management',staff_advance:'Staff Advance',payroll:'Payroll',roles_permissions:'Roles & Permissions'},
- reports:{sales_report:'Sales Report',exchange_report:'Exchange Report',purchase_report:'Purchase Report',return_report:'Purchase Return Report',expense_report:'Expense Report',customer_ledger:'Customer Ledger Summary',supplier_ledger:'Supplier Ledger Summary',party_ledger:'Party Ledger Summary',gst_summary:'GST Summary',gstr1:'GSTR-1',gstr2b:'GSTR-2B Reconciliation',gstr3b:'GSTR-3B'},settings:{themes:'Themes & Appearance',print_settings:'Print Settings',billing:'Plan & Billing',devices:'Manage Devices'},
+ reports:{sales_report:'Sales Report',exchange_report:'Exchange Report',purchase_report:'Purchase Report',return_report:'Purchase Return Report',expense_report:'Expense Report',customer_ledger:'Customer Ledger Summary',supplier_ledger:'Supplier Ledger Summary',party_ledger:'Party Ledger Summary',daybook:'Transaction Day Book',gst_summary:'GST Summary',gstr1:'GSTR-1',gstr2b:'GSTR-2B Reconciliation',gstr3b:'GSTR-3B'},settings:{themes:'Themes & Appearance',print_settings:'Print Settings',billing:'Plan & Billing',devices:'Manage Devices'},
  help:{help_assistant:'Help Assistant',new_ticket:'New Ticket',my_requests:'My Requests',feedback:'Feedback',user_manual:'User Manual',about:'About BillKendra'},
  app:{install_app:'Install App'}
  };
