@@ -45,8 +45,8 @@ const $=id=>document.getElementById(id);
 function convert(){const v=$('source').value,mode=$('mode').value;let out=v;
 if(mode==='upper')out=v.toLocaleUpperCase();
 if(mode==='lower')out=v.toLocaleLowerCase();
-if(mode==='title')out=v.toLocaleLowerCase().replace(/(^|[\\s([{])([\\p{L}\\p{N}])/gu,(m,a,b)=>a+b.toLocaleUpperCase());
-if(mode==='sentence')out=v.toLocaleLowerCase().replace(/(^|[.!?。！？]\\s+)([\\p{L}])/gu,(m,a,b)=>a+b.toLocaleUpperCase());
+if(mode==='title')out=v.toLocaleLowerCase().replace(/(^|[\s([{])([\p{L}\p{N}])/gu,(m,a,b)=>a+b.toLocaleUpperCase());
+if(mode==='sentence')out=v.toLocaleLowerCase().replace(/(^|[.!?。！？]\s+)([\p{L}])/gu,(m,a,b)=>a+b.toLocaleUpperCase());
 $('output').value=out;$('status').textContent='Text converted.';$('status').className='status show good';}
 $('convert').addEventListener('click',convert);$('mode').addEventListener('change',convert);
 $('source').addEventListener('input',()=>{if($('source').value)convert();});
