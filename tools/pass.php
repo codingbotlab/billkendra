@@ -9,7 +9,6 @@ $user = bk_user();
 $price = bk_tools_pass_price_paise($db);
 $membership = $user ? bk_tools_pass_active($db, (int)$user['id']) : null;
 $priceRupees = number_format($price / 100, 2);
-$paymentReady = bk_tools_pass_payments_enabled();
 $returnTo = bk_tools_pass_safe_return((string)($_SESSION['bk_tools_return_to'] ?? '/tools/'));
 if ($user && isset($_SESSION['bk_tools_return_to']) && !$membership) {
     // Keep the original destination for the day payment is enabled.
@@ -40,6 +39,6 @@ if ($user && isset($_SESSION['bk_tools_return_to']) && !$membership) {
 <div class="status">Your All Tools Pass is not active. Online payment is currently disabled, so no payment will be collected from this page.</div>
 <?php endif; ?>
 <?php if(!$user): ?><div class="actions"><a class="btn" href="/login.php">Log in</a><a class="btn alt" href="/register.php">Create account</a></div>
-<?php else: ?><div class="actions"><a class="btn alt" href="/tools/">Back to Tools Center</a><?php if(bk_tools_pass_is_admin($user)): ?><a class="btn alt" href="/tools/pass-admin.php">Manage Pass Price</a><?php endif; ?></div><?php endif; ?>
+<?php else: ?><div class="actions"><button class="btn" type="button" disabled style="opacity:.55;cursor:not-allowed">Payment not enabled yet</button><a class="btn alt" href="/tools/">Back to Tools Center</a><?php if(bk_tools_pass_is_admin($user)): ?><a class="btn alt" href="/tools/pass-admin.php">Manage Pass Price</a><?php endif; ?></div><?php endif; ?>
 <div class="foot">Billing Pro / Business subscriptions are separate and are not changed by this pass.</div>
 </section></main></body></html>
