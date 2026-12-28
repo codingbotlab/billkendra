@@ -43,6 +43,8 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  $website=trim((string)($_POST['website']??'')); $city=trim((string)($_POST['city']??'')); $district=trim((string)($_POST['district']??''));
  $pincode=trim((string)($_POST['pincode']??'')); $landmark=trim((string)($_POST['landmark']??'')); $addressLine2=trim((string)($_POST['address_line2']??''));
  $logoPath=(string)($editing['logo_path']??'');
+ $branchLimitExceeded=false;
+ if(!$id){bk_subscription_schema($db);$branchLimitExceeded=!bk_subscription_limit_status($db,$uid,'branches')['allowed'];}
  if(!isset($owned[$targetBusinessId])) $error='Please select a valid business.';
  elseif($name==='') $error='Branch name is required.';
  elseif($country==='') $error='Country is required.';
@@ -51,7 +53,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  elseif($email!==''&&!filter_var($email,FILTER_VALIDATE_EMAIL)) $error='Enter a valid email address.';
  elseif($website!==''&&!filter_var($website,FILTER_VALIDATE_URL)) $error='Enter a valid website URL including https://.';
  elseif($gstin!==''&&!preg_match('/^[0-9A-Z]{15}$/',$gstin)) $error='GSTIN must contain 15 letters/numbers.';
- elseif(!$id && (bk_subscription_schema($db)===null) && !bk_subscription_limit_status($db,$uid,'branches')['allowed']) $error='Your current plan has reached its branch limit. Upgrade your plan to add another branch.';
+ elseif($branchLimitExceeded) $error='Your current plan has reached its branch limit. Upgrade your plan to add another branch.';
  else{
   if(isset($_FILES['branch_logo']) && (int)($_FILES['branch_logo']['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_NO_FILE){
    $file=$_FILES['branch_logo'];
