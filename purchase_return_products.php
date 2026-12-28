@@ -188,6 +188,8 @@ html body main.wrap #returnedProductsTable tbody tr td.empty:before{content:none
      const show=!term||text.includes(term);
      row.hidden=!show;
      row.classList.toggle('bk-return-search-hidden',!show);
+     const card=document.querySelector('.bk-return-product-card[data-row-index="'+rows.indexOf(row)+'"]');
+     if(card)card.hidden=!show;
      if(show)visible++;
    });
    if(!emptyRow){
@@ -204,23 +206,60 @@ html body main.wrap #returnedProductsTable tbody tr td.empty:before{content:none
 })();
 </script>
 
+<style id="bk-return-product-real-cards">
+#returnedProductsTable{display:none!important}
+.bk-return-product-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}
+.bk-return-product-card{min-width:0;background:#fff;border:1px solid #9fc5da;border-radius:8px;padding:13px;box-shadow:0 2px 6px #31576c18}
+.bk-return-product-card[hidden]{display:none!important}
+.bk-return-product-card .bk-card-title{padding:10px;background:#edf6fb;border-radius:5px;color:#102b3b;font-size:15px;font-weight:800;margin-bottom:9px;overflow-wrap:anywhere}
+.bk-return-product-card .bk-card-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;color:#176b4b;font-size:11px;font-weight:700}
+.bk-return-product-card .bk-card-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.bk-return-product-card .bk-card-field{min-width:0;padding:7px 2px;border-bottom:1px solid #e5eef3;overflow-wrap:anywhere}
+.bk-return-product-card .bk-card-label{display:block;margin-bottom:3px;color:#547184;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.2px}
+.bk-return-product-card .bk-card-value{display:block;color:#172f3c;font-size:12px;font-weight:600}
+.bk-return-product-card .bk-card-field.amount .bk-card-value{color:#145b40;font-size:14px;font-weight:800}
+.bk-return-product-cards .bk-card-empty{grid-column:1/-1;text-align:center;padding:25px;color:#435c69;background:#fff;border:1px solid #a9c8d9;border-radius:7px}
+@media(max-width:760px){.bk-return-product-cards{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:390px){.bk-return-product-card .bk-card-fields{grid-template-columns:minmax(0,1fr)}}
+</style>
 <script id="bk-returned-product-card-converter">
 (function(){
  const table=document.getElementById('returnedProductsTable');
  if(!table||!table.tHead||!table.tBodies.length)return;
+ const wrap=table.closest('.tablewrap');
+ if(!wrap)return;
  const labels=Array.from(table.tHead.rows[0].cells).map(cell=>(cell.textContent||'').trim());
- function convert(){
-  Array.from(table.tBodies[0].rows).forEach(row=>{
-   if(row.querySelector('.empty'))return;
-   row.classList.add('bk-returned-product-card');
-   Array.from(row.cells).forEach((cell,index)=>{
-    if(labels[index])cell.setAttribute('data-label',labels[index]);
-   });
+ const cards=document.createElement('div');
+ cards.className='bk-return-product-cards';
+ cards.id='bkReturnProductCards';
+ wrap.insertBefore(cards,table);
+ const rows=Array.from(table.tBodies[0].rows).filter(row=>!row.querySelector('.empty'));
+ rows.forEach((row,index)=>{
+  const values=Array.from(row.cells).map(cell=>(cell.textContent||'').trim());
+  const card=document.createElement('article');
+  card.className='bk-return-product-card';
+  card.dataset.rowIndex=String(index);
+  const title=document.createElement('div');
+  title.className='bk-card-title';
+  title.textContent=values[2]||'Returned Product';
+  card.appendChild(title);
+  const meta=document.createElement('div');
+  meta.className='bk-card-meta';
+  const returnNo=document.createElement('span');returnNo.textContent=values[1]||'—';
+  const date=document.createElement('span');date.textContent=values[0]||'—';
+  meta.append(returnNo,date);card.appendChild(meta);
+  const fields=document.createElement('div');fields.className='bk-card-fields';
+  values.forEach((value,i)=>{
+   if(i===2)return;
+   const field=document.createElement('div');field.className='bk-card-field'+(i===14?' amount':'');
+   const label=document.createElement('span');label.className='bk-card-label';label.textContent=labels[i]||'Detail';
+   const val=document.createElement('span');val.className='bk-card-value';val.textContent=value||'—';
+   field.append(label,val);fields.appendChild(field);
   });
- }
- convert();
- const observer=new MutationObserver(convert);
- observer.observe(table.tBodies[0],{childList:true});
+  card.appendChild(fields);cards.appendChild(card);
+ });
+ const empty=table.tBodies[0].querySelector('.empty');
+ if(empty){const message=document.createElement('div');message.className='bk-card-empty';message.textContent=empty.textContent.trim();cards.appendChild(message);}
 })();
 </script>
 </body></html>
