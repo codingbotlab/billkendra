@@ -83,5 +83,35 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:28px 15px}
  calculate();
 })();
 </script>
+
+<!-- BillKendra Billing Solution toast -->
+<style id="bk-billing-toast-style">
+.bk-billing-toast{position:fixed;left:18px;bottom:18px;z-index:99999;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 36px);padding:10px 12px;background:#17233d;color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:14px;box-shadow:0 10px 30px rgba(15,23,42,.24);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.bk-billing-toast a{display:flex;align-items:center;gap:10px;min-width:0;color:inherit;text-decoration:none}
+.bk-billing-toast__mark{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:11px;background:#5368df;color:#fff;font-size:12px;font-weight:900;letter-spacing:-.4px}
+.bk-billing-toast__copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.bk-billing-toast__copy strong{font-size:13px;line-height:1.25;font-weight:800;white-space:nowrap}
+.bk-billing-toast__copy small{font-size:11px;line-height:1.3;color:#c3cde0;white-space:nowrap}
+.bk-billing-toast__close{display:grid;place-items:center;flex:0 0 26px;width:26px;height:26px;margin-left:2px;border:0;border-radius:8px;background:rgba(255,255,255,.1);color:#fff;font-size:18px;line-height:1;cursor:pointer}
+.bk-billing-toast__close:hover{background:rgba(255,255,255,.2)}
+@media(max-width:520px){.bk-billing-toast{left:10px;bottom:10px;max-width:calc(100vw - 20px);padding:9px 10px}.bk-billing-toast__mark{width:34px;height:34px;flex-basis:34px}.bk-billing-toast__copy strong{font-size:12px}.bk-billing-toast__copy small{font-size:10px}}
+@media(prefers-reduced-motion:no-preference){.bk-billing-toast{animation:bk-toast-in .28s ease-out both}@keyframes bk-toast-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}}
+</style>
+<aside class="bk-billing-toast" id="bkBillingToast" aria-label="BillKendra Billing Solution">
+  <a href="https://billkendra.com/" aria-label="Visit BillKendra Billing Solution">
+    <span class="bk-billing-toast__mark" aria-hidden="true">BK</span>
+    <span class="bk-billing-toast__copy"><strong>BillKendra</strong><small>Billing Solution · GST · Stock · Reports</small></span>
+  </a>
+  <button class="bk-billing-toast__close" type="button" aria-label="Close BillKendra message" title="Close">×</button>
+</aside>
+<script>
+(function(){
+  var toast=document.getElementById('bkBillingToast');
+  if(!toast)return;
+  var close=toast.querySelector('.bk-billing-toast__close');
+  if(close)close.addEventListener('click',function(){toast.remove();});
+})();
+</script>
+
 </body>
 </html>
