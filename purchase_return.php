@@ -111,6 +111,53 @@ if($exportReturnId>0&&in_array($exportType,['excel','csv'],true)){
  
 
 
+
+<style id="bk-purchase-return-history-cards">
+/* Purchase Return History: card layout on desktop, tablet and mobile */
+body>main.wrap .return-history-panel .tablewrap{overflow:visible!important;border:0!important;background:transparent!important}
+body>main.wrap #purchaseReturnTable{width:100%!important;border:0!important;border-collapse:separate!important;border-spacing:0 12px!important;table-layout:fixed!important}
+body>main.wrap #purchaseReturnTable thead{display:none!important}
+body>main.wrap #purchaseReturnTable tbody{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
+body>main.wrap #purchaseReturnTable tbody>tr.purchase-return-card{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 12px!important;align-content:start;background:#fff!important;border:1px solid #d7e2e9!important;border-radius:10px!important;padding:14px!important;box-shadow:0 2px 8px #1734470c!important;min-width:0!important}
+body>main.wrap #purchaseReturnTable tbody>tr.purchase-return-card>td{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-width:0!important;padding:9px 2px!important;border:0!important;border-bottom:1px solid #edf1f4!important;white-space:normal!important;overflow-wrap:anywhere!important;text-align:right!important}
+body>main.wrap #purchaseReturnTable tbody>tr.purchase-return-card>td:before{content:attr(data-label);font-size:11px!important;font-weight:700!important;color:#657786!important;text-align:left!important;flex:0 0 auto!important}
+body>main.wrap #purchaseReturnTable tbody>tr.purchase-return-card>td:first-child{grid-column:1/-1!important;font-size:15px!important;justify-content:flex-start!important;color:#17394d!important;border-bottom:1px solid #dce7ed!important;padding:2px 0 11px!important}
+body>main.wrap #purchaseReturnTable tbody>tr.purchase-return-card>td:first-child:before{content:"Return No.";margin-right:8px}
+body>main.wrap #purchaseReturnTable tbody>tr.purchase-return-card>td:nth-child(5){font-weight:800!important;color:#176b4b!important}
+body>main.wrap #purchaseReturnTable tbody>tr.purchase-return-card>td.return-action-cell{grid-column:span 1!important;display:block!important;border:0!important;padding:7px 0 0!important}
+body>main.wrap #purchaseReturnTable tbody>tr.purchase-return-card>td.return-action-cell:before{display:none!important}
+body>main.wrap #purchaseReturnTable tbody>tr.purchase-return-card>td.return-action-cell .btn{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-height:38px!important;padding:7px 8px!important;font-size:11px!important;white-space:normal!important;text-align:center!important}
+body>main.wrap #purchaseReturnTable tbody>tr.return-history-empty-row,
+body>main.wrap #purchaseReturnTable tbody>tr.return-history-no-match{display:block!important;grid-column:1/-1!important;background:transparent!important}
+body>main.wrap #purchaseReturnTable tbody>tr.return-history-empty-row td,
+body>main.wrap #purchaseReturnTable tbody>tr.return-history-no-match td{display:block!important;text-align:center!important}
+@media(max-width:760px){
+ body>main.wrap #purchaseReturnTable tbody{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+ body>main.wrap #purchaseReturnTable tbody>tr.purchase-return-card{grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:12px!important}
+ body>main.wrap #purchaseReturnTable tbody>tr.purchase-return-card>td.return-action-cell{grid-column:span 1!important}
+}
+@media(max-width:420px){
+ body>main.wrap #purchaseReturnTable tbody>tr.purchase-return-card{grid-template-columns:minmax(0,1fr)!important}
+ body>main.wrap #purchaseReturnTable tbody>tr.purchase-return-card>td.return-action-cell{grid-column:1/-1!important}
+}
+</style>
+
+<script id="bk-purchase-return-card-converter">
+(function(){
+ const table=document.getElementById('purchaseReturnTable');
+ if(!table)return;
+ const labels=Array.from(table.querySelectorAll('thead th')).map(th=>(th.textContent||'').trim());
+ function convert(){
+  table.querySelectorAll('tbody tr').forEach(row=>{
+   if(row.cells.length!==labels.length)return;
+   row.classList.add('purchase-return-card');
+   Array.from(row.cells).forEach((cell,index)=>cell.setAttribute('data-label',labels[index]||''));
+  });
+ }
+ convert();
+ new MutationObserver(convert).observe(table.querySelector('tbody'),{childList:true,subtree:true});
+})();
+</script>
 </body></html><?php exit;
 }
 
