@@ -1,5 +1,7 @@
 <?php
 declare(strict_types=1);
+require_once dirname(__DIR__) . '/includes/pass.php';
+bk_tools_pass_require_access();
 // BillKendra Tools — standalone GST calculator. No login, database, or app bootstrap required.
 ?><!doctype html>
 <html lang="en">
