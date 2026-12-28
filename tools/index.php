@@ -10,7 +10,7 @@
 *{box-sizing:border-box}body{margin:0}.wrap{max-width:1180px;margin:auto;padding:30px 22px 60px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:42px}
 .brand{font-size:19px;font-weight:800;letter-spacing:-.5px}.brand .blue{color:#5368df}
-.back{color:#46536b;text-decoration:none;font-size:14px;font-weight:600}
+.back{color:#46536b;text-decoration:none;font-size:14px;font-weight:600}.top-links{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.pass-link{color:#5368df;text-decoration:none;font-size:13px;font-weight:800;padding:9px 12px;border:1px solid #dce2ff;border-radius:9px;background:#f3f5ff}
 .hero{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:26px}
 .eyebrow{color:#5868d8;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px}
 h1{font-size:clamp(32px,5vw,48px);letter-spacing:-1.8px;margin:9px 0 8px}
@@ -36,7 +36,7 @@ h1{font-size:clamp(32px,5vw,48px);letter-spacing:-1.8px;margin:9px 0 8px}
 @media(max-width:520px){.wrap{padding:20px 15px 40px}.grid{grid-template-columns:1fr}.card{min-height:150px}.count{align-self:flex-start}.footer{flex-direction:column}}
 </style></head>
 <body><div class="wrap">
-<header class="top"><div class="brand">Bill<span class="blue">Kendra</span> <span style="color:#9aa2b2;font-weight:600">/ Tools</span></div><a class="back" href="../">← Back to BillKendra</a></header>
+<header class="top"><div class="brand">Bill<span class="blue">Kendra</span> <span style="color:#9aa2b2;font-weight:600">/ Tools</span></div><nav class="top-links"><a class="pass-link" href="/tools/pass.php">All Tools Pass ↗</a><a class="back" href="../">← Back to BillKendra</a></nav></header>
 <main>
 <section class="hero"><div><div class="eyebrow">Your everyday workspace</div><h1>Tools Center</h1><p class="sub">Simple, useful tools for business, office and everyday work — all in one place.</p></div><div class="count">60 live · 60 tools</div></section>
 <label class="searchbox"><span>⌕</span><input id="toolSearch" type="search" placeholder="Search tools..." aria-label="Search tools"></label>
