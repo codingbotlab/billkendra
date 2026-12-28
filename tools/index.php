@@ -8,7 +8,7 @@ declare(strict_types=1);
  */
 $tools = [
     ['name' => 'GST Calculator', 'category' => 'Calculators', 'description' => 'Calculate GST-inclusive and GST-exclusive amounts with CGST, SGST and IGST breakup.', 'icon' => 'percent', 'status' => 'Use now', 'url' => '/tools/gst-calculator/'],
-    ['name' => 'Discount Calculator', 'category' => 'Calculators', 'description' => 'Work out discounts and final selling prices.', 'icon' => 'tag', 'status' => 'Coming soon'],
+    ['name' => 'Discount Calculator', 'category' => 'Calculators', 'description' => 'Work out percentage or fixed discounts, final prices and total savings.', 'icon' => 'tag', 'status' => 'Use now', 'url' => '/tools/discount-calculator/'],
     ['name' => 'Profit & Margin Calculator', 'category' => 'Business', 'description' => 'Calculate profit, markup and margin.', 'icon' => 'chart', 'status' => 'Coming soon'],
     ['name' => 'PDF Tools', 'category' => 'Files', 'description' => 'Merge, split and compress PDF files.', 'icon' => 'file', 'status' => 'Coming soon'],
     ['name' => 'Image Tools', 'category' => 'Files', 'description' => 'Resize, crop and compress images.', 'icon' => 'image', 'status' => 'Coming soon'],
