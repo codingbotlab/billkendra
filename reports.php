@@ -765,7 +765,31 @@ if (in_array($key,['subtotal','tax_total','discount_total','grand_total','amount
     }
 }
 ?>
-</tbody><tfoot><?php if($type==='gstr3b'):?><tr><th colspan="<?=count($columns)?>">Line items are not additive; use the estimated balance row.</th></tr><?php elseif(in_array($type,['gst','gstr1','gstr2b'],true)):?><tr><th>Report Total</th><?php foreach($columns as $key=>$label):if(in_array($key,['documents','taxable','cgst','sgst','igst','pending_gst','gst','total_tax','total'],true)){$sum=0.0;foreach($rows as $totalRow)$sum+=(float)($totalRow[$key]??0);?><th class="num"><?php if($key==='documents'):?><?=number_format($sum)?><?php else:?>₹<?=number_format($sum,2)?><?php endif;?></th><?php }else:?><th><?=in_array($key,['source','doc_type','particulars'],true)?'Report Total':''?></th><?php endif;?><?php endforeach;?></tr><?php else:?><tr><th colspan="<?=max(1,count($columns)+($type==='sales'?count($salesProductColumns):0)-1)?>">Report Total</th><th class="num">₹<?=number_format($footerTotal,2)?></th></tr><?php endif;?></tfoot></table></div><?php endif;?></section>
+</tbody><tfoot>
+<?php if ($type === 'gstr3b') { ?>
+<tr><th colspan="<?=count($columns)?>">Line items are not additive; use the estimated balance row.</th></tr>
+<?php } elseif (in_array($type,['gst','gstr1','gstr2b'],true)) { ?>
+<tr><th>Report Total</th>
+<?php
+foreach ($columns as $key => $label) {
+    if (in_array($key,['documents','taxable','cgst','sgst','igst','pending_gst','gst','total_tax','total'],true)) {
+        $sum = 0.0;
+        foreach ($rows as $totalRow) $sum += (float)($totalRow[$key] ?? 0);
+?>
+<th class="num"><?php if ($key === 'documents') { ?><?=number_format($sum)?><?php } else { ?>₹<?=number_format($sum,2)?><?php } ?></th>
+<?php
+    } else {
+?>
+<th><?=in_array($key,['source','doc_type','particulars'],true) ? 'Report Total' : ''?></th>
+<?php
+    }
+}
+?>
+</tr>
+<?php } else { ?>
+<tr><th colspan="<?=max(1,count($columns)+($type==='sales'?count($salesProductColumns):0)-1)?>">Report Total</th><th class="num">₹<?=number_format($footerTotal,2)?></th></tr>
+<?php } ?>
+</tfoot></table></div><?php endif;?></section>
 </main>
 <div class="col-settings-backdrop" id="columnSettingsModal" aria-hidden="true"><section class="col-settings" role="dialog" aria-modal="true" aria-labelledby="columnSettingsTitle"><div class="col-settings-head"><h2 id="columnSettingsTitle">Column Settings</h2><button type="button" id="closeColumnSettings" class="btn">Close</button></div><p class="muted">Har column ko show/hide karein aur ↑ ↓ se uska order badlein.</p><div class="col-settings-tools"><button type="button" id="showAllColumns">Show All</button><button type="button" id="hideAllColumns">Hide All</button></div><div class="col-settings-summary" id="columnSettingsSummary"></div><div class="col-settings-list" id="columnSettingsList"></div><div class="col-settings-foot"><button type="button" class="reset" id="resetColumnSettings">Reset</button><button type="button" class="save" id="saveColumnSettings">Apply Settings</button></div></section></div>
 <script>
