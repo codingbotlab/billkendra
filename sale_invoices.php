@@ -111,6 +111,77 @@ html body main.wrap .invoice{max-width:1000px!important;background:#fff!importan
 .sale-register-empty strong{color:#17384a}
 @media(max-width:520px){.invoice-register-cards{grid-template-columns:minmax(0,1fr);gap:9px}.sale-register-card{padding:11px}.sale-card-customer{grid-template-columns:1fr 1fr}.sale-card-customer>div:first-child{grid-column:1/-1}.sale-card-amounts{gap:7px}.sale-card-amounts>div{font-size:10px}.sale-card-amounts strong{font-size:11px}.sale-card-amounts .sale-card-grand strong{font-size:16px}}
 
+/* Refined Sale Invoice Register layout */
+html body main.wrap{max-width:1500px!important;margin:0 auto!important;padding:20px 24px!important}
+html body main.wrap>.head{min-height:58px!important;padding:14px 18px!important;border-radius:9px!important}
+.invoice-register-cards{width:100%;max-width:1400px;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:16px}
+.sale-register-card{display:flex;flex-direction:column;min-width:0;padding:16px;border:1px solid #c4d9e6;border-radius:10px;background:linear-gradient(180deg,#fff 0%,#fafdff 100%);box-shadow:0 3px 12px rgba(27,70,94,.08);transition:box-shadow .18s ease,border-color .18s ease}
+.sale-register-card:hover{border-color:#8dbbd2;box-shadow:0 6px 18px rgba(27,70,94,.13)}
+.sale-card-top{align-items:center;padding-bottom:13px}
+.sale-card-invoice{font-size:15px;line-height:1.35;letter-spacing:.1px}
+.sale-card-payment{padding:6px 11px;white-space:nowrap}
+.sale-card-customer{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(95px,.8fr);gap:12px;padding:14px 0}
+.sale-card-customer>div,.sale-card-staff>div{min-width:0}
+.sale-card-customer strong,.sale-card-staff strong{font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.sale-card-staff{gap:12px;padding:13px 0}
+.sale-card-amounts{gap:10px;padding:14px 0}
+.sale-card-amounts>div{min-width:0;font-size:12px}
+.sale-card-amounts strong{font-size:13px;font-variant-numeric:tabular-nums}
+.sale-card-amounts .sale-card-grand{padding:12px 14px;border-radius:7px}
+.sale-card-amounts .sale-card-grand strong{font-size:19px}
+.sale-card-actions{margin-top:auto;padding-top:12px}
+.sale-card-actions .btn{min-height:38px!important;padding:9px 16px!important;border-radius:6px!important}
+html body main.wrap>.panel.no-print{padding:15px!important;border-radius:9px!important}
+html body main.wrap>.panel.no-print form{display:grid!important;grid-template-columns:minmax(220px,1.5fr) repeat(2,minmax(145px,.8fr)) repeat(3,minmax(155px,1fr)) auto auto!important;align-items:end!important;gap:10px!important}
+html body main.wrap>.panel.no-print form>input[type=hidden]{display:none!important}
+html body main.wrap>.panel.no-print form>input[name=q]{width:100%!important;min-width:0!important;height:39px!important}
+html body main.wrap>.panel.no-print form>label{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:5px!important;min-width:0!important}
+html body main.wrap>.panel.no-print form>label input{width:100%!important;min-width:0!important}
+html body main.wrap>.panel.no-print form>select{width:100%!important;min-width:0!important;height:39px!important}
+html body main.wrap>.panel.no-print form>.btn{height:39px!important;white-space:nowrap!important}
+.sale-register-empty{min-height:180px;border-radius:10px}
+@media(max-width:1250px){
+ html body main.wrap>.panel.no-print form{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ html body main.wrap>.panel.no-print form>input[name=q]{grid-column:span 3}
+}
+@media(max-width:900px){
+ html body main.wrap{padding:14px!important}
+ .invoice-register-cards{grid-template-columns:minmax(0,1fr);max-width:720px;gap:12px}
+ html body main.wrap>.panel.no-print form{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html body main.wrap>.panel.no-print form>input[name=q]{grid-column:1/-1}
+}
+@media(max-width:560px){
+ html body main.wrap{padding:9px!important}
+ html body main.wrap>.head{padding:11px 13px!important}
+ html body main.wrap>.head h1{font-size:18px!important}
+ html body main.wrap>.panel.no-print{padding:10px!important}
+ html body main.wrap>.panel.no-print form{grid-template-columns:minmax(0,1fr)!important;gap:9px!important}
+ html body main.wrap>.panel.no-print form>input[name=q]{grid-column:auto!important;height:42px!important}
+ html body main.wrap>.panel.no-print form>label{width:100%!important;font-size:11px!important}
+ html body main.wrap>.panel.no-print form>label input,html body main.wrap>.panel.no-print form>select{height:40px!important;width:100%!important}
+ html body main.wrap>.panel.no-print form>.btn{width:100%!important;height:41px!important;justify-content:center!important}
+ .sale-register-card{padding:12px;border-radius:9px}
+ .sale-card-top{gap:8px}
+ .sale-card-invoice{font-size:13px}
+ .sale-card-customer{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;padding:12px 0}
+ .sale-card-customer>div:first-child{grid-column:1/-1}
+ .sale-card-staff{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:11px 0}
+ .sale-card-customer strong,.sale-card-staff strong{font-size:12px}
+ .sale-card-amounts{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:11px 0}
+ .sale-card-amounts>div{font-size:10px}
+ .sale-card-amounts strong{font-size:11px;overflow-wrap:anywhere}
+ .sale-card-amounts .sale-card-grand{padding:11px}
+ .sale-card-amounts .sale-card-grand strong{font-size:17px}
+ .sale-card-actions .btn{width:100%;justify-content:center!important}
+}
+@media(max-width:360px){
+ .sale-card-top{align-items:flex-start}
+ .sale-card-invoice{font-size:12px}
+ .sale-card-payment{font-size:10px;padding:5px 8px}
+ .sale-card-amounts{grid-template-columns:1fr 1fr}
+ .sale-card-amounts .sale-card-grand{grid-column:1/-1}
+}
+
 </style>
 <style id="bk-print-only-invoice">
 @page{size:auto;margin:8mm}
