@@ -262,6 +262,73 @@ $bkNavGroupHas = static function(array $pages) use ($bkNavCanPage): bool {
 
 /* Never show the split launcher on phone-sized screens. */
 @media screen and (max-width:760px){html body .bk-split-launcher{display:none!important;visibility:hidden!important;}}
+
+/* Responsive navigation: compact tablet layout and touch-friendly mobile menu. */
+@media (min-width:761px) and (max-width:1024px){
+ html body:has(> .bk-main-nav){padding-left:0!important}
+ html body .bk-split-launcher{display:none!important}
+ html body:has(> .bk-main-nav)>.bk-main-nav{
+  width:100%!important;max-width:100%!important;box-sizing:border-box!important;
+  flex-wrap:wrap!important;gap:2px!important;padding:5px 8px!important;
+ }
+ html body:has(> .bk-main-nav)>.bk-main-nav>.bk-nav-link,
+ html body:has(> .bk-main-nav)>.bk-main-nav>.bk-nav-group>.bk-nav-parent{
+  min-height:42px!important;padding:0 9px!important;font-size:13px!important;
+ }
+}
+@media (max-width:760px){
+ html body:has(> .bk-main-nav){padding-left:0!important;overflow-x:hidden}
+ html body .bk-split-launcher{display:none!important;visibility:hidden!important}
+ html body>.bk-nav-toggle{
+  display:flex!important;position:relative!important;z-index:1100!important;
+  width:calc(100% - 20px)!important;min-height:44px!important;
+  margin:6px 10px!important;box-sizing:border-box!important;
+  align-items:center!important;justify-content:flex-start!important;
+  font-size:15px!important;touch-action:manipulation;
+ }
+ html body:has(> .bk-main-nav)>.bk-main-nav{
+  display:none!important;position:relative!important;inset:auto!important;
+  width:100%!important;max-width:100%!important;height:auto!important;
+  max-height:70vh!important;overflow-y:auto!important;overflow-x:hidden!important;
+  box-sizing:border-box!important;flex-direction:column!important;flex-wrap:nowrap!important;
+  align-items:stretch!important;gap:2px!important;padding:7px 10px 12px!important;
+  margin:0!important;border-radius:0!important;
+ }
+ html body:has(> .bk-main-nav)>.bk-main-nav.bk-open{display:flex!important}
+ html body:has(> .bk-main-nav)>.bk-main-nav>.bk-nav-link,
+ html body:has(> .bk-main-nav)>.bk-main-nav>.bk-nav-group,
+ html body:has(> .bk-main-nav)>.bk-main-nav>.bk-nav-group>.bk-nav-parent{
+  display:flex!important;width:100%!important;min-width:0!important;
+  min-height:44px!important;height:auto!important;box-sizing:border-box!important;
+  justify-content:flex-start!important;align-items:center!important;
+  padding:10px 12px!important;margin:0!important;white-space:normal!important;
+  text-align:left!important;font-size:15px!important;
+ }
+ html body:has(> .bk-main-nav)>.bk-main-nav>.bk-nav-group{
+  flex-direction:column!important;align-items:stretch!important;
+ }
+ html body:has(> .bk-main-nav)>.bk-main-nav .bk-submenu{
+  display:none!important;position:static!important;inset:auto!important;
+  width:auto!important;min-width:0!important;max-width:100%!important;
+  box-sizing:border-box!important;margin:0 0 5px 12px!important;
+  padding:4px 7px!important;border:0!important;
+  border-left:3px solid #7eabc3!important;border-radius:0!important;
+  box-shadow:none!important;background:#eaf5fb!important;
+ }
+ html body:has(> .bk-main-nav)>.bk-main-nav .bk-nav-group.bk-sub-open>.bk-submenu{display:block!important}
+ html body:has(> .bk-main-nav)>.bk-main-nav .bk-submenu a,
+ html body:has(> .bk-main-nav)>.bk-main-nav .bk-mobile-install-app{
+  display:flex!important;width:100%!important;min-height:42px!important;height:auto!important;
+  box-sizing:border-box!important;justify-content:flex-start!important;
+  align-items:center!important;gap:9px!important;padding:9px 10px!important;
+  white-space:normal!important;overflow-wrap:anywhere!important;text-align:left!important;
+  font-size:14px!important;
+ }
+ html body:has(> .bk-main-nav)>.bk-main-nav .bk-nav-sale-shortcut{
+  width:100%!important;min-height:44px!important;margin:5px 0 0!important;
+  justify-content:flex-start!important;align-self:stretch!important;
+ }
+}
 </style>
 <button type="button" class="bk-nav-toggle" aria-expanded="false" aria-controls="bk-main-nav"><i class="bi bi-list"></i> Menu</button>
 <?php if(!empty($_SESSION['bk_impersonation']['admin_user']) && is_array($_SESSION['bk_impersonation']['admin_user'])): ?><div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:9px 12px;background:#fff3d9;color:#714d08;border-bottom:1px solid #ead39d;font:700 12px system-ui,Arial"> <i class="bi bi-eye"></i> View as user: <?=bk_e(bk_user()['email']??'Customer')?> <form method="post" action="/admin/view-as.php" style="margin:0"><input type="hidden" name="csrf_token" value="<?=bk_e(bk_csrf_token())?>"><input type="hidden" name="action" value="stop"><button type="submit" style="border:0;border-radius:5px;padding:6px 10px;background:#714d08;color:#fff;font-weight:800;cursor:pointer">Exit View As</button></form></div><?php endif; ?>
