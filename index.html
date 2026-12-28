@@ -468,6 +468,23 @@ footer{background:#eaf5fb;border-color:#b8d3e2}
  .cta-box{border-radius:14px}
 }
 
+
+/* Tools Center landing-page promotion */
+.tools-promo{padding:76px 0;background:#edf3e9}
+.tools-promo-grid{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:center}
+.tools-promo-copy h2{font-size:clamp(34px,4.5vw,48px);line-height:1.08;letter-spacing:-2px;margin:14px 0}
+.tools-promo-copy h2 span{color:var(--green)}
+.tools-promo-copy p{max-width:510px;color:var(--muted);line-height:1.75;font-size:15px;margin:0 0 24px}
+.tools-promo-copy .btn{margin-bottom:13px}
+.tools-promo-copy>small{display:block;color:#77847b;font-size:11px}
+.tools-promo-list{background:#fff;border:1px solid #e0e9dc;border-radius:16px;padding:13px;box-shadow:0 18px 45px #183e2810}
+.tools-promo-item{display:flex;align-items:center;gap:14px;padding:14px 12px;border-bottom:1px solid #eef1eb}
+.tools-promo-item>span{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:11px;background:#edf5e9;color:var(--green);font-size:19px;font-weight:850}
+.tools-promo-item b,.tools-promo-item small{display:block}
+.tools-promo-item b{font-size:13px;color:var(--ink);margin-bottom:4px}
+.tools-promo-item small{font-size:11px;color:var(--muted);line-height:1.45}
+.tools-promo-more{display:flex;justify-content:space-between;align-items:center;padding:16px 12px 8px;color:var(--green);font-size:13px;font-weight:850}
+@media(max-width:800px){.tools-promo-grid{grid-template-columns:1fr;gap:28px}.tools-promo{padding:58px 0}}
 </style>
 </head>
 <body>
@@ -479,6 +496,7 @@ footer{background:#eaf5fb;border-color:#b8d3e2}
     </a>
     <nav class="navlinks" id="mainNav" aria-label="Main navigation">
       <a href="#features">Features</a>
+      <a href="/tools/">Tools Center</a>
       <a href="#how">How it works</a>
       <a href="#plans">Plans</a>
       <a href="/pricing.php">Pricing</a>
@@ -548,6 +566,25 @@ footer{background:#eaf5fb;border-color:#b8d3e2}
 <article class="feature"><div class="ico">▣</div><h3>Invoice printing</h3><p>Print customer bills in practical layouts and keep a clear copy of each transaction for your records.</p></article>
 <article class="feature"><div class="ico">⇧</div><h3>Bulk data tools</h3><p>Use supported CSV and Excel tools to bring business data in or export records for further use, according to your plan.</p></article>
 </div></div></section>
+<section class="tools-promo" id="tools-center">
+ <div class="site-wrap tools-promo-grid">
+  <div class="tools-promo-copy">
+   <div class="kicker">Free online utilities</div>
+   <h2>Everyday tools.<br><span>All in one place.</span></h2>
+   <p>Need a quick calculation or a handy office utility? Explore the BillKendra Tools Center — a growing collection of simple tools for business, work and everyday tasks.</p>
+   <a class="btn" href="/tools/">Explore Tools Center <span aria-hidden="true">↗</span></a>
+   <small>Open tools instantly · No separate account required for these utilities</small>
+  </div>
+  <div class="tools-promo-list" aria-label="Tools available in the Tools Center">
+   <div class="tools-promo-item"><span>%</span><div><b>GST &amp; Percentage</b><small>GST, discount and percentage calculations</small></div></div>
+   <div class="tools-promo-item"><span>₹</span><div><b>Business calculators</b><small>Profit, margin and EMI calculations</small></div></div>
+   <div class="tools-promo-item"><span>▦</span><div><b>QR &amp; Barcode</b><small>Create useful codes for links and products</small></div></div>
+   <div class="tools-promo-item"><span>▤</span><div><b>PDF &amp; Image tools</b><small>Work with documents and images in your browser</small></div></div>
+   <div class="tools-promo-item"><span>{ }</span><div><b>Text &amp; Developer tools</b><small>Word counting and JSON formatting</small></div></div>
+   <a class="tools-promo-more" href="/tools/">See all tools and try them free <span aria-hidden="true">→</span></a>
+  </div>
+ </div>
+</section>
 <section class="workflow" id="how"><div class="site-wrap workflow-grid"><div><div class="kicker">Get organised step by step</div><h2>A clearer workflow for your everyday business.</h2><p>Set up your workspace once, bring your products and parties together, then manage purchases, billing, stock movements, returns and reports from one connected system. You can build up your records gradually as your business grows.</p><a class="btn" href="register.php">Start with BillKendra →</a></div>
 <div class="steps"><div class="step"><span class="num">01</span><div><b>Create your business workspace</b><p>Register your account, enter your business details and set up your first branch.</p></div></div><div class="step"><span class="num">02</span><div><b>Set up business details</b><p>Add relevant contact, address and tax details to keep your business profile ready for billing.</p></div></div><div class="step"><span class="num">03</span><div><b>Add customers and suppliers</b><p>Save party contact details so you can link them with sales, purchases and account records.</p></div></div><div class="step"><span class="num">04</span><div><b>Build your product catalogue</b><p>Add product names, categories, variants, units, prices, tax details and opening stock as needed.</p></div></div><div class="step"><span class="num">05</span><div><b>Prepare barcode labels</b><p>Choose a barcode format and label layout, adjust print settings and print labels for your products.</p></div></div><div class="step"><span class="num">06</span><div><b>Record purchases and stock</b><p>Enter supplier invoices and purchase items to keep purchase history and stock records connected.</p></div></div><div class="step"><span class="num">07</span><div><b>Create sales bills and manage payments</b><p>Make customer invoices, record payment details and keep track of sales transactions.</p></div></div><div class="step"><span class="num">08</span><div><b>Manage returns, expenses and verification</b><p>Record returns and exchanges, enter business expenses and verify physical stock when required.</p></div></div><div class="step"><span class="num">09</span><div><b>Review reports and grow</b><p>Check sales, purchase, stock and party account reports, and organise staff or additional branches as your business expands.</p></div></div></div></div></section>
 <section id="plans"><div class="site-wrap">
