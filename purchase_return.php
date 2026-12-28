@@ -54,7 +54,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   $grand=$subtotal+$taxTotal;$supplierId=(int)$purchase['supplier_id'];$returnNo='BK-PR-'.date('Y').'-'.str_pad((string)(time()%1000000),6,'0',STR_PAD_LEFT);
   $q=$db->prepare('INSERT INTO bk_purchase_returns(user_id,business_id,branch_id,supplier_id,purchase_id,return_no,return_date,subtotal,tax_total,grand_total,reason,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)');$q->bind_param('iiiiissdddss',$uid,$businessId,$branchId,$supplierId,$purchaseId,$returnNo,$returnDate,$subtotal,$taxTotal,$grand,$reason,$notes);if(!$q->execute())throw new RuntimeException($q->error);$returnId=(int)$q->insert_id;$q->close();
   $iq=$db->prepare('INSERT INTO bk_purchase_return_items(return_id,purchase_item_id,product_name,sku,qty,purchase_rate,gst_percent,line_total) VALUES(?,?,?,?,?,?,?,?)');
-  foreach($clean as $it){$iq->bind_param('iissdddd',$returnId,$it['id'],$it['name'],($it['sku']??''),$it['qty'],$it['rate'],$it['gst'],$it['total']);if(!$iq->execute())throw new RuntimeException($iq->error);}$iq->close();$db->commit();bk_redirect('/purchase_return.php?business_id='.$businessId.'&branch_id='.$branchId.'&saved=1');
+  foreach($clean as $it){$sku=(string)($it['sku']??'');$iq->bind_param('iissdddd',$returnId,$it['id'],$it['name'],$sku,$it['qty'],$it['rate'],$it['gst'],$it['total']);if(!$iq->execute())throw new RuntimeException($iq->error);}$iq->close();$db->commit();bk_redirect('/purchase_return.php?business_id='.$businessId.'&branch_id='.$branchId.'&saved=1');
  }catch(Throwable $e){$db->rollback();$error='Return could not be saved: '.$e->getMessage();}}
 }
 if(isset($_GET['saved']))$notice='Purchase return saved. Returned quantity has been deducted from stock.';
