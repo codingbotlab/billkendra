@@ -124,19 +124,26 @@ html,body{min-height:100%;margin:0;background:#dceef7;color:#172b20;font:13px Ta
 #purchaseInvoiceTable td .btn{display:inline-flex;background:#cfe7f4;color:#173447;border-color:#8fb9d1}#purchaseInvoiceTable td .btn:hover{background:#b9dced}
 .invoice-search-wrap{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin-bottom:12px}.invoice-search-wrap .field input{height:36px}.purchase-sticky-summary{position:sticky;top:0;z-index:15}
 
-/* Purchase Invoice list: responsive cards on desktop, tablet and mobile */
-.purchase-invoice-grid{width:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:12px}
-#purchaseInvoiceTable.purchase-invoice-cards{display:block;width:100%;min-width:0;border-collapse:separate;border-spacing:0}
-#purchaseInvoiceTable.purchase-invoice-cards thead{display:none}
-#purchaseInvoiceTable.purchase-invoice-cards tbody{display:contents}
-#purchaseInvoiceTable.purchase-invoice-cards tbody tr{display:flex;flex-direction:column;min-width:0;padding:12px;background:linear-gradient(180deg,#fff 0%,#f3f9fd 100%);border:1px solid #9fc5da;border-radius:7px;box-shadow:0 2px 6px #31576c18;overflow:hidden}
-#purchaseInvoiceTable.purchase-invoice-cards tbody td{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-width:0;padding:8px 2px;border:0;border-bottom:1px solid #e1edf4;white-space:normal;overflow-wrap:anywhere;font-size:12px}
-#purchaseInvoiceTable.purchase-invoice-cards tbody td:before{content:attr(data-label);flex:0 0 38%;color:#526b78;font-size:10px;font-weight:700}
-#purchaseInvoiceTable.purchase-invoice-cards tbody td strong{color:#174b68;font-size:14px}
-#purchaseInvoiceTable.purchase-invoice-cards tbody td.purchase-card-amount{font-size:15px;font-weight:800;color:#174b68}
-#purchaseInvoiceTable.purchase-invoice-cards tbody td:last-child{border-bottom:0}
-#purchaseInvoiceTable.purchase-invoice-cards .btn{min-height:34px;max-width:100%;white-space:normal;text-align:center}
-@media(max-width:420px){.purchase-invoice-grid{grid-template-columns:minmax(0,1fr)}#purchaseInvoiceTable.purchase-invoice-cards tbody tr{padding:9px}#purchaseInvoiceTable.purchase-invoice-cards tbody td{align-items:flex-start;flex-direction:column;gap:5px}#purchaseInvoiceTable.purchase-invoice-cards tbody td:before{flex:auto}}
+/* Purchase Invoice cards: force a real grid layout across all screen sizes */
+.purchase-invoice-grid{display:block!important;width:100%!important;max-width:100%!important;overflow:visible!important}
+#purchaseInvoiceTable.purchase-invoice-cards{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;border:0!important;border-collapse:separate!important;border-spacing:0!important}
+#purchaseInvoiceTable.purchase-invoice-cards thead{display:none!important}
+#purchaseInvoiceTable.purchase-invoice-cards tbody{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr))!important;align-items:stretch!important;gap:12px!important;width:100%!important}
+#purchaseInvoiceTable.purchase-invoice-cards tbody tr{display:flex!important;flex-direction:column!important;align-self:stretch!important;width:100%!important;min-width:0!important;margin:0!important;padding:12px!important;background:#fff!important;border:1px solid #9fc5da!important;border-radius:8px!important;box-shadow:0 2px 7px #31576c20!important;overflow:hidden!important}
+#purchaseInvoiceTable.purchase-invoice-cards tbody td{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;width:100%!important;min-width:0!important;padding:8px 2px!important;border:0!important;border-bottom:1px solid #e1edf4!important;white-space:normal!important;overflow-wrap:anywhere!important;font-size:12px!important;text-align:left!important}
+#purchaseInvoiceTable.purchase-invoice-cards tbody td:before{content:attr(data-label)!important;display:block!important;flex:0 0 38%!important;color:#526b78!important;font-size:10px!important;font-weight:700!important}
+#purchaseInvoiceTable.purchase-invoice-cards tbody td strong{color:#174b68!important;font-size:14px!important}
+#purchaseInvoiceTable.purchase-invoice-cards tbody td.purchase-card-amount{font-size:15px!important;font-weight:800!important;color:#174b68!important}
+#purchaseInvoiceTable.purchase-invoice-cards tbody td:last-child{border-bottom:0!important}
+#purchaseInvoiceTable.purchase-invoice-cards .btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:36px!important;max-width:100%!important;white-space:normal!important;text-align:center!important}
+@media(max-width:760px){
+ #purchaseInvoiceTable.purchase-invoice-cards tbody{grid-template-columns:minmax(0,1fr)!important}
+ #purchaseInvoiceTable.purchase-invoice-cards tbody tr{padding:10px!important}
+}
+@media(max-width:420px){
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td{align-items:flex-start!important;flex-direction:column!important;gap:5px!important}
+ #purchaseInvoiceTable.purchase-invoice-cards tbody td:before{flex:auto!important}
+}
 @media(max-width:900px){.purchase-form-panel #purchaseForm>.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.wrap{padding:10px}.filters,.purchase-list-filters{grid-template-columns:1fr}.nav{padding:0 6px}.nav>a,.nav>.menu-group>.menu-parent{padding:0 9px}.head{align-items:flex-start;flex-direction:column}.purchase-full{padding:8px}.purchase-form-panel{padding:7px}.purchase-form-panel #purchaseForm{padding:7px}.purchase-form-panel #purchaseForm>.grid{grid-template-columns:1fr;gap:8px;padding:8px}.purchase-form-panel .items tbody tr{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px}.purchase-form-panel .sum{justify-content:space-between}.invoice-search-wrap{align-items:stretch}.invoice-search-wrap .field,.invoice-search-wrap .btn{width:100%}#purchaseInvoiceTable{min-width:0}#purchaseInvoiceTable.bk-mobile-cards{display:block;width:100%;border-collapse:separate}#purchaseInvoiceTable.bk-mobile-cards thead{display:none}#purchaseInvoiceTable.bk-mobile-cards tbody{display:block;width:100%}#purchaseInvoiceTable.bk-mobile-cards tbody tr{display:flex;flex-flow:row wrap;width:100%;margin:0 0 10px;padding:9px;border:1px solid #c9dce7;border-radius:7px;background:#fff}#purchaseInvoiceTable.bk-mobile-cards tbody td{display:flex;flex:0 0 100%;justify-content:space-between;gap:8px;width:100%;padding:7px 2px;border:0;border-bottom:1px solid #edf1ed;white-space:normal}#purchaseInvoiceTable.bk-mobile-cards tbody td:before{content:attr(data-label);flex:0 0 38%;font-size:10px;font-weight:700;color:#526b78}#purchaseInvoiceTable.bk-mobile-cards tbody td:nth-last-child(2),#purchaseInvoiceTable.bk-mobile-cards tbody td:last-child{flex:0 0 50%;max-width:50%;justify-content:center;border:0}#purchaseInvoiceTable.bk-mobile-cards tbody td:nth-last-child(2):before,#purchaseInvoiceTable.bk-mobile-cards tbody td:last-child:before{display:none}#purchaseInvoiceTable.bk-mobile-cards .btn{width:100%;min-height:34px}.row-export-options[hidden]{display:none!important}}
 @media(max-width:620px){.purchase-form-panel .items tbody tr{grid-template-columns:repeat(2,minmax(0,1fr))}}
