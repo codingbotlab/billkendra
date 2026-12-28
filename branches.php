@@ -141,7 +141,7 @@ body .bi{color:#111!important}
 <div class="field"><label>Website</label><input type="url" name="website" maxlength="190" placeholder="https://" value="<?=bk_e($editing['website']??$_POST['website']??'')?>"></div>
 <div class="field"><label>GSTIN</label><input name="gstin" maxlength="15" value="<?=bk_e($editing['gstin']??$_POST['gstin']??'')?>"></div>
 <div class="field"><label>Country *</label><select name="country" id="branchCountry" required><?php foreach(['India','United Arab Emirates','United States','United Kingdom','Nepal','Bangladesh','Other'] as $co):?><option value="<?=bk_e($co)?>" <?=((string)($editing['country']??$_POST['country']??'India')===$co?'selected':'')?>><?=bk_e($co)?></option><?php endforeach;?></select></div>
-<div class="field"><label>State / Province *</label><select name="state" id="branchState" required data-selected="<?=bk_e($editing['state']??$_POST['state']??'')?>"><option value="">Select state / province</option></select></div>
+<div class="field"><label>State / Province *</label><select name="state" id="branchState" required data-selected="<?=bk_e($editing['state']??$_POST['state']??'')?>"><option value="">Select state</option></select><input type="text" id="branchStateOther" name="state_other" maxlength="100" placeholder="Enter state / province" value="<?=bk_e($editing['state']??$_POST['state']??'')?>" style="display:none" disabled></div>
 <div class="field"><label>City</label><input name="city" maxlength="100" value="<?=bk_e($editing['city']??$_POST['city']??'')?>"></div>
 <div class="field"><label>District</label><input name="district" maxlength="100" value="<?=bk_e($editing['district']??$_POST['district']??'')?>"></div>
 <div class="field"><label>PIN / ZIP Code</label><input name="pincode" maxlength="12" value="<?=bk_e($editing['pincode']??$_POST['pincode']??'')?>"></div>
@@ -153,8 +153,9 @@ body .bi{color:#111!important}
 <script>(function(){
 const country=document.getElementById('branchCountry'),state=document.getElementById('branchState');if(!country||!state)return;
 const india=['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Andaman and Nicobar Islands','Chandigarh','Dadra and Nagar Haveli and Daman and Diu','Delhi','Jammu and Kashmir','Ladakh','Lakshadweep','Puducherry'];
-function fill(){const selected=state.dataset.selected||state.value;state.innerHTML='<option value="">Select state / province</option>';if(country.value==='India'){india.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;state.appendChild(o);});if(selected)state.value=selected;}else{const o=document.createElement('option');o.value=selected;o.textContent=selected||'Select state / province';o.selected=!!selected;state.appendChild(o);}}
-fill();country.addEventListener('change',()=>{state.dataset.selected='';fill();});
+const other=document.getElementById('branchStateOther');
+function fill(){const selected=state.dataset.selected||state.value;state.innerHTML='<option value="">Select state</option>';if(country.value==='India'){state.disabled=false;state.name='state';state.required=true;other.disabled=true;other.name='state_other';other.required=false;other.style.display='none';india.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;state.appendChild(o);});if(selected)state.value=selected;}else{state.disabled=true;state.name='state_india';state.required=false;other.disabled=false;other.name='state';other.required=true;other.style.display='block';}}
+fill();country.addEventListener('change',()=>{state.dataset.selected='';if(country.value!=='India')other.value='';fill();});
 })();</script><script src="/includes/analytics.js" defer></script>  <script src="/assets/js/mobile-nav.js?v=1" defer></script>
   <script src="/assets/js/mobile-cards.js?v=1" defer></script>
 </body></html>
