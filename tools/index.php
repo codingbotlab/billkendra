@@ -15,7 +15,7 @@ $tools = [
     ['name' => 'PDF Tools', 'category' => 'Files', 'description' => 'Merge, split and compress PDF files.', 'icon' => 'file', 'status' => 'Coming soon'],
     ['name' => 'Image Tools', 'category' => 'Files', 'description' => 'Resize, crop and compress images.', 'icon' => 'image', 'status' => 'Coming soon'],
     ['name' => 'Word Counter', 'category' => 'Text', 'description' => 'Count words, characters, sentences and paragraphs with reading-time estimates.', 'icon' => 'text', 'status' => 'Use now', 'url' => '/tools/word-counter/'],
-    ['name' => 'Age & Date Calculator', 'category' => 'Date & Time', 'description' => 'Calculate age and the difference between dates.', 'icon' => 'calendar', 'status' => 'Coming soon'],
+    ['name' => 'Age & Date Calculator', 'category' => 'Date & Time', 'description' => 'Calculate age, date differences, and add or subtract days from a date.', 'icon' => 'calendar', 'status' => 'Use now', 'url' => '/tools/age-date-calculator/'],
     ['name' => 'JSON Formatter', 'category' => 'Developer', 'description' => 'Format and validate JSON data.', 'icon' => 'code', 'status' => 'Coming soon'],
 ];
 $categories = ['All tools', 'Calculators', 'Business', 'Files', 'Text', 'Date & Time', 'Developer'];
