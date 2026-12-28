@@ -37,10 +37,18 @@ function bk_tools_pass_schema(mysqli $db): void {
         tool_url VARCHAR(255) NOT NULL,
         is_free TINYINT(1) NOT NULL DEFAULT 1,
         price_paise BIGINT UNSIGNED NOT NULL DEFAULT 0,
+        price_monthly_paise BIGINT UNSIGNED NOT NULL DEFAULT 0,
+        price_6month_paise BIGINT UNSIGNED NOT NULL DEFAULT 0,
+        price_yearly_paise BIGINT UNSIGNED NOT NULL DEFAULT 0,
         updated_by BIGINT UNSIGNED DEFAULT NULL,
         updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         INDEX idx_tools_catalog_access (is_free, category)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+    // Upgrade older catalogues safely; the legacy price_paise column is retained for compatibility.
+    $db->query("ALTER TABLE bk_tools_catalog ADD COLUMN IF NOT EXISTS price_monthly_paise BIGINT UNSIGNED NOT NULL DEFAULT 0");
+    $db->query("ALTER TABLE bk_tools_catalog ADD COLUMN IF NOT EXISTS price_6month_paise BIGINT UNSIGNED NOT NULL DEFAULT 0");
+    $db->query("ALTER TABLE bk_tools_catalog ADD COLUMN IF NOT EXISTS price_yearly_paise BIGINT UNSIGNED NOT NULL DEFAULT 0");
 
     $db->query("CREATE TABLE IF NOT EXISTS bk_tools_pass_memberships (
         id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
