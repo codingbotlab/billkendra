@@ -221,6 +221,29 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 @media only screen and (max-width:360px){
  .form-screen .form-grid>.actions{grid-template-columns:minmax(0,1fr)!important}
 }
+
+/* Keep Update/Save and Cancel permanently reachable on small screens */
+@media only screen and (max-width:767px){
+ .form-screen>section.panel{padding-bottom:104px!important}
+ .form-screen .form-grid>.actions{
+  position:fixed!important;left:0!important;right:0!important;bottom:0!important;
+  z-index:10050!important;display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  width:100%!important;box-sizing:border-box!important;
+  margin:0!important;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))!important;
+  background:#cfe7f4!important;border-top:1px solid #8fb9d1!important;
+  box-shadow:0 -4px 14px #23485b24!important;
+ }
+ .form-screen .form-grid>.actions .btn{
+  display:flex!important;width:100%!important;min-width:0!important;
+  min-height:46px!important;margin:0!important;justify-content:center!important;
+  align-items:center!important;font-size:14px!important;
+ }
+}
+@media only screen and (max-width:360px){
+ .form-screen .form-grid>.actions{grid-template-columns:repeat(2,minmax(0,1fr))!important;padding-left:8px!important;padding-right:8px!important}
+ .form-screen .form-grid>.actions .btn{font-size:12px!important;padding-left:4px!important;padding-right:4px!important}
+}
 </style>    <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
 
 </head><body><header class="top"><a class="logo" href="/dashboard.php"><b>B</b>illKendra</a><span class="right"><a href="/logout.php"><?=bk_e($user['name']??'Account')?> · Logout</a></span></header><?php require __DIR__.'/includes/main-nav.php'; ?>
