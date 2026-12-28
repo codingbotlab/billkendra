@@ -1,0 +1,127 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * BillKendra All Tools Pass.
+ * This entitlement is intentionally separate from Billing Pro/Business plans.
+ * Paid access remains disabled until an authorised adult/business owner enables
+ * the payment and access flags in the private Hostinger config.php.
+ */
+$bkToolsConfig = dirname(__DIR__, 2) . '/config.php';
+if (is_file($bkToolsConfig)) {
+    require_once $bkToolsConfig;
+}
+
+function bk_tools_pass_payments_enabled(): bool {
+    return defined('BK_TOOLS_PASS_PAYMENTS_ENABLED') && BK_TOOLS_PASS_PAYMENTS_ENABLED === true;
+}
+
+function bk_tools_pass_access_required(): bool {
+    return bk_tools_pass_payments_enabled()
+        && defined('BK_TOOLS_PASS_ACCESS_REQUIRED')
+        && BK_TOOLS_PASS_ACCESS_REQUIRED === true;
+}
+
+function bk_tools_pass_schema(mysqli $db): void {
+    $db->query("CREATE TABLE IF NOT EXISTS bk_tools_pass_settings (
+        setting_key VARCHAR(64) NOT NULL PRIMARY KEY,
+        setting_value VARCHAR(255) NOT NULL,
+        updated_by BIGINT UNSIGNED DEFAULT NULL,
+        updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+    $db->query("CREATE TABLE IF NOT EXISTS bk_tools_pass_memberships (
+        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        user_id BIGINT UNSIGNED NOT NULL,
+        status VARCHAR(20) NOT NULL DEFAULT 'active',
+        starts_at DATETIME NOT NULL,
+        expires_at DATETIME NOT NULL,
+        source VARCHAR(20) NOT NULL DEFAULT 'manual',
+        source_order_id BIGINT UNSIGNED DEFAULT NULL,
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_tools_membership_user (user_id, status, expires_at),
+        UNIQUE KEY uq_tools_membership_order (source_order_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+    $db->query("CREATE TABLE IF NOT EXISTS bk_tools_pass_orders (
+        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        user_id BIGINT UNSIGNED NOT NULL,
+        amount_paise BIGINT UNSIGNED NOT NULL,
+        currency CHAR(3) NOT NULL DEFAULT 'INR',
+        status VARCHAR(20) NOT NULL DEFAULT 'pending',
+        gateway VARCHAR(20) NOT NULL DEFAULT 'razorpay',
+        gateway_mode VARCHAR(10) DEFAULT NULL,
+        gateway_order_id VARCHAR(80) DEFAULT NULL,
+        gateway_payment_id VARCHAR(80) DEFAULT NULL,
+        receipt VARCHAR(48) NOT NULL UNIQUE,
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        paid_at DATETIME DEFAULT NULL,
+        INDEX idx_tools_orders_user (user_id, status, created_at),
+        UNIQUE KEY uq_tools_gateway_order (gateway_order_id),
+        UNIQUE KEY uq_tools_gateway_payment (gateway_payment_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+    $db->query("INSERT IGNORE INTO bk_tools_pass_settings (setting_key, setting_value) VALUES
+        ('monthly_price_paise', '200'),
+        ('access_required', '0')");
+}
+
+function bk_tools_pass_setting(mysqli $db, string $key, string $default = ''): string {
+    $st = $db->prepare('SELECT setting_value FROM bk_tools_pass_settings WHERE setting_key=? LIMIT 1');
+    if (!$st) return $default;
+    $st->bind_param('s', $key);
+    $st->execute();
+    $row = $st->get_result()->fetch_assoc();
+    $st->close();
+    return $row ? (string)$row['setting_value'] : $default;
+}
+
+function bk_tools_pass_price_paise(mysqli $db): int {
+    $value = (int)bk_tools_pass_setting($db, 'monthly_price_paise', '200');
+    return max(100, min(100000000, $value));
+}
+
+function bk_tools_pass_active(mysqli $db, int $userId): ?array {
+    $st = $db->prepare("SELECT id, starts_at, expires_at FROM bk_tools_pass_memberships
+        WHERE user_id=? AND status='active' AND starts_at<=NOW() AND expires_at>NOW()
+        ORDER BY expires_at DESC, id DESC LIMIT 1");
+    if (!$st) return null;
+    $st->bind_param('i', $userId);
+    $st->execute();
+    $row = $st->get_result()->fetch_assoc();
+    $st->close();
+    return $row ?: null;
+}
+
+function bk_tools_pass_is_admin(array $user): bool {
+    $allowed = defined('BK_SUPER_ADMIN_EMAIL') ? strtolower((string)BK_SUPER_ADMIN_EMAIL) : 'admin@billkendra.com';
+    return strtolower((string)($user['email'] ?? '')) === $allowed
+        && (string)($user['role'] ?? '') === 'admin';
+}
+
+function bk_tools_pass_safe_return(string $candidate): string {
+    if ($candidate === '' || $candidate[0] !== '/' || str_starts_with($candidate, '//')) return '/tools/';
+    $path = (string)(parse_url($candidate, PHP_URL_PATH) ?? '');
+    if (!str_starts_with($path, '/tools/') || str_contains($path, '..')) return '/tools/';
+    return $candidate;
+}
+
+function bk_tools_pass_require_access(): void {
+    // Tools remain available in preview mode until an authorised owner enables billing.
+    if (!bk_tools_pass_access_required()) return;
+
+    require_once dirname(__DIR__, 2) . '/includes/bootstrap.php';
+    $user = bk_user();
+    if (!$user) {
+        $requested = (string)($_SERVER['REQUEST_URI'] ?? '/tools/');
+        $_SESSION['bk_tools_return_to'] = bk_tools_pass_safe_return($requested);
+        bk_redirect('/login.php');
+    }
+
+    $db = bk_db();
+    bk_tools_pass_schema($db);
+    if (!bk_tools_pass_active($db, (int)$user['id'])) {
+        $_SESSION['bk_tools_return_to'] = bk_tools_pass_safe_return((string)($_SERVER['REQUEST_URI'] ?? '/tools/'));
+        bk_redirect('/tools/pass.php?required=1');
+    }
+}
