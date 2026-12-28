@@ -27,7 +27,6 @@ elseif ($bkNavPage === 'barcode-qr.php') $bkNavGroup='inventory';
 elseif ($bkNavPage === 'inventory.php' || $bkNavPage === 'stock-audit.php') $bkNavGroup='inventory';
 elseif ($bkNavPage === 'expenses.php') $bkNavGroup='expenses';
 elseif ($bkNavPage === 'expense-categories.php') $bkNavGroup='expenses';
-elseif ($bkNavPage === 'reports.php' && in_array($bkNavReportType,['parties','customer-ledger','supplier-ledger','daybook'],true)) $bkNavGroup='ledgers';
 elseif ($bkNavPage === 'staff.php' || $bkNavPage === 'staff_management.php') $bkNavGroup='staff';
 elseif (in_array($bkNavPage,['support.php','help-assistant.php','new-ticket.php','my-requests.php','feedback.php','user-manual.php','about.php'],true)) $bkNavGroup='help';
 elseif ($bkNavPage === 'reports.php') $bkNavGroup='reports';
@@ -483,30 +482,25 @@ $bkSplitTiles=[
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='purchase'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-bag"></i> Purchase <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <?php if($bkNavCanPage('purchase.php')):?><a class="<?=$bkNavActive('purchase.php','add','')?>" href="/purchase.php<?=$bkNavContext?>"><i class="bi bi-receipt"></i> Purchase Invoice</a><?php endif;?>
   <?php if($bkNavCanPage('products.php')):?><a class="<?=$bkNavActive('products.php')?>" href="/products.php<?=$bkNavContext?>"><i class="bi bi-box-seam"></i> Purchase Product List</a><?php endif;?>
-  <a class="<?=$bkNavActive('reports.php','type','purchase')?>" href="/reports.php?type=purchase&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-bar-chart-line"></i> Purchase Report</a>
  </div></div><?php endif;?>
 
  <?php $purchaseReturnPages=['purchase_return.php','purchase_return_products.php'];if($bkNavGroupHas($purchaseReturnPages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='purchase-returns'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-arrow-return-left"></i> Purchase Return <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <?php if($bkNavCanPage('purchase_return.php')):?><a class="<?=$bkNavActive('purchase_return.php','add','')?>" href="/purchase_return.php<?=$bkNavContext?>"><i class="bi bi-receipt"></i> Purchase Return Invoice</a><?php endif;?>
   <?php if($bkNavCanPage('purchase_return_products.php')):?><a class="<?=$bkNavActive('purchase_return_products.php')?>" href="/purchase_return_products.php<?=$bkNavContext?>"><i class="bi bi-box-seam"></i> Purchase Return Product List</a><?php endif;?>
-  <a class="<?=$bkNavActive('reports.php','type','purchase-returns')?>" href="/reports.php?type=purchase-returns&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-bar-chart-line"></i> Purchase Return Report</a>
  </div></div><?php endif;?>
 
  <?php $salesPages=['sales.php','sale_invoices.php','sale_exchanges.php'];if($bkNavGroupHas($salesPages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='sales'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-receipt-cutoff"></i> Sales <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <?php if($bkNavCanPage('sales.php')):?><a class="<?=$bkNavActive('sales.php')?>" href="/sales.php<?=$bkNavContext?>"><i class="bi bi-calculator"></i> POS</a><?php endif;?>
   <?php if($bkNavCanPage('sale_invoices.php')):?><a class="<?=$bkNavActive('sale_invoices.php')?>" href="/sale_invoices.php<?=$bkNavContext?>"><i class="bi bi-receipt"></i> Sale Register</a><?php endif;?>
-  <a class="<?=$bkNavActive('reports.php','type','sales')?>" href="/reports.php?type=sales&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-bar-chart-line"></i> Sales Report</a>
   <?php if($bkNavCanPage('sale_exchanges.php')):?><a class="<?=$bkNavActive('sale_exchanges.php')?>" href="/sale_exchanges.php<?=$bkNavContext?>"><i class="bi bi-arrow-left-right"></i> Exchange Register</a><?php endif;?>
-  <a class="<?=$bkNavActive('reports.php','type','exchanges')?>" href="/reports.php?type=exchanges&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-bar-chart-line"></i> Exchange Report</a>
  </div></div><?php endif;?>
 
  <?php $expensePages=['expenses.php','expense-categories.php'];if($bkNavGroupHas($expensePages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='expenses'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-wallet2"></i> Expenses <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <?php if($bkNavCanPage('expenses.php')):?><a class="<?=$bkNavActive('expenses.php','add','1')?>" href="/expenses.php?add=1&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-plus-circle"></i> Add Expense</a><a class="<?=$bkNavActive('expenses.php','add','')?>" href="/expenses.php<?=$bkNavContext?>"><i class="bi bi-journal-text"></i> Expense Register</a><?php endif;?>
   <?php if($bkNavCanPage('expense-categories.php')):?><a class="<?=$bkNavActive('expense-categories.php')?>" href="/expense-categories.php<?=$bkNavContext?>"><i class="bi bi-tags"></i> Expense Categories</a><?php endif;?>
-  <a class="<?=$bkNavActive('reports.php','type','expenses')?>" href="/reports.php?type=expenses&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-bar-chart-line"></i> Expense Report</a>
  </div></div><?php endif;?>
 
  <?php $inventoryPages=['inventory.php','stock-audit.php','barcode-qr.php','barcode-settings.php'];if($bkNavGroupHas($inventoryPages)):?>
@@ -517,14 +511,7 @@ $bkSplitTiles=[
   <?php if($bkNavCanPage('barcode-settings.php')):?><a class="<?=$bkNavActive('barcode-settings.php')?>" href="/barcode-settings.php<?=$bkNavBusinessContext?>"><i class="bi bi-gear"></i> Barcode Settings</a><?php endif;?>
  </div></div><?php endif;?>
 
- <?php $ledgerPages=['reports.php'];if($bkNavGroupHas($ledgerPages)):?>
- <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='ledgers'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-journal-bookmark"></i> Ledgers <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
-  <a class="<?=$bkNavActive('reports.php','type','customer-ledger')?>" href="/reports.php?type=customer-ledger&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-person-lines-fill"></i> Customer Ledger Summary</a>
-  <a class="<?=$bkNavActive('reports.php','type','supplier-ledger')?>" href="/reports.php?type=supplier-ledger&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-truck"></i> Supplier Ledger Summary</a>
-  <a class="<?=$bkNavActive('reports.php','type','parties')?>" href="/reports.php?type=parties&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-journal-text"></i> Party Ledger Summary</a>
- </div></div><?php endif;?>
-
- <?php $staffPages=['staff.php','staff_management.php'];if($bkNavGroupHas($staffPages)):?>
+<?php $staffPages=['staff.php','staff_management.php'];if($bkNavGroupHas($staffPages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='staff'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-person-badge"></i> Staff <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
   <?php if($bkNavCanPage('staff.php')):?><a class="<?=$bkNavActive('staff.php')?>" href="/staff.php<?=$bkNavContext?>"><i class="bi bi-people"></i> Staff Master</a><?php endif;?>
   <?php if($bkNavCanPage('staff_management.php')):?>
@@ -538,12 +525,24 @@ $bkSplitTiles=[
 
  <?php $reportPages=['reports.php'];if($bkNavGroupHas($reportPages)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='reports'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-bar-chart-line"></i> Reports <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
+  <div class="bk-submenu-category">SALES</div>
+  <a class="<?=$bkNavActive('reports.php','type','sales')?>" href="/reports.php?type=sales&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-bar-chart-line"></i> Sales Report</a>
+  <a class="<?=$bkNavActive('reports.php','type','exchanges')?>" href="/reports.php?type=exchanges&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-arrow-left-right"></i> Exchange Report</a>
+  <div class="bk-submenu-category">PURCHASE</div>
+  <a class="<?=$bkNavActive('reports.php','type','purchase')?>" href="/reports.php?type=purchase&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-bag"></i> Purchase Report</a>
+  <a class="<?=$bkNavActive('reports.php','type','purchase-returns')?>" href="/reports.php?type=purchase-returns&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-arrow-return-left"></i> Purchase Return Report</a>
+  <div class="bk-submenu-category">EXPENSES</div>
+  <a class="<?=$bkNavActive('reports.php','type','expenses')?>" href="/reports.php?type=expenses&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-wallet2"></i> Expense Report</a>
+  <div class="bk-submenu-category">LEDGERS</div>
+  <a class="<?=$bkNavActive('reports.php','type','customer-ledger')?>" href="/reports.php?type=customer-ledger&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-person-lines-fill"></i> Customer Ledger Summary</a>
+  <a class="<?=$bkNavActive('reports.php','type','supplier-ledger')?>" href="/reports.php?type=supplier-ledger&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-truck"></i> Supplier Ledger Summary</a>
+  <a class="<?=$bkNavActive('reports.php','type','parties')?>" href="/reports.php?type=parties&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-journal-text"></i> Party Ledger Summary</a>
+  <div class="bk-submenu-category">GST</div>
   <a class="<?=$bkNavActive('reports.php','type','gst')?>" href="/reports.php?type=gst&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-file-earmark-spreadsheet"></i> GST Summary</a>
   <a class="<?=$bkNavActive('reports.php','type','gstr1')?>" href="/reports.php?type=gstr1&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-file-earmark-arrow-up"></i> GSTR-1</a>
   <a class="<?=$bkNavActive('reports.php','type','gstr2b')?>" href="/reports.php?type=gstr2b&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-file-earmark-arrow-down"></i> GSTR-2B Reconciliation</a>
   <a class="<?=$bkNavActive('reports.php','type','gstr3b')?>" href="/reports.php?type=gstr3b&amp;business_id=<?=$bkNavBusiness?>&amp;branch_id=<?=$bkNavBranch?>"><i class="bi bi-calculator"></i> GSTR-3B</a>
  </div></div><?php endif;?>
-
 
 
  <?php $settingsPages=['print-settings.php','subscription.php','devices.php'];if($bkNavGroupHas($settingsPages)):?>
@@ -946,14 +945,14 @@ html body .bk-main-nav .bk-nav-parent.is-active{
  var subConfig=<?=json_encode($bkSubmenuConfig,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)?>;
  var subDefaults={
  masters:{business_master:'Business Master',branch_master:'Branch Master',supplier_master:'Supplier Master',customer_master:'Customer Master'},
- purchase:{purchase_invoice:'Purchase Invoice',purchase_products:'Purchase Product List',purchase_report:'Purchase Report'},
- purchase_returns:{return_invoice:'Purchase Return Invoice',return_products:'Purchase Return Product List',return_report:'Purchase Return Report'},
- sales:{sale_pos:'POS',sale_register:'Sale Register',sales_report:'Sales Report',exchange_register:'Exchange Register',exchange_report:'Exchange Report'},
- expenses:{expense_add:'Add Expense',expense_register:'Expense Register',expense_categories:'Expense Categories',expense_report:'Expense Report'},
+ purchase:{purchase_invoice:'Purchase Invoice',purchase_products:'Purchase Product List'},
+ purchase_returns:{return_invoice:'Purchase Return Invoice',return_products:'Purchase Return Product List'},
+ sales:{sale_pos:'POS',sale_register:'Sale Register',exchange_register:'Exchange Register'},
+ expenses:{expense_add:'Add Expense',expense_register:'Expense Register',expense_categories:'Expense Categories'},
  inventory:{stock_summary:'Stock Summary',stock_verification:'Stock Verification',barcode_print:'Barcode Print',barcode_settings:'Barcode Settings'},
- ledgers:{customer_ledger:'Customer Ledger Summary',supplier_ledger:'Supplier Ledger Summary',party_ledger:'Party Ledger Summary'},
+ 
  staff:{staff_master:'Staff Master',attendance:'Attendance',leave_management:'Leave Management',staff_advance:'Staff Advance',payroll:'Payroll',roles_permissions:'Roles & Permissions'},
- reports:{gst_summary:'GST Summary',gstr1:'GSTR-1',gstr2b:'GSTR-2B Reconciliation',gstr3b:'GSTR-3B'},settings:{themes:'Themes & Appearance',print_settings:'Print Settings',billing:'Plan & Billing',devices:'Manage Devices'},
+ reports:{sales_report:'Sales Report',exchange_report:'Exchange Report',purchase_report:'Purchase Report',return_report:'Purchase Return Report',expense_report:'Expense Report',customer_ledger:'Customer Ledger Summary',supplier_ledger:'Supplier Ledger Summary',party_ledger:'Party Ledger Summary',gst_summary:'GST Summary',gstr1:'GSTR-1',gstr2b:'GSTR-2B Reconciliation',gstr3b:'GSTR-3B'},settings:{themes:'Themes & Appearance',print_settings:'Print Settings',billing:'Plan & Billing',devices:'Manage Devices'},
  help:{help_assistant:'Help Assistant',new_ticket:'New Ticket',my_requests:'My Requests',feedback:'Feedback',user_manual:'User Manual',about:'About BillKendra'},
  app:{install_app:'Install App'}
  };
