@@ -14,8 +14,6 @@ $tools = [
     ['name' => 'Barcode Generator', 'category' => 'Business', 'description' => 'Create printable Code 128 barcodes for product labels and internal records.', 'icon' => 'barcode', 'status' => 'Use now', 'url' => '/tools/barcode-generator/'],
     ['name' => 'PDF Tools', 'category' => 'Files', 'description' => 'Merge, split and compress PDF files.', 'icon' => 'file', 'status' => 'Coming soon'],
     ['name' => 'Image Tools', 'category' => 'Files', 'description' => 'Resize, crop and compress images.', 'icon' => 'image', 'status' => 'Coming soon'],
-    ['name' => 'QR Generator', 'category' => 'Business', 'description' => 'Create QR codes for links and contact details.', 'icon' => 'qr', 'status' => 'Coming soon'],
-    ['name' => 'Barcode Generator', 'category' => 'Business', 'description' => 'Create printable product barcodes.', 'icon' => 'barcode', 'status' => 'Coming soon'],
     ['name' => 'Word Counter', 'category' => 'Text', 'description' => 'Count words, characters and lines.', 'icon' => 'text', 'status' => 'Coming soon'],
     ['name' => 'Age & Date Calculator', 'category' => 'Date & Time', 'description' => 'Calculate age and the difference between dates.', 'icon' => 'calendar', 'status' => 'Coming soon'],
     ['name' => 'JSON Formatter', 'category' => 'Developer', 'description' => 'Format and validate JSON data.', 'icon' => 'code', 'status' => 'Coming soon'],
