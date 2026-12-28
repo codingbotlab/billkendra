@@ -105,7 +105,7 @@ function createTextPdf(text){
  const kids=[];
  pages.forEach((lines,i)=>{
   const pageId=4+i*2,contentId=pageId+1;kids.push(pageId+' 0 R');
-  const commands='BT /F1 10 Tf 50 790 Td 14 TL '+lines.map((line,j)=>(j?'T* ':'')+'('+line.replace(/[\\\\()]/g,'\\\\const fmt=x=>Number(x).toLocaleString('en-IN',{maximumFractionDigits:4});')+') Tj').join(' ')+' ET';
+  const commands='BT /F1 10 Tf 50 790 Td 14 TL '+lines.map((line,j)=>(j?'T* ':'')+'('+line.replace(/[\\()]/g,'\\$&')+') Tj').join(' ')+' ET';
   objects[pageId]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents '+contentId+' 0 R >>';
   objects[contentId]='<< /Length '+commands.length+' >>\\nstream\\n'+commands+'\\nendstream';
  });
