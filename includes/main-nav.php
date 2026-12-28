@@ -350,7 +350,7 @@ $bkSplitTiles=[
 </aside>
 
 <nav class="bk-main-nav" id="bk-main-nav" aria-label="Main menu">
- <?php if($bkNavCanPage('dashboard.php') && (int)($bkSplitEnabled['dashboard']??0)===1):?><a class="bk-nav-link<?=$bkNavActive('dashboard.php')?>" href="/dashboard.php"><i class="bi bi-grid-1x2"></i> Dashboard</a><?php endif;?>
+ <?php if($bkNavCanPage('dashboard.php') && (int)($bkSplitEnabled['dashboard']??0)===1 && (int)($bkMenuConfig['dashboard']['enabled']??1)===1):?><a class="bk-nav-link<?=$bkNavActive('dashboard.php')?>" href="/dashboard.php"><i class="bi bi-grid-1x2"></i> Dashboard</a><?php endif;?>
 
  <?php $masters=['businesses.php','branches.php','suppliers.php','customers.php'];if($bkNavGroupHas($masters)):?>
  <div class="bk-nav-group"><a class="bk-nav-parent<?=$bkNavGroup==='masters'?' is-active':''?>" href="#" aria-haspopup="true"><i class="bi bi-database"></i> Masters <i class="bi bi-chevron-down"></i></a><div class="bk-submenu">
