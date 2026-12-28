@@ -37,6 +37,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     unset($_SESSION['bk_pending_checkout']);
                     bk_redirect('/checkout.php?plan='.rawurlencode((string)$pending['plan']).'&period='.rawurlencode((string)$pending['period']));
                 }
+                $toolsReturn=(string)($_SESSION['bk_tools_return_to']??'');
+                $toolsPath=(string)(parse_url($toolsReturn,PHP_URL_PATH)??'');
+                if($toolsReturn!=='' && str_starts_with($toolsReturn,'/') && !str_starts_with($toolsReturn,'//') && str_starts_with($toolsPath,'/tools/') && !str_contains($toolsPath,'..')){
+                    unset($_SESSION['bk_tools_return_to']);
+                    bk_redirect($toolsReturn);
+                }
                 bk_redirect('/dashboard.php');
                 }
             }
