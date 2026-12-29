@@ -65,7 +65,7 @@ $source = mb_substr((string)($data['utm_source'] ?? ''), 0, 80);
 $medium = mb_substr((string)($data['utm_medium'] ?? ''), 0, 80);
 $campaign = mb_substr((string)($data['utm_campaign'] ?? ''), 0, 120);
 // Keep the original session attribution on internal page-to-page navigation.
-if ($source === '' && $medium === '' && $campaign === '' && $refHost === '') {
+if ($event === 'view' && $source === '' && $medium === '' && $campaign === '' && $refHost === '') {
     $attrib = $db->prepare("SELECT source,medium,campaign,referrer_host FROM bk_page_views
         WHERE visitor_id=? AND session_key=? ORDER BY id ASC LIMIT 1");
     if ($attrib) {
