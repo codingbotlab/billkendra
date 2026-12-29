@@ -71,7 +71,7 @@ h1{font-size:clamp(32px,5vw,48px);letter-spacing:-1.8px;margin:9px 0 8px}
 @media(max-width:520px){.wrap{padding:20px 15px 40px}.grid{grid-template-columns:1fr}.card{min-height:150px}.count{align-self:flex-start}.footer{flex-direction:column}}
 </style></head>
 <body><div class="wrap">
-<header class="top"><div class="brand">Bill<span class="blue">Kendra</span> <span style="color:#9aa2b2;font-weight:600">/ Tools</span></div><nav class="top-links"><a class="pass-link" href="/tools/pass.php">All Tools Pass ↗</a><a class="back" href="../">← Back to BillKendra</a></nav></header>
+<header class="top"><div class="brand">Bill<span class="blue">Kendra</span> <span style="color:#9aa2b2;font-weight:600">/ Tools</span></div><nav class="top-links"><a class="pass-link" href="/tools/my-tools.php">My Paid Tools ↗</a><a class="pass-link" href="/tools/pass.php">All Tools Pass ↗</a><a class="back" href="../">← Back to BillKendra</a></nav></header>
 <main>
 <section class="hero"><div><div class="eyebrow">Your everyday workspace</div><h1>Tools Center</h1><p class="sub">Simple, useful tools for business, office and everyday work — all in one place.</p></div><div class="count">60 live · 60 tools</div></section>
 <label class="searchbox"><span>⌕</span><input id="toolSearch" type="search" placeholder="Search tools..." aria-label="Search tools"></label>
