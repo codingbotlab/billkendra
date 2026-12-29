@@ -68,14 +68,18 @@ h1{font-size:21px;letter-spacing:-.4px;margin:0 0 5px;font-weight:750}
 .panel h2{font-size:13px;font-weight:750;margin:0;color:#30343a}
 .panel p{margin:4px 0 0;color:#858b92;font-size:10px;line-height:1.5}
 .pill{padding:5px 8px;border-radius:15px;background:#f1f3f4;color:#737982;font-size:9px;font-weight:700;white-space:nowrap}
-.map-frame{width:100%;background:#f8fbff;border:1px solid #e5edf7;border-radius:7px;overflow:hidden;position:relative}
-.map-svg{display:block;width:100%;height:auto;min-height:210px}
-.land{fill:#e3ebf5;stroke:#d3dfed;stroke-width:1.1;stroke-linejoin:round}
-.gridline{stroke:#eaf0f7;stroke-width:1;stroke-dasharray:3 5}
-.map-point{fill:#4285f4;stroke:#fff;stroke-width:2;opacity:.8}
-.map-point.live{fill:#188038;opacity:.9}
-.map-legend{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 11px;color:#7c838b;font-size:9px;border-top:1px solid #e8eef5;background:#fff}
-.legend-dot{display:inline-block;width:7px;height:7px;background:#4285f4;border-radius:50%;margin-right:5px}
+.map-frame{width:100%;background:#eaf3fb;border:1px solid #dce8f2;border-radius:7px;overflow:hidden;position:relative}
+.world-map-svg{display:block;width:100%;height:auto;aspect-ratio:900 / 480;background:#eaf3fb}
+.world-graticule{fill:none;stroke:#d0e0ed;stroke-width:1;stroke-dasharray:2 4;opacity:.95}
+.world-country{fill:#f9fbfd;stroke:#afc0d0;stroke-width:.8;stroke-linejoin:round;fill-rule:evenodd}
+.world-country:hover{fill:#e5eff8}
+.map-markers{pointer-events:auto}
+.map-point{fill:#2878d0;stroke:#fff;stroke-width:2;opacity:.9}
+.map-point.live{fill:#188038}
+.map-pulse{fill:none;stroke:#188038;stroke-width:2;opacity:.5}
+.map-legend{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 11px;color:#697785;font-size:9px;border-top:1px solid #dce8f2;background:#fff}
+.legend-dot{display:inline-block;width:8px;height:8px;background:#2878d0;border-radius:50%;margin-right:5px}
+.map-empty{padding:9px 11px;background:#fff;border-top:1px solid #edf1f4;color:#7b838d;font-size:10px}
 .table-wrap{width:100%;overflow:auto}
 table{width:100%;border-collapse:collapse;min-width:410px}
 th,td{text-align:left;padding:10px 9px;border-bottom:1px solid #eff1f3;font-size:10px;vertical-align:middle}
@@ -271,32 +275,119 @@ td b{color:#30343a;font-weight:700}
   var time=function(v){var n=Math.max(0,Number(v||0));return Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0')};
   var blank=function(cols,label){return '<tr><td colspan="'+cols+'" class="empty">'+esc(label)+'</td></tr>'};
 
-  var continentPaths=[
-    "M35 105 L55 66 105 48 145 58 174 78 164 103 182 124 166 150 139 151 120 173 95 159 80 133 52 128 Z",
-    "M166 181 L194 187 214 219 211 255 198 290 183 320 170 293 166 265 149 235 151 208 Z",
-    "M365 83 L397 64 440 70 459 91 445 110 416 111 396 101 Z",
-    "M386 119 L427 120 447 157 437 205 419 247 399 263 380 232 370 194 369 156 Z",
-    "M446 83 L487 57 550 50 621 61 675 82 714 109 690 137 651 144 626 165 594 156 569 174 536 155 512 136 485 131 468 108 Z",
-    "M651 203 L686 195 715 211 709 235 682 248 661 234 Z",
-    "M730 260 L764 247 797 259 808 284 787 302 754 293 733 278 Z",
-    "M304 60 L328 54 341 70 330 92 312 87 Z"
-  ];
-  var mapBase=function(target,points,live){
-    var el=$(target);if(!el)return;
-    var paths=continentPaths.map(function(d){return '<path class="land" d="'+d+'"></path>'}).join('');
-    var grid='';
-    [70,140,210,280,350].forEach(function(y){grid+='<path class="gridline" d="M10 '+y+' H890"></path>'});
-    [190,370,550,730].forEach(function(x){grid+='<path class="gridline" d="M'+x+' 20 V360"></path>'});
-    var dots='';
-    (points||[]).forEach(function(p){
-      var lat=Number(p.latitude),lon=Number(p.longitude),count=Number(p.visitors||p.views||1);
-      if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat < -90||lat > 90||lon < -180||lon > 180)return;
-      var x=10+(lon+180)/360*880,y=18+(85-lat)/170*340,r=Math.min(13,4+Math.sqrt(Math.max(1,count))*1.3);
-      dots+='<circle class="map-point '+(live?'live':'')+'" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r.toFixed(1)+'"><title>'+esc(p.label||p.city||p.country||'Location')+' · '+num(count)+' visitors</title></circle>';
+  var worldGeoPromise=null;
+  var mapStates={};
+  var SQRT2=Math.sqrt(2);
+  function mollweide(lon,lat){
+    var lambda=Number(lon)*Math.PI/180;
+    var phi=Math.max(-89.9999,Math.min(89.9999,Number(lat)))*Math.PI/180;
+    var theta=phi;
+    for(var i=0;i<12;i++){
+      var denominator=2+2*Math.cos(2*theta);
+      if(Math.abs(denominator)<1e-9)break;
+      var delta=(2*theta+Math.sin(2*theta)-Math.PI*Math.sin(phi))/denominator;
+      theta-=delta;
+      if(Math.abs(delta)<1e-9)break;
+    }
+    var x=(2*SQRT2/Math.PI)*lambda*Math.cos(theta);
+    var y=SQRT2*Math.sin(theta);
+    return [10+((x+2*SQRT2)/(4*SQRT2))*880,20+((SQRT2-y)/(2*SQRT2))*440];
+  }
+  function geoLinePath(coords){
+    return coords.map(function(c,i){
+      var p=mollweide(c[0],c[1]);
+      return (i?'L':'M')+p[0].toFixed(2)+','+p[1].toFixed(2);
+    }).join(' ');
+  }
+  function geoRingPath(coords){
+    var parts=[],part=[],previous=null;
+    coords.forEach(function(c){
+      var lon=Number(c[0]);
+      if(previous!==null&&Math.abs(lon-previous)>180){
+        if(part.length>2)parts.push(part);
+        part=[];
+      }
+      part.push(c);
+      previous=lon;
     });
-    el.innerHTML='<svg class="map-svg" viewBox="0 0 900 380" role="img" aria-label="Approximate world visitor map">'+grid+paths+'<g>'+dots+'</g></svg><div class="map-legend"><span><i class="legend-dot" style="'+(live?'background:#188038':'')+'"></i>'+(live?'Active visitors':'Visitors in selected period')+'</span><span>Map uses approximate IP locations · not street-level GPS</span></div>';
-    if(!dots)el.insertAdjacentHTML('beforeend','<div class="empty">No approximate coordinates are available yet. New visits appear here after location lookup succeeds.</div>');
-  };
+    if(part.length>2)parts.push(part);
+    return parts.map(function(points){return geoLinePath(points)+' Z'}).join(' ');
+  }
+  function geoGeometryPath(geometry){
+    if(!geometry)return '';
+    if(geometry.type==='Polygon')return geometry.coordinates.map(geoRingPath).join(' ');
+    if(geometry.type==='MultiPolygon')return geometry.coordinates.map(function(poly){return poly.map(geoRingPath).join(' ')}).join(' ');
+    return '';
+  }
+  function makeGraticule(){
+    var out='';
+    [-60,-30,0,30,60].forEach(function(lat){
+      var coords=[];for(var lon=-180;lon<=180;lon+=3)coords.push([lon,lat]);
+      out+='<path class="world-graticule" d="'+geoLinePath(coords)+'"></path>';
+    });
+    [-150,-120,-90,-60,-30,0,30,60,90,120,150].forEach(function(lon){
+      var coords=[];for(var lat=-84;lat<=84;lat+=3)coords.push([lon,lat]);
+      out+='<path class="world-graticule" d="'+geoLinePath(coords)+'"></path>';
+    });
+    return out;
+  }
+  function loadWorldGeo(){
+    if(!worldGeoPromise){
+      worldGeoPromise=fetch('/assets/maps/world-countries-110m.geojson',{cache:'force-cache'})
+        .then(function(response){if(!response.ok)throw new Error('World map data could not be loaded ('+response.status+').');return response.json()})
+        .then(function(data){if(!data||!Array.isArray(data.features))throw new Error('World map data is invalid.');return data});
+    }
+    return worldGeoPromise;
+  }
+  function buildWorldMap(el,geo){
+    var countries=geo.features.map(function(feature){
+      var name=feature.properties&&feature.properties.name?feature.properties.name:'Country';
+      var d=geoGeometryPath(feature.geometry);
+      return d?'<path class="world-country" d="'+d+'"><title>'+esc(name)+'</title></path>':'';
+    }).join('');
+    el.innerHTML='<svg class="world-map-svg" viewBox="0 0 900 480" role="img" aria-label="World map with country boundaries" preserveAspectRatio="xMidYMid meet"><rect width="900" height="480" fill="#eaf3fb"></rect>'+makeGraticule()+'<g>'+countries+'</g><g class="map-markers"></g></svg><div class="map-legend"><span class="map-legend-label"></span><span>Country boundaries: Natural Earth · Public Domain</span></div>';
+    el.dataset.mapReady='1';
+  }
+  function updateWorldMarkers(el,state){
+    var layer=el.querySelector('.map-markers');
+    if(!layer)return;
+    var live=!!state.live,valid=[];
+    (state.points||[]).forEach(function(p){
+      if(p.latitude===null||p.latitude===undefined||p.longitude===null||p.longitude===undefined)return;
+      var lat=Number(p.latitude),lon=Number(p.longitude);
+      if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat < -90||lat > 90||lon < -180||lon > 180)return;
+      var xy=mollweide(lon,lat);
+      var count=Number(p.visitors||p.views||1);
+      valid.push({x:xy[0],y:xy[1],count:count,label:p.label||p.city||p.country||'Approximate location',views:Number(p.views||0)});
+    });
+    layer.innerHTML=valid.map(function(p){
+      var radius=Math.min(13,4+Math.sqrt(Math.max(1,p.count))*1.2);
+      var pulse=live?'<circle class="map-pulse" cx="'+p.x.toFixed(2)+'" cy="'+p.y.toFixed(2)+'" r="'+(radius+5).toFixed(1)+'"></circle>':'';
+      return pulse+'<circle class="map-point '+(live?'live':'')+'" cx="'+p.x.toFixed(2)+'" cy="'+p.y.toFixed(2)+'" r="'+radius.toFixed(1)+'"><title>'+esc(p.label)+' · '+num(p.count)+' visitors · '+num(p.views)+' views (approximate IP location)</title></circle>';
+    }).join('');
+    var label=el.querySelector('.map-legend-label');
+    if(label)label.innerHTML='<i class="legend-dot" style="'+(live?'background:#188038':'')+'"></i>'+(live?'Active visitors':'Visitors in selected period');
+    var empty=el.querySelector('.map-empty');
+    if(valid.length===0){
+      if(!empty){empty=document.createElement('div');empty.className='map-empty';el.appendChild(empty)}
+      empty.textContent='No approximate coordinates are available for this period yet. The country map is shown for geographic reference.';
+    }else if(empty){empty.remove()}
+  }
+  function mapBase(target,points,live){
+    var el=$(target);if(!el)return;
+    mapStates[target]={points:points||[],live:!!live};
+    if(el.dataset.mapReady==='1'){updateWorldMarkers(el,mapStates[target]);return}
+    if(el.dataset.mapLoading==='1')return;
+    el.dataset.mapLoading='1';
+    loadWorldGeo().then(function(geo){
+      if(document.getElementById(target)!==el)return;
+      buildWorldMap(el,geo);
+      updateWorldMarkers(el,mapStates[target]||{points:[],live:false});
+    }).catch(function(error){
+      el.dataset.mapLoading='';
+      el.innerHTML='<div class="empty">'+esc(error.message||'World map could not be displayed.')+'</div>';
+    });
+  }
 
   function barRender(id,items,labelKey,totalKey){
     var el=$(id);if(!el)return;
