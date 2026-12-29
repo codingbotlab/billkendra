@@ -1,33 +1,37 @@
 # BillKendra Website Analytics
 
-BillKendra has first-party page analytics and a Super Admin live dashboard.
+A first-party analytics dashboard is available at /admin/analytics.php and from Super Admin → Website Analytics · Live.
 
-## Automatic page tracking
+## Automatic coverage
 
-The shared PHP output pipeline adds /includes/analytics.js to BillKendra HTML pages that use includes/bootstrap.php. Standalone pages in the Tools Center use the equivalent output hook in tools/includes/pass.php. The public landing page (index.html) and legal pages include the tracker directly.
+The main application uses the shared PHP output pipeline in includes/bootstrap.php to attach /includes/analytics.js to HTML pages. Standalone Tools Center pages use tools/includes/pass.php. The landing page, legal pages and branded 404/500 pages include the tracker directly.
 
-This covers the main BillKendra app, login/register pages, dashboard and billing modules, the Tools Center and its standalone tools. The separate PIMS area and private Super Admin pages are excluded from customer traffic reporting. The Super Admin analytics dashboard itself is not counted.
+The separate PIMS application and private Super Admin pages are excluded from customer website reporting.
 
-## Events and live visitors
+## Reports
 
-- A page view is stored when a page opens.
-- A browser heartbeat is sent about every 20 seconds while the page is visible.
-- A visitor is considered active when their latest heartbeat is within 65 seconds.
-- The dashboard refreshes its data every 5 seconds.
-- Page duration is updated when the visitor leaves the page.
+The dashboard includes a reports snapshot, realtime visitors, daily traffic trend, page performance, landing and exit pages, traffic channels, source/medium/campaign, events, device/browser/OS/screen resolution/language and geographic reports with world map, country and city tables.
+
+## Live tracking
+
+A visible page sends a heartbeat every 20 seconds. The dashboard refreshes every 5 seconds. A visitor is active when a heartbeat was received in the last 65 seconds. Analytics sessions expire after 30 minutes of inactivity. Page duration is updated when a page is left.
+
+Events include page_view, session_start, outbound_click, file_download, form_submit, scroll_90 and user_engagement. Form field values are not collected.
+
+## Geolocation and map
+
+If Cloudflare's visitor-location headers are available, they are used first. Enable Cloudflare's "Add visitor location headers" Managed Transform to provide city, region, country, continent and coordinates. See Cloudflare's Managed Transforms reference.
+
+When those headers are unavailable or incomplete, BillKendra may send the visitor's public IP address to the IPWhois lookup service (ipwho.is) to obtain an approximate country/city location. The raw IP address is not saved in BillKendra's analytics tables. Approximate IP locations can be inaccurate, especially for VPNs, mobile networks and corporate gateways.
+
+The IPWhois free endpoint currently documents 1,000 lookups per day and commercial use; geolocation is cached by random visitor ID for 30 days after success and briefly after a failed lookup. The service has no uptime guarantee on its free tier, so some visits may have no location. Review the provider's current terms before production scaling.
 
 ## Data and privacy
 
-The first-party analytics tables store a random visitor identifier, a hashed PHP session identifier, page path, page title, referring host, optional UTM source/medium/campaign, broad device type, page-view time and approximate duration.
+Analytics tables store a random visitor identifier, hashed random analytics session identifier, page path and title, referring host, optional UTM values, broad device, browser/OS, screen resolution, browser language, approximate location, event names, view time and approximate duration.
 
-Raw IP addresses, query-string values and form contents are not stored in the analytics tables. The bk_vid first-party cookie contains a random identifier, is HttpOnly and SameSite=Lax, and expires after up to one year. See the Privacy Policy and Cookie Policy pages.
+Raw IP addresses, URL query-string values and form contents are not stored in BillKendra's analytics tables. The bk_vid visitor cookie lasts up to one year; bk_sid expires after 30 minutes of inactivity. The Privacy Policy and Cookie Policy describe the analytics and approximate geolocation processing.
 
-## Admin access
+## Database
 
-Open /admin/analytics.php or use Admin → Website Analytics · Live. Access is restricted to the configured Super Admin account and is not available to ordinary business or staff accounts.
-
-## Dashboard
-
-The live report shows visitors online now, active pages, active browser sessions, page views over the last 30 minutes, selected-range page views and unique visitors, average recorded duration, page-wise performance, device mix, traffic sources and recent page views.
-
-The dashboard uses the BillKendra MySQL database and creates bk_page_views and bk_analytics_live automatically when tracking first runs.
+The existing BillKendra MySQL database is used. The analytics schema creates or upgrades bk_page_views, bk_analytics_live, bk_analytics_events and bk_analytics_geo_cache automatically when the first page view or admin analytics page is opened.
