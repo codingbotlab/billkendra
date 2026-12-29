@@ -54,6 +54,9 @@ if (preg_match('/\$catalog\s*=\s*json_decode\(<<<\'CATALOG\'\s*(.*?)\s*CATALOG/s
 }
 ksort($tools, SORT_NATURAL | SORT_FLAG_CASE);
 
+// Remove two retired duplicate runner entries; their equivalent Tools Center tools remain available.
+$db->query("DELETE FROM bk_tools_catalog WHERE tool_slug IN ('json-formatter-advanced','html-entity-encoder')");
+
 // Add any newly discovered tool without overwriting an administrator's saved price/access choice.
 $seed = $db->prepare("INSERT IGNORE INTO bk_tools_catalog (tool_slug,tool_name,category,tool_url,is_free,price_paise) VALUES (?,?,?,?,1,0)");
 if ($seed) {
