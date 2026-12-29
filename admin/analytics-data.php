@@ -135,7 +135,7 @@ $pages=bk_analytics_rows($db,
         COUNT(DISTINCT CONCAT(visitor_id,':',session_key)) AS sessions,
         ROUND(AVG(NULLIF(duration_seconds,0))) AS avg_seconds
      FROM bk_page_views WHERE viewed_at>=?
-     GROUP BY page_path ORDER BY views DESC LIMIT 100",$from);
+     GROUP BY page_path ORDER BY views DESC LIMIT 250",$from);
 
 $landing=bk_analytics_rows($db,
     "SELECT p.page_path,MAX(p.page_title) AS page_title,COUNT(*) AS sessions
