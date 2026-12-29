@@ -2,29 +2,21 @@
 declare(strict_types=1);
 
 /**
- * BillKendra first-party analytics.
- * No third-party tracker, raw IP storage, or personal form data.
+ * BillKendra first-party website analytics.
+ * Stores page paths, page titles, referring host, campaign tags, coarse device,
+ * random visitor/session identifiers and approximate duration. Never stores
+ * raw IP addresses, query-string values or form contents.
  */
-if (session_status() !== PHP_SESSION_ACTIVE) {
-    session_start();
-}
 
 function bk_analytics_db(): ?mysqli {
-    static $db = null;
-    if ($db instanceof mysqli) return $db;
-
-    $candidates = ['conn', 'mysqli', 'db'];
-    foreach ($candidates as $name) {
-        if (($GLOBALS[$name] ?? null) instanceof mysqli) {
-            $db = $GLOBALS[$name];
-            break;
-        }
+    if (function_exists('bk_db')) {
+        $db = bk_db();
+        return $db instanceof mysqli ? $db : null;
     }
-    if (!$db && isset($GLOBALS['pdo']) && $GLOBALS['pdo'] instanceof PDO) {
-        // Analytics currently expects mysqli; avoid silently creating a second connection.
-        return null;
+    foreach (['conn', 'mysqli', 'db'] as $name) {
+        if (($GLOBALS[$name] ?? null) instanceof mysqli) return $GLOBALS[$name];
     }
-    return $db;
+    return null;
 }
 
 function bk_analytics_setup(mysqli $db): void {
@@ -44,6 +36,19 @@ function bk_analytics_setup(mysqli $db): void {
         INDEX idx_viewed_at (viewed_at),
         INDEX idx_page_path (page_path),
         INDEX idx_visitor_date (visitor_id, viewed_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+    $db->query("CREATE TABLE IF NOT EXISTS bk_analytics_live (
+        visitor_id CHAR(36) NOT NULL,
+        session_key CHAR(64) NOT NULL,
+        page_path VARCHAR(255) NOT NULL,
+        page_title VARCHAR(180) DEFAULT NULL,
+        device VARCHAR(20) NOT NULL DEFAULT 'desktop',
+        first_seen DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        last_seen DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (visitor_id, session_key, page_path),
+        INDEX idx_live_seen (last_seen),
+        INDEX idx_live_path (page_path, last_seen)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 }
 
@@ -68,9 +73,7 @@ function bk_analytics_visitor_id(): string {
 }
 
 function bk_analytics_admin_allowed(): bool {
-    $user = $_SESSION['user'] ?? [];
-    return !empty($_SESSION['is_admin'])
-        || (($_SESSION['role'] ?? '') === 'admin')
-        || (is_array($user) && (($user['role'] ?? '') === 'admin' || !empty($user['is_admin'])))
-        || (function_exists('bk_is_super_admin') && bk_is_super_admin());
+    return function_exists('bk_is_super_admin')
+        && bk_is_super_admin()
+        && (!function_exists('bk_is_staff_session') || !bk_is_staff_session());
 }
