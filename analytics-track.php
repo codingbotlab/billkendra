@@ -111,9 +111,11 @@ if ($event === 'duration') {
          country_code,country,continent,region,city,latitude,longitude,timezone,browser,os,screen_resolution,language)
         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
     if ($stmt) {
-        $stmt->bind_param('ssssssssssssssddsssss',
+        $latValue = $lat === null ? null : (string)$lat;
+    $lonValue = $lon === null ? null : (string)$lon;
+    $stmt->bind_param('sssssssssssssssssssss',
             $visitor,$sessionKey,$path,$title,$refHost,$source,$medium,$campaign,$device,
-            $countryCode,$country,$continent,$region,$city,$lat,$lon,$timezone,$browser,$os,$screen,$language);
+            $countryCode,$country,$continent,$region,$city,$latValue,$lonValue,$timezone,$browser,$os,$screen,$language);
         $stmt->execute();
         $stmt->close();
     }
@@ -150,9 +152,11 @@ if ($event === 'duration') {
         browser=VALUES(browser),os=VALUES(os),screen_resolution=VALUES(screen_resolution),
         language=VALUES(language),last_seen=NOW()");
     if ($live) {
-        $live->bind_param('ssssssssssddssss',
+        $latValue = $lat === null ? null : (string)$lat;
+        $lonValue = $lon === null ? null : (string)$lon;
+        $live->bind_param('ssssssssssssssss',
             $visitor,$sessionKey,$path,$title,$device,$countryCode,$country,$continent,$region,$city,
-            $lat,$lon,$browser,$os,$screen,$language);
+            $latValue,$lonValue,$browser,$os,$screen,$language);
         $live->execute();
         $live->close();
     }
@@ -167,9 +171,11 @@ if ($event === 'duration') {
         browser=VALUES(browser),os=VALUES(os),screen_resolution=VALUES(screen_resolution),
         language=VALUES(language),last_seen=NOW()");
     if ($live) {
-        $live->bind_param('ssssssssssddssss',
+        $latValue = $lat === null ? null : (string)$lat;
+        $lonValue = $lon === null ? null : (string)$lon;
+        $live->bind_param('ssssssssssssssss',
             $visitor,$sessionKey,$path,$title,$device,$countryCode,$country,$continent,$region,$city,
-            $lat,$lon,$browser,$os,$screen,$language);
+            $latValue,$lonValue,$browser,$os,$screen,$language);
         $live->execute();
         $live->close();
     }
