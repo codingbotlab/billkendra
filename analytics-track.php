@@ -82,8 +82,9 @@ $duration = max(0, min(3600, (int)($data['duration'] ?? 0)));
 $event = in_array(($data['event'] ?? 'view'), ['view', 'heartbeat', 'duration'], true) ? $data['event'] : 'view';
 
 if ($event === 'view') {
-    // Schema setup runs on a page view, never on every heartbeat.
+    // Schema setup and stale-live-row cleanup run on page views, never on heartbeats.
     bk_analytics_setup($db);
+    $db->query("DELETE FROM bk_analytics_live WHERE last_seen < (NOW() - INTERVAL 1 DAY) LIMIT 500");
 }
 
 if ($event === 'duration') {
