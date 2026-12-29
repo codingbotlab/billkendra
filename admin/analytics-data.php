@@ -8,6 +8,17 @@ require_once dirname(__DIR__) . '/includes/bootstrap.php';
 require_once dirname(__DIR__) . '/includes/subscriptions.php';
 require_once dirname(__DIR__) . '/includes/analytics.php';
 
+$analyticsUser = function_exists('bk_user') ? bk_user() : null;
+if (!$analyticsUser) {
+    http_response_code(403);
+    echo json_encode(['ok'=>false,'error'=>'login_required']);
+    exit;
+}
+if (function_exists('bk_device_current_valid') && !bk_device_current_valid((int)($analyticsUser['id'] ?? 0))) {
+    http_response_code(403);
+    echo json_encode(['ok'=>false,'error'=>'device_session_invalid']);
+    exit;
+}
 if (!bk_analytics_admin_allowed()) {
     http_response_code(403);
     echo json_encode(['ok'=>false,'error'=>'forbidden']);
