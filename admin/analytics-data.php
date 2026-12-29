@@ -5,6 +5,7 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate');
 
 require_once dirname(__DIR__) . '/includes/bootstrap.php';
+require_once dirname(__DIR__) . '/includes/subscriptions.php';
 require_once dirname(__DIR__) . '/includes/analytics.php';
 
 if (!bk_analytics_admin_allowed()) {
@@ -18,8 +19,6 @@ if (!$db) {
     echo json_encode(['ok'=>false,'error'=>'database_unavailable']);
     exit;
 }
-bk_analytics_setup($db);
-
 $range = (string)($_GET['range'] ?? '7');
 $days = in_array($range, ['1','7','30','90'], true) ? (int)$range : 7;
 $from = date('Y-m-d 00:00:00', strtotime('-' . ($days - 1) . ' days'));
