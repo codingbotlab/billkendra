@@ -208,14 +208,16 @@ $channels=bk_analytics_rows($db,
       WHEN LOWER(COALESCE(medium,'')) IN ('email','e-mail') THEN 'Email'
       WHEN LOWER(COALESCE(medium,'')) IN ('display','banner') THEN 'Display'
       WHEN COALESCE(source,'')<>'' THEN 'Campaign / Other'
-      WHEN COALESCE(referrer_host,'')='' THEN 'Direct'
+      WHEN COALESCE(referrer_host,'')='' OR LOWER(referrer_host)='billkendra.com' OR LOWER(referrer_host) LIKE '%.billkendra.com' THEN 'Direct'
       WHEN LOWER(referrer_host) REGEXP 'google|bing|yahoo|duckduckgo|baidu' THEN 'Organic Search'
       WHEN LOWER(referrer_host) REGEXP 'facebook|instagram|linkedin|twitter|t.co|youtube|pinterest|reddit' THEN 'Organic Social'
       ELSE 'Referral' END AS label,
       COUNT(*) AS views,COUNT(DISTINCT visitor_id) AS visitors
      FROM bk_page_views WHERE viewed_at>=? GROUP BY label ORDER BY visitors DESC,views DESC",$from);
 $sources=bk_analytics_rows($db,
-    "SELECT COALESCE(NULLIF(source,''),NULLIF(referrer_host,''),'Direct') AS source_name,
+    "SELECT COALESCE(NULLIF(source,''),NULLIF(CASE
+        WHEN LOWER(COALESCE(referrer_host,''))='billkendra.com' OR LOWER(COALESCE(referrer_host,'')) LIKE '%.billkendra.com' THEN ''
+        ELSE referrer_host END,''),'Direct') AS source_name,
         COALESCE(NULLIF(medium,''),'(not set)') AS medium_name,
         COALESCE(NULLIF(campaign,''),'(not set)') AS campaign_name,
         COUNT(*) AS views,COUNT(DISTINCT visitor_id) AS visitors,
@@ -224,7 +226,9 @@ $sources=bk_analytics_rows($db,
      GROUP BY source_name,medium_name,campaign_name
      ORDER BY sessions DESC,views DESC LIMIT 100",$from);
 $referrals=bk_analytics_rows($db,
-    "SELECT COALESCE(NULLIF(referrer_host,''),'Direct') AS label,
+    "SELECT CASE
+        WHEN COALESCE(referrer_host,'')='' OR LOWER(referrer_host)='billkendra.com' OR LOWER(referrer_host) LIKE '%.billkendra.com' THEN 'Direct'
+        ELSE referrer_host END AS label,
         COUNT(*) AS views,COUNT(DISTINCT visitor_id) AS visitors
      FROM bk_page_views WHERE viewed_at>=?
      GROUP BY label ORDER BY views DESC LIMIT 30",$from);
