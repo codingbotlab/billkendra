@@ -9,6 +9,10 @@ $schema=[
 "CREATE TABLE IF NOT EXISTS fb_settings (setting_key VARCHAR(100) PRIMARY KEY,setting_value TEXT) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
 ];
 foreach($schema as $sql){if(!$db->query($sql)){http_response_code(500);exit('Database setup error: '.fb_e($db->error));}}
+$brandColumn=$db->query("SHOW COLUMNS FROM fb_products LIKE 'brand'");
+if($brandColumn && $brandColumn->num_rows===0 && !$db->query("ALTER TABLE fb_products ADD COLUMN brand VARCHAR(120) DEFAULT NULL AFTER category")){
+ http_response_code(500);exit('Product brand field update failed: '.fb_e($db->error));
+}
 $count=(int)$db->query('SELECT COUNT(*) c FROM fb_admins')->fetch_assoc()['c'];
 $msg='';
 if($_SERVER['REQUEST_METHOD']==='POST' && $count===0){
