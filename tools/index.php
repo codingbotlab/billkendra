@@ -21,6 +21,18 @@ if ($bkSessionUserId > 0 && defined('BK_DB_HOST') && defined('BK_DB_NAME') && de
         $bkOwnedDb->close();
     }
 }
+$bkRunnerTools = [];
+$bkRunnerPath = __DIR__ . '/extra-tool/index.php';
+$bkRunnerSource = is_file($bkRunnerPath) ? (string)file_get_contents($bkRunnerPath) : '';
+$bkCatalogMarker = strpos($bkRunnerSource, "<<<'CATALOG'");
+if ($bkCatalogMarker !== false) {
+    $bkCatalogStart = strpos($bkRunnerSource, "\n", $bkCatalogMarker);
+    $bkCatalogEnd = $bkCatalogStart !== false ? strpos($bkRunnerSource, "\nCATALOG", $bkCatalogStart) : false;
+    if ($bkCatalogStart !== false && $bkCatalogEnd !== false) {
+        $bkDecodedCatalog = json_decode(trim(substr($bkRunnerSource, $bkCatalogStart + 1, $bkCatalogEnd - $bkCatalogStart - 1)), true);
+        if (is_array($bkDecodedCatalog)) $bkRunnerTools = $bkDecodedCatalog;
+    }
+}
 if (defined('BK_DB_HOST') && defined('BK_DB_NAME') && defined('BK_DB_USER') && defined('BK_DB_PASS')) {
     mysqli_report(MYSQLI_REPORT_OFF);
     $bkToolDb = @new mysqli(BK_DB_HOST, BK_DB_USER, BK_DB_PASS, BK_DB_NAME);
@@ -94,7 +106,7 @@ h1{font-size:clamp(32px,5vw,48px);letter-spacing:-1.8px;margin:9px 0 8px}
 <body><div class="wrap">
 <header class="top"><div class="brand">Bill<span class="blue">Kendra</span> <span style="color:#9aa2b2;font-weight:600">/ Tools</span></div><nav class="top-links"><a class="pass-link" href="/tools/my-tools.php">My Paid Tools ↗</a><a class="pass-link" href="/tools/pass.php">All Tools Pass ↗</a><a class="back" href="../">← Back to BillKendra</a></nav></header>
 <main>
-<section class="hero"><div><div class="eyebrow">Your everyday workspace</div><h1>Tools Center</h1><p class="sub">Simple, useful tools for business, office and everyday work — all in one place.</p></div><div class="count"><?=count($bkRunnerTools) + 24?> tools available</div></section>
+<section class="hero"><div><div class="eyebrow">Your everyday workspace</div><h1>Tools Center</h1><p class="sub">Simple, useful tools for business, office and everyday work — all in one place.</p></div><div class="count"><?=count($bkRunnerTools) + 25?> tools available</div></section>
 <label class="searchbox"><span>⌕</span><input id="toolSearch" type="search" placeholder="Search tools..." aria-label="Search tools"></label>
 <nav class="filters" aria-label="Tool categories"><button class="filter active" type="button" data-category="All tools">All tools <span class="filter-count">0</span></button>
 <button class="filter" type="button" data-category="Calculators">Calculators <span class="filter-count">0</span></button>
