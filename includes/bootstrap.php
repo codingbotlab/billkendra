@@ -299,7 +299,7 @@ function bk_clean_visible_escaped_newlines(string $html): string {
         || $requestPath === '/analytics-track.php';
 
     if (!$skipAnalytics && stripos($html, '/includes/analytics.js') === false) {
-        $tag = '<script src="/includes/analytics.js?v=20261229-2" defer></script>';
+        $tag = '<script src="/includes/analytics.js?v=20261229-3" defer></script>';
         $bodyPosition = strripos($html, '</body>');
         $htmlPosition = strripos($html, '</html>');
         if ($bodyPosition !== false) {
