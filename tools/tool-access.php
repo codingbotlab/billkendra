@@ -29,6 +29,11 @@ $e = static fn($v): string => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 <div class="plan"><div class="muted">6 Months</div><div class="price"><?= $money($tool['price_6month_paise']) ?></div></div>
 <div class="plan"><div class="muted">Yearly</div><div class="price"><?= $money($tool['price_yearly_paise']) ?></div></div>
 </div>
-<div class="notice">Online purchase and automatic activation are not connected yet. No payment has been requested or taken. This page only shows the administrator's current prices.</div>
-<p style="margin:20px 0 0"><a class="btn" href="/tools/">Back to Tools Center</a></p>
+<div class="notice" style="background:#eef7f0;border-color:#cfe5d4;color:#285c3c">Choose a subscription period below. Payment is verified on the server and access activates automatically after successful capture.</div>
+<div style="display:grid;gap:9px;margin-top:16px">
+<a class="btn" href="/tools/checkout.php?tool=<?=rawurlencode($slug)?>&term=monthly">Continue · Monthly</a>
+<a class="btn" href="/tools/checkout.php?tool=<?=rawurlencode($slug)?>&term=6month">Continue · 6 Months</a>
+<a class="btn" href="/tools/checkout.php?tool=<?=rawurlencode($slug)?>&term=yearly">Continue · Yearly</a>
+</div>
+<p style="margin:20px 0 0"><a class="btn" style="background:#e8f0eb;color:#28533a" href="/tools/">Back to Tools Center</a></p>
 </section></main></body></html>
