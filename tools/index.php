@@ -1,6 +1,26 @@
 <?php
 require_once __DIR__ . '/includes/pass.php';
 $bkToolCatalog = [];
+$bkOwnedTools = [];
+if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+$bkSessionUser = isset($_SESSION['user']) && is_array($_SESSION['user']) ? $_SESSION['user'] : null;
+$bkSessionUserId = (int)($bkSessionUser['id'] ?? 0);
+if ($bkSessionUserId > 0 && defined('BK_DB_HOST') && defined('BK_DB_NAME') && defined('BK_DB_USER') && defined('BK_DB_PASS')) {
+    mysqli_report(MYSQLI_REPORT_OFF);
+    $bkOwnedDb = @new mysqli(BK_DB_HOST, BK_DB_USER, BK_DB_PASS, BK_DB_NAME);
+    if (!$bkOwnedDb->connect_errno) {
+        $bkOwnedDb->set_charset('utf8mb4');
+        $bkOwnedStmt = $bkOwnedDb->prepare("SELECT tool_slug FROM bk_tool_access WHERE user_id=? AND status='active' AND starts_at<=NOW() AND (expires_at IS NULL OR expires_at>NOW())");
+        if ($bkOwnedStmt) {
+            $bkOwnedStmt->bind_param('i', $bkSessionUserId);
+            $bkOwnedStmt->execute();
+            $bkOwnedResult = $bkOwnedStmt->get_result();
+            while ($bkOwnedRow = $bkOwnedResult->fetch_assoc()) $bkOwnedTools[(string)$bkOwnedRow['tool_slug']] = true;
+            $bkOwnedStmt->close();
+        }
+        $bkOwnedDb->close();
+    }
+}
 if (defined('BK_DB_HOST') && defined('BK_DB_NAME') && defined('BK_DB_USER') && defined('BK_DB_PASS')) {
     mysqli_report(MYSQLI_REPORT_OFF);
     $bkToolDb = @new mysqli(BK_DB_HOST, BK_DB_USER, BK_DB_PASS, BK_DB_NAME);
@@ -14,7 +34,7 @@ if (defined('BK_DB_HOST') && defined('BK_DB_NAME') && defined('BK_DB_USER') && d
         $bkToolDb->close();
     }
 }
-function bk_tools_card_badge(string $url, array $catalog): string {
+function bk_tools_card_badge(string $url, array $catalog, array $owned): string {
     $path = (string)(parse_url($url, PHP_URL_PATH) ?? '');
     $slug = '';
     if (str_contains($path, '/extra-tool/')) {
@@ -23,6 +43,7 @@ function bk_tools_card_badge(string $url, array $catalog): string {
     } else {
         $slug = preg_replace('/[^a-z0-9-]/', '', strtolower(basename(rtrim($path, '/'))));
     }
+    if ($slug !== '' && isset($owned[$slug])) return '<span class="owned-badge">✓ OWNED</span>';
     if ($slug === '' || !isset($catalog[$slug]) || (int)$catalog[$slug]['is_free'] === 1) return '';
     $row = $catalog[$slug];
     $price = 0; $term = '';
@@ -64,7 +85,7 @@ h1{font-size:clamp(32px,5vw,48px);letter-spacing:-1.8px;margin:9px 0 8px}
 .icon{width:43px;height:43px;border-radius:12px;background:#f0f2ff;color:#5365d5;display:grid;place-items:center;font-size:20px;font-weight:800;margin-bottom:15px}
 .card h2{font-size:16px;margin:0 0 6px}.card p{font-size:13px;line-height:1.5;color:#737d90;margin:0 0 17px;flex:1}
 .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.cat{font-size:11px;color:#8a93a4;font-weight:700}
-.status{font-size:10px;color:#087443;background:#e9f8f1;border-radius:20px;padding:5px 8px;font-weight:700;text-decoration:none;white-space:nowrap}\n.paid-badge{display:inline-flex;align-items:center;border-radius:20px;padding:5px 8px;background:#fff1d8;color:#89550b;font-size:10px;font-weight:850;white-space:nowrap}
+.status{font-size:10px;color:#087443;background:#e9f8f1;border-radius:20px;padding:5px 8px;font-weight:700;text-decoration:none;white-space:nowrap}\n.owned-badge{display:inline-flex;align-items:center;border-radius:20px;padding:5px 8px;background:#e7f7ed;color:#087443;font-size:10px;font-weight:850;white-space:nowrap}\n.paid-badge{display:inline-flex;align-items:center;border-radius:20px;padding:5px 8px;background:#fff1d8;color:#89550b;font-size:10px;font-weight:850;white-space:nowrap}
 .empty{display:none;color:#778196;padding:35px;text-align:center;grid-column:1/-1}
 .footer{border-top:1px solid #e8eaf1;margin-top:42px;padding-top:20px;color:#8992a3;font-size:12px;display:flex;justify-content:space-between;gap:12px}
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{align-items:start;flex-direction:column}.top{margin-bottom:30px}}
@@ -82,7 +103,7 @@ h1{font-size:clamp(32px,5vw,48px);letter-spacing:-1.8px;margin:9px 0 8px}
 <button class="filter" type="button" data-category="Text">Text <span class="filter-count">10</span></button>
 <button class="filter" type="button" data-category="Date &amp; Time">Date &amp; Time <span class="filter-count">10</span></button>
 <button class="filter" type="button" data-category="Developer">Developer <span class="filter-count">10</span></button></nav>
-<section class="grid" id="toolGrid"><article class="card" data-name="gst calculator calculate gst-inclusive and gst-exclusive amounts with cgst, sgst and igst breakup." data-category="Calculators"><div class="icon">%</div><h2>GST Calculator</h2><p>Calculate GST-inclusive and GST-exclusive amounts with CGST, SGST and IGST breakup.</p><div class="meta"><span class="cat">Calculators</span><?=bk_tools_card_badge('/tools/gst-calculator/', $bkToolCatalog)?><a class="status" href="/tools/gst-calculator/">Open tool ↗</a></div></article>
+<section class="grid" id="toolGrid"><article class="card" data-name="gst calculator calculate gst-inclusive and gst-exclusive amounts with cgst, sgst and igst breakup." data-category="Calculators"><div class="icon">%</div><h2>GST Calculator</h2><p>Calculate GST-inclusive and GST-exclusive amounts with CGST, SGST and IGST breakup.</p><div class="meta"><span class="cat">Calculators</span><?=bk_tools_card_badge('/tools/gst-calculator/', $bkToolCatalog, $bkOwnedTools)?><a class="status" href="/tools/gst-calculator/">Open tool ↗</a></div></article>
 <article class="card" data-name="discount calculator work out percentage or fixed discounts, final prices and total savings." data-category="Calculators"><div class="icon">◇</div><h2>Discount Calculator</h2><p>Work out percentage or fixed discounts, final prices and total savings.</p><div class="meta"><span class="cat">Calculators</span><?=bk_tools_card_badge('/tools/discount-calculator/', $bkToolCatalog)?><a class="status" href="/tools/discount-calculator/">Open tool ↗</a></div></article>
 <article class="card" data-name="profit &amp; margin calculator calculate profit or loss, profit margin, markup and totals by quantity." data-category="Business"><div class="icon">↗</div><h2>Profit &amp; Margin Calculator</h2><p>Calculate profit or loss, profit margin, markup and totals by quantity.</p><div class="meta"><span class="cat">Business</span><?=bk_tools_card_badge('/tools/profit-margin-calculator/', $bkToolCatalog)?><a class="status" href="/tools/profit-margin-calculator/">Open tool ↗</a></div></article>
 <article class="card" data-name="qr generator create and download qr codes for website links, text and contact details." data-category="Business"><div class="icon">▦</div><h2>QR Generator</h2><p>Create and download QR codes for website links, text and contact details.</p><div class="meta"><span class="cat">Business</span><?=bk_tools_card_badge('/tools/qr-generator/', $bkToolCatalog)?><a class="status" href="/tools/qr-generator/">Open tool ↗</a></div></article>
