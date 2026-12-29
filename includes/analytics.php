@@ -282,7 +282,39 @@ function bk_analytics_get_geo(mysqli $db, string $visitorId): array {
     // Cache failed lookups briefly so visitors do not trigger repeated API calls.
     if (!$geo) $provider = 'unavailable';
 
-    $countryCode = isset($geo['country_code']) ? (string)$geo['country_code'] : null;
+    $countryCode = isset($geo['country_code']) ? strtoupper((string)$geo['country_code']) : null;
+    // If only Cloudflare's country header is enabled, provide a country-level
+    // label and map centroid; do not pretend it is a city-level fix.
+    $countryNames = [
+        'IN'=>'India','US'=>'United States','GB'=>'United Kingdom','CA'=>'Canada','AU'=>'Australia',
+        'DE'=>'Germany','FR'=>'France','NL'=>'Netherlands','SG'=>'Singapore','AE'=>'United Arab Emirates',
+        'SA'=>'Saudi Arabia','PK'=>'Pakistan','BD'=>'Bangladesh','NP'=>'Nepal','LK'=>'Sri Lanka',
+        'BR'=>'Brazil','JP'=>'Japan','CN'=>'China','KR'=>'South Korea','ID'=>'Indonesia',
+        'MY'=>'Malaysia','TH'=>'Thailand','PH'=>'Philippines','VN'=>'Vietnam','NG'=>'Nigeria',
+        'ZA'=>'South Africa','KE'=>'Kenya','RU'=>'Russia','TR'=>'Türkiye','IT'=>'Italy',
+        'ES'=>'Spain','MX'=>'Mexico','NZ'=>'New Zealand','IE'=>'Ireland','CH'=>'Switzerland',
+        'SE'=>'Sweden','NO'=>'Norway','DK'=>'Denmark','PL'=>'Poland','UA'=>'Ukraine'
+    ];
+    $countryCentroids = [
+        'IN'=>[22.5,79.0],'US'=>[39.5,-98.35],'GB'=>[55.4,-3.4],'CA'=>[56.1,-106.3],
+        'AU'=>[-25.3,133.8],'DE'=>[51.2,10.4],'FR'=>[46.2,2.2],'NL'=>[52.1,5.3],
+        'SG'=>[1.35,103.8],'AE'=>[24.0,54.0],'SA'=>[23.9,45.1],'PK'=>[30.4,69.3],
+        'BD'=>[23.7,90.4],'NP'=>[28.4,84.1],'LK'=>[7.9,80.7],'BR'=>[-10.8,-52.9],
+        'JP'=>[36.2,138.3],'CN'=>[35.9,104.2],'KR'=>[36.5,127.9],'ID'=>[-2.5,118.0],
+        'MY'=>[4.2,102.0],'TH'=>[15.9,100.9],'PH'=>[12.9,121.8],'VN'=>[14.1,108.3],
+        'NG'=>[9.1,8.7],'ZA'=>[-30.6,22.9],'KE'=>[0.2,37.9],'RU'=>[61.5,105.3],
+        'TR'=>[38.9,35.2],'IT'=>[41.9,12.6],'ES'=>[40.4,-3.7],'MX'=>[23.6,-102.5],
+        'NZ'=>[-40.9,174.9],'IE'=>[53.1,-8.2],'CH'=>[46.8,8.2],'SE'=>[60.1,18.6],
+        'NO'=>[60.5,8.5],'DK'=>[56.3,9.5],'PL'=>[51.9,19.1],'UA'=>[48.4,31.2]
+    ];
+    if (($geo['country'] ?? '') === '' && $countryCode && isset($countryNames[$countryCode])) {
+        $geo['country'] = $countryNames[$countryCode];
+    }
+    if (!isset($geo['latitude'],$geo['longitude']) && $countryCode && isset($countryCentroids[$countryCode])) {
+        $geo['latitude'] = $countryCentroids[$countryCode][0];
+        $geo['longitude'] = $countryCentroids[$countryCode][1];
+        if ($provider === 'cloudflare') $provider = 'country-centroid';
+    }
     $country = isset($geo['country']) ? (string)$geo['country'] : null;
     $continent = isset($geo['continent']) ? (string)$geo['continent'] : null;
     $region = isset($geo['region']) ? (string)$geo['region'] : null;
