@@ -2,10 +2,9 @@
 declare(strict_types=1);
 
 /**
- * BillKendra first-party website analytics.
- * Stores page paths, page titles, referring host, campaign tags, coarse device,
- * random visitor/session identifiers and approximate duration. Never stores
- * raw IP addresses, query-string values or form contents.
+ * BillKendra first-party analytics.
+ * Stores pseudonymous visitor/session IDs, page/event metadata and approximate
+ * IP geolocation. Raw IP addresses and form contents are never stored here.
  */
 
 function bk_analytics_db(): ?mysqli {
@@ -20,6 +19,9 @@ function bk_analytics_db(): ?mysqli {
 }
 
 function bk_analytics_setup(mysqli $db): void {
+    static $ready = false;
+    if ($ready) return;
+
     $db->query("CREATE TABLE IF NOT EXISTS bk_page_views (
         id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
         visitor_id CHAR(36) NOT NULL,
@@ -32,11 +34,44 @@ function bk_analytics_setup(mysqli $db): void {
         campaign VARCHAR(120) DEFAULT NULL,
         device VARCHAR(20) NOT NULL DEFAULT 'desktop',
         duration_seconds SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+        country_code CHAR(2) DEFAULT NULL,
+        country VARCHAR(100) DEFAULT NULL,
+        continent VARCHAR(60) DEFAULT NULL,
+        region VARCHAR(120) DEFAULT NULL,
+        city VARCHAR(120) DEFAULT NULL,
+        latitude DECIMAL(10,7) DEFAULT NULL,
+        longitude DECIMAL(10,7) DEFAULT NULL,
+        timezone VARCHAR(80) DEFAULT NULL,
+        browser VARCHAR(60) DEFAULT NULL,
+        os VARCHAR(60) DEFAULT NULL,
+        screen_resolution VARCHAR(20) DEFAULT NULL,
+        language VARCHAR(24) DEFAULT NULL,
         viewed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
         INDEX idx_viewed_at (viewed_at),
         INDEX idx_page_path (page_path),
-        INDEX idx_visitor_date (visitor_id, viewed_at)
+        INDEX idx_visitor_date (visitor_id, viewed_at),
+        INDEX idx_geo_country (country_code, viewed_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+    $pageColumns = [
+        'country_code'=>"ALTER TABLE bk_page_views ADD COLUMN country_code CHAR(2) DEFAULT NULL",
+        'country'=>"ALTER TABLE bk_page_views ADD COLUMN country VARCHAR(100) DEFAULT NULL",
+        'continent'=>"ALTER TABLE bk_page_views ADD COLUMN continent VARCHAR(60) DEFAULT NULL",
+        'region'=>"ALTER TABLE bk_page_views ADD COLUMN region VARCHAR(120) DEFAULT NULL",
+        'city'=>"ALTER TABLE bk_page_views ADD COLUMN city VARCHAR(120) DEFAULT NULL",
+        'latitude'=>"ALTER TABLE bk_page_views ADD COLUMN latitude DECIMAL(10,7) DEFAULT NULL",
+        'longitude'=>"ALTER TABLE bk_page_views ADD COLUMN longitude DECIMAL(10,7) DEFAULT NULL",
+        'timezone'=>"ALTER TABLE bk_page_views ADD COLUMN timezone VARCHAR(80) DEFAULT NULL",
+        'browser'=>"ALTER TABLE bk_page_views ADD COLUMN browser VARCHAR(60) DEFAULT NULL",
+        'os'=>"ALTER TABLE bk_page_views ADD COLUMN os VARCHAR(60) DEFAULT NULL",
+        'screen_resolution'=>"ALTER TABLE bk_page_views ADD COLUMN screen_resolution VARCHAR(20) DEFAULT NULL",
+        'language'=>"ALTER TABLE bk_page_views ADD COLUMN language VARCHAR(24) DEFAULT NULL"
+    ];
+    foreach ($pageColumns as $column=>$sql) {
+        $check = $db->query("SHOW COLUMNS FROM bk_page_views LIKE '".$db->real_escape_string($column)."'");
+        if ($check && $check->num_rows === 0) $db->query($sql);
+        if ($check) $check->free();
+    }
 
     $db->query("CREATE TABLE IF NOT EXISTS bk_analytics_live (
         visitor_id CHAR(36) NOT NULL,
@@ -44,12 +79,78 @@ function bk_analytics_setup(mysqli $db): void {
         page_path VARCHAR(255) NOT NULL,
         page_title VARCHAR(180) DEFAULT NULL,
         device VARCHAR(20) NOT NULL DEFAULT 'desktop',
+        country_code CHAR(2) DEFAULT NULL,
+        country VARCHAR(100) DEFAULT NULL,
+        continent VARCHAR(60) DEFAULT NULL,
+        region VARCHAR(120) DEFAULT NULL,
+        city VARCHAR(120) DEFAULT NULL,
+        latitude DECIMAL(10,7) DEFAULT NULL,
+        longitude DECIMAL(10,7) DEFAULT NULL,
+        browser VARCHAR(60) DEFAULT NULL,
+        os VARCHAR(60) DEFAULT NULL,
+        screen_resolution VARCHAR(20) DEFAULT NULL,
+        language VARCHAR(24) DEFAULT NULL,
         first_seen DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
         last_seen DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
         PRIMARY KEY (visitor_id, session_key, page_path),
         INDEX idx_live_seen (last_seen),
-        INDEX idx_live_path (page_path, last_seen)
+        INDEX idx_live_path (page_path, last_seen),
+        INDEX idx_live_geo (country_code, last_seen)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+    $liveColumns = [
+        'country_code'=>"ALTER TABLE bk_analytics_live ADD COLUMN country_code CHAR(2) DEFAULT NULL",
+        'country'=>"ALTER TABLE bk_analytics_live ADD COLUMN country VARCHAR(100) DEFAULT NULL",
+        'continent'=>"ALTER TABLE bk_analytics_live ADD COLUMN continent VARCHAR(60) DEFAULT NULL",
+        'region'=>"ALTER TABLE bk_analytics_live ADD COLUMN region VARCHAR(120) DEFAULT NULL",
+        'city'=>"ALTER TABLE bk_analytics_live ADD COLUMN city VARCHAR(120) DEFAULT NULL",
+        'latitude'=>"ALTER TABLE bk_analytics_live ADD COLUMN latitude DECIMAL(10,7) DEFAULT NULL",
+        'longitude'=>"ALTER TABLE bk_analytics_live ADD COLUMN longitude DECIMAL(10,7) DEFAULT NULL",
+        'browser'=>"ALTER TABLE bk_analytics_live ADD COLUMN browser VARCHAR(60) DEFAULT NULL",
+        'os'=>"ALTER TABLE bk_analytics_live ADD COLUMN os VARCHAR(60) DEFAULT NULL",
+        'screen_resolution'=>"ALTER TABLE bk_analytics_live ADD COLUMN screen_resolution VARCHAR(20) DEFAULT NULL",
+        'language'=>"ALTER TABLE bk_analytics_live ADD COLUMN language VARCHAR(24) DEFAULT NULL"
+    ];
+    foreach ($liveColumns as $column=>$sql) {
+        $check = $db->query("SHOW COLUMNS FROM bk_analytics_live LIKE '".$db->real_escape_string($column)."'");
+        if ($check && $check->num_rows === 0) $db->query($sql);
+        if ($check) $check->free();
+    }
+
+    $db->query("CREATE TABLE IF NOT EXISTS bk_analytics_events (
+        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        visitor_id CHAR(36) NOT NULL,
+        session_key CHAR(64) NOT NULL,
+        page_path VARCHAR(255) NOT NULL,
+        event_name VARCHAR(60) NOT NULL,
+        event_params TEXT DEFAULT NULL,
+        country_code CHAR(2) DEFAULT NULL,
+        country VARCHAR(100) DEFAULT NULL,
+        city VARCHAR(120) DEFAULT NULL,
+        device VARCHAR(20) NOT NULL DEFAULT 'desktop',
+        viewed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_event_time (viewed_at),
+        INDEX idx_event_name (event_name, viewed_at),
+        INDEX idx_event_visitor (visitor_id, viewed_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+    $db->query("CREATE TABLE IF NOT EXISTS bk_analytics_geo_cache (
+        visitor_id CHAR(36) NOT NULL PRIMARY KEY,
+        country_code CHAR(2) DEFAULT NULL,
+        country VARCHAR(100) DEFAULT NULL,
+        continent VARCHAR(60) DEFAULT NULL,
+        region VARCHAR(120) DEFAULT NULL,
+        city VARCHAR(120) DEFAULT NULL,
+        latitude DECIMAL(10,7) DEFAULT NULL,
+        longitude DECIMAL(10,7) DEFAULT NULL,
+        timezone VARCHAR(80) DEFAULT NULL,
+        provider VARCHAR(24) DEFAULT NULL,
+        expires_at DATETIME NOT NULL,
+        updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        INDEX idx_geo_expiry (expires_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+    $ready = true;
 }
 
 function bk_analytics_visitor_id(): string {
@@ -70,6 +171,157 @@ function bk_analytics_visitor_id(): string {
         ]);
     }
     return $id;
+}
+
+/** A 30-minute idle session, separate from the app's long-lived login session. */
+function bk_analytics_session_key(bool &$isNew = false): string {
+    $id = $_COOKIE['bk_sid'] ?? '';
+    $isNew = !is_string($id) || !preg_match('/^[a-f0-9]{32}$/', $id);
+    if ($isNew) $id = bin2hex(random_bytes(16));
+    setcookie('bk_sid', $id, [
+        'expires' => time() + 1800,
+        'path' => '/',
+        'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+        'httponly' => true,
+        'samesite' => 'Lax'
+    ]);
+    return hash('sha256', $id);
+}
+
+function bk_analytics_public_ip(): string {
+    $ip = (string)($_SERVER['REMOTE_ADDR'] ?? '');
+    // Use Cloudflare's visitor IP only when the request also carries its edge Ray ID.
+    if (!empty($_SERVER['HTTP_CF_RAY']) && !empty($_SERVER['HTTP_CF_CONNECTING_IP'])) {
+        $candidate = trim((string)$_SERVER['HTTP_CF_CONNECTING_IP']);
+        if (filter_var($candidate, FILTER_VALIDATE_IP)) $ip = $candidate;
+    }
+    return filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) ? $ip : '';
+}
+
+function bk_analytics_geo_from_headers(): array {
+    $countryCode = strtoupper(trim((string)($_SERVER['HTTP_CF_IPCOUNTRY'] ?? '')));
+    $lat = (string)($_SERVER['HTTP_CF_IPLATITUDE'] ?? '');
+    $lon = (string)($_SERVER['HTTP_CF_IPLONGITUDE'] ?? '');
+    if (empty($_SERVER['HTTP_CF_RAY'])) return [];
+    $out = [];
+    if (preg_match('/^[A-Z]{2}$/', $countryCode) && !in_array($countryCode, ['XX','T1'], true)) $out['country_code'] = $countryCode;
+    foreach ([
+        'country'=>'HTTP_CF_IPCOUNTRY_NAME',
+        'continent'=>'HTTP_CF_IPCONTINENT',
+        'region'=>'HTTP_CF_REGION',
+        'city'=>'HTTP_CF_IPCITY',
+        'timezone'=>'HTTP_CF_TIMEZONE'
+    ] as $key=>$header) {
+        $value = trim((string)($_SERVER[$header] ?? ''));
+        if ($value !== '') $out[$key] = mb_substr($value, 0, $key === 'city' ? 120 : 100);
+    }
+    if (is_numeric($lat) && is_numeric($lon)) {
+        $out['latitude'] = max(-90, min(90, (float)$lat));
+        $out['longitude'] = max(-180, min(180, (float)$lon));
+    }
+    return $out;
+}
+
+function bk_analytics_geo_lookup(string $ip): array {
+    if ($ip === '' || !function_exists('curl_init')) return [];
+    $url = 'https://ipwho.is/' . rawurlencode($ip);
+    $ch = curl_init($url);
+    if (!$ch) return [];
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_FOLLOWLOCATION => false,
+        CURLOPT_CONNECTTIMEOUT_MS => 900,
+        CURLOPT_TIMEOUT_MS => 1600,
+        CURLOPT_SSL_VERIFYPEER => true,
+        CURLOPT_SSL_VERIFYHOST => 2,
+        CURLOPT_USERAGENT => 'BillKendraAnalytics/1.0'
+    ]);
+    $body = curl_exec($ch);
+    $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    if (!is_string($body) || $body === '' || $status < 200 || $status >= 300) return [];
+    $data = json_decode($body, true);
+    if (!is_array($data) || empty($data['success'])) return [];
+    $out = [];
+    foreach ([
+        'country_code'=>'country_code','country'=>'country','continent'=>'continent',
+        'region'=>'region','city'=>'city','timezone'=>'timezone'
+    ] as $target=>$source) {
+        $value = $source === 'timezone' ? ($data['timezone']['id'] ?? '') : ($data[$source] ?? '');
+        if (is_string($value) && trim($value) !== '') $out[$target] = mb_substr(trim($value), 0, $target === 'city' ? 120 : 100);
+    }
+    if (isset($data['latitude'], $data['longitude']) && is_numeric($data['latitude']) && is_numeric($data['longitude'])) {
+        $out['latitude'] = max(-90, min(90, (float)$data['latitude']));
+        $out['longitude'] = max(-180, min(180, (float)$data['longitude']));
+    }
+    if (!empty($out['country_code'])) $out['country_code'] = strtoupper($out['country_code']);
+    return $out;
+}
+
+/** Cache the approximate location by random visitor ID; never persist the IP address. */
+function bk_analytics_get_geo(mysqli $db, string $visitorId): array {
+    $stmt = $db->prepare("SELECT country_code,country,continent,region,city,latitude,longitude,timezone
+        FROM bk_analytics_geo_cache WHERE visitor_id=? AND expires_at>NOW() LIMIT 1");
+    if ($stmt) {
+        $stmt->bind_param('s', $visitorId);
+        $stmt->execute();
+        $row = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        if ($row) return $row;
+    }
+
+    $geo = bk_analytics_geo_from_headers();
+    $provider = $geo ? 'cloudflare' : '';
+    if (empty($geo['latitude']) || empty($geo['longitude']) || empty($geo['country'])) {
+        $lookup = bk_analytics_geo_lookup(bk_analytics_public_ip());
+        if ($lookup) {
+            $geo = array_merge($geo, $lookup);
+            $provider = 'ipwho.is';
+        }
+    }
+    if (!$geo) return [];
+
+    $countryCode = (string)($geo['country_code'] ?? '');
+    $country = (string)($geo['country'] ?? '');
+    $continent = (string)($geo['continent'] ?? '');
+    $region = (string)($geo['region'] ?? '');
+    $city = (string)($geo['city'] ?? '');
+    $lat = isset($geo['latitude']) ? (float)$geo['latitude'] : null;
+    $lon = isset($geo['longitude']) ? (float)$geo['longitude'] : null;
+    $timezone = (string)($geo['timezone'] ?? '');
+
+    $save = $db->prepare("INSERT INTO bk_analytics_geo_cache
+        (visitor_id,country_code,country,continent,region,city,latitude,longitude,timezone,provider,expires_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,DATE_ADD(NOW(), INTERVAL 30 DAY))
+        ON DUPLICATE KEY UPDATE country_code=VALUES(country_code),country=VALUES(country),
+        continent=VALUES(continent),region=VALUES(region),city=VALUES(city),
+        latitude=VALUES(latitude),longitude=VALUES(longitude),timezone=VALUES(timezone),
+        provider=VALUES(provider),expires_at=VALUES(expires_at)");
+    if ($save) {
+        $save->bind_param('ssssssddss', $visitorId,$countryCode,$country,$continent,$region,$city,$lat,$lon,$timezone,$provider);
+        $save->execute();
+        $save->close();
+    }
+    return $geo;
+}
+
+function bk_analytics_browser_os(string $ua): array {
+    $browser = 'Other';
+    if (stripos($ua, 'Edg/') !== false) $browser = 'Microsoft Edge';
+    elseif (stripos($ua, 'OPR/') !== false || stripos($ua, 'Opera') !== false) $browser = 'Opera';
+    elseif (stripos($ua, 'SamsungBrowser/') !== false) $browser = 'Samsung Internet';
+    elseif (stripos($ua, 'Firefox/') !== false) $browser = 'Firefox';
+    elseif (stripos($ua, 'CriOS/') !== false || stripos($ua, 'Chrome/') !== false) $browser = 'Chrome';
+    elseif (stripos($ua, 'Safari/') !== false) $browser = 'Safari';
+
+    $os = 'Other';
+    if (stripos($ua, 'Windows NT') !== false) $os = 'Windows';
+    elseif (stripos($ua, 'Android') !== false) $os = 'Android';
+    elseif (stripos($ua, 'iPhone') !== false || stripos($ua, 'iPad') !== false || stripos($ua, 'iPod') !== false) $os = 'iOS';
+    elseif (stripos($ua, 'Mac OS X') !== false || stripos($ua, 'Macintosh') !== false) $os = 'macOS';
+    elseif (stripos($ua, 'CrOS') !== false) $os = 'ChromeOS';
+    elseif (stripos($ua, 'Linux') !== false) $os = 'Linux';
+    return ['browser'=>$browser,'os'=>$os];
 }
 
 function bk_analytics_admin_allowed(): bool {
