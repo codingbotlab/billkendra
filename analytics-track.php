@@ -57,11 +57,30 @@ $isNewSession = false;
 $sessionKey = bk_analytics_session_key($isNewSession);
 $title = mb_substr(strip_tags((string)($data['title'] ?? '')), 0, 180);
 $referrer = (string)($data['referrer'] ?? '');
-$refHost = $referrer !== '' ? (parse_url($referrer, PHP_URL_HOST) ?: '') : '';
+$refHost = $referrer !== '' ? strtolower((string)(parse_url($referrer, PHP_URL_HOST) ?: '')) : '';
+// Same-site navigation is not an acquisition referral.
+if ($refHost === 'billkendra.com' || str_ends_with($refHost, '.billkendra.com')) $refHost = '';
 $refHost = mb_substr((string)$refHost, 0, 190);
 $source = mb_substr((string)($data['utm_source'] ?? ''), 0, 80);
 $medium = mb_substr((string)($data['utm_medium'] ?? ''), 0, 80);
 $campaign = mb_substr((string)($data['utm_campaign'] ?? ''), 0, 120);
+// Keep the original session attribution on internal page-to-page navigation.
+if ($source === '' && $medium === '' && $campaign === '' && $refHost === '') {
+    $attrib = $db->prepare("SELECT source,medium,campaign,referrer_host FROM bk_page_views
+        WHERE visitor_id=? AND session_key=? ORDER BY id ASC LIMIT 1");
+    if ($attrib) {
+        $attrib->bind_param('ss',$visitor,$sessionKey);
+        $attrib->execute();
+        $prior = $attrib->get_result()->fetch_assoc();
+        $attrib->close();
+        if ($prior) {
+            $source = (string)($prior['source'] ?? '');
+            $medium = (string)($prior['medium'] ?? '');
+            $campaign = (string)($prior['campaign'] ?? '');
+            $refHost = (string)($prior['referrer_host'] ?? '');
+        }
+    }
+}
 $device = in_array(($data['device'] ?? ''), ['mobile','tablet','desktop'], true) ? $data['device'] : 'desktop';
 $duration = max(0, min(3600, (int)($data['duration'] ?? 0)));
 $screen = (string)($data['screen_resolution'] ?? '');
