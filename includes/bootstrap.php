@@ -289,6 +289,26 @@ function bk_clean_visible_escaped_newlines(string $html): string {
         $html
     ) ?? $html;
 
-    return $protected ? strtr($html, $protected) : $html;
+    $html = $protected ? strtr($html, $protected) : $html;
+
+    // Track every BillKendra PHP page through the shared output pipeline.
+    // Admin reporting pages are intentionally excluded to avoid counting the operator's own traffic.
+    $requestPath = (string)(parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) ?? '');
+    $skipAnalytics = str_starts_with($requestPath, '/admin/')
+        || str_starts_with($requestPath, '/pims/')
+        || $requestPath === '/analytics-track.php';
+
+    if (!$skipAnalytics && stripos($html, '/includes/analytics.js') === false) {
+        $tag = '<script src="/includes/analytics.js?v=20261229-2" defer></script>';
+        $bodyPosition = strripos($html, '</body>');
+        $htmlPosition = strripos($html, '</html>');
+        if ($bodyPosition !== false) {
+            $html = substr($html, 0, $bodyPosition) . $tag . "\n" . substr($html, $bodyPosition);
+        } elseif ($htmlPosition !== false) {
+            $html = substr($html, 0, $htmlPosition) . $tag . "\n" . substr($html, $htmlPosition);
+        }
+    }
+
+    return $html;
 }
 ob_start('bk_clean_visible_escaped_newlines');
