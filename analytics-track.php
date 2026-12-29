@@ -4,7 +4,36 @@ declare(strict_types=1);
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate');
 
-require_once __DIR__ . '/includes/bootstrap.php';
+// Lightweight session + database bootstrap: heartbeat requests should not run the
+// full billing-app schema setup every 20 seconds.
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    $secure = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+    session_set_cookie_params(['lifetime'=>31536000,'httponly'=>true,'secure'=>$secure,'samesite'=>'Lax','path'=>'/']);
+    session_start();
+}
+date_default_timezone_set('Asia/Kolkata');
+$configFile = __DIR__ . '/config.php';
+if (!is_file($configFile)) {
+    http_response_code(503);
+    echo json_encode(['ok'=>false,'reason'=>'configuration_unavailable']);
+    exit;
+}
+require_once $configFile;
+foreach (['BK_DB_HOST','BK_DB_NAME','BK_DB_USER','BK_DB_PASS'] as $key) {
+    if (!defined($key)) {
+        http_response_code(503);
+        echo json_encode(['ok'=>false,'reason'=>'database_configuration_incomplete']);
+        exit;
+    }
+}
+mysqli_report(MYSQLI_REPORT_OFF);
+$db = new mysqli(BK_DB_HOST, BK_DB_USER, BK_DB_PASS, BK_DB_NAME);
+if ($db->connect_errno) {
+    http_response_code(503);
+    echo json_encode(['ok'=>false,'reason'=>'database_unavailable']);
+    exit;
+}
+$db->set_charset('utf8mb4');
 require_once __DIR__ . '/includes/analytics.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -38,10 +67,9 @@ if (!$db) {
     exit;
 }
 
-bk_analytics_setup($db);
-
 $visitor = bk_analytics_visitor_id();
 $sessionKey = hash('sha256', session_id());
+session_write_close();
 $title = mb_substr(strip_tags((string)($data['title'] ?? '')), 0, 180);
 $referrer = (string)($data['referrer'] ?? '');
 $refHost = $referrer !== '' ? (parse_url($referrer, PHP_URL_HOST) ?: '') : '';
@@ -52,6 +80,11 @@ $campaign = mb_substr((string)($data['utm_campaign'] ?? ''), 0, 120);
 $device = in_array(($data['device'] ?? ''), ['mobile', 'tablet', 'desktop'], true) ? $data['device'] : 'desktop';
 $duration = max(0, min(3600, (int)($data['duration'] ?? 0)));
 $event = in_array(($data['event'] ?? 'view'), ['view', 'heartbeat', 'duration'], true) ? $data['event'] : 'view';
+
+if ($event === 'view') {
+    // Schema setup runs on a page view, never on every heartbeat.
+    bk_analytics_setup($db);
+}
 
 if ($event === 'duration') {
     $stmt = $db->prepare("UPDATE bk_page_views
