@@ -24,13 +24,13 @@ If Cloudflare's visitor-location headers are available, they are used first. Ena
 
 When those headers are unavailable or incomplete, BillKendra may send the visitor's public IP address to the IPWhois lookup service (ipwho.is) to obtain an approximate country/city location. The raw IP address is not saved in BillKendra's analytics tables. Approximate IP locations can be inaccurate, especially for VPNs, mobile networks and corporate gateways.
 
-The IPWhois free endpoint currently documents 1,000 lookups per day and commercial use; geolocation is cached by random visitor ID for 30 days after success and briefly after a failed lookup. The service has no uptime guarantee on its free tier, so some visits may have no location. Review the provider's current terms before production scaling.
+The IPWhois free endpoint currently documents 1,000 lookups per day and commercial use; geolocation is cached by random visitor ID for 30 days after success and briefly after a failed lookup. The service has no uptime guarantee on its free tier, so some visits may have no location. Review the provider's current terms before production scaling. Existing page views collected before this geo-enabled version have no location data and cannot be reconstructed because raw IPs were not retained.
 
 ## Data and privacy
 
 Analytics tables store a random visitor identifier, hashed random analytics session identifier, page path and title, referring host, optional UTM values, broad device, browser/OS, screen resolution, browser language, approximate location, event names, view time and approximate duration.
 
-Raw IP addresses, URL query-string values and form contents are not stored in BillKendra's analytics tables. The bk_vid visitor cookie lasts up to one year; bk_sid expires after 30 minutes of inactivity. The Privacy Policy and Cookie Policy describe the analytics and approximate geolocation processing.
+Raw IP addresses, full URL query strings and form contents are not stored in BillKendra's analytics tables; only selected UTM source, medium and campaign tags are retained. The bk_vid visitor cookie lasts up to one year; bk_sid expires after 30 minutes of inactivity. Session counts and engagement-session metrics are reliable from this version forward; older records used a long-lived app session key and may combine multiple visits. The Privacy Policy and Cookie Policy describe the analytics and approximate geolocation processing.
 
 ## Database
 
