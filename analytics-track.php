@@ -74,7 +74,7 @@ $tech = bk_analytics_browser_os($ua);
 if ($event === 'view') bk_analytics_setup($db);
 
 $geo = [];
-if ($event === 'view' || $event === 'heartbeat') {
+if (in_array($event, ['view','heartbeat','event'], true)) {
     $geo = bk_analytics_get_geo($db, $visitor);
 }
 $countryCode = (string)($geo['country_code'] ?? '');
