@@ -21,6 +21,9 @@ if($_SERVER['REQUEST_METHOD']==='POST'&&isset($_POST['place_order'])){
     $st=$db->prepare("INSERT INTO fb_orders(order_no,customer_name,phone,email,address,city,state,pincode,subtotal,shipping_charge,total,payment_method,payment_status,order_status) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,'pending','new')");
     $st->bind_param('ssssssssddds',$orderNo,$customer,$phone,$email,$address,$city,$state,$pin,$subtotal,$shipping,$total,$method);if(!$st->execute())throw new RuntimeException($st->error);$orderId=$db->insert_id;
     foreach($items as $it){$ins=$db->prepare("INSERT INTO fb_order_items(order_id,product_id,product_name,sku,qty,unit_price,cost_price) VALUES(?,?,?,?,?,?,?)");$ins->bind_param('iissidd',$orderId,$it['id'],$it['name'],$it['sku'],$it['qty'],$it['price'],$it['cost']);if(!$ins->execute())throw new RuntimeException($ins->error);}
+    if($method==='cod'){
+     foreach($items as $it){$stockUpdate=$db->prepare("UPDATE fb_products SET stock=stock-? WHERE id=? AND stock>=?");$stockUpdate->bind_param('iii',$it['qty'],$it['id'],$it['qty']);$stockUpdate->execute();if($stockUpdate->affected_rows!==1)throw new RuntimeException('Insufficient stock for COD order.');$stockUpdate->close();}
+    }
     $db->commit();$_SESSION['fb_cart']=[];
     if($method==='cod'){header('Location: '.fb_base('track.php?order='.urlencode($orderNo).'&phone='.urlencode($phone)));exit;}
     [$key,$secret]=fb_razorpay_credentials();$payload=json_encode(['amount'=>(int)round($total*100),'currency'=>'INR','receipt'=>$orderNo,'payment_capture'=>1]);
