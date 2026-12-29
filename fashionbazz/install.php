@@ -13,6 +13,8 @@ $brandColumn=$db->query("SHOW COLUMNS FROM fb_products LIKE 'brand'");
 if($brandColumn && $brandColumn->num_rows===0 && !$db->query("ALTER TABLE fb_products ADD COLUMN brand VARCHAR(120) DEFAULT NULL AFTER category")){
  http_response_code(500);exit('Product brand field update failed: '.fb_e($db->error));
 }
+$orderCols=['razorpay_order_id'=>"ALTER TABLE fb_orders ADD COLUMN razorpay_order_id VARCHAR(80) DEFAULT NULL AFTER payment_status"];
+foreach($orderCols as $col=>$sql){$exists=$db->query("SHOW COLUMNS FROM fb_orders LIKE '".$db->real_escape_string($col)."'");if($exists&&$exists->num_rows===0&&!$db->query($sql)){http_response_code(500);exit('Order schema update failed: '.fb_e($db->error));}}
 $count=(int)$db->query('SELECT COUNT(*) c FROM fb_admins')->fetch_assoc()['c'];
 $msg='';
 if($_SERVER['REQUEST_METHOD']==='POST' && $count===0){
