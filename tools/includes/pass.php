@@ -221,7 +221,7 @@ function bk_tools_analytics_output(string $html): string {
     $path = (string)(parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) ?? '');
     if (!str_starts_with($path, '/tools/') || stripos($html, '/includes/analytics.js') !== false) return $html;
 
-    $tag = '<script src="/includes/analytics.js?v=20261229-2" defer></script>';
+    $tag = '<script src="/includes/analytics.js?v=20261229-3" defer></script>';
     $bodyPosition = strripos($html, '</body>');
     $htmlPosition = strripos($html, '</html>');
     if ($bodyPosition !== false) {
