@@ -290,18 +290,31 @@ td b{color:#30343a;font-weight:700}
   function fitVisitors(target){
     var map=mapInstances[target],state=mapStates[target];
     if(!map||!state)return;
-    var points=validMapPoints(state.points);
-    if(!points.length){map.setView([20,0],2,{animate:true});return}
-    var bounds=L.latLngBounds(points.map(function(p){return [Number(p.latitude),Number(p.longitude)]}));
-    if(points.length===1){
-      map.flyTo([Number(points[0].latitude),Number(points[0].longitude)],11,{duration:.8});
-    }else{
-      map.flyToBounds(bounds.pad(.22),{padding:[24,24],maxZoom:10,duration:.8});
+    var points=validMapPoints(state.points).map(function(p){
+      return {lat:Math.max(-85,Math.min(85,Number(p.latitude))),lon:Math.max(-180,Math.min(180,Number(p.longitude)))};
+    }).filter(function(p){return Number.isFinite(p.lat)&&Number.isFinite(p.lon)});
+    map.stop();
+    if(!points.length){map.setView([20,0],2,{animate:false});return}
+    var south=90,north=-90,west=180,east=-180;
+    points.forEach(function(p){south=Math.min(south,p.lat);north=Math.max(north,p.lat);west=Math.min(west,p.lon);east=Math.max(east,p.lon)});
+    var centerLat=(south+north)/2,centerLon=(west+east)/2;
+    var latSpan=north-south,lonSpan=east-west;
+    // Identical or nearly identical IP centroids produce zero-size bounds.
+    // Fly to their center instead of asking Leaflet to fit a degenerate box.
+    if(points.length===1||(latSpan<0.0005&&lonSpan<0.0005)){
+      map.setView([centerLat,centerLon],points.length===1?11:8,{animate:false});
+      return;
     }
+    var bounds=L.latLngBounds([south,west],[north,east]);
+    if(!bounds.isValid()){map.setView([20,0],2,{animate:false});return}
+    map.fitBounds(bounds,{padding:[28,28],maxZoom:10,animate:false});
   }
   function focusVisitor(target,point){
-    var map=mapInstances[target];if(!map)return;
-    map.flyTo([Number(point.latitude),Number(point.longitude)],Math.max(map.getZoom(),12),{duration:.85});
+    var map=mapInstances[target];if(!map||!point)return;
+    var lat=Number(point.latitude),lon=Number(point.longitude);
+    if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat < -90||lat > 90||lon < -180||lon > 180)return;
+    map.stop();
+    map.setView([Math.max(-85,Math.min(85,lat)),lon],Math.max(map.getZoom(),12),{animate:false});
   }
   function addMapTools(target,map){
     var control=L.control({position:'topright'});
