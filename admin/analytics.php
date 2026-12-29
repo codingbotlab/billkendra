@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once dirname(__DIR__) . '/includes/bootstrap.php';
+require_once dirname(__DIR__) . '/includes/subscriptions.php';
 require_once dirname(__DIR__) . '/includes/analytics.php';
 
 if (!bk_analytics_admin_allowed()) {
@@ -8,6 +9,14 @@ if (!bk_analytics_admin_allowed()) {
     echo '<!doctype html><meta charset="utf-8"><title>Access denied</title><h2>Super Admin access required</h2><a href="/login.php">Sign in</a>';
     exit;
 }
+
+$db = bk_analytics_db();
+if (!$db) {
+    http_response_code(503);
+    exit('Database connection is not configured.');
+}
+bk_analytics_setup($db);
+
 ?><!doctype html>
 <html lang="en">
 <head>
