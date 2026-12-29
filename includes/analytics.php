@@ -279,26 +279,28 @@ function bk_analytics_get_geo(mysqli $db, string $visitorId): array {
             $provider = 'ipwho.is';
         }
     }
-    if (!$geo) return [];
+    // Cache failed lookups briefly so visitors do not trigger repeated API calls.
+    if (!$geo) $provider = 'unavailable';
 
-    $countryCode = (string)($geo['country_code'] ?? '');
-    $country = (string)($geo['country'] ?? '');
-    $continent = (string)($geo['continent'] ?? '');
-    $region = (string)($geo['region'] ?? '');
-    $city = (string)($geo['city'] ?? '');
-    $lat = isset($geo['latitude']) ? (float)$geo['latitude'] : null;
-    $lon = isset($geo['longitude']) ? (float)$geo['longitude'] : null;
-    $timezone = (string)($geo['timezone'] ?? '');
+    $countryCode = isset($geo['country_code']) ? (string)$geo['country_code'] : null;
+    $country = isset($geo['country']) ? (string)$geo['country'] : null;
+    $continent = isset($geo['continent']) ? (string)$geo['continent'] : null;
+    $region = isset($geo['region']) ? (string)$geo['region'] : null;
+    $city = isset($geo['city']) ? (string)$geo['city'] : null;
+    $lat = isset($geo['latitude']) ? (string)$geo['latitude'] : null;
+    $lon = isset($geo['longitude']) ? (string)$geo['longitude'] : null;
+    $timezone = isset($geo['timezone']) ? (string)$geo['timezone'] : null;
+    $cacheHours = $geo ? 720 : 6;
 
     $save = $db->prepare("INSERT INTO bk_analytics_geo_cache
         (visitor_id,country_code,country,continent,region,city,latitude,longitude,timezone,provider,expires_at)
-        VALUES (?,?,?,?,?,?,?,?,?,?,DATE_ADD(NOW(), INTERVAL 30 DAY))
+        VALUES (?,?,?,?,?,?,?,?,?,?,DATE_ADD(NOW(), INTERVAL {$cacheHours} HOUR))
         ON DUPLICATE KEY UPDATE country_code=VALUES(country_code),country=VALUES(country),
         continent=VALUES(continent),region=VALUES(region),city=VALUES(city),
         latitude=VALUES(latitude),longitude=VALUES(longitude),timezone=VALUES(timezone),
         provider=VALUES(provider),expires_at=VALUES(expires_at)");
     if ($save) {
-        $save->bind_param('ssssssddss', $visitorId,$countryCode,$country,$continent,$region,$city,$lat,$lon,$timezone,$provider);
+        $save->bind_param('ssssssssss', $visitorId,$countryCode,$country,$continent,$region,$city,$lat,$lon,$timezone,$provider);
         $save->execute();
         $save->close();
     }
