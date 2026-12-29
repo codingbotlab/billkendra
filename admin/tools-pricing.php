@@ -93,6 +93,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $monthlyPaise = $prices[0];
                 $sixMonthPaise = $prices[1];
                 $yearlyPaise = $prices[2];
+                if (isset($_POST['apply_developer_prices']) && ($tool['category'] ?? '') === 'Developer') {
+                    $isFree = 0;
+                    $pricePaise = 200;
+                    $monthlyPaise = 200;
+                    $sixMonthPaise = 1000;
+                    $yearlyPaise = 2000;
+                }
                 $adminId = (int)$user['id'];
                 $save->bind_param('iiiiiis',$isFree,$pricePaise,$monthlyPaise,$sixMonthPaise,$yearlyPaise,$adminId,$slug);
                 if (!$save->execute()) throw new RuntimeException('Could not save '.$tool['name'].'.');
@@ -125,7 +132,7 @@ foreach ($rows as $row) { if ((int)$row['is_free']===1) $freeCount++; else $paid
 <?php if($error!==''):?><div class="error"><?=$esc($error)?></div><?php endif;?>
 </section>
 <form method="post" class="card"><input type="hidden" name="csrf_token" value="<?=$esc(bk_csrf_token())?>">
-<div class="actions" style="justify-content:space-between;margin-bottom:12px"><input class="search" id="toolFilter" type="search" placeholder="Search tool name or category"><button class="btn" type="submit">Save All Tool Settings</button></div>
+<div class="actions" style="justify-content:space-between;margin-bottom:12px"><input class="search" id="toolFilter" type="search" placeholder="Search tool name or category"><button class="btn" type="submit">Save All Tool Settings</button><button class="btn alt" type="submit" name="apply_developer_prices" value="1" onclick="return confirm('Set every Developer category tool to Paid: ₹2 monthly, ₹10 for 6 months and ₹20 yearly?')">Apply Developer pricing: ₹2 / ₹10 / ₹20</button></div>
 <p class="muted" style="font-size:12px">Free checkbox ON = free. Checkbox OFF = paid. Each paid tool has its own three subscription prices in ₹.</p>
 <div class="tablewrap"><table class="tools" id="toolTable"><thead><tr><th>Tool</th><th>Category</th><th>Free?</th><th>Monthly (₹)</th><th>6 Months (₹)</th><th>Yearly (₹)</th><th>Current type</th></tr></thead><tbody>
 <?php foreach($rows as $row):?><tr data-search="<?=$esc(strtolower($row['tool_name'].' '.$row['category'].' '.$row['tool_slug']))?>"><td><strong><?=$esc($row['tool_name'])?></strong><br><small class="muted"><?=$esc($row['tool_slug'])?></small></td><td><?=$esc($row['category'])?></td><td><label><input type="checkbox" name="tools[<?=$esc($row['tool_slug'])?>][is_free]" value="1" <?=$row['is_free']?'checked':''?>> Free</label></td><td><input type="number" min="0" max="1000000" step="0.01" name="tools[<?=$esc($row['tool_slug'])?>][monthly]" value="<?=number_format((int)$row['price_monthly_paise']/100,2,'.','')?>"></td><td><input type="number" min="0" max="1000000" step="0.01" name="tools[<?=$esc($row['tool_slug'])?>][6month]" value="<?=number_format((int)$row['price_6month_paise']/100,2,'.','')?>"></td><td><input type="number" min="0" max="1000000" step="0.01" name="tools[<?=$esc($row['tool_slug'])?>][yearly]" value="<?=number_format((int)$row['price_yearly_paise']/100,2,'.','')?>"></td><td><span class="badge <?=$row['is_free']?'':'paid'?>"><?=$row['is_free']?'FREE':'PAID'?></span></td></tr><?php endforeach;?>
