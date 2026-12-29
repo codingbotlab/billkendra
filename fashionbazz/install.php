@@ -17,6 +17,9 @@ $orderCols=['razorpay_order_id'=>"ALTER TABLE fb_orders ADD COLUMN razorpay_orde
 foreach($orderCols as $col=>$sql){$exists=$db->query("SHOW COLUMNS FROM fb_orders LIKE '".$db->real_escape_string($col)."'");if($exists&&$exists->num_rows===0&&!$db->query($sql)){http_response_code(500);exit('Order schema update failed: '.fb_e($db->error));}}
 $trackCol=$db->query("SHOW COLUMNS FROM fb_orders LIKE 'tracking_url'");
 if($trackCol&&$trackCol->num_rows===0&&!$db->query("ALTER TABLE fb_orders ADD COLUMN tracking_url VARCHAR(500) DEFAULT NULL AFTER awb")){http_response_code(500);exit('Tracking schema update failed: '.fb_e($db->error));}
+$col=$db->query("SHOW COLUMNS FROM fb_orders LIKE 'shiprocket_order_id'");if($col&&$col->num_rows===0&&!$db->query("ALTER TABLE fb_orders ADD COLUMN shiprocket_order_id VARCHAR(80) DEFAULT NULL")){http_response_code(500);exit('Shipping schema update failed: '.fb_e($db->error));}
+$col=$db->query("SHOW COLUMNS FROM fb_orders LIKE 'shiprocket_shipment_id'");if($col&&$col->num_rows===0&&!$db->query("ALTER TABLE fb_orders ADD COLUMN shiprocket_shipment_id VARCHAR(80) DEFAULT NULL")){http_response_code(500);exit('Shipping schema update failed: '.fb_e($db->error));}
+$col=$db->query("SHOW COLUMNS FROM fb_orders LIKE 'tracking_status'");if($col&&$col->num_rows===0&&!$db->query("ALTER TABLE fb_orders ADD COLUMN tracking_status VARCHAR(120) DEFAULT NULL")){http_response_code(500);exit('Shipping schema update failed: '.fb_e($db->error));}
 $count=(int)$db->query('SELECT COUNT(*) c FROM fb_admins')->fetch_assoc()['c'];
 $msg='';
 if($_SERVER['REQUEST_METHOD']==='POST' && $count===0){
