@@ -22,6 +22,7 @@ bk_analytics_setup($db);
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Website Analytics | BillKendra Admin</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 *{box-sizing:border-box}
 :root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#202124;background:#f7f8fa}
@@ -68,17 +69,19 @@ h1{font-size:21px;letter-spacing:-.4px;margin:0 0 5px;font-weight:750}
 .panel h2{font-size:13px;font-weight:750;margin:0;color:#30343a}
 .panel p{margin:4px 0 0;color:#858b92;font-size:10px;line-height:1.5}
 .pill{padding:5px 8px;border-radius:15px;background:#f1f3f4;color:#737982;font-size:9px;font-weight:700;white-space:nowrap}
-.map-frame{width:100%;background:#eaf3fb;border:1px solid #dce8f2;border-radius:7px;overflow:hidden;position:relative}
-.world-map-svg{display:block;width:100%;height:auto;aspect-ratio:900 / 480;background:#eaf3fb}
-.world-graticule{fill:none;stroke:#d0e0ed;stroke-width:1;stroke-dasharray:2 4;opacity:.95}
-.world-country{fill:#f9fbfd;stroke:#afc0d0;stroke-width:.8;stroke-linejoin:round;fill-rule:evenodd}
-.world-country:hover{fill:#e5eff8}
-.map-markers{pointer-events:auto}
-.map-point{fill:#2878d0;stroke:#fff;stroke-width:2;opacity:.9}
-.map-point.live{fill:#188038}
-.map-pulse{fill:none;stroke:#188038;stroke-width:2;opacity:.5}
-.map-legend{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 11px;color:#697785;font-size:9px;border-top:1px solid #dce8f2;background:#fff}
-.legend-dot{display:inline-block;width:8px;height:8px;background:#2878d0;border-radius:50%;margin-right:5px}
+.map-frame{width:100%;height:420px;background:#eaf0f5;border:1px solid #dce3ea;border-radius:7px;overflow:hidden;position:relative;z-index:0}
+.leaflet-container{width:100%;height:100%;font:12px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:#eaf0f5;z-index:0}
+.leaflet-control-attribution{font-size:9px!important}
+.leaflet-control-zoom a{color:#263238!important}
+.bk-map-tools{display:flex;gap:5px;background:#fff;padding:5px;border:1px solid #ccd5de;border-radius:6px;box-shadow:0 1px 5px #0002}
+.bk-map-tools button{border:0;border-radius:4px;background:#fff;color:#344454;padding:7px 9px;font-size:10px;font-weight:700;cursor:pointer;white-space:nowrap}
+.bk-map-tools button:hover{background:#edf4fb;color:#1558a6}
+.bk-map-tools button:focus-visible{outline:2px solid #1a73e8;outline-offset:1px}
+.bk-map-marker{background:#2878d0;border:2px solid #fff;border-radius:50%;box-shadow:0 1px 7px #0005}
+.bk-map-marker.live{background:#188038;box-shadow:0 1px 8px #18803888}
+.bk-map-marker.selected{outline:5px solid #2878d044}
+.leaflet-popup-content{min-width:130px;line-height:1.55}
+.leaflet-popup-content b{color:#202a35}
 .map-empty{padding:9px 11px;background:#fff;border-top:1px solid #edf1f4;color:#7b838d;font-size:10px}
 .table-wrap{width:100%;overflow:auto}
 table{width:100%;border-collapse:collapse;min-width:410px}
@@ -114,7 +117,7 @@ td b{color:#30343a;font-weight:700}
 .coverage{color:#737b85;font-size:10px}
 @media(max-width:1200px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:900px){.shell{grid-template-columns:68px minmax(0,1fr)}.sidebar{padding:12px 7px}.logo{justify-content:center;padding:4px 0 16px}.logo-name,.side-label,.nav-btn .nav-text,.side-note{display:none}.nav-btn{justify-content:center;padding:12px 6px}.nav-btn .ico{width:auto}.content{padding:18px 14px 45px}.topbar{padding:0 14px}.two-col,.equal-col{grid-template-columns:1fr}}
-@media(max-width:560px){.shell{grid-template-columns:52px minmax(0,1fr)}.sidebar{padding:10px 4px}.nav-btn{padding:10px 2px}.content{padding:14px 9px 35px}.topbar{height:56px;padding:0 10px}.back{font-size:10px;padding:7px 8px}.live-chip{font-size:9px;padding:6px 8px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi{padding:12px}.kpi strong{font-size:22px}.panel{padding:12px}.chart{height:190px}.heading{margin-bottom:12px}h1{font-size:18px}}
+@media(max-width:560px){.map-frame{height:340px}.shell{grid-template-columns:52px minmax(0,1fr)}.sidebar{padding:10px 4px}.nav-btn{padding:10px 2px}.content{padding:14px 9px 35px}.topbar{height:56px;padding:0 10px}.back{font-size:10px;padding:7px 8px}.live-chip{font-size:9px;padding:6px 8px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi{padding:12px}.kpi strong{font-size:22px}.panel{padding:12px}.chart{height:190px}.heading{margin-bottom:12px}h1{font-size:18px}}
 </style>
 </head>
 <body>
@@ -264,6 +267,7 @@ td b{color:#30343a;font-weight:700}
   </main>
 </div>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (function(){
   'use strict';
@@ -275,118 +279,113 @@ td b{color:#30343a;font-weight:700}
   var time=function(v){var n=Math.max(0,Number(v||0));return Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0')};
   var blank=function(cols,label){return '<tr><td colspan="'+cols+'" class="empty">'+esc(label)+'</td></tr>'};
 
-  var worldGeoPromise=null;
-  var mapStates={};
-  var SQRT2=Math.sqrt(2);
-  function mollweide(lon,lat){
-    var lambda=Number(lon)*Math.PI/180;
-    var phi=Math.max(-89.9999,Math.min(89.9999,Number(lat)))*Math.PI/180;
-    var theta=phi;
-    for(var i=0;i<12;i++){
-      var denominator=2+2*Math.cos(2*theta);
-      if(Math.abs(denominator)<1e-9)break;
-      var delta=(2*theta+Math.sin(2*theta)-Math.PI*Math.sin(phi))/denominator;
-      theta-=delta;
-      if(Math.abs(delta)<1e-9)break;
-    }
-    var x=(2*SQRT2/Math.PI)*lambda*Math.cos(theta);
-    var y=SQRT2*Math.sin(theta);
-    return [10+((x+2*SQRT2)/(4*SQRT2))*880,20+((SQRT2-y)/(2*SQRT2))*440];
-  }
-  function geoLinePath(coords){
-    return coords.map(function(c,i){
-      var p=mollweide(c[0],c[1]);
-      return (i?'L':'M')+p[0].toFixed(2)+','+p[1].toFixed(2);
-    }).join(' ');
-  }
-  function geoRingPath(coords){
-    var parts=[],part=[],previous=null;
-    coords.forEach(function(c){
-      var lon=Number(c[0]);
-      if(previous!==null&&Math.abs(lon-previous)>180){
-        if(part.length>2)parts.push(part);
-        part=[];
-      }
-      part.push(c);
-      previous=lon;
-    });
-    if(part.length>2)parts.push(part);
-    return parts.map(function(points){return geoLinePath(points)+' Z'}).join(' ');
-  }
-  function geoGeometryPath(geometry){
-    if(!geometry)return '';
-    if(geometry.type==='Polygon')return geometry.coordinates.map(geoRingPath).join(' ');
-    if(geometry.type==='MultiPolygon')return geometry.coordinates.map(function(poly){return poly.map(geoRingPath).join(' ')}).join(' ');
-    return '';
-  }
-  function makeGraticule(){
-    var out='';
-    [-60,-30,0,30,60].forEach(function(lat){
-      var coords=[];for(var lon=-180;lon<=180;lon+=3)coords.push([lon,lat]);
-      out+='<path class="world-graticule" d="'+geoLinePath(coords)+'"></path>';
-    });
-    [-150,-120,-90,-60,-30,0,30,60,90,120,150].forEach(function(lon){
-      var coords=[];for(var lat=-84;lat<=84;lat+=3)coords.push([lon,lat]);
-      out+='<path class="world-graticule" d="'+geoLinePath(coords)+'"></path>';
-    });
-    return out;
-  }
-  function loadWorldGeo(){
-    if(!worldGeoPromise){
-      worldGeoPromise=fetch('/assets/maps/world-countries-110m.geojson',{cache:'force-cache'})
-        .then(function(response){if(!response.ok)throw new Error('World map data could not be loaded ('+response.status+').');return response.json()})
-        .then(function(data){if(!data||!Array.isArray(data.features))throw new Error('World map data is invalid.');return data});
-    }
-    return worldGeoPromise;
-  }
-  function buildWorldMap(el,geo){
-    var countries=geo.features.map(function(feature){
-      var name=feature.properties&&feature.properties.name?feature.properties.name:'Country';
-      var d=geoGeometryPath(feature.geometry);
-      return d?'<path class="world-country" d="'+d+'"><title>'+esc(name)+'</title></path>':'';
-    }).join('');
-    el.innerHTML='<svg class="world-map-svg" viewBox="0 0 900 480" role="img" aria-label="World map with country boundaries" preserveAspectRatio="xMidYMid meet"><rect width="900" height="480" fill="#eaf3fb"></rect>'+makeGraticule()+'<g>'+countries+'</g><g class="map-markers"></g></svg><div class="map-legend"><span class="map-legend-label"></span><span>Country boundaries: Natural Earth · Public Domain</span></div>';
-    el.dataset.mapReady='1';
-  }
-  function updateWorldMarkers(el,state){
-    var layer=el.querySelector('.map-markers');
-    if(!layer)return;
-    var live=!!state.live,valid=[];
-    (state.points||[]).forEach(function(p){
-      if(p.latitude===null||p.latitude===undefined||p.longitude===null||p.longitude===undefined)return;
+  var mapInstances={},mapLayers={},mapStates={},mapAutoFitted={};
+  function validMapPoints(points){
+    return (points||[]).filter(function(p){
+      if(p.latitude===null||p.latitude===undefined||p.longitude===null||p.longitude===undefined)return false;
       var lat=Number(p.latitude),lon=Number(p.longitude);
-      if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat < -90||lat > 90||lon < -180||lon > 180)return;
-      var xy=mollweide(lon,lat);
-      var count=Number(p.visitors||p.views||1);
-      valid.push({x:xy[0],y:xy[1],count:count,label:p.label||p.city||p.country||'Approximate location',views:Number(p.views||0)});
+      return Number.isFinite(lat)&&Number.isFinite(lon)&&lat>=-90&&lat<=90&&lon>=-180&&lon<=180;
     });
-    layer.innerHTML=valid.map(function(p){
-      var radius=Math.min(13,4+Math.sqrt(Math.max(1,p.count))*1.2);
-      var pulse=live?'<circle class="map-pulse" cx="'+p.x.toFixed(2)+'" cy="'+p.y.toFixed(2)+'" r="'+(radius+5).toFixed(1)+'"></circle>':'';
-      return pulse+'<circle class="map-point '+(live?'live':'')+'" cx="'+p.x.toFixed(2)+'" cy="'+p.y.toFixed(2)+'" r="'+radius.toFixed(1)+'"><title>'+esc(p.label)+' · '+num(p.count)+' visitors · '+num(p.views)+' views (approximate IP location)</title></circle>';
-    }).join('');
-    var label=el.querySelector('.map-legend-label');
-    if(label)label.innerHTML='<i class="legend-dot" style="'+(live?'background:#188038':'')+'"></i>'+(live?'Active visitors':'Visitors in selected period');
-    var empty=el.querySelector('.map-empty');
-    if(valid.length===0){
-      if(!empty){empty=document.createElement('div');empty.className='map-empty';el.appendChild(empty)}
-      empty.textContent='No approximate coordinates are available for this period yet. The country map is shown for geographic reference.';
+  }
+  function fitVisitors(target){
+    var map=mapInstances[target],state=mapStates[target];
+    if(!map||!state)return;
+    var points=validMapPoints(state.points);
+    if(!points.length){map.setView([20,0],2,{animate:true});return}
+    var bounds=L.latLngBounds(points.map(function(p){return [Number(p.latitude),Number(p.longitude)]}));
+    if(points.length===1){
+      map.flyTo([Number(points[0].latitude),Number(points[0].longitude)],11,{duration:.8});
+    }else{
+      map.flyToBounds(bounds.pad(.22),{padding:[24,24],maxZoom:10,duration:.8});
+    }
+  }
+  function focusVisitor(target,point){
+    var map=mapInstances[target];if(!map)return;
+    map.flyTo([Number(point.latitude),Number(point.longitude)],Math.max(map.getZoom(),12),{duration:.85});
+  }
+  function addMapTools(target,map){
+    var control=L.control({position:'topright'});
+    control.onAdd=function(){
+      var box=L.DomUtil.create('div','bk-map-tools');
+      var fit=L.DomUtil.create('button','',box);fit.type='button';fit.textContent='Fit visitors';fit.title='Zoom to all detected visitor locations';
+      var world=L.DomUtil.create('button','',box);world.type='button';world.textContent='World';world.title='Return to world view';
+      L.DomEvent.disableClickPropagation(box);
+      L.DomEvent.on(fit,'click',function(){fitVisitors(target)});
+      L.DomEvent.on(world,'click',function(){map.flyTo([20,0],2,{duration:.7})});
+      return box;
+    };
+    control.addTo(map);
+  }
+  function initializeMap(target,el){
+    var map=L.map(el,{
+      zoomControl:true,
+      scrollWheelZoom:true,
+      doubleClickZoom:true,
+      touchZoom:true,
+      dragging:true,
+      boxZoom:true,
+      keyboard:true,
+      zoomSnap:.5,
+      zoomDelta:1,
+      wheelPxPerZoomLevel:65,
+      minZoom:2,
+      maxZoom:19
+    }).setView([20,0],2);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+      minZoom:2,maxZoom:19,
+      attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+    }).addTo(map);
+    mapInstances[target]=map;
+    mapLayers[target]=L.layerGroup().addTo(map);
+    addMapTools(target,map);
+    map.on('click',function(){var current=el.querySelector('.bk-map-marker.selected');if(current)current.classList.remove('selected')});
+    return map;
+  }
+  function updateMapMarkers(target){
+    var map=mapInstances[target],state=mapStates[target],layer=mapLayers[target];
+    if(!map||!state||!layer)return;
+    layer.clearLayers();
+    var points=validMapPoints(state.points);
+    points.forEach(function(p){
+      var lat=Number(p.latitude),lon=Number(p.longitude);
+      var visitors=Number(p.visitors||p.views||1),views=Number(p.views||0);
+      var label=String(p.label||p.city||p.country||'Approximate location');
+      var country=String(p.country||'');
+      var radius=Math.max(7,Math.min(15,6+Math.sqrt(Math.max(1,visitors))));
+      var marker=L.circleMarker([lat,lon],{
+        radius:radius,
+        color:'#fff',
+        weight:2,
+        fillColor:state.live?'#188038':'#2878d0',
+        fillOpacity:.95,
+        bubblingMouseEvents:false
+      }).addTo(layer);
+      marker.bindPopup('<b>'+esc(label)+'</b>'+(country?'<br>'+esc(country):'')+'<br>'+num(visitors)+' visitors<br>'+num(views)+' page views<br><small>Approximate IP location</small>');
+      marker.on('click',function(){
+        var mapEl=map.getContainer();
+        mapEl.querySelectorAll('.bk-map-marker.selected').forEach(function(x){x.classList.remove('selected')});
+        if(marker.getElement())marker.getElement().classList.add('selected');
+        focusVisitor(target,p);
+      });
+      if(marker.getElement())marker.getElement().classList.add('bk-map-marker'+(state.live?' live':''));
+    });
+    var empty=map.getContainer().parentElement.querySelector('.map-empty');
+    if(!points.length){
+      if(!empty){empty=document.createElement('div');empty.className='map-empty';map.getContainer().parentElement.appendChild(empty)}
+      empty.textContent='No approximate visitor coordinates are available for this period.';
     }else if(empty){empty.remove()}
+    if(points.length&&!mapAutoFitted[target]){
+      fitVisitors(target);
+      mapAutoFitted[target]=true;
+    }
   }
   function mapBase(target,points,live){
     var el=$(target);if(!el)return;
     mapStates[target]={points:points||[],live:!!live};
-    if(el.dataset.mapReady==='1'){updateWorldMarkers(el,mapStates[target]);return}
-    if(el.dataset.mapLoading==='1')return;
-    el.dataset.mapLoading='1';
-    loadWorldGeo().then(function(geo){
-      if(document.getElementById(target)!==el)return;
-      buildWorldMap(el,geo);
-      updateWorldMarkers(el,mapStates[target]||{points:[],live:false});
-    }).catch(function(error){
-      el.dataset.mapLoading='';
-      el.innerHTML='<div class="empty">'+esc(error.message||'World map could not be displayed.')+'</div>';
-    });
+    if(!window.L){el.innerHTML='<div class="empty">Interactive map library could not be loaded. Check the internet connection and refresh this page.</div>';return}
+    if(!mapInstances[target])initializeMap(target,el);
+    updateMapMarkers(target);
+    window.setTimeout(function(){if(mapInstances[target])mapInstances[target].invalidateSize({pan:false})},80);
   }
 
   function barRender(id,items,labelKey,totalKey){
@@ -491,6 +490,7 @@ td b{color:#30343a;font-weight:700}
     var label=active?active.querySelector('.nav-text').textContent:'Reports snapshot';
     $('crumb').textContent=label;$('title').textContent=label;
     try{history.replaceState(null,'','#'+name)}catch(ignore){}
+    window.setTimeout(function(){Object.keys(mapInstances).forEach(function(key){if(mapInstances[key])mapInstances[key].invalidateSize({pan:false})})},90);
   }
   nav.forEach(function(b){b.addEventListener('click',function(){activate(b.getAttribute('data-report'))})});
   document.querySelectorAll('[data-jump]').forEach(function(b){b.addEventListener('click',function(){activate(b.getAttribute('data-jump'))})});
