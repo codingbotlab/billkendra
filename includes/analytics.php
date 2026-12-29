@@ -223,22 +223,38 @@ function bk_analytics_geo_from_headers(): array {
 }
 
 function bk_analytics_geo_lookup(string $ip): array {
-    if ($ip === '' || !function_exists('curl_init')) return [];
+    if ($ip === '') return [];
     $url = 'https://ipwho.is/' . rawurlencode($ip);
-    $ch = curl_init($url);
-    if (!$ch) return [];
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_FOLLOWLOCATION => false,
-        CURLOPT_CONNECTTIMEOUT_MS => 900,
-        CURLOPT_TIMEOUT_MS => 1600,
-        CURLOPT_SSL_VERIFYPEER => true,
-        CURLOPT_SSL_VERIFYHOST => 2,
-        CURLOPT_USERAGENT => 'BillKendraAnalytics/1.0'
-    ]);
-    $body = curl_exec($ch);
-    $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
+    $body = false;
+    $status = 0;
+    if (function_exists('curl_init')) {
+        $ch = curl_init($url);
+        if ($ch) {
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_FOLLOWLOCATION => false,
+                CURLOPT_CONNECTTIMEOUT_MS => 900,
+                CURLOPT_TIMEOUT_MS => 1600,
+                CURLOPT_SSL_VERIFYPEER => true,
+                CURLOPT_SSL_VERIFYHOST => 2,
+                CURLOPT_USERAGENT => 'BillKendraAnalytics/1.0'
+            ]);
+            $body = curl_exec($ch);
+            $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+        }
+    } elseif (ini_get('allow_url_fopen')) {
+        $context = stream_context_create([
+            'http'=>[
+                'method'=>'GET','timeout'=>2,
+                'ignore_errors'=>true,
+                'header'=>"User-Agent: BillKendraAnalytics/1.0\r\nAccept: application/json\r\n"
+            ],
+            'ssl'=>['verify_peer'=>true,'verify_peer_name'=>true]
+        ]);
+        $body = @file_get_contents($url,false,$context);
+        $status = (isset($http_response_header[0]) && preg_match('/\s(\d{3})\s/',$http_response_header[0],$m)) ? (int)$m[1] : 200;
+    }
     if (!is_string($body) || $body === '' || $status < 200 || $status >= 300) return [];
     $data = json_decode($body, true);
     if (!is_array($data) || empty($data['success'])) return [];
