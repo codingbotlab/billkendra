@@ -26,14 +26,13 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   if(!$ins)$error='Could not prepare your order.';
   else{
    $ins->bind_param('issiiss',$uid,$slug,$term,$months,$amount,$mode,$receipt);
-   if(!$ins->execute())$error='Could not create your order. Please retry.';
+   if(!$ins->execute()){$error='Could not create your order. Please retry.';$ins->close();}
    else{
     $localId=(int)$ins->insert_id;$ins->close();
     $api=bk_razorpay_request('POST','/orders',['amount'=>$amount,'currency'=>'INR','receipt'=>$receipt,'notes'=>['billkendra_tool_order_id'=>(string)$localId,'account_id'=>(string)$uid,'tool_slug'=>$slug,'term'=>$term]]);
     if(!$api['ok']||empty($api['data']['id'])){$up=$db->prepare("UPDATE bk_tools_pass_orders SET status='failed' WHERE id=?");$up->bind_param('i',$localId);$up->execute();$up->close();$error=(string)($api['error']??'Payment gateway error.');}
     else{$gatewayOrder=(string)$api['data']['id'];$up=$db->prepare("UPDATE bk_tools_pass_orders SET status='created',gateway_order_id=? WHERE id=?");$up->bind_param('si',$gatewayOrder,$localId);$up->execute();$up->close();$checkout=['local_id'=>$localId,'order_id'=>$gatewayOrder,'key'=>bk_razorpay_key_id()];}
    }
-   if($ins->errno===0)$ins->close();
   }
  }
 }
