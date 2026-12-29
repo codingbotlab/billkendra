@@ -106,9 +106,6 @@ if ($liveRecentResult) {
     $liveRecentResult->free();
 }
 
-// Old live rows are harmless to reports but are periodically cleaned up here.
-$db->query("DELETE FROM bk_analytics_live WHERE last_seen < (NOW() - INTERVAL 1 DAY)");
-
 echo json_encode([
     'ok'=>true,
     'range'=>$range,
