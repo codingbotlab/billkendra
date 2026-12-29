@@ -57,6 +57,17 @@ function bk_analytics_scalar(mysqli $db, string $sql, string $from): int {
     $stmt->close();
     return (int)$value;
 }
+function bk_analytics_scalar_pair(mysqli $db, string $sql, string $first, string $second): int {
+    $stmt = $db->prepare($sql);
+    if (!$stmt) return 0;
+    $stmt->bind_param('ss', $first, $second);
+    $stmt->execute();
+    $stmt->bind_result($value);
+    $stmt->fetch();
+    $stmt->close();
+    return (int)$value;
+}
+
 function bk_analytics_direct_count(mysqli $db, string $sql): int {
     $value=0;
     $result=$db->query($sql);
@@ -95,12 +106,12 @@ if($totals['sessions']>0){
     $totals['bounce_rate']=round(max(0,$totals['sessions']-$totals['engaged_sessions'])/$totals['sessions']*100,1);
     $totals['views_per_session']=round($totals['views']/$totals['sessions'],2);
 }
-$totals['new_visitors']=bk_analytics_scalar($db,
+$totals['new_visitors']=bk_analytics_scalar_pair($db,
     "SELECT COUNT(DISTINCT p.visitor_id) FROM bk_page_views p
      WHERE p.viewed_at>=? AND NOT EXISTS (
        SELECT 1 FROM bk_page_views old
        WHERE old.visitor_id=p.visitor_id AND old.viewed_at<?
-     )",$from);
+     )",$from,$from);
 $totals['returning_visitors']=max(0,$totals['visitors']-$totals['new_visitors']);
 
 $daily=bk_analytics_rows($db,
