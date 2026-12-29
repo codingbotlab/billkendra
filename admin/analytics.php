@@ -164,7 +164,7 @@ td b{color:#30343a;font-weight:700}
           <article class="panel">
             <div class="panel-head"><div><h2>Active visitors by location</h2><p>Approximate visitor locations detected during the selected range.</p></div><span class="pill">World map</span></div>
             <div id="overviewMap" class="map-frame"></div>
-            <div class="geo-note" id="geoCoverage">Geographic coverage is calculated from approximate IP-based locations.</div>
+            <div class="geo-note" id="geoCoverage">Location points start after this geo-enabled tracker is deployed. Older page views have no saved location and cannot be backfilled because raw IPs were not stored.</div>
           </article>
           <article class="panel">
             <div class="panel-head"><div><h2>Top countries</h2><p>Visitors and page views by country.</p></div><button class="pill" data-jump="geography">View geo report ↗</button></div>
@@ -237,7 +237,7 @@ td b{color:#30343a;font-weight:700}
           <article class="card kpi"><small>Visitors with location</small><strong id="geoVisitors">—</strong><div class="trend" id="geoCoverageText">Location coverage</div></article>
           <article class="card kpi"><small>Location precision</small><strong>Approx.</strong><div class="trend">Not a person's exact position</div></article>
         </div>
-        <article class="panel"><div class="panel-head"><div><h2>Visitors by country · world map</h2><p>Country and city estimates based on IP network location.</p></div><span class="pill">Geography</span></div><div id="geoMap" class="map-frame"></div><div class="geo-note">IP-based geolocation can be inaccurate, especially for VPNs, mobile networks and corporate gateways. Map coordinates are approximate population/network locations.</div></article>
+        <article class="panel"><div class="panel-head"><div><h2>Visitors by country · world map</h2><p>Country and city estimates based on IP network location.</p></div><span class="pill">Geography</span></div><div id="geoMap" class="map-frame"></div><div class="geo-note">IP-based geolocation can be inaccurate, especially for VPNs, mobile networks and corporate gateways. Map coordinates are approximate network/population locations, not GPS. Older visits collected before geo tracking have no location to backfill.</div></article>
         <div class="grid two-col">
           <article class="panel"><div class="panel-head"><div><h2>Countries</h2><p>Country, visitors, sessions and page views.</p></div></div><div class="table-wrap"><table><thead><tr><th>Country</th><th>Visitors</th><th>Sessions</th><th>Views</th></tr></thead><tbody id="countryRows"></tbody></table></div></article>
           <article class="panel"><div class="panel-head"><div><h2>Cities and regions</h2><p>Approximate city-level traffic.</p></div></div><div class="table-wrap"><table><thead><tr><th>City / Region</th><th>Country</th><th>Visitors</th><th>Views</th></tr></thead><tbody id="cityRows"></tbody></table></div></article>
