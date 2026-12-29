@@ -7,7 +7,7 @@
   var endpoint = '/analytics-track.php';
   var params = new URLSearchParams(location.search);
   var ua = navigator.userAgent || '';
-  var device = /tablet|ipad/i.test(ua) ? 'tablet' : (/mobi|android|iphone/i.test(ua) ? 'mobile' : 'desktop');
+  var device = /ipad|tablet|android(?!.*mobile)/i.test(ua) ? 'tablet' : (/mobi|android|iphone/i.test(ua) ? 'mobile' : 'desktop');
   var screenResolution = (window.screen && screen.width && screen.height) ? (screen.width + 'x' + screen.height) : '';
   var language = (navigator.language || '').slice(0, 24);
   var scrollSent = false;
