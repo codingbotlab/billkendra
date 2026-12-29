@@ -101,6 +101,17 @@ function bk_tools_pass_schema(mysqli $db): void {
         UNIQUE KEY uq_tools_gateway_payment (gateway_payment_id)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
+    // Extend legacy order table for individual tool purchases.
+    foreach ([
+        'tool_slug' => "ALTER TABLE bk_tools_pass_orders ADD COLUMN tool_slug VARCHAR(120) NOT NULL DEFAULT '' AFTER user_id",
+        'plan_term' => "ALTER TABLE bk_tools_pass_orders ADD COLUMN plan_term VARCHAR(20) NOT NULL DEFAULT 'monthly' AFTER tool_slug",
+        'duration_months' => "ALTER TABLE bk_tools_pass_orders ADD COLUMN duration_months TINYINT UNSIGNED NOT NULL DEFAULT 1 AFTER plan_term"
+    ] as $column => $alterSql) {
+        $check = $db->query("SHOW COLUMNS FROM bk_tools_pass_orders LIKE '".$db->real_escape_string($column)."'");
+        if ($check && $check->num_rows === 0) $db->query($alterSql);
+        if ($check) $check->free();
+    }
+
     $db->query("INSERT IGNORE INTO bk_tools_pass_settings (setting_key, setting_value) VALUES
         ('monthly_price_paise', '200'),
         ('access_required', '0')");
