@@ -22,6 +22,19 @@ function bk_analytics_setup(mysqli $db): void {
     static $ready = false;
     if ($ready) return;
 
+    // The schema-version record prevents a full set of SHOW/ALTER queries on every page view.
+    $db->query("CREATE TABLE IF NOT EXISTS bk_analytics_schema (
+        id TINYINT UNSIGNED NOT NULL PRIMARY KEY,
+        version INT UNSIGNED NOT NULL DEFAULT 0,
+        updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $db->query("INSERT IGNORE INTO bk_analytics_schema (id,version) VALUES (1,0)");
+    $schemaVersion = 0;
+    $versionResult = $db->query("SELECT version FROM bk_analytics_schema WHERE id=1 LIMIT 1");
+    if ($versionResult && ($versionRow=$versionResult->fetch_assoc())) $schemaVersion=(int)$versionRow['version'];
+    if ($versionResult) $versionResult->free();
+    if ($schemaVersion >= 3) { $ready = true; return; }
+
     $db->query("CREATE TABLE IF NOT EXISTS bk_page_views (
         id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
         visitor_id CHAR(36) NOT NULL,
@@ -150,6 +163,7 @@ function bk_analytics_setup(mysqli $db): void {
         INDEX idx_geo_expiry (expires_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
+    $db->query("UPDATE bk_analytics_schema SET version=3 WHERE id=1");
     $ready = true;
 }
 
