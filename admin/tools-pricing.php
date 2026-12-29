@@ -72,6 +72,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Session expired. Refresh and try again.';
     } else {
         try {
+            $bulkAll = isset($_POST['apply_all_prices']);
+            $bulkPrices = [];
+            if ($bulkAll) {
+                foreach (['bulk_monthly','bulk_6month','bulk_yearly'] as $field) {
+                    $raw = trim((string)($_POST[$field] ?? ''));
+                    if ($raw === '' || !preg_match('/^\\d{1,7}(?:\\.\\d{1,2})?$/', $raw)) {
+                        throw new RuntimeException('Enter valid Monthly, 6 Months and Yearly prices.');
+                    }
+                    $value = (int)round((float)$raw * 100);
+                    if ($value > 100000000) throw new RuntimeException('Bulk price is too high.');
+                    $bulkPrices[] = $value;
+                }
+            }
             $db->begin_transaction();
             $save = $db->prepare("UPDATE bk_tools_catalog SET is_free=?,price_paise=?,price_monthly_paise=?,price_6month_paise=?,price_yearly_paise=?,updated_by=? WHERE tool_slug=?");
             if (!$save) throw new RuntimeException('Could not prepare tool pricing update.');
@@ -93,12 +106,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $monthlyPaise = $prices[0];
                 $sixMonthPaise = $prices[1];
                 $yearlyPaise = $prices[2];
-                if (isset($_POST['apply_developer_prices']) && ($tool['category'] ?? '') === 'Developer') {
+                if ($bulkAll) {
                     $isFree = 0;
-                    $pricePaise = 200;
-                    $monthlyPaise = 200;
-                    $sixMonthPaise = 1000;
-                    $yearlyPaise = 2000;
+                    $pricePaise = $bulkPrices[0];
+                    $monthlyPaise = $bulkPrices[0];
+                    $sixMonthPaise = $bulkPrices[1];
+                    $yearlyPaise = $bulkPrices[2];
                 }
                 $adminId = (int)$user['id'];
                 $save->bind_param('iiiiiis',$isFree,$pricePaise,$monthlyPaise,$sixMonthPaise,$yearlyPaise,$adminId,$slug);
@@ -106,7 +119,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $save->close();
             $db->commit();
-            $notice = 'Each tool Free/Paid status and Monthly, 6 Months, and Yearly prices have been saved.';
+            $notice = $bulkAll ? 'All tools have been set to Paid with the entered Monthly, 6 Months and Yearly prices.' : 'Each tool Free/Paid status and Monthly, 6 Months, and Yearly prices have been saved.';
         } catch (Throwable $ex) {
             $db->rollback();
             error_log('BillKendra tool pricing save failed: '.$ex->getMessage());
@@ -132,8 +145,14 @@ foreach ($rows as $row) { if ((int)$row['is_free']===1) $freeCount++; else $paid
 <?php if($error!==''):?><div class="error"><?=$esc($error)?></div><?php endif;?>
 </section>
 <form method="post" class="card"><input type="hidden" name="csrf_token" value="<?=$esc(bk_csrf_token())?>">
-<div class="actions" style="justify-content:space-between;margin-bottom:12px"><input class="search" id="toolFilter" type="search" placeholder="Search tool name or category"><button class="btn" type="submit">Save All Tool Settings</button><button class="btn alt" type="submit" name="apply_developer_prices" value="1" onclick="return confirm('Set every Developer category tool to Paid: ₹2 monthly, ₹10 for 6 months and ₹20 yearly?')">Apply Developer pricing: ₹2 / ₹10 / ₹20</button></div>
-<p class="muted" style="font-size:12px">Free checkbox ON = free. Checkbox OFF = paid. Each paid tool has its own three subscription prices in ₹.</p>
+<div class="actions" style="justify-content:space-between;margin-bottom:12px"><input class="search" id="toolFilter" type="search" placeholder="Search tool name or category"><button class="btn" type="submit">Save All Tool Settings</button></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;padding:13px;background:#f5fbff;border:1px solid #c4dce9;border-radius:9px;margin-bottom:12px">
+<label>Monthly (₹)<br><input type="number" name="bulk_monthly" min="0" max="1000000" step="0.01" value="2" required></label>
+<label>6 Months (₹)<br><input type="number" name="bulk_6month" min="0" max="1000000" step="0.01" value="10" required></label>
+<label>Yearly (₹)<br><input type="number" name="bulk_yearly" min="0" max="1000000" step="0.01" value="20" required></label>
+<button class="btn alt" type="submit" name="apply_all_prices" value="1" onclick="return confirm('Set ALL tools to Paid and apply these three prices? This will replace every tool\'s current Free/Paid setting and prices.')">Apply Prices to ALL Tools</button>
+</div>
+<p class="muted" style="font-size:12px">Bulk button makes every tool Paid and applies the three prices above. Use Save All Tool Settings to save individual tool settings. Free checkbox ON = free.</p>
 <div class="tablewrap"><table class="tools" id="toolTable"><thead><tr><th>Tool</th><th>Category</th><th>Free?</th><th>Monthly (₹)</th><th>6 Months (₹)</th><th>Yearly (₹)</th><th>Current type</th></tr></thead><tbody>
 <?php foreach($rows as $row):?><tr data-search="<?=$esc(strtolower($row['tool_name'].' '.$row['category'].' '.$row['tool_slug']))?>"><td><strong><?=$esc($row['tool_name'])?></strong><br><small class="muted"><?=$esc($row['tool_slug'])?></small></td><td><?=$esc($row['category'])?></td><td><label><input type="checkbox" name="tools[<?=$esc($row['tool_slug'])?>][is_free]" value="1" <?=$row['is_free']?'checked':''?>> Free</label></td><td><input type="number" min="0" max="1000000" step="0.01" name="tools[<?=$esc($row['tool_slug'])?>][monthly]" value="<?=number_format((int)$row['price_monthly_paise']/100,2,'.','')?>"></td><td><input type="number" min="0" max="1000000" step="0.01" name="tools[<?=$esc($row['tool_slug'])?>][6month]" value="<?=number_format((int)$row['price_6month_paise']/100,2,'.','')?>"></td><td><input type="number" min="0" max="1000000" step="0.01" name="tools[<?=$esc($row['tool_slug'])?>][yearly]" value="<?=number_format((int)$row['price_yearly_paise']/100,2,'.','')?>"></td><td><span class="badge <?=$row['is_free']?'':'paid'?>"><?=$row['is_free']?'FREE':'PAID'?></span></td></tr><?php endforeach;?>
 <?php if(!$rows):?><tr><td colspan="7" class="muted">No tools found in the Tools Center catalogue.</td></tr><?php endif;?>
