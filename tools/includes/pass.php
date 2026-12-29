@@ -208,3 +208,32 @@ function bk_tools_pass_require_access(): void {
         header('Location: /tools/tool-access.php?tool=' . rawurlencode($toolSlug)); exit;
     }
 }
+
+
+/**
+ * Standalone Tools pages do not load the main app bootstrap, so attach the
+ * same first-party analytics script through this lightweight HTML output hook.
+ */
+function bk_tools_analytics_output(string $html): string {
+    $headers = strtolower(implode(';', headers_list()));
+    if (str_contains($headers, 'application/json') || str_contains($headers, 'text/csv')) return $html;
+
+    $path = (string)(parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) ?? '');
+    if (!str_starts_with($path, '/tools/') || stripos($html, '/includes/analytics.js') !== false) return $html;
+
+    $tag = '<script src="/includes/analytics.js?v=20261229-2" defer></script>';
+    $bodyPosition = strripos($html, '</body>');
+    $htmlPosition = strripos($html, '</html>');
+    if ($bodyPosition !== false) {
+        return substr($html, 0, $bodyPosition) . $tag . "\n" . substr($html, $bodyPosition);
+    }
+    if ($htmlPosition !== false) {
+        return substr($html, 0, $htmlPosition) . $tag . "\n" . substr($html, $htmlPosition);
+    }
+    return $html;
+}
+
+if (!defined('BK_TOOLS_ANALYTICS_BUFFER_STARTED')) {
+    define('BK_TOOLS_ANALYTICS_BUFFER_STARTED', true);
+    ob_start('bk_tools_analytics_output');
+}
