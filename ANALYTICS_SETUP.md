@@ -1,24 +1,33 @@
-# BillKendra Analytics
+# BillKendra Website Analytics
 
-First-party analytics for BillKendra. It stores page path, page title, referring host, UTM source/medium/campaign, coarse device type, random visitor ID, visit time, and approximate page duration. It does not store raw IP addresses or form contents. Add a short privacy notice to the site's privacy policy before public launch.
+BillKendra has first-party page analytics and a Super Admin live dashboard.
 
-## Database connection
-The tracker reuses the existing BillKendra MySQL connection. It looks for a mysqli connection in one of these globals: $conn, $mysqli, or $db. It loads config.php (or includes/db.php) if present. The analytics table is created automatically on the first successful event.
+## Automatic page tracking
 
-## Track every page
-Add this immediately before </body> on each HTML/PHP page:
-<script src="/includes/analytics.js" defer></script>
+The shared PHP output pipeline adds /includes/analytics.js to BillKendra HTML pages that use includes/bootstrap.php. Standalone pages in the Tools Center use the equivalent output hook in tools/includes/pass.php. The public landing page (index.html) and legal pages include the tracker directly.
 
-The landing page already includes the script. For PHP pages, include the same script in the shared footer/layout so future modules are tracked automatically.
+This covers the main BillKendra app, login/register pages, dashboard and billing modules, the Tools Center and its standalone tools. The separate PIMS area and private Super Admin pages are excluded from customer traffic reporting. The Super Admin analytics dashboard itself is not counted.
+
+## Events and live visitors
+
+- A page view is stored when a page opens.
+- A browser heartbeat is sent about every 20 seconds while the page is visible.
+- A visitor is considered active when their latest heartbeat is within 65 seconds.
+- The dashboard refreshes its data every 5 seconds.
+- Page duration is updated when the visitor leaves the page.
+
+## Data and privacy
+
+The first-party analytics tables store a random visitor identifier, a hashed PHP session identifier, page path, page title, referring host, optional UTM source/medium/campaign, broad device type, page-view time and approximate duration.
+
+Raw IP addresses, query-string values and form contents are not stored in the analytics tables. The bk_vid first-party cookie contains a random identifier, is HttpOnly and SameSite=Lax, and expires after up to one year. See the Privacy Policy and Cookie Policy pages.
 
 ## Admin access
-Open /admin/analytics.php. Access is denied unless the authenticated session contains one of:
-- $_SESSION['is_admin'] = true
-- $_SESSION['role'] = 'admin'
-- $_SESSION['user']['role'] = 'admin'
-- $_SESSION['user']['is_admin'] = true
 
-Connect this check to the final BillKendra admin/user authentication implementation. Do not expose this page to ordinary business accounts.
+Open /admin/analytics.php or use Admin → Website Analytics · Live. Access is restricted to the configured Super Admin account and is not available to ordinary business or staff accounts.
 
-## Reports
-Page-wise views, unique visitors, average page duration, device mix, traffic sources, and recent activity are available for today, 7, 30, and 90 days.
+## Dashboard
+
+The live report shows visitors online now, active pages, active browser sessions, page views over the last 30 minutes, selected-range page views and unique visitors, average recorded duration, page-wise performance, device mix, traffic sources and recent page views.
+
+The dashboard uses the BillKendra MySQL database and creates bk_page_views and bk_analytics_live automatically when tracking first runs.
