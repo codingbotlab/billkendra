@@ -35,4 +35,4 @@ if($r)while($row=$r->fetch_assoc())$products[]=$row;
 <div class="info"><?php if($p['category']):?><span class="category"><?=fb_e($p['category'])?></span><?php endif;?>
 <h2><?=fb_e($p['title'])?></h2></a><?php if($desc):?><p class="desc"><?=fb_e($desc)?></p><?php endif;?>
 <div class="price-row"><span class="price"><?=fb_e($p['currency'])?> <?=number_format((float)$p['retail_price'],2)?></span></div>
-<a class="view-product" href="<?=fb_base('pod/product.php?id='.(int)$p['id'])?>">View product & choose options →</a></div></article><?php endforeach;?></section><?php endif;?></main></body></html></div></article><?php endforeach;?></section><?php endif;?></main></body></html>
+<a class="view-product" href="<?=fb_base('pod/product.php?id='.(int)$p['id'])?>">View product & choose options →</a></div></article><?php endforeach;?></section><?php endif;?></main></body></html>
