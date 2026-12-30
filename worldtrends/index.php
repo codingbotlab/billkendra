@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../devotional/ads.php';
-$worldBannerHtml = $moviesBannerHtml ?? '';
-$worldNativeHtml = $moviesNativeHtml ?? '';
+$worldBannerHtml = $devotionalBannerHtml ?? '';
+$worldNativeHtml = $devotionalNativeHtml ?? '';
 ?>
 <!doctype html>
 <html lang="hi">
