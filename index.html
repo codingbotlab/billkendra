@@ -537,14 +537,16 @@ footer{background:#eaf5fb;border-color:#b8d3e2}
       if(!markup.trim())return;
       var doc=new DOMParser().parseFromString(markup,'text/html');
       Array.prototype.forEach.call(doc.head.querySelectorAll('style'),function(node){document.head.appendChild(node.cloneNode(true));});
-      var wrap=doc.body.querySelector('#bk-global-ad-728x90');
-      if(!wrap)return;
-      slot.appendChild(wrap);
-      Array.prototype.forEach.call(wrap.querySelectorAll('script'),function(oldScript){
-        var script=document.createElement('script');
-        Array.prototype.forEach.call(oldScript.attributes,function(attr){script.setAttribute(attr.name,attr.value);});
-        script.text=oldScript.textContent;
-        oldScript.parentNode.replaceChild(script,oldScript);
+      var wraps=doc.body.querySelectorAll('#bk-global-ad-728x90, #bk-global-ad-320x50');
+      if(!wraps.length)return;
+      Array.prototype.forEach.call(wraps,function(wrap){
+        slot.appendChild(wrap);
+        Array.prototype.forEach.call(wrap.querySelectorAll('script'),function(oldScript){
+          var script=document.createElement('script');
+          Array.prototype.forEach.call(oldScript.attributes,function(attr){script.setAttribute(attr.name,attr.value);});
+          script.text=oldScript.textContent;
+          oldScript.parentNode.replaceChild(script,oldScript);
+        });
       });
     }).catch(function(){});
 })();
