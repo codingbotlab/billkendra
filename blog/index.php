@@ -102,6 +102,29 @@ $description = $selected ? $selected['desc'].' Learn when this tool is useful, h
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="index,follow"><title><?=bk_blog_h($title)?></title><meta name="description" content="<?=bk_blog_h($description)?>"><style>
 *{box-sizing:border-box}body{margin:0;background:#f7f8fc;color:#172033;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.65}.wrap{max-width:1060px;margin:auto;padding:26px 20px 60px}.top{display:flex;justify-content:space-between;gap:14px;align-items:center;margin-bottom:44px}.brand{font-size:19px;font-weight:850;color:#172033;text-decoration:none}.brand span{color:#5368df}.links{display:flex;gap:17px;flex-wrap:wrap}.links a,.back{color:#5368df;text-decoration:none;font-size:13px;font-weight:750}.hero{padding:34px 0 24px}.eyebrow{color:#5368df;font-size:12px;font-weight:850;letter-spacing:1.4px;text-transform:uppercase}h1{font-size:clamp(32px,5vw,48px);line-height:1.12;letter-spacing:-1.6px;margin:10px 0}.muted{color:#69758a}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:24px}.card,.article{background:#fff;border:1px solid #e5e8f0;border-radius:15px;padding:20px}.card h2{font-size:17px;margin:0 0 7px}.card p{font-size:13px;color:#69758a;min-height:62px}.card a,.btn{display:inline-block;background:#5368df;color:white;text-decoration:none;padding:10px 14px;border-radius:8px;font-size:13px;font-weight:800}.article{max-width:820px;margin:24px auto;padding:clamp(22px,5vw,42px)}.article h2{font-size:21px;margin:26px 0 7px}.article p,.article li{color:#58657a}.article ul{padding-left:22px}.callout{padding:16px;border-radius:10px;background:#f1f3ff;margin:18px 0}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}.btn.secondary{background:#fff;color:#5368df;border:1px solid #dce2ff}.foot{border-top:1px solid #e5e8f0;margin-top:42px;padding-top:20px;color:#8a93a5;font-size:12px}@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.wrap{padding:18px 14px 40px}.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}}
 </style></head><body><div class="wrap"><header class="top"><a class="brand" href="/">Bill<span>Kendra</span> / Guides</a><nav class="links"><a href="/tools/">Tools Center</a><a href="/">Home</a></nav></header>
+<div id="bk-blog-ad-slot" style="width:100%;display:flex;justify-content:center;margin:0 auto 18px;min-height:0"></div>
+<script>
+(function(){
+  var slot=document.getElementById('bk-blog-ad-slot');
+  if(!slot || slot.dataset.loaded)return;
+  slot.dataset.loaded='1';
+  fetch('/ad-banner.php',{credentials:'same-origin',cache:'no-store'})
+    .then(function(response){if(!response.ok)return '';return response.text();})
+    .then(function(markup){
+      if(!markup || !markup.trim())return;
+      var parsed=new DOMParser().parseFromString(markup,'text/html');
+      Array.from(parsed.head.querySelectorAll('style')).forEach(function(style){document.head.appendChild(style.cloneNode(true));});
+      Array.from(parsed.body.childNodes).forEach(function(node){
+        if(node.nodeName==='SCRIPT'){
+          var script=document.createElement('script');
+          Array.from(node.attributes).forEach(function(attr){script.setAttribute(attr.name,attr.value);});
+          script.text=node.textContent;
+          slot.appendChild(script);
+        }else slot.appendChild(node.cloneNode(true));
+      });
+    }).catch(function(){});
+})();
+</script>
 <?php if($selected): ?>
 <main><a class="back" href="/blog/">← All tool guides</a><section class="hero"><div class="eyebrow">Tool guide · <?=bk_blog_h($selected['slug'])?></div><h1><?=bk_blog_h($selected['name'])?></h1><p class="muted"><?=bk_blog_h($selected['desc'])?></p></section><article class="article">
 <h2>What is <?=bk_blog_h($selected['name'])?>?</h2>
