@@ -60,4 +60,5 @@ footer{border-top:1px solid var(--line);padding:20px 0;color:#94816a;font-size:1
 </main>
 <?php if ($devotionalNativeHtml !== '') echo $devotionalNativeHtml; ?>
 <footer><div class="wrap foot"><span>© <?=date('Y')?> भक्ति संसार · BillKendra</span><a class="back" href="/">BillKendra Home</a></div></footer>
+<script src="/includes/analytics.js?v=20261229-3" defer></script>
 </body></html>
