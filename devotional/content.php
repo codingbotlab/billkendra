@@ -1,8 +1,8 @@
 <?php
 /*
  * Original Hindi devotional articles for BillKendra.
- * Song lyrics are not copied from third-party sites. Add traditional texts
- * only after verifying their source, authorship and reuse rights.
+ * Modern copyrighted recordings and adaptations are not copied. Traditional
+ * public-domain devotional texts may be included in their original form.
  */
 $devotionalPosts = [
   'ganesh-ji-ki-aarti' => [
@@ -44,21 +44,69 @@ HTML
 HTML
   ],
   'hanuman-chalisa' => [
-    'title' => 'हनुमान चालीसा: पाठ का परिचय और भावार्थ',
-    'category' => 'भजन',
-    'excerpt' => 'हनुमान भक्ति में साहस, सेवा, विनम्रता और अनुशासन का संदेश समझें।',
-    'reading' => '5 मिनट',
+    'title' => 'श्री हनुमान चालीसा – संपूर्ण पाठ (दोहा और 40 चौपाइयाँ)',
+    'category' => 'चालीसा',
+    'excerpt' => 'गोस्वामी तुलसीदास जी की पारंपरिक हनुमान चालीसा का पूरा पाठ—आरंभिक दोहे, 40 चौपाइयाँ और समापन दोहा।',
+    'reading' => '8 मिनट',
     'body' => <<<'HTML'
-<p>हनुमान जी को भक्ति, साहस, निष्ठा और निस्वार्थ सेवा का आदर्श माना जाता है। हनुमान चालीसा उनकी महिमा का लोकप्रिय भक्तिपरक काव्य है। अनेक लोग इसे नियमित रूप से पढ़ते या सुनते हैं।</p>
-<h2>हनुमान चालीसा का संदेश</h2>
-<p>इस रचना में हनुमान जी के गुणों और भगवान राम के प्रति उनकी अटूट भक्ति का वर्णन मिलता है। इसका मुख्य संदेश है कि शक्ति के साथ विनम्रता, ज्ञान के साथ विवेक और सफलता के साथ सेवा-भाव भी होना चाहिए।</p>
-<h2>पाठ से पहले क्या ध्यान रखें?</h2>
-<ul><li>ऐसा समय चुनें जब आप बिना जल्दबाजी के ध्यान लगा सकें।</li><li>पाठ को केवल जल्दी पूरा करने के बजाय उसके अर्थ पर भी विचार करें।</li><li>उच्चारण में कठिनाई हो तो धीरे-धीरे सीखें और अर्थ समझने का प्रयास करें।</li><li>भक्ति के साथ अपने व्यवहार में सत्य, साहस और दूसरों की सहायता जैसे गुण अपनाएं।</li></ul>
-<h2>हनुमान मंत्र</h2>
+<p>श्री हनुमान चालीसा गोस्वामी तुलसीदास जी से संबद्ध अवधी भक्तिपरक रचना है। इसमें दो आरंभिक दोहे, चालीस चौपाइयाँ और अंत में एक दोहा है। नीचे प्रचलित पारंपरिक पाठ दिया गया है। अलग-अलग पुस्तकों और क्षेत्रों में वर्तनी या कुछ शब्दों के छोटे पाठांतर मिल सकते हैं।</p>
+<div class="chalisa-doha">
+<h2>॥ प्रारंभिक दोहे ॥</h2>
+<p>श्रीगुरु चरन सरोज रज, निज मनु मुकुरु सुधारि।<br>बरनऊँ रघुबर बिमल जसु, जो दायकु फल चारि॥</p>
+<p>बुद्धिहीन तनु जानिके, सुमिरौं पवन-कुमार।<br>बल बुद्धि विद्या देहु मोहिं, हरहु कलेस बिकार॥</p>
+</div>
+<h2>॥ श्री हनुमान चालीसा – 40 चौपाइयाँ ॥</h2>
+<div class="chalisa-verses">
+<div class="verse"><span class="verse-no">01</span><p>जय हनुमान ज्ञान गुन सागर।<br>जय कपीस तिहुँ लोक उजागर॥</p></div>
+<div class="verse"><span class="verse-no">02</span><p>राम दूत अतुलित बल धामा।<br>अंजनि-पुत्र पवनसुत नामा॥</p></div>
+<div class="verse"><span class="verse-no">03</span><p>महाबीर बिक्रम बजरंगी।<br>कुमति निवार सुमति के संगी॥</p></div>
+<div class="verse"><span class="verse-no">04</span><p>कंचन बरन बिराज सुबेसा।<br>कानन कुंडल कुंचित केसा॥</p></div>
+<div class="verse"><span class="verse-no">05</span><p>हाथ बज्र औ ध्वजा बिराजै।<br>काँधे मूँज जनेऊ साजै॥</p></div>
+<div class="verse"><span class="verse-no">06</span><p>संकर सुवन केसरीनंदन।<br>तेज प्रताप महा जग बंदन॥</p></div>
+<div class="verse"><span class="verse-no">07</span><p>विद्यावान गुनी अति चातुर।<br>राम काज करिबे को आतुर॥</p></div>
+<div class="verse"><span class="verse-no">08</span><p>प्रभु चरित्र सुनिबे को रसिया।<br>राम लखन सीता मन बसिया॥</p></div>
+<div class="verse"><span class="verse-no">09</span><p>सूक्ष्म रूप धरि सियहिं दिखावा।<br>बिकट रूप धरि लंक जरावा॥</p></div>
+<div class="verse"><span class="verse-no">10</span><p>भीम रूप धरि असुर सँहारे।<br>रामचंद्र के काज सँवारे॥</p></div>
+<div class="verse"><span class="verse-no">11</span><p>लाय सजीवन लखन जियाये।<br>श्रीरघुबीर हरषि उर लाये॥</p></div>
+<div class="verse"><span class="verse-no">12</span><p>रघुपति कीन्ही बहुत बड़ाई।<br>तुम मम प्रिय भरतहि सम भाई॥</p></div>
+<div class="verse"><span class="verse-no">13</span><p>सहस बदन तुम्हरो जस गावैं।<br>अस कहि श्रीपति कंठ लगावैं॥</p></div>
+<div class="verse"><span class="verse-no">14</span><p>सनकादिक ब्रह्मादि मुनीसा।<br>नारद सारद सहित अहीसा॥</p></div>
+<div class="verse"><span class="verse-no">15</span><p>जम कुबेर दिगपाल जहाँ ते।<br>कबि कोबिद कहि सके कहाँ ते॥</p></div>
+<div class="verse"><span class="verse-no">16</span><p>तुम उपकार सुग्रीवहिं कीन्हा।<br>राम मिलाय राज पद दीन्हा॥</p></div>
+<div class="verse"><span class="verse-no">17</span><p>तुम्हरो मंत्र विभीषण माना।<br>लंकेश्वर भए सब जग जाना॥</p></div>
+<div class="verse"><span class="verse-no">18</span><p>जुग सहस्र जोजन पर भानू।<br>लील्यो ताहि मधुर फल जानू॥</p></div>
+<div class="verse"><span class="verse-no">19</span><p>प्रभु मुद्रिका मेलि मुख माहीं।<br>जलधि लाँघि गये अचरज नाहीं॥</p></div>
+<div class="verse"><span class="verse-no">20</span><p>दुर्गम काज जगत के जेते।<br>सुगम अनुग्रह तुम्हरे तेते॥</p></div>
+<div class="verse"><span class="verse-no">21</span><p>राम दुआरे तुम रखवारे।<br>होत न आज्ञा बिनु पैसारे॥</p></div>
+<div class="verse"><span class="verse-no">22</span><p>सब सुख लहै तुम्हारी सरना।<br>तुम रक्षक काहू को डर ना॥</p></div>
+<div class="verse"><span class="verse-no">23</span><p>आपन तेज सम्हारो आपै।<br>तीनों लोक हाँक तें काँपै॥</p></div>
+<div class="verse"><span class="verse-no">24</span><p>भूत पिसाच निकट नहिं आवै।<br>महावीर जब नाम सुनावै॥</p></div>
+<div class="verse"><span class="verse-no">25</span><p>नासै रोग हरै सब पीरा।<br>जपत निरंतर हनुमत बीरा॥</p></div>
+<div class="verse"><span class="verse-no">26</span><p>संकट तें हनुमान छुड़ावै।<br>मन क्रम वचन ध्यान जो लावै॥</p></div>
+<div class="verse"><span class="verse-no">27</span><p>सब पर राम तपस्वी राजा।<br>तिन के काज सकल तुम साजा॥</p></div>
+<div class="verse"><span class="verse-no">28</span><p>और मनोरथ जो कोई लावै।<br>सोइ अमित जीवन फल पावै॥</p></div>
+<div class="verse"><span class="verse-no">29</span><p>चारों जुग परताप तुम्हारा।<br>है परसिद्ध जगत उजियारा॥</p></div>
+<div class="verse"><span class="verse-no">30</span><p>साधु संत के तुम रखवारे।<br>असुर निकंदन राम दुलारे॥</p></div>
+<div class="verse"><span class="verse-no">31</span><p>अष्ट सिद्धि नौ निधि के दाता।<br>अस बर दीन जानकी माता॥</p></div>
+<div class="verse"><span class="verse-no">32</span><p>राम रसायन तुम्हरे पासा।<br>सदा रहो रघुपति के दासा॥</p></div>
+<div class="verse"><span class="verse-no">33</span><p>तुम्हरे भजन राम को पावै।<br>जनम जनम के दुख बिसरावै॥</p></div>
+<div class="verse"><span class="verse-no">34</span><p>अंत काल रघुबर पुर जाई।<br>जहाँ जन्म हरि-भक्त कहाई॥</p></div>
+<div class="verse"><span class="verse-no">35</span><p>और देवता चित्त न धरई।<br>हनुमत सेइ सर्व सुख करई॥</p></div>
+<div class="verse"><span class="verse-no">36</span><p>संकट कटै मिटै सब पीरा।<br>जो सुमिरै हनुमत बलबीरा॥</p></div>
+<div class="verse"><span class="verse-no">37</span><p>जै जै जै हनुमान गोसाईं।<br>कृपा करहु गुरुदेव की नाईं॥</p></div>
+<div class="verse"><span class="verse-no">38</span><p>जो सत बार पाठ कर कोई।<br>छूटहि बंदि महा सुख होई॥</p></div>
+<div class="verse"><span class="verse-no">39</span><p>जो यह पढ़ै हनुमान चालीसा।<br>होय सिद्धि साखी गौरीसा॥</p></div>
+<div class="verse"><span class="verse-no">40</span><p>तुलसीदास सदा हरि चेरा।<br>कीजै नाथ हृदय महँ डेरा॥</p></div>
+</div>
+<div class="chalisa-doha">
+<h2>॥ समापन दोहा ॥</h2>
+<p>पवन तनय संकट हरन, मंगल मूरति रूप।<br>राम लखन सीता सहित, हृदय बसहु सुर भूप॥</p>
+</div>
+<h2>पाठ का भाव</h2>
+<p>हनुमान चालीसा में श्री हनुमान जी के बल, बुद्धि, विनम्रता, निष्ठा और भगवान श्रीराम के प्रति भक्ति का गुणगान किया गया है। इसका संदेश साहस के साथ सेवा, शक्ति के साथ संयम और ज्ञान के साथ विनम्रता अपनाने की प्रेरणा देता है।</p>
+<h2>पाठ करते समय</h2>
+<ul><li>ऐसा समय और स्थान चुनें जहाँ आप शांत मन से पढ़ सकें।</li><li>पाठ को जल्दबाजी में पूरा करने के बजाय शब्दों और भाव पर ध्यान दें।</li><li>पारिवारिक या क्षेत्रीय परंपरा में कोई अलग पाठ हो तो उसका सम्मान करें।</li><li>भक्ति के संदेश को दया, सत्य, जिम्मेदारी और दूसरों की सहायता जैसे अच्छे कर्मों में अपनाएँ।</li></ul>
 <p class="mantra">ॐ हनुमते नमः</p>
-<h2>मौलिक हनुमान प्रार्थना</h2>
-<blockquote>हे हनुमान, साहस के साथ विनम्रता भी देना।<br>सही काम करने की शक्ति और सेवा का भाव देना।</blockquote>
-<p>यह लेख हनुमान चालीसा का परिचय और उसका सामान्य संदेश समझाने के लिए है; इसमें चालीसा के पूरे बोल पुनर्प्रकाशित नहीं किए गए हैं।</p>
 HTML
   ],
   'krishna-bhajan' => [
