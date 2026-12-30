@@ -291,7 +291,7 @@ function bk_clean_visible_escaped_newlines(string $html): string {
 
     $html = $protected ? strtr($html, $protected) : $html;
 
-    // Render the Super Admin-configured 728x90 Adsterra banner on eligible BillKendra pages.
+    // Render configured 728x90 and 320x50 Adsterra banners in that order on eligible BillKendra pages.
     // Keep authentication, payment, admin, PIMS and print flows ad-free.
     $adPath = (string)(parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) ?? '');
     $adBase = basename($adPath);
@@ -307,29 +307,35 @@ function bk_clean_visible_escaped_newlines(string $html): string {
     $isHtml = stripos($headers, 'application/json') === false
         && stripos($headers, 'text/csv') === false
         && (stripos($html, '<body') !== false);
-    if (!$adExcluded && $isHtml && stripos($html, 'id="bk-global-ad-728x90"') === false) {
+    if (!$adExcluded && $isHtml && stripos($html, 'id="bk-global-ad-728x90"') === false && stripos($html, 'id="bk-global-ad-320x50"') === false) {
         $adDb = $GLOBALS['db'] ?? null;
         if ($adDb instanceof mysqli && !$adDb->connect_errno) {
-            $adKeys = ['adunit_728x90_1_active','adunit_728x90_1_pc','adunit_728x90_1_mobile','adunit_728x90_1_code'];
-            $adValues = [];
-            $adStmt = $adDb->prepare("SELECT setting_key,setting_value FROM bk_subscription_settings WHERE setting_key IN (?,?,?,?)");
-            if ($adStmt) {
-                $adStmt->bind_param('ssss', $adKeys[0],$adKeys[1],$adKeys[2],$adKeys[3]);
-                if ($adStmt->execute()) {
-                    $adResult = $adStmt->get_result();
-                    while ($adRow = $adResult->fetch_assoc()) $adValues[$adRow['setting_key']] = (string)$adRow['setting_value'];
+            $adMarkup = '';
+            foreach (['728x90','320x50'] as $adSize) {
+                $adKeys = ['adunit_'.$adSize.'_1_active','adunit_'.$adSize.'_1_pc','adunit_'.$adSize.'_1_mobile','adunit_'.$adSize.'_1_code'];
+                $adValues = [];
+                $adStmt = $adDb->prepare("SELECT setting_key,setting_value FROM bk_subscription_settings WHERE setting_key IN (?,?,?,?)");
+                if ($adStmt) {
+                    $adStmt->bind_param('ssss', $adKeys[0],$adKeys[1],$adKeys[2],$adKeys[3]);
+                    if ($adStmt->execute()) {
+                        $adResult = $adStmt->get_result();
+                        while ($adRow = $adResult->fetch_assoc()) $adValues[$adRow['setting_key']] = (string)$adRow['setting_value'];
+                    }
+                    $adStmt->close();
                 }
-                $adStmt->close();
+                $adCode = trim($adValues[$adKeys[3]] ?? '');
+                $adActive = ($adValues[$adKeys[0]] ?? '0') === '1';
+                $adPc = ($adValues[$adKeys[1]] ?? '0') === '1';
+                $adMobile = ($adValues[$adKeys[2]] ?? '0') === '1';
+                if (!$adActive || $adCode === '' || (!$adPc && !$adMobile)) continue;
+                $adId = 'bk-global-ad-'.$adSize;
+                $adHeight = $adSize === '728x90' ? '90px' : '50px';
+                $adWidth = $adSize === '728x90' ? '728px' : '320px';
+                $adStyle = '<style>#'.$adId.'{width:100%;max-width:'.$adWidth.';min-height:'.$adHeight.';margin:0 auto 10px;display:flex;justify-content:center;align-items:center;overflow:hidden}#'.$adId.' iframe{max-width:100%}@media(max-width:767px){#'.$adId.'{'.($adMobile ? 'display:flex' : 'display:none').';max-width:100%;min-height:'.($adMobile ? $adHeight : '0').' }}@media(min-width:768px){#'.$adId.'{'.($adPc ? 'display:flex' : 'display:none').'}} </style>';
+                $adMarkup .= $adStyle.'<div id="'.$adId.'" aria-label="Advertisement">'.$adCode.'</div>'."\n";
             }
-            $adCode = trim($adValues[$adKeys[3]] ?? '');
-            $adActive = ($adValues[$adKeys[0]] ?? '0') === '1';
-            $adPc = ($adValues[$adKeys[1]] ?? '0') === '1';
-            $adMobile = ($adValues[$adKeys[2]] ?? '0') === '1';
-            if ($adActive && $adCode !== '' && ($adPc || $adMobile)) {
-                $adStyle = '<style id="bk-global-ad-style">#bk-global-ad-728x90{width:100%;max-width:728px;min-height:90px;margin:0 auto 12px;display:flex;justify-content:center;align-items:center;overflow:hidden}#bk-global-ad-728x90 iframe{max-width:100%}@media(max-width:767px){#bk-global-ad-728x90{'.($adMobile ? 'display:flex' : 'display:none').';max-width:100%;min-height:'.($adMobile ? '50px' : '0').' }}@media(min-width:768px){#bk-global-ad-728x90{'.($adPc ? 'display:flex' : 'display:none').'}}@media(max-width:767px) and (min-width:1px){#bk-global-ad-728x90{'.($adMobile ? 'display:flex' : 'display:none').'}}@media(min-width:768px){#bk-global-ad-728x90{'.($adPc ? 'display:flex' : 'display:none').'}} </style>';
-                $adMarkup = $adStyle . '<div id="bk-global-ad-728x90" aria-label="Advertisement">'.$adCode.'</div>';
-                // Put the banner directly below the shared navigation on app pages.
-                // Fall back to the top of the body only on pages without the shared menu.
+            if ($adMarkup !== '') {
+                // Put 728x90 first, then 320x50, directly below shared navigation.
                 $navOpen = stripos($html, 'id="bk-main-nav"');
                 $insertAt = false;
                 if ($navOpen !== false) {
@@ -343,9 +349,7 @@ function bk_clean_visible_escaped_newlines(string $html): string {
                         if ($bodyEnd !== false) $insertAt = $bodyEnd + 1;
                     }
                 }
-                if ($insertAt !== false) {
-                    $html = substr($html, 0, $insertAt) . "\n" . $adMarkup . "\n" . substr($html, $insertAt);
-                }
+                if ($insertAt !== false) $html = substr($html, 0, $insertAt)."\n".$adMarkup.substr($html, $insertAt);
             }
         }
     }
