@@ -1,7 +1,7 @@
 <?php
 require __DIR__ . '/content.php';
 require __DIR__ . '/ads.php';
-$categories = ['सभी लेख','आरती','भजन','मंत्र','पूजा'];
+$categories = ['सभी लेख','आरती','भजन','चालीसा','मंत्र','पूजा'];
 $totalPosts = count($devotionalPosts);
 ?>
 <!doctype html>
@@ -50,7 +50,7 @@ footer{border-top:1px solid var(--line);background:#fffdf8;padding:22px 0;color:
 <div class="grid" id="postGrid">
 <?php foreach($devotionalPosts as $post): ?>
 <article class="card" data-category="<?=htmlspecialchars($post['category'],ENT_QUOTES,'UTF-8')?>" data-search="<?=htmlspecialchars(strtolower($post['title'].' '.$post['excerpt'].' '.$post['category']),ENT_QUOTES,'UTF-8')?>">
-<div class="card-icon"><?=($post['category']==='आरती'?'🪔':($post['category']==='भजन'?'🎵':($post['category']==='मंत्र'?'ॐ':'🙏')))?></div>
+<div class="card-icon"><?=($post['category']==='आरती'?'🪔':($post['category']==='भजन'?'🎵':($post['category']==='चालीसा'?'📜':($post['category']==='मंत्र'?'ॐ':'🙏'))))?></div>
 <div class="category"><?=htmlspecialchars($post['category'],ENT_QUOTES,'UTF-8')?></div>
 <h3><?=htmlspecialchars($post['title'],ENT_QUOTES,'UTF-8')?></h3>
 <p><?=htmlspecialchars($post['excerpt'],ENT_QUOTES,'UTF-8')?></p>
