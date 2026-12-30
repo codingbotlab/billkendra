@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/content.php';
+require __DIR__ . '/ads.php';
 $categories = ['सभी लेख','आरती','भजन','मंत्र','पूजा'];
 $totalPosts = count($devotionalPosts);
 ?>
@@ -33,6 +34,7 @@ footer{border-top:1px solid var(--line);background:#fffdf8;padding:22px 0;color:
 <button class="menu" id="menuBtn" type="button" aria-expanded="false">☰ मेन्यू</button>
 <nav class="navlinks" id="navLinks"><a href="/devotional/">होम</a><a href="#articles">सभी लेख</a><a href="/#features">BillKendra</a></nav>
 </div></header>
+<div class="wrap" id="bk-devotional-ad-slot"><?=$devotionalBannerHtml?></div>
 <main>
 <section class="hero"><div class="wrap hero-grid"><div>
 <div class="eyebrow">श्रद्धा · ज्ञान · भक्ति</div>
@@ -60,6 +62,7 @@ footer{border-top:1px solid var(--line);background:#fffdf8;padding:22px 0;color:
 <div class="note-panel"><strong>लेख और सामग्री के बारे में:</strong> यहाँ दिए गए लेख और छोटी प्रार्थनाएँ मौलिक रूप से तैयार की गई हैं। किसी आधुनिक गाने/भजन के पूरे बोल या रिकॉर्डिंग को कॉपी करके प्रकाशित नहीं किया जाता। पारंपरिक आरती या अन्य पाठ जोड़ने से पहले उनके स्रोत और पुनः उपयोग की अनुमति की जाँच आवश्यक है।</div>
 </section>
 </main>
+<?php if ($devotionalNativeHtml !== '') echo $devotionalNativeHtml; ?>
 <footer><div class="wrap foot"><span>© <?=date('Y')?> भक्ति संसार · BillKendra</span><span><a href="/">BillKendra Home</a> · <a href="/contact.php">Contact</a></span></div></footer>
 <script>
 const cards=[...document.querySelectorAll('.card')], search=document.getElementById('postSearch'), filters=[...document.querySelectorAll('.filter')], empty=document.getElementById('emptyState');
