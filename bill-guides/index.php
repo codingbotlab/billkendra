@@ -8,27 +8,29 @@ if (defined('BK_DB_HOST') && defined('BK_DB_NAME') && defined('BK_DB_USER') && d
   $bgDb = @new mysqli(BK_DB_HOST, BK_DB_USER, BK_DB_PASS, BK_DB_NAME);
   if (!$bgDb->connect_errno) {
     $bgDb->set_charset('utf8mb4');
-    $bgKeys = ['adunit_728x90_1_active','adunit_728x90_1_pc','adunit_728x90_1_mobile','adunit_728x90_1_code'];
-    $bgVals = [];
-    $bgStmt = $bgDb->prepare("SELECT setting_key,setting_value FROM bk_subscription_settings WHERE setting_key IN (?,?,?,?)");
-    if ($bgStmt) {
-      $bgStmt->bind_param('ssss',$bgKeys[0],$bgKeys[1],$bgKeys[2],$bgKeys[3]);
-      if ($bgStmt->execute()) {
-        $bgResult = $bgStmt->get_result();
-        while ($bgRow = $bgResult->fetch_assoc()) $bgVals[$bgRow['setting_key']] = (string)$bgRow['setting_value'];
+    $bgUnitsHtml = '';
+    foreach (['728x90','320x50'] as $adSize) {
+      $bgKeys = ['adunit_'.$adSize.'_1_active','adunit_'.$adSize.'_1_pc','adunit_'.$adSize.'_1_mobile','adunit_'.$adSize.'_1_code'];
+      $bgVals = [];
+      $bgStmt = $bgDb->prepare("SELECT setting_key,setting_value FROM bk_subscription_settings WHERE setting_key IN (?,?,?,?)");
+      if ($bgStmt) {
+        $bgStmt->bind_param('ssss',$bgKeys[0],$bgKeys[1],$bgKeys[2],$bgKeys[3]);
+        if ($bgStmt->execute()) { $bgResult=$bgStmt->get_result(); while($bgRow=$bgResult->fetch_assoc()) $bgVals[$bgRow['setting_key']] = (string)$bgRow['setting_value']; }
+        $bgStmt->close();
       }
-      $bgStmt->close();
+      $bgCode=trim($bgVals[$bgKeys[3]]??'');
+      $bgActive=($bgVals[$bgKeys[0]]??'0')==='1';
+      $bgPc=($bgVals[$bgKeys[1]]??'0')==='1';
+      $bgMobile=($bgVals[$bgKeys[2]]??'0')==='1';
+      if(!$bgActive||$bgCode===''||(!$bgPc&&!$bgMobile)) continue;
+      $bgId='bk-global-ad-'.$adSize;
+      $bgHeight=$adSize==='728x90'?'90px':'50px';
+      $bgWidth=$adSize==='728x90'?'728px':'320px';
+      $pcDisplay=$bgPc?'flex':'none'; $mobileDisplay=$bgMobile?'flex':'none';
+      $mobileMin=$bgMobile?$bgHeight:'0';
+      $bgUnitsHtml.='<style>#'.$bgId.'{width:100%;max-width:'.$bgWidth.';min-height:'.$bgHeight.';margin:0 auto 10px;display:flex;justify-content:center;align-items:center;overflow:hidden}#'.$bgId.' iframe{max-width:100%}@media(max-width:767px){#'.$bgId.'{display:'.$mobileDisplay.';min-height:'.$mobileMin.';max-width:100%}}@media(min-width:768px){#'.$bgId.'{display:'.$pcDisplay.'}}</style><div id="'.$bgId.'" aria-label="Advertisement">'.$bgCode.'</div>';
     }
-    $bgCode = trim($bgVals[$bgKeys[3]] ?? '');
-    $bgActive = ($bgVals[$bgKeys[0]] ?? '0') === '1';
-    $bgPc = ($bgVals[$bgKeys[1]] ?? '0') === '1';
-    $bgMobile = ($bgVals[$bgKeys[2]] ?? '0') === '1';
-    if ($bgActive && $bgCode !== '' && ($bgPc || $bgMobile)) {
-      $pcDisplay = $bgPc ? 'flex' : 'none';
-      $mobileDisplay = $bgMobile ? 'flex' : 'none';
-      $mobileMin = $bgMobile ? '50px' : '0';
-      $bgAdHtml = '<style>#bg-ad-slot{width:100%;display:flex;justify-content:center;margin:0 auto 18px;min-height:90px}#bk-global-ad-728x90{width:100%;max-width:728px;min-height:90px;margin:0 auto;display:flex;justify-content:center;align-items:center;overflow:hidden}#bk-global-ad-728x90 iframe{max-width:100%}@media(max-width:767px){#bg-ad-slot{display:'.$mobileDisplay.';min-height:'.$mobileMin.'}#bk-global-ad-728x90{display:'.$mobileDisplay.';min-height:'.$mobileMin.';max-width:100%}}@media(min-width:768px){#bg-ad-slot{display:'.$pcDisplay.'}#bk-global-ad-728x90{display:'.$pcDisplay.'}}</style><div id="bk-global-ad-728x90" aria-label="Advertisement">'.$bgCode.'</div>';
-    }
+    $bgAdHtml='<div id="bg-ad-slot" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:0;margin:0 auto 18px">'.$bgUnitsHtml.'</div>';
     $bgDb->close();
   }
 }
