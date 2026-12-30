@@ -10,6 +10,13 @@ $schema=[
 ];
 foreach($schema as $sql){if(!$db->query($sql)){http_response_code(500);exit('Database setup error: '.fb_e($db->error));}}
 $brandColumn=$db->query("SHOW COLUMNS FROM fb_products LIKE 'brand'");
+$productMigrations=[
+ 'stock_type'=>"ALTER TABLE fb_products ADD COLUMN stock_type ENUM('new','new_surplus','mangal_bazaar') NOT NULL DEFAULT 'new_surplus' AFTER brand",
+ 'product_condition'=>"ALTER TABLE fb_products ADD COLUMN product_condition ENUM('unused','used','defective') NOT NULL DEFAULT 'unused' AFTER stock_type",
+ 'purchase_record'=>"ALTER TABLE fb_products ADD COLUMN purchase_record ENUM('available','not_available') NOT NULL DEFAULT 'not_available' AFTER product_condition"
+];
+foreach($productMigrations as $column=>$sql){$exists=$db->query("SHOW COLUMNS FROM fb_products LIKE '".$db->real_escape_string($column)."'");if($exists&&$exists->num_rows===0&&!$db->query($sql)){http_response_code(500);exit('Product schema update failed: '.fb_e($db->error));}}
+$db->query("ALTER TABLE fb_products MODIFY cost_price DECIMAL(10,2) NULL DEFAULT NULL");
 if($brandColumn && $brandColumn->num_rows===0 && !$db->query("ALTER TABLE fb_products ADD COLUMN brand VARCHAR(120) DEFAULT NULL AFTER category")){
  http_response_code(500);exit('Product brand field update failed: '.fb_e($db->error));
 }
