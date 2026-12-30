@@ -11,7 +11,9 @@ $key = isset($_GET['tool']) ? (string)$_GET['tool'] : '';
 if (!isset($catalog[$key])) { http_response_code(404); $key = ''; }
 $item = $catalog[$key] ?? ['name'=>'Tool not found','category'=>'Tools','description'=>'This tool link is not valid.'];
 ?>
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f8fc">
+<!doctype html><html lang="en"><head>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2855937003549868" crossorigin="anonymous"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f8fc">
 <title><?= htmlspecialchars($item['name'], ENT_QUOTES, 'UTF-8') ?> | BillKendra Tools</title>
 <meta name="description" content="<?= htmlspecialchars($item['description'], ENT_QUOTES, 'UTF-8') ?>">
 <style>
