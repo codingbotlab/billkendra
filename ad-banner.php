@@ -7,7 +7,7 @@ $path = (string)(parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH
 if ($path !== '/ad-banner.php') { http_response_code(404); exit; }
 $db = bk_db();
 
-foreach (['728x90','320x50'] as $size) {
+foreach (['320x50','728x90'] as $size) {
     $keys = ['adunit_'.$size.'_1_active','adunit_'.$size.'_1_pc','adunit_'.$size.'_1_mobile','adunit_'.$size.'_1_code'];
     $values = [];
     $stmt = $db->prepare("SELECT setting_key,setting_value FROM bk_subscription_settings WHERE setting_key IN (?,?,?,?)");
