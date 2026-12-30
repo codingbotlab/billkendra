@@ -537,17 +537,23 @@ footer{background:#eaf5fb;border-color:#b8d3e2}
       if(!markup.trim())return;
       var doc=new DOMParser().parseFromString(markup,'text/html');
       Array.prototype.forEach.call(doc.head.querySelectorAll('style'),function(node){document.head.appendChild(node.cloneNode(true));});
-      var wraps=doc.body.querySelectorAll('#bk-global-ad-728x90, #bk-global-ad-320x50');
-      if(!wraps.length)return;
-      Array.prototype.forEach.call(wraps,function(wrap){
-        slot.appendChild(wrap);
+      function activateScripts(wrap){
         Array.prototype.forEach.call(wrap.querySelectorAll('script'),function(oldScript){
           var script=document.createElement('script');
           Array.prototype.forEach.call(oldScript.attributes,function(attr){script.setAttribute(attr.name,attr.value);});
           script.text=oldScript.textContent;
           oldScript.parentNode.replaceChild(script,oldScript);
         });
-      });
+      }
+      var topWraps=doc.body.querySelectorAll('#bk-global-ad-728x90, #bk-global-ad-320x50');
+      Array.prototype.forEach.call(topWraps,function(wrap){slot.appendChild(wrap);activateScripts(wrap);});
+      var nativeWrap=doc.body.querySelector('#bk-global-ad-nativebanner');
+      if(nativeWrap){
+        var footer=document.querySelector('footer');
+        if(footer)footer.parentNode.insertBefore(nativeWrap,footer);
+        else document.body.appendChild(nativeWrap);
+        activateScripts(nativeWrap);
+      }
     }).catch(function(){});
 })();
 </script>
