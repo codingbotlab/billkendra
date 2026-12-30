@@ -291,6 +291,53 @@ function bk_clean_visible_escaped_newlines(string $html): string {
 
     $html = $protected ? strtr($html, $protected) : $html;
 
+    // Render the Super Admin-configured 728x90 Adsterra banner on eligible BillKendra pages.
+    // Keep authentication, payment, admin, PIMS and print flows ad-free.
+    $adPath = (string)(parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) ?? '');
+    $adBase = basename($adPath);
+    $adExcluded = str_starts_with($adPath, '/admin/')
+        || str_starts_with($adPath, '/pims/')
+        || str_starts_with($adPath, '/tools/')
+        || in_array($adBase, [
+            'login.php','register.php','forgot-password.php','logout.php',
+            'checkout.php','payment-verify.php','razorpay-webhook.php',
+            'purchase_invoice.php','sale_exchange_invoice.php','sale_invoices.php',
+            'print-settings.php','sales_diag.php','analytics-track.php'
+        ], true)
+        || str_contains($adPath, 'print');
+    $isHtml = stripos($headers, 'application/json') === false
+        && stripos($headers, 'text/csv') === false
+        && (stripos($html, '<body') !== false);
+    if (!$adExcluded && $isHtml && stripos($html, 'id="bk-global-ad-728x90"') === false) {
+        $adDb = $GLOBALS['db'] ?? null;
+        if ($adDb instanceof mysqli && !$adDb->connect_errno) {
+            $adKeys = ['adunit_728x90_1_active','adunit_728x90_1_pc','adunit_728x90_1_mobile','adunit_728x90_1_code'];
+            $adValues = [];
+            $adStmt = $adDb->prepare("SELECT setting_key,setting_value FROM bk_subscription_settings WHERE setting_key IN (?,?,?,?)");
+            if ($adStmt) {
+                $adStmt->bind_param('ssss', $adKeys[0],$adKeys[1],$adKeys[2],$adKeys[3]);
+                if ($adStmt->execute()) {
+                    $adResult = $adStmt->get_result();
+                    while ($adRow = $adResult->fetch_assoc()) $adValues[$adRow['setting_key']] = (string)$adRow['setting_value'];
+                }
+                $adStmt->close();
+            }
+            $adCode = trim($adValues[$adKeys[3]] ?? '');
+            $adActive = ($adValues[$adKeys[0]] ?? '0') === '1';
+            $adPc = ($adValues[$adKeys[1]] ?? '0') === '1';
+            $adMobile = ($adValues[$adKeys[2]] ?? '0') === '1';
+            if ($adActive && $adCode !== '' && ($adPc || $adMobile)) {
+                $adStyle = '<style id="bk-global-ad-style">#bk-global-ad-728x90{width:100%;max-width:728px;min-height:90px;margin:0 auto 12px;display:flex;justify-content:center;align-items:center;overflow:hidden}#bk-global-ad-728x90 iframe{max-width:100%}@media(max-width:767px){#bk-global-ad-728x90{'.($adMobile ? 'display:flex' : 'display:none').';max-width:100%;min-height:'.($adMobile ? '50px' : '0').' }}@media(min-width:768px){#bk-global-ad-728x90{'.($adPc ? 'display:flex' : 'display:none').'}}@media(max-width:767px) and (min-width:1px){#bk-global-ad-728x90{'.($adMobile ? 'display:flex' : 'display:none').'}}@media(min-width:768px){#bk-global-ad-728x90{'.($adPc ? 'display:flex' : 'display:none').'}} </style>';
+                $adMarkup = $adStyle . '<div id="bk-global-ad-728x90" aria-label="Advertisement">'.$adCode.'</div>';
+                $bodyOpen = stripos($html, '<body');
+                if ($bodyOpen !== false) {
+                    $bodyEnd = strpos($html, '>', $bodyOpen);
+                    if ($bodyEnd !== false) $html = substr($html,0,$bodyEnd+1)."\\n".$adMarkup."\\n".substr($html,$bodyEnd+1);
+                }
+            }
+        }
+    }
+
     // Track every BillKendra PHP page through the shared output pipeline.
     // Admin reporting pages are intentionally excluded to avoid counting the operator's own traffic.
     $requestPath = (string)(parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) ?? '');
