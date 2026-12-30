@@ -23,6 +23,12 @@ foreach (['320x50','728x90'] as $size) {
     $pc = ($values[$keys[1]] ?? '0') === '1';
     $mobile = ($values[$keys[2]] ?? '0') === '1';
     $code = trim($values[$keys[3]] ?? '');
+    // The 320x50 code was saved with a stale rendered 728x90 about:blank iframe.
+    // Remove copied rendered iframe/empty script so Adsterra's own script creates the correctly sized iframe.
+    if ($size === '320x50' && $code !== '') {
+        $code = preg_replace('~<iframe\\b[^>]*>\\s*</iframe>~is', '', $code) ?? $code;
+        $code = preg_replace('~<script\\b[^>]*>\\s*</script>~is', '', $code) ?? $code;
+    }
     if (!$active || $code === '' || (!$pc && !$mobile)) continue;
     $height = $size === '728x90' ? '90px' : '50px';
     $width = $size === '320x50' ? '320px' : '728px';
