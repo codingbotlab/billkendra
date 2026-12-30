@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/content.php';
+require __DIR__ . '/ads.php';
 $slug = strtolower(trim((string)($_GET['slug'] ?? '')));
 $slug = preg_replace('/[^a-z0-9-]/', '', $slug);
 $post = $devotionalPosts[$slug] ?? null;
@@ -41,6 +42,7 @@ footer{border-top:1px solid var(--line);padding:20px 0;color:#94816a;font-size:1
 </head>
 <body>
 <header><div class="wrap nav"><a class="brand" href="/devotional/">ॐ <span>भक्ति संसार</span></a><a class="back" href="/devotional/">← सभी लेख</a></div></header>
+<div class="wrap" id="bk-devotional-ad-slot"><?=$devotionalBannerHtml?></div>
 <main class="wrap">
 <div class="crumb"><a href="/">होम</a> / <a href="/devotional/">भक्ति संसार</a> / <?= $post ? devotional_escape($post['category']) : 'लेख' ?></div>
 <?php if(!$post): ?>
@@ -56,5 +58,6 @@ footer{border-top:1px solid var(--line);padding:20px 0;color:#94816a;font-size:1
 <?php if($related): ?><section class="related"><h2>इसी विषय के अन्य लेख</h2><div class="related-grid"><?php foreach($related as $key=>$item): ?><a href="/devotional/<?=rawurlencode($key)?>/"><small><?=devotional_escape($item['category'])?></small><?=devotional_escape($item['title'])?> ↗</a><?php endforeach; ?></div></section><?php endif; ?>
 <?php endif; ?>
 </main>
+<?php if ($devotionalNativeHtml !== '') echo $devotionalNativeHtml; ?>
 <footer><div class="wrap foot"><span>© <?=date('Y')?> भक्ति संसार · BillKendra</span><a class="back" href="/">BillKendra Home</a></div></footer>
 </body></html>
