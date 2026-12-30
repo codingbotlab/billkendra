@@ -104,7 +104,7 @@ h1{font-size:clamp(32px,5vw,48px);letter-spacing:-1.8px;margin:9px 0 8px}
 @media(max-width:520px){.wrap{padding:20px 15px 40px}.grid{grid-template-columns:1fr}.card{min-height:150px}.count{align-self:flex-start}.footer{flex-direction:column}}
 </style></head>
 <body><div class="wrap">
-<header class="top"><div class="brand">Bill<span class="blue">Kendra</span> <span style="color:#9aa2b2;font-weight:600">/ Tools</span></div><nav class="top-links"><a class="pass-link" href="/tools/my-tools.php">My Paid Tools ↗</a><a class="pass-link" href="/tools/pass.php">All Tools Pass ↗</a><a class="back" href="../">← Back to BillKendra</a></nav></header>
+<header class="top"><div class="brand">Bill<span class="blue">Kendra</span> <span style="color:#9aa2b2;font-weight:600">/ Tools</span></div><nav class="top-links"><a class="pass-link" href="/tools/my-tools.php">My Paid Tools ↗</a><a class="pass-link" href="/tools/pass.php">All Tools Pass ↗</a><a class="pass-link" href="/blog/">Tool Guides ↗</a><a class="back" href="../">← Back to BillKendra</a></nav></header>
 <main>
 <section class="hero"><div><div class="eyebrow">Your everyday workspace</div><h1>Tools Center</h1><p class="sub">Simple, useful tools for business, office and everyday work — all in one place.</p></div><div class="count"><?=count($bkRunnerTools) + 25?> tools available</div></section>
 <label class="searchbox"><span>⌕</span><input id="toolSearch" type="search" placeholder="Search tools..." aria-label="Search tools"></label>
@@ -194,6 +194,7 @@ $bkIcon = $bkCategory === 'Calculators' ? '%' : ($bkCategory === 'Business' ? '�
  var search=document.getElementById('toolSearch');
  var buttons=Array.prototype.slice.call(document.querySelectorAll('.filter'));
  var cards=Array.prototype.slice.call(document.querySelectorAll('.card'));
+ cards.forEach(function(card){var open=card.querySelector('a.status');if(!open)return;var url=new URL(open.href,location.origin);var slug=url.pathname.indexOf('/extra-tool/')!==-1?(new URLSearchParams(url.search).get('tool')||''):url.pathname.replace(/\\/$/,'').split('/').pop();if(!slug)return;var guide=document.createElement('a');guide.className='guide-link';guide.href='/blog/?tool='+encodeURIComponent(slug);guide.textContent='Read guide';guide.style.cssText='font-size:11px;font-weight:750;color:#5368df;text-decoration:none;margin-left:8px';open.insertAdjacentElement('afterend',guide);});
  var empty=document.getElementById('emptyState');
  var category='All tools';
  var countLabels=Array.prototype.slice.call(document.querySelectorAll('.filter-count'));
