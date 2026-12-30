@@ -9,7 +9,7 @@ require_once dirname(__DIR__).'/tools/includes/pass.php';
 $db=bk_db();bk_subscription_schema($db);bk_support_schema($db);bk_tools_pass_schema($db);
 if(!bk_is_super_admin()){http_response_code(403);echo '<!doctype html><meta charset="utf-8"><title>Access denied</title><style>body{font:15px system-ui;background:#f4f7f4;padding:40px;color:#24372b}</style><h2>Super Admin access required</h2><p>Sign in using the authorised administrator email.</p><a href="/dashboard.php">Back to BillKendra</a>';exit;}
 $tab=(string)($_GET['tab']??'overview');
-$allowedTabs=['overview','tiles','menu','purchase_columns','pos_settings','users','logins','plans','orders','coupons','seasonal','gateway','support','activity'];
+$allowedTabs=['overview','tiles','menu','purchase_columns','pos_settings','users','logins','plans','orders','coupons','seasonal','ads','gateway','support','activity'];
 if($tab==='submenus')$tab='menu';if(!in_array($tab,$allowedTabs,true))$tab='overview';
 $notice='';$error='';
 
