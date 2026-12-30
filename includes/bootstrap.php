@@ -354,6 +354,39 @@ function bk_clean_visible_escaped_newlines(string $html): string {
         }
     }
 
+    // Render the Native Banner immediately before the page footer on eligible pages.
+    if (!$adExcluded && $isHtml && stripos($html, 'id="bk-global-ad-nativebanner"') === false) {
+        $nativeDb = $GLOBALS['db'] ?? null;
+        if ($nativeDb instanceof mysqli && !$nativeDb->connect_errno) {
+            $nativeKeys = ['adunit_nativebanner_1_active','adunit_nativebanner_1_pc','adunit_nativebanner_1_mobile','adunit_nativebanner_1_code'];
+            $nativeValues = [];
+            $nativeStmt = $nativeDb->prepare("SELECT setting_key,setting_value FROM bk_subscription_settings WHERE setting_key IN (?,?,?,?)");
+            if ($nativeStmt) {
+                $nativeStmt->bind_param('ssss', $nativeKeys[0],$nativeKeys[1],$nativeKeys[2],$nativeKeys[3]);
+                if ($nativeStmt->execute()) {
+                    $nativeResult = $nativeStmt->get_result();
+                    while ($nativeRow = $nativeResult->fetch_assoc()) $nativeValues[$nativeRow['setting_key']] = (string)$nativeRow['setting_value'];
+                }
+                $nativeStmt->close();
+            }
+            $nativeCode = trim($nativeValues[$nativeKeys[3]] ?? '');
+            $nativeActive = ($nativeValues[$nativeKeys[0]] ?? '0') === '1';
+            $nativePc = ($nativeValues[$nativeKeys[1]] ?? '0') === '1';
+            $nativeMobile = ($nativeValues[$nativeKeys[2]] ?? '0') === '1';
+            if ($nativeActive && $nativeCode !== '' && ($nativePc || $nativeMobile)) {
+                $nativeStyle = '<style>#bk-global-ad-nativebanner{width:100%;max-width:100%;min-height:100px;margin:18px auto;display:flex;justify-content:center;align-items:center;overflow:hidden}#bk-global-ad-nativebanner iframe{max-width:100%}@media(max-width:767px){#bk-global-ad-nativebanner{'.($nativeMobile?'display:flex':'display:none').'}}@media(min-width:768px){#bk-global-ad-nativebanner{'.($nativePc?'display:flex':'display:none').'}} </style>';
+                $nativeMarkup = $nativeStyle.'<div id="bk-global-ad-nativebanner" aria-label="Advertisement">'.$nativeCode.'</div>';
+                // Insert before the footer element (not merely before its closing tag).
+                $footerOpen = strripos($html, '<footer');
+                if ($footerOpen !== false) $html = substr($html, 0, $footerOpen).$nativeMarkup."\n".substr($html, $footerOpen);
+                else {
+                    $bodyClose = strripos($html, '</body>');
+                    if ($bodyClose !== false) $html = substr($html, 0, $bodyClose).$nativeMarkup."\n".substr($html, $bodyClose);
+                }
+            }
+        }
+    }
+
     // Track every BillKendra PHP page through the shared output pipeline.
     // Admin reporting pages are intentionally excluded to avoid counting the operator's own traffic.
     $requestPath = (string)(parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) ?? '');
