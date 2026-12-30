@@ -57,7 +57,7 @@ if (defined('BK_DB_HOST') && defined('BK_DB_NAME') && defined('BK_DB_USER') && d
       $minMobile=$adMobile?$adHeight:'0';
       $adUnitsHtml.='<style>#'.$adId.'{width:100%;max-width:'.$adWidth.';min-height:'.$adHeight.';margin:0 auto 10px;display:flex;justify-content:center;align-items:center;overflow:hidden}#'.$adId.' iframe{max-width:100%}@media(max-width:767px){#'.$adId.'{display:'.$mobileDisplay.';min-height:'.$minMobile.';max-width:100%}}@media(min-width:768px){#'.$adId.'{display:'.$pcDisplay.'}}</style><div id="'.$adId.'" aria-label="Advertisement">'.$adCode.'</div>';
     }
-    $blogAdHtml='<div id="bk-blog-ad-slot" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:0;margin:0 auto 18px">'.$adUnitsHtml.'</div>';
+    $blogAdHtml='<style>#bk-blog-ad-slot{width:100%;display:flex;flex-direction:column;align-items:center;gap:0;margin:0 auto 18px}</style>'.$adUnitsHtml;
     $db->close();
   }
 }
