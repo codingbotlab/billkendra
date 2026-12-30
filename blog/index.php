@@ -35,24 +35,29 @@ if (defined('BK_DB_HOST') && defined('BK_DB_NAME') && defined('BK_DB_USER') && d
     $db->set_charset('utf8mb4');
     $q=$db->query("SELECT tool_slug,is_free,price_monthly_paise,price_6month_paise,price_yearly_paise FROM bk_tools_catalog");
     if($q){while($r=$q->fetch_assoc())$dbPrice[$r['tool_slug']]=$r;$q->free();}
-    $adKeys = ['adunit_728x90_1_active','adunit_728x90_1_pc','adunit_728x90_1_mobile','adunit_728x90_1_code'];
-    $adValues = [];
-    $adStmt = $db->prepare("SELECT setting_key,setting_value FROM bk_subscription_settings WHERE setting_key IN (?,?,?,?)");
-    if ($adStmt) {
-      $adStmt->bind_param('ssss',$adKeys[0],$adKeys[1],$adKeys[2],$adKeys[3]);
-      if ($adStmt->execute()) { $adResult=$adStmt->get_result(); while($adRow=$adResult->fetch_assoc()) $adValues[$adRow['setting_key']] = (string)$adRow['setting_value']; }
-      $adStmt->close();
+    $adUnitsHtml = '';
+    foreach (['728x90','320x50'] as $adSize) {
+      $adKeys = ['adunit_'.$adSize.'_1_active','adunit_'.$adSize.'_1_pc','adunit_'.$adSize.'_1_mobile','adunit_'.$adSize.'_1_code'];
+      $adValues = [];
+      $adStmt = $db->prepare("SELECT setting_key,setting_value FROM bk_subscription_settings WHERE setting_key IN (?,?,?,?)");
+      if ($adStmt) {
+        $adStmt->bind_param('ssss',$adKeys[0],$adKeys[1],$adKeys[2],$adKeys[3]);
+        if ($adStmt->execute()) { $adResult=$adStmt->get_result(); while($adRow=$adResult->fetch_assoc()) $adValues[$adRow['setting_key']] = (string)$adRow['setting_value']; }
+        $adStmt->close();
+      }
+      $adCode=trim($adValues[$adKeys[3]]??'');
+      $adActive=($adValues[$adKeys[0]]??'0')==='1';
+      $adPc=($adValues[$adKeys[1]]??'0')==='1';
+      $adMobile=($adValues[$adKeys[2]]??'0')==='1';
+      if(!$adActive||$adCode===''||(!$adPc&&!$adMobile)) continue;
+      $adId='bk-global-ad-'.$adSize;
+      $adHeight=$adSize==='728x90'?'90px':'50px';
+      $adWidth=$adSize==='728x90'?'728px':'320px';
+      $pcDisplay=$adPc?'flex':'none'; $mobileDisplay=$adMobile?'flex':'none';
+      $minMobile=$adMobile?$adHeight:'0';
+      $adUnitsHtml.='<style>#'.$adId.'{width:100%;max-width:'.$adWidth.';min-height:'.$adHeight.';margin:0 auto 10px;display:flex;justify-content:center;align-items:center;overflow:hidden}#'.$adId.' iframe{max-width:100%}@media(max-width:767px){#'.$adId.'{display:'.$mobileDisplay.';min-height:'.$minMobile.';max-width:100%}}@media(min-width:768px){#'.$adId.'{display:'.$pcDisplay.'}}</style><div id="'.$adId.'" aria-label="Advertisement">'.$adCode.'</div>';
     }
-    $adCode = trim($adValues[$adKeys[3]] ?? '');
-    $adActive = ($adValues[$adKeys[0]] ?? '0') === '1';
-    $adPc = ($adValues[$adKeys[1]] ?? '0') === '1';
-    $adMobile = ($adValues[$adKeys[2]] ?? '0') === '1';
-    if ($adActive && $adCode !== '' && ($adPc || $adMobile)) {
-      $displayPc = $adPc ? 'flex' : 'none';
-      $displayMobile = $adMobile ? 'flex' : 'none';
-      $minMobile = $adMobile ? '50px' : '0';
-      $blogAdHtml = '<style id="bk-blog-ad-style">#bk-blog-ad-slot{width:100%;display:flex;justify-content:center;margin:0 auto 18px;min-height:90px}#bk-global-ad-728x90{width:100%;max-width:728px;min-height:90px;margin:0 auto;display:flex;justify-content:center;align-items:center;overflow:hidden}#bk-global-ad-728x90 iframe{max-width:100%}@media(max-width:767px){#bk-blog-ad-slot{display:'.$displayMobile.';min-height:'.$minMobile.'}#bk-global-ad-728x90{display:'.$displayMobile.';min-height:'.$minMobile.';max-width:100%}}@media(min-width:768px){#bk-blog-ad-slot{display:'.$displayPc.'}#bk-global-ad-728x90{display:'.$displayPc.'}}</style><div id="bk-global-ad-728x90" aria-label="Advertisement">'.$adCode.'</div>';
-    }
+    $blogAdHtml='<div id="bk-blog-ad-slot" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:0;margin:0 auto 18px">'.$adUnitsHtml.'</div>';
     $db->close();
   }
 }
