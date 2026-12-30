@@ -297,11 +297,10 @@ function bk_clean_visible_escaped_newlines(string $html): string {
     $adBase = basename($adPath);
     $adExcluded = str_starts_with($adPath, '/admin/')
         || str_starts_with($adPath, '/pims/')
-        || str_starts_with($adPath, '/tools/')
         || in_array($adBase, [
             'login.php','register.php','forgot-password.php','logout.php',
             'checkout.php','payment-verify.php','razorpay-webhook.php',
-            'purchase_invoice.php','sale_exchange_invoice.php','sale_invoices.php',
+            'purchase_invoice.php','sale_exchange_invoice.php','pass-admin.php',
             'print-settings.php','sales_diag.php','analytics-track.php'
         ], true)
         || str_contains($adPath, 'print');
