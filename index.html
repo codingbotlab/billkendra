@@ -523,6 +523,36 @@ footer{background:#eaf5fb;border-color:#b8d3e2}
 .bk-tools-toast-copy{min-width:0}.bk-tools-toast-copy strong{display:block;font-size:14px;line-height:1.35;margin:1px 0 4px}.bk-tools-toast-copy p{font-size:12px;line-height:1.5;color:#c8ddd3;margin:0 0 9px}.bk-tools-toast-copy a{display:inline-flex;align-items:center;gap:6px;color:#7ff0bd;font-size:12px;font-weight:800;text-decoration:none}.bk-tools-toast-close{position:absolute;right:10px;top:8px;border:0;background:transparent;color:#c8ddd3;font-size:21px;line-height:1;cursor:pointer;padding:4px}.bk-tools-toast-close:hover{color:#fff}
 @media(max-width:600px){.bk-tools-toast{left:12px;bottom:12px;width:calc(100vw - 24px);padding:13px 38px 13px 12px;border-radius:14px}.bk-tools-toast-icon{flex-basis:38px;height:38px}}
 @media(prefers-reduced-motion:reduce){.bk-tools-toast{transition:none}}
+
+/* Scroll-driven 3D showcase for BillKendra's public destinations */
+.bk-universe{position:relative;isolation:isolate;overflow:hidden;padding:104px 0 112px;color:#f7fbf8;background:radial-gradient(ellipse at 12% 16%,#235c4b 0,transparent 32%),radial-gradient(ellipse at 88% 78%,#233e61 0,transparent 35%),linear-gradient(145deg,#0b211d,#102c27 52%,#111d2c)}
+.bk-universe:before,.bk-universe:after{content:"";position:absolute;z-index:-1;pointer-events:none;border:1px solid #ffffff12;border-radius:50%;width:620px;height:620px;transform:rotateX(68deg) rotateZ(-24deg);box-shadow:0 0 0 42px #ffffff05,0 0 0 84px #ffffff04,0 0 0 126px #ffffff03}
+.bk-universe:before{top:-300px;right:-170px}.bk-universe:after{bottom:-460px;left:-230px;width:760px;height:760px}
+.bk-universe-head{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:48px}
+.bk-universe-copy{max-width:710px}.bk-universe .kicker{color:#c9f36a}.bk-universe-head h2{margin:12px 0 15px;font-size:clamp(34px,4.5vw,54px);line-height:1.04;letter-spacing:-2.3px;color:#fff}.bk-universe-head p{max-width:650px;margin:0;color:#bdcec5;line-height:1.8;font-size:15px}
+.bk-universe-count{flex:none;border:1px solid #ffffff29;border-radius:14px;padding:13px 16px;background:#ffffff0b;color:#d6e5dc;font-size:11px;font-weight:800;letter-spacing:.5px;backdrop-filter:blur(8px)}.bk-universe-count strong{display:block;color:#c9f36a;font-size:25px;line-height:1.1;margin-bottom:5px}
+.bk-universe-progress{height:3px;background:#ffffff1b;border-radius:10px;overflow:hidden;margin:0 0 28px}.bk-universe-progress span{display:block;width:0;height:100%;border-radius:10px;background:linear-gradient(90deg,#c9f36a,#78d8c0);transition:width .35s ease}
+.bk-universe-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;perspective:1400px}
+.bk-universe-card{--rx:10deg;--ry:-5deg;position:relative;display:flex;flex-direction:column;min-height:306px;padding:24px 23px 21px;overflow:hidden;border:1px solid #ffffff22;border-radius:18px;background:linear-gradient(145deg,#ffffff18,#ffffff09);box-shadow:0 28px 60px #00000024,inset 0 1px #ffffff1a;transform:perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry)) translate3d(0,54px,-35px) scale(.96);opacity:0;filter:blur(3px);transform-style:preserve-3d;transition:transform .85s cubic-bezier(.2,.75,.2,1),opacity .7s ease,filter .7s ease,border-color .25s,box-shadow .25s;will-change:transform,opacity}
+.bk-universe-card:nth-child(3n+2){--rx:8deg;--ry:5deg}.bk-universe-card:nth-child(3n){--rx:12deg;--ry:-2deg}
+.bk-universe-card.is-in{transform:perspective(1000px) rotateX(0) rotateY(0) translate3d(0,0,0) scale(1);opacity:1;filter:blur(0)}
+.bk-universe-card:hover{transform:perspective(1000px) rotateX(2deg) rotateY(-2deg) translate3d(0,-7px,18px) scale(1.015);border-color:#c9f36a76;box-shadow:0 35px 70px #00000038,inset 0 1px #ffffff28}
+.bk-universe-card:before{content:"";position:absolute;right:-64px;top:-74px;width:190px;height:190px;border-radius:50%;background:var(--orb,#c9f36a);opacity:.12;filter:blur(1px);transform:translateZ(28px)}
+.bk-universe-card:after{content:"";position:absolute;left:22px;right:22px;bottom:0;height:1px;background:linear-gradient(90deg,transparent,#ffffff45,transparent)}
+.bk-universe-card-top{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1;transform:translateZ(30px)}
+.bk-universe-number{font-size:10px;font-weight:900;letter-spacing:1.5px;color:#c9f36a}
+.bk-universe-chip{font-size:9px;font-weight:850;letter-spacing:.8px;text-transform:uppercase;border:1px solid #ffffff2e;color:#d9e7de;border-radius:20px;padding:6px 9px;background:#ffffff09}
+.bk-universe-icon-wrap{position:relative;display:grid;place-items:center;width:76px;height:76px;margin:22px 0 19px;border:1px solid #ffffff2b;border-radius:22px;background:linear-gradient(145deg,#ffffff28,#ffffff08);box-shadow:11px 13px 25px #0003,inset 0 1px #ffffff45;transform:translateZ(42px) rotate(-7deg);font-size:36px}
+.bk-universe-card h3{position:relative;z-index:1;margin:0 0 8px;color:#fff;font-size:20px;letter-spacing:-.5px;transform:translateZ(27px)}
+.bk-universe-card p{position:relative;z-index:1;margin:0 0 20px;color:#c1d0c7;font-size:12px;line-height:1.75;max-width:330px;transform:translateZ(20px)}
+.bk-universe-link{position:relative;z-index:1;display:inline-flex;align-items:center;gap:8px;margin-top:auto;color:#d4f48d;font-size:12px;font-weight:900;transform:translateZ(34px)}
+.bk-universe-link span{display:inline-block;transition:transform .2s}.bk-universe-card:hover .bk-universe-link span{transform:translate(4px,-2px)}
+.bk-universe-card.app{--orb:#c9f36a}.bk-universe-card.tools{--orb:#61d8c0}.bk-universe-card.world{--orb:#7db4ff}.bk-universe-card.movies{--orb:#e6a4ff}.bk-universe-card.devotional{--orb:#ffbe79}.bk-universe-card.bills{--orb:#8bb7ff}.bk-universe-card.guides{--orb:#b5e6ab}
+.bk-universe-footnote{margin:25px 0 0;text-align:center;color:#99b0a3;font-size:10px;letter-spacing:.3px}
+@media(max-width:900px){.bk-universe{padding:78px 0}.bk-universe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bk-universe-head{align-items:flex-start}.bk-universe-count{margin-top:8px}}
+@media(max-width:600px){.bk-universe{padding:63px 0 72px}.bk-universe-head{display:block;margin-bottom:28px}.bk-universe-head h2{font-size:36px}.bk-universe-head p{font-size:13px}.bk-universe-count{display:inline-block;margin-top:18px}.bk-universe-grid{grid-template-columns:1fr;gap:13px}.bk-universe-card{min-height:250px;padding:20px;--rx:5deg;--ry:-2deg}.bk-universe-icon-wrap{width:62px;height:62px;font-size:29px;margin:17px 0}.bk-universe-card h3{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.bk-universe-card,.bk-universe-card.is-in,.bk-universe-card:hover{transform:none;opacity:1;filter:none;transition:none}.bk-universe-progress span{transition:none}}
+
 </style>
 </head>
 <body>
@@ -643,6 +673,66 @@ footer{background:#eaf5fb;border-color:#b8d3e2}
 
 
 
+
+<section class="bk-universe" id="explore-billkendra" aria-labelledby="bk-universe-title">
+ <div class="site-wrap">
+  <div class="bk-universe-head">
+   <div class="bk-universe-copy">
+    <div class="kicker">SCROLL · EXPLORE · DISCOVER</div>
+    <h2 id="bk-universe-title">One home.<br>Many useful worlds.</h2>
+    <p>BillKendra is more than a billing workspace. Explore useful tools, live global updates, movie stories, devotional reading, payment guides and practical learning — all from one home.</p>
+   </div>
+   <div class="bk-universe-count"><strong>06+</strong>Useful destinations to explore</div>
+  </div>
+  <div class="bk-universe-progress" aria-hidden="true"><span id="bkUniverseProgress"></span></div>
+  <div class="bk-universe-grid">
+   <article class="bk-universe-card app">
+    <div class="bk-universe-card-top"><span class="bk-universe-number">01 / BUSINESS</span><span class="bk-universe-chip">Core workspace</span></div>
+    <div class="bk-universe-icon-wrap" aria-hidden="true">▤</div>
+    <h3>BillKendra Business Suite</h3>
+    <p>Billing, GST-ready invoices, purchases, products, stock, barcode labels, customers, suppliers and business reports together.</p>
+    <a class="bk-universe-link" href="/register.php">Start your free workspace <span>↗</span></a>
+   </article>
+   <article class="bk-universe-card world">
+    <div class="bk-universe-card-top"><span class="bk-universe-number">02 / WORLD</span><span class="bk-universe-chip">Live updates</span></div>
+    <div class="bk-universe-icon-wrap" aria-hidden="true">🌍</div>
+    <h3>World Trends</h3>
+    <p>Explore world and India headlines, city weather forecasts, country-wise music charts, sports, technology, business and science.</p>
+    <a class="bk-universe-link" href="/worldtrends/">Explore World Trends <span>↗</span></a>
+   </article>
+   <article class="bk-universe-card movies">
+    <div class="bk-universe-card-top"><span class="bk-universe-number">03 / ENTERTAINMENT</span><span class="bk-universe-chip">Long reads</span></div>
+    <div class="bk-universe-icon-wrap" aria-hidden="true">🎬</div>
+    <h3>Latest Movies</h3>
+    <p>Read detailed Hindi movie blogs, release information, cast details, story introductions and spoiler-conscious explainers.</p>
+    <a class="bk-universe-link" href="/movies/">Browse movie blogs <span>↗</span></a>
+   </article>
+   <article class="bk-universe-card devotional">
+    <div class="bk-universe-card-top"><span class="bk-universe-number">04 / DEVOTION</span><span class="bk-universe-chip">Hindi reading</span></div>
+    <div class="bk-universe-icon-wrap" aria-hidden="true">🪔</div>
+    <h3>Devotional संसार</h3>
+    <p>Read traditional aarti and chalisa texts, devotional articles, mantras and simple Hindi guides for daily prayer and festivals.</p>
+    <a class="bk-universe-link" href="/devotional/">Enter Devotional <span>↗</span></a>
+   </article>
+   <article class="bk-universe-card bills">
+    <div class="bk-universe-card-top"><span class="bk-universe-number">05 / EVERYDAY INDIA</span><span class="bk-universe-chip">Step-by-step help</span></div>
+    <div class="bk-universe-icon-wrap" aria-hidden="true">₹</div>
+    <h3>Bill Payment Guides</h3>
+    <p>Find practical guides for electricity, water, gas, mobile, broadband, FASTag and other everyday bill payments.</p>
+    <a class="bk-universe-link" href="/bill-guides/">Find a payment guide <span>↗</span></a>
+   </article>
+   <article class="bk-universe-card guides">
+    <div class="bk-universe-card-top"><span class="bk-universe-number">06 / LEARN</span><span class="bk-universe-chip">Practical guides</span></div>
+    <div class="bk-universe-icon-wrap" aria-hidden="true">✦</div>
+    <h3>Blog &amp; Learning Guides</h3>
+    <p>Understand online tools, learn useful workflows and explore practical explainers designed to make everyday digital tasks easier.</p>
+    <a class="bk-universe-link" href="/blog/">Explore guides <span>↗</span></a>
+   </article>
+  </div>
+  <p class="bk-universe-footnote">Scroll to bring every destination into view · Choose a card to explore that section</p>
+ </div>
+</section>
+
 <section class="tools-promo" id="tools-center">
  <div class="site-wrap tools-promo-grid">
   <div class="tools-promo-copy">
@@ -721,4 +811,35 @@ footer{background:#eaf5fb;border-color:#b8d3e2}
 <script>
 (()=>{const toast=document.getElementById('bkToolsToast');const close=document.getElementById('bkToolsToastClose');if(!toast||location.pathname.startsWith('/tools'))return;let dismissed=false;try{dismissed=sessionStorage.getItem('bkToolsToastDismissed')==='1'}catch(e){}if(dismissed)return;const show=()=>toast.classList.add('is-visible');const hide=()=>{toast.classList.remove('is-visible');try{sessionStorage.setItem('bkToolsToastDismissed','1')}catch(e){}};window.setTimeout(show,2600);close?.addEventListener('click',hide);})();
 </script>
+
+<script>
+(()=> {
+ const section=document.getElementById('explore-billkendra');
+ if(!section)return;
+ const cards=[...section.querySelectorAll('.bk-universe-card')];
+ const progress=section.querySelector('#bkUniverseProgress');
+ const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(reduced){cards.forEach(card=>card.classList.add('is-in'));if(progress)progress.style.width='100%';return;}
+ if('IntersectionObserver' in window){
+  const observer=new IntersectionObserver(entries=>{
+   entries.forEach(entry=>{
+    if(entry.isIntersecting){entry.target.classList.add('is-in');observer.unobserve(entry.target);}
+   });
+  },{threshold:0.14,rootMargin:'0px 0px -8% 0px'});
+  cards.forEach((card,index)=>{card.style.transitionDelay=Math.min(index%3,2)*90+'ms';observer.observe(card);});
+ }else cards.forEach(card=>card.classList.add('is-in'));
+ if(progress&&'IntersectionObserver' in window){
+  const update=()=>{
+   const rect=section.getBoundingClientRect();
+   const view=Math.max(1,section.offsetHeight-window.innerHeight);
+   const walked=Math.min(view,Math.max(0,-rect.top));
+   progress.style.width=Math.round(walked/view*100)+'%';
+  };
+  window.addEventListener('scroll',update,{passive:true});
+  window.addEventListener('resize',update);
+  update();
+ }
+})();
+</script>
+
 </body></html>
