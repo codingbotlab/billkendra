@@ -4,7 +4,7 @@ A first-party analytics dashboard is available at /admin/analytics.php and from 
 
 ## Automatic coverage
 
-The main application uses the shared PHP output pipeline in includes/bootstrap.php to attach /includes/analytics.js to HTML pages. Standalone Tools Center pages use tools/includes/pass.php. Public standalone content templates also include the tracker directly: /blog/ (including individual guides), /bill-guides/ (including individual guides), /devotional/ (listing and articles), /movies/ (listing and articles), and /worldtrends/ (the dashboard). The landing page, legal pages and branded 404/500 pages include the tracker directly. PIMS and private Super Admin pages remain excluded from customer website reporting. API/JSON endpoints and ad fragments are not page views.
+The main application uses the shared PHP output pipeline in includes/bootstrap.php to attach /includes/analytics.js to HTML pages. Standalone Tools Center pages use tools/includes/pass.php. Public standalone content templates also include the tracker directly: /blog/ (including individual guides), /bill-guides/ (including individual guides), /devotional/ (listing and articles), /movies/ (listing and articles), and /worldtrends/ (the dashboard). The support-center page, landing page, legal pages and branded 404/500 pages include the tracker directly. PIMS and private Super Admin pages remain excluded from customer website reporting. API/JSON endpoints and ad fragments are not page views.
 
 The separate PIMS application and private Super Admin pages are excluded from customer website reporting.
 
