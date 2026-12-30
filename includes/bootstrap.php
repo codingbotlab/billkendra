@@ -328,10 +328,23 @@ function bk_clean_visible_escaped_newlines(string $html): string {
             if ($adActive && $adCode !== '' && ($adPc || $adMobile)) {
                 $adStyle = '<style id="bk-global-ad-style">#bk-global-ad-728x90{width:100%;max-width:728px;min-height:90px;margin:0 auto 12px;display:flex;justify-content:center;align-items:center;overflow:hidden}#bk-global-ad-728x90 iframe{max-width:100%}@media(max-width:767px){#bk-global-ad-728x90{'.($adMobile ? 'display:flex' : 'display:none').';max-width:100%;min-height:'.($adMobile ? '50px' : '0').' }}@media(min-width:768px){#bk-global-ad-728x90{'.($adPc ? 'display:flex' : 'display:none').'}}@media(max-width:767px) and (min-width:1px){#bk-global-ad-728x90{'.($adMobile ? 'display:flex' : 'display:none').'}}@media(min-width:768px){#bk-global-ad-728x90{'.($adPc ? 'display:flex' : 'display:none').'}} </style>';
                 $adMarkup = $adStyle . '<div id="bk-global-ad-728x90" aria-label="Advertisement">'.$adCode.'</div>';
-                $bodyOpen = stripos($html, '<body');
-                if ($bodyOpen !== false) {
-                    $bodyEnd = strpos($html, '>', $bodyOpen);
-                    if ($bodyEnd !== false) $html = substr($html,0,$bodyEnd+1)."\\n".$adMarkup."\\n".substr($html,$bodyEnd+1);
+                // Put the banner directly below the shared navigation on app pages.
+                // Fall back to the top of the body only on pages without the shared menu.
+                $navOpen = stripos($html, 'id="bk-main-nav"');
+                $insertAt = false;
+                if ($navOpen !== false) {
+                    $navClose = stripos($html, '</nav>', $navOpen);
+                    if ($navClose !== false) $insertAt = $navClose + strlen('</nav>');
+                }
+                if ($insertAt === false) {
+                    $bodyOpen = stripos($html, '<body');
+                    if ($bodyOpen !== false) {
+                        $bodyEnd = strpos($html, '>', $bodyOpen);
+                        if ($bodyEnd !== false) $insertAt = $bodyEnd + 1;
+                    }
+                }
+                if ($insertAt !== false) {
+                    $html = substr($html, 0, $insertAt) . "\n" . $adMarkup . "\n" . substr($html, $insertAt);
                 }
             }
         }
