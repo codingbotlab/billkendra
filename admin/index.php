@@ -122,13 +122,15 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     $active=isset($_POST['units'][$unit]['active'])?'1':'0';
     $pc=isset($_POST['units'][$unit]['pc'])?'1':'0';
     $mobile=isset($_POST['units'][$unit]['mobile'])?'1':'0';
-    foreach(['active'=>$active,'pc'=>$pc,'mobile'=>$mobile] as $part=>$value){
+    $code=trim((string)($_POST['units'][$unit]['code']??''));
+    if(strlen($code)>20000){$error='Ad code for '.$unit.' is too long (maximum 20,000 characters).';break;}
+    foreach(['active'=>$active,'pc'=>$pc,'mobile'=>$mobile,'code'=>$code] as $part=>$value){
      $key='adunit_'.$unit.'_'.$part;
      $st=$db->prepare("INSERT INTO bk_subscription_settings (setting_key,setting_value,updated_at) VALUES (?,?,NOW()) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value),updated_at=NOW()");
      if($st){$st->bind_param('ss',$key,$value);$st->execute();$st->close();}
     }
    }
-   $notice='All Adsterra ad unit settings saved.';
+   $notice=$error===''?'All Adsterra ad unit settings and code fields saved.':'';
    $logAction('ad_units_updated','Updated active status and PC/mobile targeting for 10 ad units.');
   }elseif($action==='save_ad_network_settings'){
    $enabled=isset($_POST['ad_enabled'])?'1':'0';
@@ -656,7 +658,7 @@ if($ar)while($av=$ar->fetch_assoc()){if($av['setting_key']==='ad_network_enabled
  </form>
  <section class="card" style="margin-top:14px">
  <h3>Adsterra Ad Units · Device & Status Controls</h3>
- <p class="note">हर ad unit को अलग से Active/Inactive करें और PC या Mobile पर दिखाने की अनुमति चुनें। अभी ये settings सेव होंगी; live ad दिखाने के लिए हर zone का पूरा Adsterra code भी जोड़ना होगा।</p>
+ <p class="note">हर unit के नीचे उसका पूरा Adsterra code paste करें। Code और PC/Mobile/Active settings एक साथ सेव होंगी। सुरक्षा के लिए code अभी केवल store होगा, website पर execute नहीं होगा।</p>
  <?php
  $adUnits=[
   'popunder_1'=>['Popunder','33193071','Popunder'],
@@ -682,6 +684,7 @@ if($ar)while($av=$ar->fetch_assoc()){if($av['setting_key']==='ad_network_enabled
    $isActive=($adUnitValues['adunit_'.$unitKey.'_active']??'0')==='1';
    $isPc=($adUnitValues['adunit_'.$unitKey.'_pc']??'0')==='1';
    $isMobile=($adUnitValues['adunit_'.$unitKey.'_mobile']??'0')==='1';
+    $unitCode=(string)($adUnitValues['adunit_'.$unitKey.'_code']??'');
   ?>
   <tr>
    <td><strong><?=$e($unitInfo[0])?></strong></td><td><?=$e($unitInfo[1])?></td>
@@ -689,6 +692,7 @@ if($ar)while($av=$ar->fetch_assoc()){if($av['setting_key']==='ad_network_enabled
    <td><label><input type="checkbox" name="units[<?=$e($unitKey)?>][pc]" value="1" <?=$isPc?'checked':''?>> Enable</label></td>
    <td><label><input type="checkbox" name="units[<?=$e($unitKey)?>][mobile]" value="1" <?=$isMobile?'checked':''?>> Enable</label></td>
   </tr>
+   <tr><td colspan="5"><label for="adcode_<?=$e($unitKey)?>"><strong><?=$e($unitInfo[0])?> · Ad Code</strong></label><textarea id="adcode_<?=$e($unitKey)?>" name="units[<?=$e($unitKey)?>][code]" rows="5" maxlength="20000" spellcheck="false" placeholder="Paste complete Adsterra code for Zone <?=$e($unitInfo[1])?>" style="width:100%;box-sizing:border-box;font-family:monospace;font-size:12px"><?= $e($unitCode) ?></textarea></td></tr>
   <?php endforeach;?>
   </tbody></table></div>
   <button class="btn" style="margin-top:14px">Save All Ad Unit Settings</button>
