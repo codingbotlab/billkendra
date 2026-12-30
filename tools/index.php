@@ -194,7 +194,7 @@ $bkIcon = $bkCategory === 'Calculators' ? '%' : ($bkCategory === 'Business' ? 'â
  var search=document.getElementById('toolSearch');
  var buttons=Array.prototype.slice.call(document.querySelectorAll('.filter'));
  var cards=Array.prototype.slice.call(document.querySelectorAll('.card'));
- cards.forEach(function(card){var open=card.querySelector('a.status');if(!open)return;var url=new URL(open.href,location.origin);var slug=url.pathname.indexOf('/extra-tool/')!==-1?(new URLSearchParams(url.search).get('tool')||''):url.pathname.replace(/\\/$/,'').split('/').pop();if(!slug)return;var guide=document.createElement('a');guide.className='guide-link';guide.href='/blog/?tool='+encodeURIComponent(slug);guide.textContent='Read guide';guide.style.cssText='font-size:11px;font-weight:750;color:#5368df;text-decoration:none;margin-left:8px';open.insertAdjacentElement('afterend',guide);});
+ cards.forEach(function(card){var open=card.querySelector('a.status');if(!open)return;var url=new URL(open.href,location.origin);var slug=url.pathname.indexOf('/extra-tool/')!==-1?(new URLSearchParams(url.search).get('tool')||''):url.pathname.replace(/\/+$/,'').split('/').pop();if(!slug)return;var guide=document.createElement('a');guide.className='guide-link';guide.href='/blog/?tool='+encodeURIComponent(slug);guide.textContent='Read guide';guide.style.cssText='font-size:11px;font-weight:750;color:#5368df;text-decoration:none;margin-left:8px';open.insertAdjacentElement('afterend',guide);});
  var empty=document.getElementById('emptyState');
  var category='All tools';
  var countLabels=Array.prototype.slice.call(document.querySelectorAll('.filter-count'));
