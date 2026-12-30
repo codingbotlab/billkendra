@@ -149,11 +149,28 @@ if ($mode === 'weather') {
 
 if ($mode === 'geocode') {
     $query = trim((string)($_GET['q'] ?? ''));
-    if ($query === '' || mb_strlen($query, 'UTF-8') > 100) wt_json(['error' => 'Enter a city or place name.'], 400);
+    if ($query === '' || strlen($query) > 300) wt_json(['error' => 'Enter a city or place name.'], 400);
+    // Nominatim public service policy: no autocomplete and at most one request per second.
+    $rateFile = wt_cache_dir() . DIRECTORY_SEPARATOR . 'nominatim_last_request';
+    $rateHandle = @fopen($rateFile, 'c+');
+    if ($rateHandle) {
+        if (flock($rateHandle, LOCK_EX)) {
+            rewind($rateHandle);
+            $lastRequest = (float)stream_get_contents($rateHandle);
+            $wait = 1.05 - (microtime(true) - $lastRequest);
+            if ($wait > 0) usleep((int)($wait * 1000000));
+            ftruncate($rateHandle, 0);
+            rewind($rateHandle);
+            fwrite($rateHandle, (string)microtime(true));
+            fflush($rateHandle);
+            flock($rateHandle, LOCK_UN);
+        }
+        fclose($rateHandle);
+    }
     $url = 'https://nominatim.openstreetmap.org/search?' . http_build_query([
         'q' => $query, 'format' => 'jsonv2', 'limit' => 5, 'addressdetails' => 1
     ]);
-    $result = wt_cached('geocode:' . mb_strtolower($query, 'UTF-8'), 86400, function () use ($url) {
+    $result = wt_cached('geocode:' . hash('sha256', $query), 86400, function () use ($url) {
         $raw = wt_get($url, ['Accept: application/json', 'Accept-Language: en']);
         if (isset($raw['error'])) return $raw;
         if (!is_array($raw)) return ['error' => 'Place search did not return data.'];
