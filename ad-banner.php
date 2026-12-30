@@ -27,7 +27,7 @@ foreach (['320x50','728x90'] as $size) {
     $height = $size === '728x90' ? '90px' : '50px';
     $width = $size === '728x90' ? '728px' : '320px';
     $id = 'bk-global-ad-'.$size;
-    echo '<style>#'.$id.'{width:100%;max-width:'.$width.';min-height:'.$height.';margin:0 auto 10px;display:flex;justify-content:center;align-items:center;overflow:hidden}#'.$id.' iframe{max-width:100%}@media(max-width:767px){#'.$id.'{display:'.($mobile?'flex':'none').';max-width:100%;min-height:'.($mobile?$height:'0').'}}@media(min-width:768px){#'.$id.'{display:'.($pc?'flex':'none').'}}</style>';
+    echo '<style>#'.$id.'{width:100%;max-width:'.$width.';min-height:'.$height.';margin:0 auto 10px;justify-content:center;align-items:center;overflow:hidden}#'.$id.' iframe{max-width:100%}@media(max-width:767px){#'.$id.'{display:'.($mobile?'block':'none').';max-width:100%;min-height:'.($mobile?$height:'0').'}}@media(min-width:768px){#'.$id.'{display:'.($pc?'block':'none').'}}</style>';
     echo '<div id="'.$id.'" aria-label="Advertisement">'.$code.'</div>';
 }
 
