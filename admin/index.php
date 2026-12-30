@@ -1,4 +1,5 @@
 <?php
+// Admin entry point: keep all application logic inside PHP; render markup only after the processing block.
 declare(strict_types=1);
 require_once dirname(__DIR__).'/includes/bootstrap.php';
 $user=bk_require_login();
