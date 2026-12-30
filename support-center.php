@@ -52,4 +52,5 @@ footer{margin-top:25px;color:#718078;font-size:12px;display:flex;gap:12px;justif
 </section>
 <footer><span>© <?=date('Y')?> BillKendra</span><span><a href="/contact.php">Contact</a> · <a href="/privacy-policy.php">Privacy</a> · <a href="/grievance.php">Grievance</a> · <a href="/terms.php">Terms</a></span></footer>
 </main>
+<script src="/includes/analytics.js?v=20261229-3" defer></script>
 </body></html>
