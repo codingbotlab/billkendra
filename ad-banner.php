@@ -1,0 +1,32 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/includes/bootstrap.php';
+header('Content-Type: text/html; charset=utf-8');
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+$path = (string)(parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) ?? '');
+if ($path !== '/ad-banner.php') { http_response_code(404); exit; }
+$db = bk_db();
+$keys = ['adunit_728x90_1_active','adunit_728x90_1_pc','adunit_728x90_1_mobile','adunit_728x90_1_code'];
+$values = [];
+$stmt = $db->prepare("SELECT setting_key,setting_value FROM bk_subscription_settings WHERE setting_key IN (?,?,?,?)");
+if ($stmt) {
+    $stmt->bind_param('ssss', $keys[0],$keys[1],$keys[2],$keys[3]);
+    if ($stmt->execute()) {
+        $result = $stmt->get_result();
+        while ($row = $result->fetch_assoc()) $values[$row['setting_key']] = (string)$row['setting_value'];
+    }
+    $stmt->close();
+}
+$active = ($values[$keys[0]] ?? '0') === '1';
+$pc = ($values[$keys[1]] ?? '0') === '1';
+$mobile = ($values[$keys[2]] ?? '0') === '1';
+$code = trim($values[$keys[3]] ?? '');
+if (!$active || $code === '' || (!$pc && !$mobile)) exit;
+?>
+<style>
+#bk-global-ad-728x90{width:100%;max-width:728px;min-height:90px;margin:0 auto 12px;display:flex;justify-content:center;align-items:center;overflow:hidden}
+#bk-global-ad-728x90 iframe{max-width:100%}
+@media(max-width:767px){#bk-global-ad-728x90{display:<?= $mobile ? 'flex' : 'none' ?>;max-width:100%;min-height:<?= $mobile ? '50px' : '0' ?>}}
+@media(min-width:768px){#bk-global-ad-728x90{display:<?= $pc ? 'flex' : 'none' ?>}}
+</style>
+<div id="bk-global-ad-728x90" aria-label="Advertisement"><?= $code ?></div>
