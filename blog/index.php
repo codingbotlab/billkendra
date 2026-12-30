@@ -24,7 +24,7 @@ if ($marker !== false) {
     }
   }
 }
-$slug = preg_replace('/[^a-z0-9-]/', '', strtolower((string)($_GET['tool'] ?? '')));
+$slug = preg_replace('/[^a-z0-9-]/', '', strtolower((string)($_GET['slug'] ?? $_GET['tool'] ?? '')));
 $selected = $slug !== '' && isset($tools[$slug]) ? $tools[$slug] : null;
 $dbPrice = [];
 if (is_file(dirname(__DIR__) . '/tools/includes/pass.php')) { @include_once dirname(__DIR__) . '/tools/includes/pass.php'; }
@@ -48,6 +48,6 @@ $description = $selected ? $selected['desc'].' Learn when this tool is useful, h
 <h2>Why consider a subscription?</h2><p>A subscription only makes sense when this tool is marked as paid and you use it often enough that the time saved is worth the listed price. Paid access helps support ongoing hosting, maintenance, improvements and development of more utilities. If the tool is marked free, you do not need to buy a subscription for it.</p><div class="callout"><strong>Current access information</strong><br><?=bk_blog_h(bk_blog_tool_price_text($selected['slug'],$dbPrice))?><br><span class="muted">Prices and access rules can change; the tool card and checkout page show the latest terms.</span></div>
 <div class="actions"><a class="btn" href="<?=bk_blog_h($selected['url'])?>">Open <?=bk_blog_h($selected['name'])?> ↗</a><a class="btn secondary" href="/tools/">Browse all tools</a></div></article></main>
 <?php else: ?>
-<main><section class="hero"><div class="eyebrow">Learn · Work smarter</div><h1>Guides for every tool.</h1><p class="muted">One short guide per tool: what it does, why it is useful, who may need it, and when a paid subscription is worth considering.</p></section><section class="grid"><?php foreach($tools as $item): ?><article class="card"><h2><?=bk_blog_h($item['name'])?></h2><p><?=bk_blog_h($item['desc'])?></p><a href="/blog/?tool=<?=rawurlencode($item['slug'])?>">Read guide ↗</a></article><?php endforeach; ?></section></main>
+<main><section class="hero"><div class="eyebrow">Learn · Work smarter</div><h1>Guides for every tool.</h1><p class="muted">One short guide per tool: what it does, why it is useful, who may need it, and when a paid subscription is worth considering.</p></section><section class="grid"><?php foreach($tools as $item): ?><article class="card"><h2><?=bk_blog_h($item['name'])?></h2><p><?=bk_blog_h($item['desc'])?></p><a href="/blog/guide.php?slug=<?=rawurlencode($item['slug'])?>">Read guide ↗</a></article><?php endforeach; ?></section></main>
 <?php endif; ?>
 <footer class="foot">© 2026 BillKendra · <a href="/tools/">Tools Center</a> · <a href="/">Home</a></footer></div></body></html>
