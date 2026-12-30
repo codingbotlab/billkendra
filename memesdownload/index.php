@@ -60,7 +60,7 @@ header{position:sticky;top:0;z-index:10;background:#0a0f1beF;border-bottom:1px s
 </style>
 </head>
 <body>
-<header><div class="wrap nav"><a class="brand" href="/memesdownload/">MEMES<b>✦</b></a><nav class="navlinks"><a href="#trending">Trending</a><a href="#videos">Videos</a><a href="#categories">Categories</a></nav><div class="navright"><a class="upload" href="#upload-info">＋ Add videos</a></div></div></header>
+<header><div class="wrap nav"><a class="brand" href="/memesdownload/">MEMES<b>✦</b></a><nav class="navlinks"><a href="#trending">Trending</a><a href="#videos">Videos</a><a href="#categories">Categories</a><a href="blog.php">Meme Blog</a></nav><div class="navright"><a class="upload" href="#upload-info">＋ Add videos</a></div></div></header>
 <main class="wrap">
 <section class="hero"><span class="eyebrow">Fresh meme videos · Updated when you upload</span><h1>Find your next<br>viral reaction.</h1><p>Funny clips, relatable moments and reaction videos — preview what you like and download it in one tap.</p><form class="searchbar" id="searchForm"><input id="videoSearch" type="search" placeholder="Search funny, reaction, Hindi memes…" aria-label="Search videos"><button type="submit">Search</button></form><div class="perks"><span>Free video downloads</span><span>Instant preview</span><span>No account required</span></div></section>
 <section id="categories"><div class="categories"><?php foreach($categories as $cat): ?><button class="chip<?= $cat==='All'?' active':'' ?>" type="button" data-category="<?= h($cat) ?>"><?= h($cat) ?></button><?php endforeach; ?></div></section>
