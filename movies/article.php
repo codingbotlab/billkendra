@@ -61,4 +61,5 @@ footer{background:#111827;color:#adb8c9;border-top:1px solid #263247;padding:19p
 </main>
 <?php if ($moviesNativeHtml !== '') echo $moviesNativeHtml; ?>
 <footer><div class="wrap foot"><span>© <?=date('Y')?> MovieKendra · BillKendra</span><a href="/">BillKendra Home</a></div></footer>
+<script src="/includes/analytics.js?v=20261229-3" defer></script>
 </body></html>
