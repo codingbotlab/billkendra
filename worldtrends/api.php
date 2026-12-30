@@ -187,7 +187,7 @@ if ($mode === 'geocode') {
 if ($mode === 'news') {
     $topic = strtolower(trim((string)($_GET['topic'] ?? 'world')));
     $topicQueries = [
-        'world' => '(world OR global OR international)',
+        'world' => 'sourcelang:english',
         'india' => 'India',
         'movies' => '(film OR movie OR cinema OR Bollywood OR Hollywood)',
         'sports' => '(sports OR cricket OR football OR tennis)',
@@ -224,7 +224,7 @@ if ($mode === 'news') {
                 'title' => (string)($article['title'] ?? 'Untitled story'),
                 'url' => $link,
                 'source' => (string)($article['domain'] ?? ''),
-                'published' => (string)($article['seendate'] ?? ''),
+                'seen' => (string)($article['seendate'] ?? ''),
                 'country' => (string)($article['sourcecountry'] ?? ''),
                 'language' => (string)($article['language'] ?? '')
             ];
