@@ -116,7 +116,21 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  else{
 
   $action=(string)($_POST['action']??'');
-  if($action==='save_ad_network_settings'){
+  if($action==='save_ad_units'){
+   $units=['popunder_1','nativebanner_1','socialbar_1','smartlink_1','468x60_1','300x250_1','160x300_1','160x600_1','320x50_1','728x90_1'];
+   foreach($units as $unit){
+    $active=isset($_POST['units'][$unit]['active'])?'1':'0';
+    $pc=isset($_POST['units'][$unit]['pc'])?'1':'0';
+    $mobile=isset($_POST['units'][$unit]['mobile'])?'1':'0';
+    foreach(['active'=>$active,'pc'=>$pc,'mobile'=>$mobile] as $part=>$value){
+     $key='adunit_'.$unit.'_'.$part;
+     $st=$db->prepare("INSERT INTO bk_subscription_settings (setting_key,setting_value,updated_at) VALUES (?,?,NOW()) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value),updated_at=NOW()");
+     if($st){$st->bind_param('ss',$key,$value);$st->execute();$st->close();}
+    }
+   }
+   $notice='All Adsterra ad unit settings saved.';
+   $logAction('ad_units_updated','Updated active status and PC/mobile targeting for 10 ad units.');
+  }elseif($action==='save_ad_network_settings'){
    $enabled=isset($_POST['ad_enabled'])?'1':'0';
    $snippet=trim((string)($_POST['ad_snippet']??''));
    if(strlen($snippet)>12000){$error='Ad code is too long (maximum 12,000 characters).';}
@@ -640,7 +654,47 @@ if($ar)while($av=$ar->fetch_assoc()){if($av['setting_key']==='ad_network_enabled
   <p class="note">Mobile users के लिए यह slot नहीं है। Razorpay checkout, payment pages और Super Admin पर ads नहीं दिखाए जाएंगे।</p>
   <button class="btn">Save Ad Settings</button>
  </form>
- <section class="card" style="margin-top:14px"><h3>Security check</h3><p class="note">आपके दिए code में external script domain <strong>bauval.org</strong> है। यह Adsterra का आधिकारिक domain नहीं है। Dashboard से नया code verify किए बिना इसे live site पर execute न करें।</p></section>
+ <section class="card" style="margin-top:14px">
+ <h3>Adsterra Ad Units · Device & Status Controls</h3>
+ <p class="note">हर ad unit को अलग से Active/Inactive करें और PC या Mobile पर दिखाने की अनुमति चुनें। अभी ये settings सेव होंगी; live ad दिखाने के लिए हर zone का पूरा Adsterra code भी जोड़ना होगा।</p>
+ <?php
+ $adUnits=[
+  'popunder_1'=>['Popunder','33193071','Popunder'],
+  'nativebanner_1'=>['Native Banner','33193072','Image / native placement'],
+  'socialbar_1'=>['Social Bar','33193073','Social Bar'],
+  'smartlink_1'=>['Smartlink','33193074','Smartlink'],
+  '468x60_1'=>['Banner 468×60','33193075','468×60'],
+  '300x250_1'=>['Banner 300×250','33193076','300×250'],
+  '160x300_1'=>['Banner 160×300','33193077','160×300'],
+  '160x600_1'=>['Banner 160×600','33193078','160×600'],
+  '320x50_1'=>['Banner 320×50','33193079','320×50'],
+  '728x90_1'=>['Banner 728×90','33193080','728×90']
+ ];
+ $adUnitValues=[];
+ $ar=$db->query("SELECT setting_key,setting_value FROM bk_subscription_settings WHERE setting_key LIKE 'adunit\\_%' ESCAPE '\\\\'");
+ if($ar)while($av=$ar->fetch_assoc())$adUnitValues[$av['setting_key']]=$av['setting_value'];
+ ?>
+ <form method="post">
+  <input type="hidden" name="csrf_token" value="<?=$e(bk_csrf_token())?>">
+  <input type="hidden" name="action" value="save_ad_units">
+  <div class="tablewrap"><table><thead><tr><th>Ad Unit</th><th>Zone ID</th><th>Status</th><th>PC / Desktop</th><th>Mobile</th></tr></thead><tbody>
+  <?php foreach($adUnits as $unitKey=>$unitInfo):
+   $isActive=($adUnitValues['adunit_'.$unitKey.'_active']??'0')==='1';
+   $isPc=($adUnitValues['adunit_'.$unitKey.'_pc']??'0')==='1';
+   $isMobile=($adUnitValues['adunit_'.$unitKey.'_mobile']??'0')==='1';
+  ?>
+  <tr>
+   <td><strong><?=$e($unitInfo[0])?></strong></td><td><?=$e($unitInfo[1])?></td>
+   <td><label><input type="checkbox" name="units[<?=$e($unitKey)?>][active]" value="1" <?=$isActive?'checked':''?>> Active</label></td>
+   <td><label><input type="checkbox" name="units[<?=$e($unitKey)?>][pc]" value="1" <?=$isPc?'checked':''?>> Enable</label></td>
+   <td><label><input type="checkbox" name="units[<?=$e($unitKey)?>][mobile]" value="1" <?=$isMobile?'checked':''?>> Enable</label></td>
+  </tr>
+  <?php endforeach;?>
+  </tbody></table></div>
+  <button class="btn" style="margin-top:14px">Save All Ad Unit Settings</button>
+ </form>
+</section>
+<section class="card" style="margin-top:14px"><h3>Security check</h3><p class="note">आपके दिए code में external script domain <strong>bauval.org</strong> है। यह Adsterra का आधिकारिक domain नहीं है। Dashboard से नया code verify किए बिना इसे live site पर execute न करें।</p></section>
 </section>
 <?php elseif($tab==='gateway'):?><section class="card"><h2>Razorpay connection status</h2><p><span class="pill <?=defined('BK_RAZORPAY_KEY_ID')&&BK_RAZORPAY_KEY_ID!==''?'ok':'bad'?>">Key ID: <?=defined('BK_RAZORPAY_KEY_ID')&&BK_RAZORPAY_KEY_ID!==''?'Configured':'Missing'?></span> <span class="pill <?=defined('BK_RAZORPAY_KEY_SECRET')&&BK_RAZORPAY_KEY_SECRET!==''?'ok':'bad'?>">Key secret: <?=defined('BK_RAZORPAY_KEY_SECRET')&&BK_RAZORPAY_KEY_SECRET!==''?'Configured':'Missing'?></span> <span class="pill <?=defined('BK_RAZORPAY_WEBHOOK_SECRET')&&BK_RAZORPAY_WEBHOOK_SECRET!==''?'ok':'bad'?>">Webhook secret: <?=defined('BK_RAZORPAY_WEBHOOK_SECRET')&&BK_RAZORPAY_WEBHOOK_SECRET!==''?'Configured':'Missing'?></span></p><p class="note">For security, API credentials cannot be entered or viewed in this web panel. Add them to the private /public_html/config.php file in Hostinger. Keep the live secret and webhook secret out of GitHub and chat.</p><pre style="white-space:pre-wrap;background:#f6f8f6;padding:12px;border-radius:6px;font-size:11px">define('BK_SUPER_ADMIN_EMAIL', 'admin@billkendra.com');
 define('BK_RAZORPAY_KEY_ID', 'YOUR_RAZORPAY_KEY_ID');
