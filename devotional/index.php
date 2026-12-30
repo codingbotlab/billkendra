@@ -72,4 +72,5 @@ filters.forEach(button=>button.addEventListener('click',()=>{chosen=button.datas
 search.addEventListener('input',applyFilters);
 document.getElementById('menuBtn').addEventListener('click',function(){const n=document.getElementById('navLinks');const open=n.classList.toggle('open');this.setAttribute('aria-expanded',String(open));this.textContent=open?'✕ बंद करें':'☰ मेन्यू';});
 </script>
+<script src="/includes/analytics.js?v=20261229-3" defer></script>
 </body></html>
