@@ -258,17 +258,30 @@ $bkIcon = $bkCategory === 'Calculators' ? '%' : ($bkCategory === 'Business' ? 'â
     .then(function(response){if(!response.ok)throw new Error('Ad request failed');return response.text();})
     .then(function(html){
       var doc=new DOMParser().parseFromString(html,'text/html');
-      ['bk-global-ad-320x50','bk-global-ad-728x90'].forEach(function(id){
-        var wrap=doc.getElementById(id);
+      function moveAndActivate(wrap,target){
         if(!wrap)return;
-        slot.appendChild(wrap);
+        target.appendChild(wrap);
         Array.prototype.forEach.call(wrap.querySelectorAll('script'),function(oldScript){
           var script=document.createElement('script');
           Array.prototype.forEach.call(oldScript.attributes,function(attr){script.setAttribute(attr.name,attr.value);});
           script.text=oldScript.textContent;
           oldScript.parentNode.replaceChild(script,oldScript);
         });
+      }
+      ['bk-global-ad-320x50','bk-global-ad-728x90'].forEach(function(id){
+        moveAndActivate(doc.getElementById(id),slot);
       });
+      var nativeWrap=doc.getElementById('bk-global-ad-nativebanner');
+      var footer=document.querySelector('footer.footer');
+      if(footer && nativeWrap){
+        footer.parentNode.insertBefore(nativeWrap,footer);
+        Array.prototype.forEach.call(nativeWrap.querySelectorAll('script'),function(oldScript){
+          var script=document.createElement('script');
+          Array.prototype.forEach.call(oldScript.attributes,function(attr){script.setAttribute(attr.name,attr.value);});
+          script.text=oldScript.textContent;
+          oldScript.parentNode.replaceChild(script,oldScript);
+        });
+      }
     }).catch(function(){});
 })();
 </script>
