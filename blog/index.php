@@ -34,6 +34,68 @@ if (defined('BK_DB_HOST') && defined('BK_DB_NAME') && defined('BK_DB_USER') && d
 }
 function bk_blog_h($v){return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');}
 function bk_blog_tool_price_text($slug,$dbPrice){if(!isset($dbPrice[$slug]))return 'Subscription status and price are shown on the tool card when available.';$r=$dbPrice[$slug];if((int)$r['is_free']===1)return 'This tool is currently marked free. No subscription is needed.';$parts=[];foreach([['price_monthly_paise','monthly'],['price_6month_paise','6 months'],['price_yearly_paise','yearly']] as [$k,$label])if((int)$r[$k]>0)$parts[]='₹'.number_format(((int)$r[$k])/100,2).' / '.$label;return 'Paid access: '.implode(' · ',$parts).'. Check the tool page for current access terms.';}
+
+function bk_blog_category($tool) {
+  $s = strtolower(($tool['slug'] ?? '').' '.($tool['name'] ?? '').' '.($tool['desc'] ?? ''));
+  if (preg_match('/gst|tax|emi|interest|percentage|profit|margin|discount|average|ratio|commission|unit-price|rounding|break-even|cagr|fraction|fuel|electricity|savings|depreciation|loan|cash-flow|valuation|turnover|sales-target|salary|payroll|expense|cash-conversion|net-sales|purchase-order|weighted|markup|bill-split|reorder|denomination|outstanding|vendor|attendance|leave|overtime|working-days|business-hours|timesheet|shift|weekend|fiscal|financial-year|date|time|calendar|countdown|birthday|timestamp|unix|utc|leap-year|week-number|weekday|duration|decimal-to-time|time-to-decimal/i',$s)) return 'Calculators & business planning';
+  if (preg_match('/csv|json|xml|pdf|image|file|base64|data-uri|extension|text-to-pdf/i',$s)) return 'Files & data';
+  if (preg_match('/html|css|javascript|sql|regex|jwt|url-parser|cron|robots|sitemap|redirect|markdown-to-html|color-converter|grid-generator|shadow-generator|clamp-generator|gradient/i',$s)) return 'Developer utilities';
+  if (preg_match('/text|word|line|sentence|case|slug|whitespace|character|hashtag|email-address|extractor|unicode|rot13|wrap|keyword|markdown-table|find-replace|reverse|sorter|trimmer|prefix|suffix/i',$s)) return 'Text productivity';
+  if (preg_match('/qr|barcode|stock|inventory|invoice|gstin|petty-cash|customer|vendor|business-day/i',$s)) return 'Business operations';
+  return 'Everyday productivity';
+}
+function bk_blog_category_copy($category) {
+  $copy = [
+    'Calculators & business planning' => [
+      'workflow'=>'Enter the figures requested by the calculator, check that each value uses the correct unit and period, and review the result before using it in a quote, budget or decision.',
+      'audience'=>'shop owners, freelancers, finance and operations teams, students, and anyone who wants a repeatable way to check figures.',
+      'checks'=>'Confirm whether amounts are tax-inclusive or tax-exclusive, whether the rate is monthly or annual, and whether the period is measured in days, months or years. Compare the result with a small hand-worked example when using it for the first time.',
+      'benefit'=>'A consistent calculation can reduce arithmetic slips, make estimates easier to explain and help compare scenarios without rebuilding a spreadsheet each time.'
+    ],
+    'Files & data' => [
+      'workflow'=>'Choose or paste a small sample first, inspect the preview, select the required conversion or file operation, and review the output before copying or downloading it.',
+      'audience'=>'office administrators, students, analysts, shop teams, content creators and developers who regularly handle documents, images or structured data.',
+      'checks'=>'Keep an untouched copy of the original file. Check the output format, character encoding, column order and file size. Avoid pasting confidential customer, financial or personal information into any online utility unless you have checked its privacy terms.',
+      'benefit'=>'A focused file utility can remove repetitive manual steps, make formats more consistent and help move information between common tools.'
+    ],
+    'Developer utilities' => [
+      'workflow'=>'Paste a small representative sample, select the required operation, inspect the formatted or decoded output, and test it in your own development environment before using it in production.',
+      'audience'=>'web developers, students learning programming, QA testers, technical support staff and people who maintain websites or data integrations.',
+      'checks'=>'Treat output as a helper, not a security audit. Review generated code before deployment, never paste live passwords or secret tokens, and remember that decoding a token or formatting code does not prove it is safe or valid.',
+      'benefit'=>'Small developer utilities speed up routine formatting, inspection and conversion tasks so more time can be spent on testing and building.'
+    ],
+    'Text productivity' => [
+      'workflow'=>'Paste the text, choose the transformation or analysis you need, review the result for meaning and formatting, then copy the final version into your document or workflow.',
+      'audience'=>'students, writers, office staff, marketers, researchers, customer-support teams and anyone who edits lists or repeated text.',
+      'checks'=>'Review names, punctuation, line breaks, language-specific characters and the order of important entries. Automated text changes can alter meaning, so proofread before publishing or sending.',
+      'benefit'=>'Text tools help clean repetitive content, standardise formatting and make long lists easier to review without manually editing every line.'
+    ],
+    'Business operations' => [
+      'workflow'=>'Use the tool with current business information, check the units and identifiers, compare the result with your source records, and save the confirmed output in your normal record-keeping system.',
+      'audience'=>'small retailers, service providers, stock handlers, billing teams, independent sellers and office administrators.',
+      'checks'=>'Keep supporting invoices and source records. A calculator or format checker does not replace accounting records, statutory filings, official GST verification or professional advice where required.',
+      'benefit'=>'Repeatable operational checks can save staff time, support more consistent records and make routine stock, billing or customer tasks easier to manage.'
+    ],
+    'Everyday productivity' => [
+      'workflow'=>'Enter the information requested, choose the relevant option, review the result and copy or save it for the task you are completing.',
+      'audience'=>'students, households, professionals and small teams who want a quick way to complete a common online task.',
+      'checks'=>'Check the input carefully and confirm the output makes sense for your situation. Use a sample first if the result will be shared or relied on by others.',
+      'benefit'=>'A dedicated utility makes a common task easier to repeat and can reduce the need to search for a separate app every time.'
+    ]
+  ];
+  return $copy[$category] ?? $copy['Everyday productivity'];
+}
+function bk_blog_related($tools, $current, $limit=4) {
+  $html=''; $n=0; $cat=bk_blog_category($current);
+  foreach($tools as $t) {
+    if (($t['slug'] ?? '') === ($current['slug'] ?? '') || bk_blog_category($t)!==$cat) continue;
+    $html.='<li><a href="/blog/guide.php?slug='.rawurlencode($t['slug']).'">'.bk_blog_h($t['name']).' guide</a></li>';
+    if (++$n >= $limit) break;
+  }
+  return $html;
+}
+
+$copy = $selected ? bk_blog_category_copy(bk_blog_category($selected)) : null;
 $title = $selected ? $selected['name'].' — How to use it and why it helps | BillKendra' : 'Tools Guides & Tips | BillKendra';
 $description = $selected ? $selected['desc'].' Learn when this tool is useful, how it can save time, and whether a subscription is worth it.' : 'Practical guides for BillKendra online tools: what each tool does, who can benefit, and when paid access makes sense.';
 ?>
@@ -42,12 +104,35 @@ $description = $selected ? $selected['desc'].' Learn when this tool is useful, h
 </style></head><body><div class="wrap"><header class="top"><a class="brand" href="/">Bill<span>Kendra</span> / Guides</a><nav class="links"><a href="/tools/">Tools Center</a><a href="/">Home</a></nav></header>
 <?php if($selected): ?>
 <main><a class="back" href="/blog/">← All tool guides</a><section class="hero"><div class="eyebrow">Tool guide · <?=bk_blog_h($selected['slug'])?></div><h1><?=bk_blog_h($selected['name'])?></h1><p class="muted"><?=bk_blog_h($selected['desc'])?></p></section><article class="article">
-<h2>What does this tool do?</h2><p><?=bk_blog_h($selected['desc'])?> It is designed to turn a small, repetitive task into a quick browser-based workflow, so you can focus on the work that matters instead of manual calculations or formatting.</p>
-<h2>Why is it useful?</h2><ul><li><strong>Saves time:</strong> get a result without setting up a spreadsheet or separate desktop application.</li><li><strong>Reduces avoidable mistakes:</strong> use a consistent tool flow instead of repeating manual steps.</li><li><strong>Easy to access:</strong> open it when needed from a phone, tablet or computer with a supported browser.</li><li><strong>Practical for everyday work:</strong> useful for shop owners, students, office teams, creators and developers depending on the task.</li></ul>
-<h2>Who should use it?</h2><p>Anyone who regularly performs this kind of task can benefit. Try it with a non-sensitive sample first, check the output, and then use it in your normal workflow.</p>
-<h2>Why consider a subscription?</h2><p>A subscription only makes sense when this tool is marked as paid and you use it often enough that the time saved is worth the listed price. Paid access helps support ongoing hosting, maintenance, improvements and development of more utilities. If the tool is marked free, you do not need to buy a subscription for it.</p><div class="callout"><strong>Current access information</strong><br><?=bk_blog_h(bk_blog_tool_price_text($selected['slug'],$dbPrice))?><br><span class="muted">Prices and access rules can change; the tool card and checkout page show the latest terms.</span></div>
-<div class="actions"><a class="btn" href="<?=bk_blog_h($selected['url'])?>">Open <?=bk_blog_h($selected['name'])?> ↗</a><a class="btn secondary" href="/tools/">Browse all tools</a></div></article></main>
+<h2>What is <?=bk_blog_h($selected['name'])?>?</h2>
+<p><strong><?=bk_blog_h($selected['name'])?></strong> helps with one clearly defined task: <?=bk_blog_h($selected['desc'])?> Instead of repeating the same steps manually, you can use a focused browser-based utility and keep the result close to the work you are already doing. This guide explains practical use, common workflows, limitations and how to decide whether paid access offers value.</p>
+<h2>How the tool works</h2>
+<p><?=bk_blog_h($copy['workflow'])?> The tool is intended to make the task approachable without requiring you to install a separate desktop program for a simple, occasional job. Open it from the link below, follow the labels on the page and take a moment to check the result rather than assuming every input has been interpreted exactly as intended.</p>
+<h2>Why it is useful in day-to-day work</h2>
+<p><?=bk_blog_h($copy['benefit'])?> It can also make a process easier to hand over to another team member: people can follow the same steps and use the same type of output. For recurring work, that consistency is often as valuable as the time saved.</p>
+<ul>
+<li><strong>Less repetitive work:</strong> complete a focused task without rebuilding the same manual process each time.</li>
+<li><strong>More consistent results:</strong> use the same input and review steps across repeated tasks.</li>
+<li><strong>Convenient access:</strong> open the tool in a modern browser on a phone, tablet or computer.</li>
+<li><strong>Easy to try:</strong> start with a small, non-sensitive sample and see whether it fits your workflow.</li>
+</ul>
+<h2>Who may benefit from it?</h2>
+<p><?=bk_blog_h($copy['audience'])?> It may be useful occasionally or every working day; the right fit depends on how often this task appears in your own routine. If you only need the result once, a quick visit may be enough. If the task is repeated across many records or projects, a saved workflow can become more valuable.</p>
+<h2>Practical tips for better results</h2>
+<p><?=bk_blog_h($copy['checks'])?> Before relying on a result, check the source information, review any warnings shown by the tool and retain a copy of important original data. For business, financial, tax or legal decisions, use the tool as an aid and verify important outcomes against authoritative records or a qualified professional.</p>
+<h2>Why consider a BillKendra subscription?</h2>
+<p>A subscription is worth considering only when the selected tool is marked as paid, you use it regularly, and the convenience or time saved is worth more to you than the listed price. Paid access can support hosting, maintenance, customer support and continued improvements to the utility collection. It may also be useful when you want predictable access to a tool you rely on for recurring work.</p>
+<p>Do not buy simply because a guide recommends it. If this tool is free, there is no need to purchase a subscription for it. If it is paid, compare the monthly, six-month and yearly options shown on the tool page, check the access terms and choose the shortest period that makes sense for your expected use. You can also browse the <a href="/tools/pass.php">All Tools Pass</a> page to review whether a broader access option is available and better suited to your needs.</p>
+<div class="callout"><strong>Current access and price</strong><br><?=bk_blog_h(bk_blog_tool_price_text($selected['slug'],$dbPrice))?><br><span class="muted">The tool page and checkout show the latest price, availability and terms. Pricing may change.</span></div>
+<h2>Frequently asked questions</h2>
+<h3>Is this tool suitable for beginners?</h3><p>It is designed around a specific task. Read the field labels, begin with a small example and review the result before using it for important work.</p>
+<h3>Do I need to install software?</h3><p>The tool is accessed through the BillKendra website in a supported browser. Any browser or device limitations will be shown on the tool page.</p>
+<h3>Should I subscribe if I only use it once?</h3><p>Usually, no. First check whether the tool is free. For paid tools, subscribe only when the expected repeated use justifies the cost.</p>
+<h3>Does the result replace official verification or professional advice?</h3><p>No. Use it as a productivity aid. Confirm important financial, tax, legal, security or business decisions with the appropriate source.</p>
+<?php $related = bk_blog_related($tools, $selected); if ($related !== ''): ?><h2>Related guides</h2><ul><?=$related?></ul><?php endif; ?>
+<div class="actions"><a class="btn" href="<?=bk_blog_h($selected['url'])?>">Open <?=bk_blog_h($selected['name'])?> ↗</a><a class="btn secondary" href="/tools/">Browse all tools</a></div>
+</article></main>
 <?php else: ?>
-<main><section class="hero"><div class="eyebrow">Learn · Work smarter</div><h1>Guides for every tool.</h1><p class="muted">One short guide per tool: what it does, why it is useful, who may need it, and when a paid subscription is worth considering.</p></section><section class="grid"><?php foreach($tools as $item): ?><article class="card"><h2><?=bk_blog_h($item['name'])?></h2><p><?=bk_blog_h($item['desc'])?></p><a href="/blog/guide.php?slug=<?=rawurlencode($item['slug'])?>">Read guide ↗</a></article><?php endforeach; ?></section></main>
+<main><section class="hero"><div class="eyebrow">Learn · Work smarter</div><h1>Guides for every tool.</h1><p class="muted">Detailed practical guides for every BillKendra tool: what it does, how to use it, real-world benefits, limitations, common questions and when paid access may be worth the cost.</p></section><section class="grid"><?php foreach($tools as $item): ?><article class="card"><h2><?=bk_blog_h($item['name'])?></h2><p><?=bk_blog_h($item['desc'])?></p><a href="/blog/guide.php?slug=<?=rawurlencode($item['slug'])?>">Read guide ↗</a></article><?php endforeach; ?></section></main>
 <?php endif; ?>
 <footer class="foot">© 2026 BillKendra · <a href="/tools/">Tools Center</a> · <a href="/">Home</a></footer></div></body></html>
