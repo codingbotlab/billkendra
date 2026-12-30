@@ -19,7 +19,7 @@ if ($marker !== false) {
 $slug = preg_replace('/[^a-z0-9-]/', '', strtolower((string)($_GET['tool'] ?? '')));
 $selected = $slug !== '' && isset($tools[$slug]) ? $tools[$slug] : null;
 $dbPrice = [];
-if (is_file(dirname(__DIR__) . '/includes/db.php')) { @include_once dirname(__DIR__) . '/includes/db.php'; }
+if (is_file(dirname(__DIR__) . '/tools/includes/pass.php')) { @include_once dirname(__DIR__) . '/tools/includes/pass.php'; }
 if (defined('BK_DB_HOST') && defined('BK_DB_NAME') && defined('BK_DB_USER') && defined('BK_DB_PASS')) {
   mysqli_report(MYSQLI_REPORT_OFF); $db = @new mysqli(BK_DB_HOST, BK_DB_USER, BK_DB_PASS, BK_DB_NAME);
   if (!$db->connect_errno) { $db->set_charset('utf8mb4'); $q=$db->query("SELECT tool_slug,is_free,price_monthly_paise,price_6month_paise,price_yearly_paise FROM bk_tools_catalog"); if($q){while($r=$q->fetch_assoc())$dbPrice[$r['tool_slug']]=$r;$q->free();}$db->close(); }
