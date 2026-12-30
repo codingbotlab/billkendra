@@ -171,4 +171,5 @@ $description = $selected ? $selected['desc'].' Learn when this tool is useful, h
 <main><section class="hero"><div class="eyebrow">Learn · Work smarter</div><h1>Guides for every tool.</h1><p class="muted">Detailed practical guides for every BillKendra tool: what it does, how to use it, real-world benefits, limitations, common questions and when paid access may be worth the cost.</p></section><section class="grid"><?php foreach($tools as $item): ?><article class="card"><h2><?=bk_blog_h($item['name'])?></h2><p><?=bk_blog_h($item['desc'])?></p><a href="/blog/guide.php?slug=<?=rawurlencode($item['slug'])?>">Read guide ↗</a></article><?php endforeach; ?></section></main>
 <?php endif; ?>
 <?php if (!empty($blogNativeHtml)) echo $blogNativeHtml; ?>
-<footer class="foot">© 2026 BillKendra · <a href="/tools/">Tools Center</a> · <a href="/">Home</a></footer></div></body></html>
+<footer class="foot">© 2026 BillKendra · <a href="/tools/">Tools Center</a> · <a href="/">Home</a></footer></div><script src="/includes/analytics.js?v=20261229-3" defer></script>
+</body></html>
