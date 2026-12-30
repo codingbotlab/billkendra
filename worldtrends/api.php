@@ -5,7 +5,8 @@ declare(strict_types=1);
  * BillKendra World Trends data gateway.
  * Sources:
  * - MET Norway Locationforecast: global weather, CC BY 4.0.
- * - GDELT DOC 2.0: article headlines and source links.
+ * - Google News RSS: topic-based headlines without an API key.
+ * - BBC News RSS: direct publisher-feed backup without an API key.
  * - Apple Marketing Tools RSS: Apple Music most-played country charts.
  */
 header('Content-Type: application/json; charset=utf-8');
@@ -338,8 +339,7 @@ if ($mode === 'news') {
         $reason = $google['error'] ?? 'Google News RSS returned no headlines.';
         $backupReason = $bbc['error'] ?? 'BBC RSS returned no headlines.';
         return [
-            'error' => 'Both free news feeds are temporarily unreachable from the hosting server. Google News: ' .
-                $reason . ' | BBC backup: ' . $backupReason
+            'error' => 'News feeds are temporarily unreachable from this hosting server. Both Google News RSS and the BBC backup failed. Please retry shortly; if this continues, ask Hostinger support to check outbound HTTPS requests from PHP/cURL.'
         ];
     });
     wt_json($result, isset($result['error']) ? 502 : 200);
