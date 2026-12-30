@@ -108,21 +108,13 @@ $description = $selected ? $selected['desc'].' Learn when this tool is useful, h
   var slot=document.getElementById('bk-blog-ad-slot');
   if(!slot || slot.dataset.loaded)return;
   slot.dataset.loaded='1';
-  fetch('/ad-banner.php',{credentials:'same-origin',cache:'no-store'})
-    .then(function(response){if(!response.ok)return '';return response.text();})
-    .then(function(markup){
-      if(!markup || !markup.trim())return;
-      var parsed=new DOMParser().parseFromString(markup,'text/html');
-      Array.from(parsed.head.querySelectorAll('style')).forEach(function(style){document.head.appendChild(style.cloneNode(true));});
-      Array.from(parsed.body.childNodes).forEach(function(node){
-        if(node.nodeName==='SCRIPT'){
-          var script=document.createElement('script');
-          Array.from(node.attributes).forEach(function(attr){script.setAttribute(attr.name,attr.value);});
-          script.text=node.textContent;
-          slot.appendChild(script);
-        }else slot.appendChild(node.cloneNode(true));
-      });
-    }).catch(function(){});
+  var frame=document.createElement('iframe');
+  frame.title='Advertisement';
+  frame.src='/ad-banner.php';
+  frame.loading='eager';
+  frame.referrerPolicy='strict-origin-when-cross-origin';
+  frame.style.cssText='display:block;width:min(100%,728px);height:110px;border:0;margin:0 auto;overflow:hidden';
+  slot.appendChild(frame);
 })();
 </script>
 <?php if($selected): ?>
