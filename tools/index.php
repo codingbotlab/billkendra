@@ -105,6 +105,7 @@ h1{font-size:clamp(32px,5vw,48px);letter-spacing:-1.8px;margin:9px 0 8px}
 </style></head>
 <body><div class="wrap">
 <header class="top"><div class="brand">Bill<span class="blue">Kendra</span> <span style="color:#9aa2b2;font-weight:600">/ Tools</span></div><nav class="top-links"><a class="pass-link" href="/tools/my-tools.php">My Paid Tools ↗</a><a class="pass-link" href="/tools/pass.php">All Tools Pass ↗</a><a class="pass-link" href="/blog/">Tool Guides ↗</a><a class="back" href="../">← Back to BillKendra</a></nav></header>
+<div id="bk-tools-ad-slot" aria-label="Advertisement" style="width:100%;max-width:100%;margin:0 auto 16px;text-align:center"></div>
 <main>
 <section class="hero"><div><div class="eyebrow">Your everyday workspace</div><h1>Tools Center</h1><p class="sub">Simple, useful tools for business, office and everyday work — all in one place.</p></div><div class="count"><?=count($bkRunnerTools) + 25?> tools available</div></section>
 <label class="searchbox"><span>⌕</span><input id="toolSearch" type="search" placeholder="Search tools..." aria-label="Search tools"></label>
@@ -246,6 +247,29 @@ $bkIcon = $bkCategory === 'Calculators' ? '%' : ($bkCategory === 'Business' ? '�
   if(!toast)return;
   var close=toast.querySelector('.bk-billing-toast__close');
   if(close)close.addEventListener('click',function(){toast.remove();});
+})();
+</script>
+
+<script>
+(function(){
+  var slot=document.getElementById('bk-tools-ad-slot');
+  if(!slot)return;
+  fetch('/ad-banner.php',{credentials:'same-origin',cache:'no-store'})
+    .then(function(response){if(!response.ok)throw new Error('Ad request failed');return response.text();})
+    .then(function(html){
+      var doc=new DOMParser().parseFromString(html,'text/html');
+      ['bk-global-ad-320x50','bk-global-ad-728x90'].forEach(function(id){
+        var wrap=doc.getElementById(id);
+        if(!wrap)return;
+        slot.appendChild(wrap);
+        Array.prototype.forEach.call(wrap.querySelectorAll('script'),function(oldScript){
+          var script=document.createElement('script');
+          Array.prototype.forEach.call(oldScript.attributes,function(attr){script.setAttribute(attr.name,attr.value);});
+          script.text=oldScript.textContent;
+          oldScript.parentNode.replaceChild(script,oldScript);
+        });
+      });
+    }).catch(function(){});
 })();
 </script>
 
