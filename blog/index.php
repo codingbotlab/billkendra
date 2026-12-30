@@ -58,6 +58,11 @@ if (defined('BK_DB_HOST') && defined('BK_DB_NAME') && defined('BK_DB_USER') && d
       $adUnitsHtml.='<style>#'.$adId.'{width:100%;max-width:'.$adWidth.';min-height:'.$adHeight.';margin:0 auto 10px;display:flex;justify-content:center;align-items:center;overflow:hidden}#'.$adId.' iframe{max-width:100%}@media(max-width:767px){#'.$adId.'{display:'.$mobileDisplay.';min-height:'.$minMobile.';max-width:100%}}@media(min-width:768px){#'.$adId.'{display:'.$pcDisplay.'}}</style><div id="'.$adId.'" aria-label="Advertisement">'.$adCode.'</div>';
     }
     $blogAdHtml='<style>#bk-blog-ad-slot{width:100%;display:flex;flex-direction:column;align-items:center;gap:0;margin:0 auto 18px}</style>'.$adUnitsHtml;
+    $nativeKeys=['adunit_nativebanner_1_active','adunit_nativebanner_1_pc','adunit_nativebanner_1_mobile','adunit_nativebanner_1_code'];
+    $nativeVals=[];$nativeStmt=$db->prepare("SELECT setting_key,setting_value FROM bk_subscription_settings WHERE setting_key IN (?,?,?,?)");
+    if($nativeStmt){$nativeStmt->bind_param('ssss',$nativeKeys[0],$nativeKeys[1],$nativeKeys[2],$nativeKeys[3]);if($nativeStmt->execute()){$nativeRes=$nativeStmt->get_result();while($nativeRow=$nativeRes->fetch_assoc())$nativeVals[$nativeRow['setting_key']]=(string)$nativeRow['setting_value'];}$nativeStmt->close();}
+    $nativeCode=trim($nativeVals[$nativeKeys[3]]??'');$nativeActive=($nativeVals[$nativeKeys[0]]??'0')==='1';$nativePc=($nativeVals[$nativeKeys[1]]??'0')==='1';$nativeMobile=($nativeVals[$nativeKeys[2]]??'0')==='1';
+    if($nativeActive&&$nativeCode!==''&&($nativePc||$nativeMobile)){$nativePcCss=$nativePc?'flex':'none';$nativeMobileCss=$nativeMobile?'flex':'none';$blogNativeHtml='<style>#bk-global-ad-nativebanner{width:100%;max-width:100%;min-height:100px;margin:18px auto;display:flex;justify-content:center;align-items:center;overflow:hidden}#bk-global-ad-nativebanner iframe{max-width:100%}@media(max-width:767px){#bk-global-ad-nativebanner{display:'.$nativeMobileCss.'}}@media(min-width:768px){#bk-global-ad-nativebanner{display:'.$nativePcCss.'}}</style><div id="bk-global-ad-nativebanner" aria-label="Advertisement">'.$nativeCode.'</div>';}
     $db->close();
   }
 }
@@ -165,4 +170,5 @@ $description = $selected ? $selected['desc'].' Learn when this tool is useful, h
 <?php else: ?>
 <main><section class="hero"><div class="eyebrow">Learn · Work smarter</div><h1>Guides for every tool.</h1><p class="muted">Detailed practical guides for every BillKendra tool: what it does, how to use it, real-world benefits, limitations, common questions and when paid access may be worth the cost.</p></section><section class="grid"><?php foreach($tools as $item): ?><article class="card"><h2><?=bk_blog_h($item['name'])?></h2><p><?=bk_blog_h($item['desc'])?></p><a href="/blog/guide.php?slug=<?=rawurlencode($item['slug'])?>">Read guide ↗</a></article><?php endforeach; ?></section></main>
 <?php endif; ?>
+<?php if (!empty($blogNativeHtml)) echo $blogNativeHtml; ?>
 <footer class="foot">© 2026 BillKendra · <a href="/tools/">Tools Center</a> · <a href="/">Home</a></footer></div></body></html>
