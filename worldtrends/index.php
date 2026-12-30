@@ -113,5 +113,6 @@ function updateClock(){const now=new Date();document.getElementById('liveTime').
 updateClock();setInterval(updateClock,1000);
 loadNews('world');
 </script>
+<script src="/includes/analytics.js?v=20261229-3" defer></script>
 </body>
 </html>
