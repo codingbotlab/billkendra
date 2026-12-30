@@ -13,7 +13,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'&&isset($_POST['add_pod'])){
         else $error='Please choose an available size and colour.';
     }
 }
-$products=[];$r=fb_db()->query("SELECT id,title,description,category,image_url,retail_price,currency,variants_json FROM fb_pod_products WHERE status='active' ORDER BY id DESC');
+$products=[];$r=fb_db()->query("SELECT id,title,description,category,image_url,retail_price,currency,variants_json FROM fb_pod_products WHERE status='active' ORDER BY id DESC");
 if($r)while($row=$r->fetch_assoc())$products[]=$row;
 ?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Custom Print Collection · Fashion Baaz</title>
 <style>
