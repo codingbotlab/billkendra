@@ -11,6 +11,7 @@
 </style></head>
 <body>
 <header class="top"><a class="brand" href="/">Bill<span>Kendra</span> <small style="font-size:12px;color:#829087;font-weight:600">/ Learn HTML</small></a><nav class="course-links"><a href="/learn-css/">Learn CSS</a> <a href="/learn-javascript/">Learn JavaScript →</a> <a href="/">← Back to website</a></nav></header>
+<div id="bk-global-ad-slot" aria-label="Advertisement"></div>
 <div class="layout"><aside aria-label="HTML lessons"><h2>HTML Tutorial</h2><nav id="lessonNav"></nav></aside>
 <main class="main"><div class="crumb">BILLKENDRA LEARNING · HTML TUTORIAL</div><h1 id="lessonTitle">Learn HTML</h1><p class="intro" id="lessonIntro">Learn how to create web pages with HTML, one step at a time. Read an example, edit the code and see the result instantly.</p><div class="progress-wrap"><div class="progress-label"><span id="progressText">Lesson 1</span><span id="progressPercent">3%</span></div><div class="progress-track"><span id="progressFill"></span></div></div><div id="lessonBody"></div>
 <section class="editor"><div class="editor-head">Try it yourself · HTML Editor</div><textarea id="codeEditor" spellcheck="false" aria-label="HTML code editor"></textarea><div class="actions"><button id="runBtn" type="button">▶ Run code</button><button class="secondary" id="resetBtn" type="button">Reset example</button></div><div class="preview-wrap"><div class="codehead">Result preview <span>Scripts disabled for safety</span></div><iframe class="preview" id="preview" title="HTML result preview" sandbox></iframe></div></section>
@@ -28,6 +29,8 @@ const lessons=[
 <body>
   <h1>Hello, world!</h1>
   <p>This is my first web page.</p>
+<script src="/assets/js/public-ads.js?v=20261231-1" defer></script>
+<script src="/includes/analytics.js?v=20261231-4" defer></script>
 </body>
 </html>`,q:"What does HTML stand for?",opts:["HyperText Markup Language","HighText Machine Language","Home Tool Markup Language"],a:0},
 {title:"HTML Editors & Structure",intro:"Create a clean HTML document and understand the head and body sections.",body:`<h2>Document structure</h2><ul><li><code>&lt;!doctype html&gt;</code> tells the browser to use modern HTML.</li><li><code>&lt;head&gt;</code> contains page information, title and metadata.</li><li><code>&lt;body&gt;</code> contains the content visitors see.</li></ul><p>Save a page with the .html extension, then open it in a browser.</p>`,code:`<!doctype html>
