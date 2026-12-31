@@ -18,7 +18,8 @@
 <div class="quiz"><strong>Quick check</strong><p id="quizQuestion"></p><div id="quizOptions"></div><button type="button" id="checkQuiz">Check answer</button><div class="feedback" id="quizFeedback" aria-live="polite"></div></div>
 <div class="pager"><button id="prevBtn" type="button">← Previous</button><button id="nextBtn" type="button">Next lesson →</button></div>
 <div class="footer">Free HTML lessons and hands-on practice by BillKendra. Examples are written for learning and can be edited in the browser.</div>
+<div id="bk-main-bottom-ad-slot" aria-label="Advertisement"></div>
 </main></div>
 <script src="/learn-html/tutorial.php?v=20261231-4"></script>
-<script src="/assets/js/public-ads.js?v=20261231-1" defer></script>
+<script src="/assets/js/public-ads.js?v=20261231-2" defer></script>
 </body></html>
