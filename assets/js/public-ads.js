@@ -44,9 +44,13 @@
 
       var nativeAd = doc.body.querySelector('#bk-global-ad-nativebanner');
       if (nativeAd) {
-        var main = document.querySelector('main');
-        if (main) main.appendChild(nativeAd);
-        else document.body.appendChild(nativeAd);
+        var bottomSlot = document.getElementById('bk-main-bottom-ad-slot');
+        if (bottomSlot) bottomSlot.appendChild(nativeAd);
+        else {
+          var main = document.querySelector('main');
+          if (main) main.appendChild(nativeAd);
+          else document.body.appendChild(nativeAd);
+        }
         activateScripts(nativeAd);
       }
     })
