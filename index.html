@@ -603,6 +603,37 @@ footer{background:#eaf5fb;border-color:#b8d3e2}
  .nav-submenu a{padding:10px 13px 10px 22px;white-space:normal;border-bottom:0!important}
  .nav-group[open]>summary:after{content:"▴"}
 }
+
+/* 3D learning courses showcase */
+.bk-course-universe{padding:88px 0 94px;background:radial-gradient(ellipse at 50% 15%,#e5f4e7 0,transparent 48%),linear-gradient(145deg,#f8faf6,#eef4ed);overflow:hidden}
+.bk-course-heading{text-align:center;max-width:760px;margin:0 auto 38px}
+.bk-course-heading h2{font-size:clamp(32px,4.5vw,50px);letter-spacing:-2px;line-height:1.1;margin:13px 0}
+.bk-course-heading h2 span{color:#176b4b}
+.bk-course-heading p{color:#66736d;line-height:1.7;font-size:15px}
+.bk-course-stage{position:relative;perspective:1400px;padding:18px 6px 28px}
+.bk-course-orbit{position:absolute;pointer-events:none;border:1px solid #8bbd9a55;border-radius:50%;transform:rotateX(68deg) rotateZ(-15deg)}
+.bk-orbit-a{width:85%;height:310px;left:7%;top:18%}
+.bk-orbit-b{width:65%;height:240px;left:17%;top:27%;border-color:#b2c9ef66}
+.bk-course-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:17px}
+.bk-course-card{min-height:190px;padding:19px 17px 17px;border:1px solid #dce8dd;border-radius:17px;background:linear-gradient(145deg,#fff,#f4f8f3);box-shadow:0 12px 22px #173c2710,0 24px 45px #173c2710;display:flex;flex-direction:column;align-items:flex-start;position:relative;overflow:hidden;transform:translateZ(0) rotateX(2deg) rotateY(-3deg);transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease}
+.bk-course-card:before{content:"";position:absolute;inset:0;background:linear-gradient(130deg,#ffffffb8,transparent 44%);pointer-events:none}
+.bk-course-card:hover{transform:translateY(-10px) translateZ(24px) rotateX(0) rotateY(0);box-shadow:0 20px 30px #173c2720,0 35px 65px #173c2718;border-color:#8dbb99}
+.bk-course-icon{width:43px;height:43px;border-radius:12px;background:#e6f3e8;color:#176b4b;display:grid;place-items:center;font-size:19px;font-weight:900;box-shadow:inset 0 1px #ffffff,0 5px 10px #173c2712;margin-bottom:13px}
+.bk-course-card small{font-size:8px;letter-spacing:1px;font-weight:850;color:#829087;margin-bottom:5px}
+.bk-course-card b{font-size:17px;letter-spacing:-.3px;color:#1d3327}
+.bk-course-card em{font-style:normal;font-size:11px;line-height:1.5;color:#718078;margin-top:5px;min-height:33px}
+.bk-course-card strong{font-size:10px;color:#176b4b;margin-top:auto;padding-top:12px}
+.bk-course-feature{background:linear-gradient(145deg,#173d2e,#0f2c23);border-color:#285c43;color:#fff}
+.bk-course-feature b,.bk-course-feature em{color:#fff}
+.bk-course-feature small,.bk-course-feature strong{color:#c9f36a}
+.bk-course-feature .bk-course-icon{background:#c9f36a;color:#173d2e}
+.bk-course-office{background:linear-gradient(145deg,#fff,#f1f5ff);border-color:#dce3f1}
+.html-icon{background:#fff0e9;color:#e45b27}.css-icon{background:#eaf0ff;color:#2867ce}.js-icon{background:#fff6d9;color:#8a6b00}.php-icon{background:#eeedff;color:#5650a7}.py-icon{background:#fff0e6;color:#bd6828}.java-icon{background:#fff0ec;color:#b74c36}.c-icon,.cpp-icon{background:#eaf1fb;color:#32639d}.cs-icon{background:#eeeaff;color:#684bb3}.sql-icon{background:#e4f2f7;color:#24728b}.word-icon{background:#eaf0ff;color:#2856a6}.excel-icon{background:#e5f5eb;color:#217346}.ppt-icon{background:#fff0e9;color:#c64d25}
+.bk-course-bottom{display:flex;justify-content:space-between;gap:15px;align-items:center;padding:0 7px;color:#77847b;font-size:12px}
+.bk-course-bottom a{font-weight:850;color:#176b4b}
+@media(max-width:1050px){.bk-course-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.bk-course-universe{padding:58px 0}.bk-course-heading{margin-bottom:22px}.bk-course-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.bk-course-card{min-height:176px;padding:14px 12px;transform:none;border-radius:13px}.bk-course-card:hover{transform:translateY(-4px)}.bk-course-card b{font-size:15px}.bk-course-card em{font-size:10px}.bk-course-bottom{align-items:flex-start;flex-direction:column;padding:0 2px}.bk-course-stage{padding:8px 0 18px}}
+@media(prefers-reduced-motion:reduce){.bk-course-card{transition:none}.bk-course-card:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -826,6 +857,37 @@ footer{background:#eaf5fb;border-color:#b8d3e2}
  </div>
 </section>
 
+
+<section class="bk-course-universe" id="all-courses">
+ <div class="site-wrap">
+  <div class="bk-course-heading">
+   <div class="kicker">BILLKENDRA LEARNING · FREE HINDI COURSES</div>
+   <h2>एक वेबसाइट, सीखने के <span>कई रास्ते।</span></h2>
+   <p>कंप्यूटर की बुनियादी जानकारी से लेकर coding और Office skills तक — अपना अगला course चुनें और step-by-step सीखना शुरू करें।</p>
+  </div>
+  <div class="bk-course-stage">
+   <div class="bk-course-orbit bk-orbit-a"></div><div class="bk-course-orbit bk-orbit-b"></div>
+   <div class="bk-course-grid">
+    <a class="bk-course-card bk-course-feature" href="/learn-coding/"><span class="bk-course-icon">⌘</span><small>LEARNING HUB</small><b>Learn Coding</b><em>सभी programming courses एक जगह</em><strong>Explore hub ↗</strong></a>
+    <a class="bk-course-card" href="/learn-html/"><span class="bk-course-icon html-icon">5</span><small>WEB DEVELOPMENT</small><b>HTML</b><em>Webpage की structure बनाना</em><strong>100 lessons ↗</strong></a>
+    <a class="bk-course-card" href="/learn-css/"><span class="bk-course-icon css-icon">3</span><small>WEB DESIGN</small><b>CSS</b><em>Layout, colours और responsive design</em><strong>100 lessons ↗</strong></a>
+    <a class="bk-course-card" href="/learn-javascript/"><span class="bk-course-icon js-icon">JS</span><small>PROGRAMMING</small><b>JavaScript</b><em>Web pages को interactive बनाएं</em><strong>100 lessons ↗</strong></a>
+    <a class="bk-course-card" href="/learn-php/"><span class="bk-course-icon php-icon">PHP</span><small>BACKEND</small><b>PHP</b><em>Server-side web development</em><strong>Explore course ↗</strong></a>
+    <a class="bk-course-card" href="/learn-python/"><span class="bk-course-icon py-icon">Py</span><small>PROGRAMMING</small><b>Python</b><em>Syntax, logic और practical programs</em><strong>Explore course ↗</strong></a>
+    <a class="bk-course-card" href="/learn-java/"><span class="bk-course-icon java-icon">J</span><small>PROGRAMMING</small><b>Java</b><em>Object-oriented programming</em><strong>Explore course ↗</strong></a>
+    <a class="bk-course-card" href="/learn-c/"><span class="bk-course-icon c-icon">C</span><small>PROGRAMMING</small><b>C Language</b><em>Programming fundamentals</em><strong>Explore course ↗</strong></a>
+    <a class="bk-course-card" href="/learn-cpp/"><span class="bk-course-icon cpp-icon">C++</span><small>PROGRAMMING</small><b>C++</b><em>OOP और problem solving</em><strong>Explore course ↗</strong></a>
+    <a class="bk-course-card" href="/learn-csharp/"><span class="bk-course-icon cs-icon">C#</span><small>PROGRAMMING</small><b>C#</b><em>.NET और application basics</em><strong>Explore course ↗</strong></a>
+    <a class="bk-course-card" href="/learn-sql/"><span class="bk-course-icon sql-icon">SQL</span><small>DATABASE</small><b>SQL</b><em>Database queries और records</em><strong>Explore course ↗</strong></a>
+    <a class="bk-course-card bk-course-office" href="/learn-computer-hindi/"><span class="bk-course-icon">⌨</span><small>COMPUTER SKILLS</small><b>कंप्यूटर सीखें</b><em>Basic से advanced तक हिंदी में</em><strong>87 lessons ↗</strong></a>
+    <a class="bk-course-card bk-course-office" href="/learn-ms-word/"><span class="bk-course-icon word-icon">W</span><small>MICROSOFT OFFICE</small><b>MS Word</b><em>Documents, formatting और page layout</em><strong>128 lessons ↗</strong></a>
+    <a class="bk-course-card bk-course-office" href="/learn-excel/"><span class="bk-course-icon excel-icon">X</span><small>MICROSOFT OFFICE</small><b>MS Excel</b><em>Formulas, charts और data analysis</em><strong>110 lessons ↗</strong></a>
+    <a class="bk-course-card bk-course-office" href="/learn-powerpoint/"><span class="bk-course-icon ppt-icon">P</span><small>MICROSOFT OFFICE</small><b>MS PowerPoint</b><em>Slides, themes और animations</em><strong>100 lessons ↗</strong></a>
+   </div>
+  </div>
+  <div class="bk-course-bottom"><span>15 learning paths · Learn at your own pace</span><a href="/learn-coding/">Open Learning Hub ↗</a></div>
+ </div>
+</section>
 <section class="workflow" id="how"><div class="site-wrap workflow-grid"><div><div class="kicker">Get organised step by step</div><h2>A clearer workflow for your everyday business.</h2><p>Set up your workspace once, bring your products and parties together, then manage purchases, billing, stock movements, returns and reports from one connected system. You can build up your records gradually as your business grows.</p><a class="btn" href="register.php">Start with BillKendra →</a></div>
 <div class="steps"><div class="step"><span class="num">01</span><div><b>Create your business workspace</b><p>Register your account, enter your business details and set up your first branch.</p></div></div><div class="step"><span class="num">02</span><div><b>Set up business details</b><p>Add relevant contact, address and tax details to keep your business profile ready for billing.</p></div></div><div class="step"><span class="num">03</span><div><b>Add customers and suppliers</b><p>Save party contact details so you can link them with sales, purchases and account records.</p></div></div><div class="step"><span class="num">04</span><div><b>Build your product catalogue</b><p>Add product names, categories, variants, units, prices, tax details and opening stock as needed.</p></div></div><div class="step"><span class="num">05</span><div><b>Prepare barcode labels</b><p>Choose a barcode format and label layout, adjust print settings and print labels for your products.</p></div></div><div class="step"><span class="num">06</span><div><b>Record purchases and stock</b><p>Enter supplier invoices and purchase items to keep purchase history and stock records connected.</p></div></div><div class="step"><span class="num">07</span><div><b>Create sales bills and manage payments</b><p>Make customer invoices, record payment details and keep track of sales transactions.</p></div></div><div class="step"><span class="num">08</span><div><b>Manage returns, expenses and verification</b><p>Record returns and exchanges, enter business expenses and verify physical stock when required.</p></div></div><div class="step"><span class="num">09</span><div><b>Review reports and grow</b><p>Check sales, purchase, stock and party account reports, and organise staff or additional branches as your business expands.</p></div></div></div></div></section>
 <section id="plans"><div class="site-wrap">
