@@ -19,4 +19,4 @@
 <div class="pager"><button id="prevBtn" type="button">← Previous</button><button id="nextBtn" type="button">Next lesson →</button></div>
 <div class="footer">Free HTML lessons and hands-on practice by BillKendra. Examples are written for learning and can be edited in the browser.</div>
 </main></div>
-<script src="/learn-html/tutorial.js?v=20261231-3"></script></body></html>
+<script src="/learn-html/tutorial.php?v=20261231-4"></script></body></html>
