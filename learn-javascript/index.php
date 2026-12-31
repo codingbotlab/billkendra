@@ -114,7 +114,7 @@ function render(){
  document.getElementById('quizFeedback').textContent='';
  document.getElementById('prevBtn').disabled=current===0;
  document.getElementById('nextBtn').disabled=current===lessons.length-1;
- nav.innerHTML=lessons.map((x,i)=>'<a class="lesson-link '+(i===current?'active':'')+'" href="#" data-i="'+i+'">'+(i+1)+'. '+x.title+'</a>').join('');
+ nav.innerHTML=lessons.map((x,i)=>'<a class="lesson-link '+(i===current?'active':'')+'" href="#lesson-'+(i+1)+'" data-i="'+i+'">'+(i+1)+'. '+x.title+'</a>').join('');
 }
 function run(){
  const html=document.getElementById('htmlEditor').value;
@@ -123,7 +123,7 @@ function run(){
  const doc='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Arial,sans-serif;padding:18px;color:#17251f}'+css+'</style></head><body>'+html+'<script>'+js+'<\/script><script src="/assets/js/public-ads.js?v=20261231-1" defer><\/script><script src="/includes/analytics.js?v=20261231-4" defer><\/script></body></html>';
  document.getElementById('preview').srcdoc=doc;
 }
-nav.addEventListener('click',e=>{const a=e.target.closest('[data-i]');if(a){e.preventDefault();current=Number(a.dataset.i);const target='#lesson-'+(current+1);if(window.location.hash!==target)history.pushState(null,'',target);render();run();}});
+nav.addEventListener('click',e=>{const a=e.target.closest('a[data-i]');if(!a)return;e.preventDefault();const next=Number(a.dataset.i);if(!Number.isInteger(next)||next<0||next>=lessons.length)return;const target='#lesson-'+(next+1);if(window.location.hash===target){current=next;render();run();}else{window.location.hash=target;}});
 window.addEventListener('hashchange',()=>{const next=lessonIndexFromHash();if(next!==current){current=next;render();run();}});
 window.addEventListener('popstate',()=>{const next=lessonIndexFromHash();if(next!==current){current=next;render();run();}});
 document.getElementById('runBtn').addEventListener('click',run);
