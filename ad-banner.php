@@ -29,7 +29,7 @@ foreach (['320x50','728x90'] as $size) {
         $code = preg_replace('~<iframe\\b[^>]*>\\s*</iframe>~is', '', $code) ?? $code;
         $code = preg_replace('~<script\\b[^>]*>\\s*</script>~is', '', $code) ?? $code;
     }
-    if (!$active || $code === '' || stripos($code, 'bauval.org') !== false || (!$pc && !$mobile)) continue;
+    if (!$active || $code === '' || (!$pc && !$mobile)) continue;
     $height = $size === '728x90' ? '90px' : '50px';
     $width = $size === '320x50' ? '320px' : '728px';
     $id = 'bk-global-ad-'.$size;
