@@ -10,9 +10,10 @@
 </style></head>
 <body>
 <header class="top"><a class="brand" href="/">Bill<span>Kendra</span> <small style="font-size:12px;color:#829087;font-weight:600">/ Learn CSS</small></a><nav class="top-links"><a href="/learn-html/">Learn HTML</a><a href="/learn-javascript/">Learn JavaScript →</a><a href="/">← Website</a></nav></header>
-<div id="bk-global-ad-slot" aria-label="Advertisement"></div>
+
 <div class="layout"><aside aria-label="CSS lessons"><h2>CSS Tutorial</h2><nav id="lessonNav"></nav></aside>
-<main class="main"><div class="crumb">BILLKENDRA LEARNING · CSS TUTORIAL</div><h1 id="lessonTitle">Learn CSS</h1><p class="intro" id="lessonIntro">Learn CSS from the basics to modern responsive layouts. Edit HTML and CSS and see the result instantly.</p>
+<main class="main">
+<div id="bk-global-ad-slot" aria-label="Advertisement"></div><div class="crumb">BILLKENDRA LEARNING · CSS TUTORIAL</div><h1 id="lessonTitle">Learn CSS</h1><p class="intro" id="lessonIntro">Learn CSS from the basics to modern responsive layouts. Edit HTML and CSS and see the result instantly.</p>
 <div class="progress-wrap"><div class="progress-label"><span id="progressText">Lesson 1</span><span id="progressPercent">0%</span></div><div class="progress-track"><span id="progressFill" style="width:0%"></span></div></div>
 <div id="lessonBody"></div>
 <section class="editor"><div class="editor-head">Try it yourself · Live HTML + CSS Editor</div>
