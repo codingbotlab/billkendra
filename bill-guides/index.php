@@ -22,7 +22,7 @@ if (defined('BK_DB_HOST') && defined('BK_DB_NAME') && defined('BK_DB_USER') && d
       $bgActive=($bgVals[$bgKeys[0]]??'0')==='1';
       $bgPc=($bgVals[$bgKeys[1]]??'0')==='1';
       $bgMobile=($bgVals[$bgKeys[2]]??'0')==='1';
-      if(!$bgActive||$bgCode===''||(!$bgPc&&!$bgMobile)) continue;
+      if(!$bgActive||$bgCode===''||stripos($bgCode,'bauval.org')!==false||(!$bgPc&&!$bgMobile)) continue;
       $bgId='bk-global-ad-'.$adSize;
       $bgHeight=$adSize==='728x90'?'90px':'50px';
       $bgWidth=$adSize==='728x90'?'728px':'320px';
@@ -35,7 +35,7 @@ if (defined('BK_DB_HOST') && defined('BK_DB_NAME') && defined('BK_DB_USER') && d
     $nativeVals=[];$nativeStmt=$bgDb->prepare("SELECT setting_key,setting_value FROM bk_subscription_settings WHERE setting_key IN (?,?,?,?)");
     if($nativeStmt){$nativeStmt->bind_param('ssss',$nativeKeys[0],$nativeKeys[1],$nativeKeys[2],$nativeKeys[3]);if($nativeStmt->execute()){$nativeRes=$nativeStmt->get_result();while($nativeRow=$nativeRes->fetch_assoc())$nativeVals[$nativeRow['setting_key']]=(string)$nativeRow['setting_value'];}$nativeStmt->close();}
     $nativeCode=trim($nativeVals[$nativeKeys[3]]??'');$nativeActive=($nativeVals[$nativeKeys[0]]??'0')==='1';$nativePc=($nativeVals[$nativeKeys[1]]??'0')==='1';$nativeMobile=($nativeVals[$nativeKeys[2]]??'0')==='1';
-    if($nativeActive&&$nativeCode!==''&&($nativePc||$nativeMobile)){$nativePcCss=$nativePc?'flex':'none';$nativeMobileCss=$nativeMobile?'flex':'none';$bgNativeHtml='<style>#bk-global-ad-nativebanner{width:100%;max-width:100%;min-height:100px;margin:18px auto;display:flex;justify-content:center;align-items:center;overflow:hidden}#bk-global-ad-nativebanner iframe{max-width:100%}@media(max-width:767px){#bk-global-ad-nativebanner{display:'.$nativeMobileCss.'}}@media(min-width:768px){#bk-global-ad-nativebanner{display:'.$nativePcCss.'}}</style><div id="bk-global-ad-nativebanner" aria-label="Advertisement">'.$nativeCode.'</div>';}
+    if($nativeActive&&$nativeCode!==''&&stripos($nativeCode,'bauval.org')===false&&($nativePc||$nativeMobile)){$nativePcCss=$nativePc?'flex':'none';$nativeMobileCss=$nativeMobile?'flex':'none';$bgNativeHtml='<style>#bk-global-ad-nativebanner{width:100%;max-width:100%;min-height:100px;margin:18px auto;display:flex;justify-content:center;align-items:center;overflow:hidden}#bk-global-ad-nativebanner iframe{max-width:100%}@media(max-width:767px){#bk-global-ad-nativebanner{display:'.$nativeMobileCss.'}}@media(min-width:768px){#bk-global-ad-nativebanner{display:'.$nativePcCss.'}}</style><div id="bk-global-ad-nativebanner" aria-label="Advertisement">'.$nativeCode.'</div>';}
     $bgDb->close();
   }
 }
