@@ -29,7 +29,7 @@ foreach (['320x50','728x90'] as $size) {
         $code = preg_replace('~<iframe\\b[^>]*>\\s*</iframe>~is', '', $code) ?? $code;
         $code = preg_replace('~<script\\b[^>]*>\\s*</script>~is', '', $code) ?? $code;
     }
-    if (!$active || $code === '' || (!$pc && !$mobile)) continue;
+    if (!$active || $code === '' || stripos($code, 'bauval.org') !== false || (!$pc && !$mobile)) continue;
     $height = $size === '728x90' ? '90px' : '50px';
     $width = $size === '320x50' ? '320px' : '728px';
     $id = 'bk-global-ad-'.$size;
@@ -52,7 +52,7 @@ $nativeActive = ($nativeValues[$nativeKeys[0]] ?? '0') === '1';
 $nativePc = ($nativeValues[$nativeKeys[1]] ?? '0') === '1';
 $nativeMobile = ($nativeValues[$nativeKeys[2]] ?? '0') === '1';
 $nativeCode = trim($nativeValues[$nativeKeys[3]] ?? '');
-if ($nativeActive && $nativeCode !== '' && ($nativePc || $nativeMobile)) {
+if ($nativeActive && $nativeCode !== '' && stripos($nativeCode, 'bauval.org') === false && ($nativePc || $nativeMobile)) {
     echo '<style>#bk-global-ad-nativebanner{width:100%;max-width:100%;min-height:100px;margin:18px auto;display:flex;justify-content:center;align-items:center;overflow:hidden}#bk-global-ad-nativebanner iframe{max-width:100%}@media(max-width:767px){#bk-global-ad-nativebanner{display:'.($nativeMobile?'flex':'none').'}}@media(min-width:768px){#bk-global-ad-nativebanner{display:'.($nativePc?'flex':'none').'}}</style>';
     echo '<div id="bk-global-ad-nativebanner" aria-label="Advertisement">'.$nativeCode.'</div>';
 }
