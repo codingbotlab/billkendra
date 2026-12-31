@@ -12,7 +12,7 @@
 <title>Learn Coding – HTML, CSS &amp; JavaScript Tutorials | BillKendra</title>
 <style>
 :root{--green:#176b4b;--deep:#11251d;--ink:#17251f;--muted:#65756b;--line:#e3eae2;--paper:#f7faf6;--yellow:#d8f078}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:15px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#fff}a{text-decoration:none;color:inherit}.wrap{width:min(1180px,calc(100% - 40px));margin:auto}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:15px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#fff}a{text-decoration:none;color:inherit}.wrap{width:100%;max-width:none;margin:0;padding-left:clamp(14px,3vw,48px);padding-right:clamp(14px,3vw,48px)}
 header{height:66px;border-bottom:1px solid var(--line);display:flex;align-items:center;background:#ffffffed;position:sticky;top:0;z-index:10;backdrop-filter:blur(12px)}
 .head{display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{font-weight:900;font-size:20px;letter-spacing:-.7px}.brand span{color:var(--green)}.head nav{display:flex;align-items:center;gap:24px;font-size:13px;font-weight:750;color:#53655a}.head nav a:hover{color:var(--green)}.head .home{padding:9px 13px;border:1px solid var(--line);border-radius:8px}
 .hero{overflow:hidden;background:radial-gradient(ellipse at 80% 20%,#d3ebcf 0,transparent 38%),linear-gradient(125deg,#f2f7ef,#fbfcf9);padding:76px 0 68px}
