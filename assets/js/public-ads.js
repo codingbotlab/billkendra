@@ -19,7 +19,9 @@
       if (!markup || !markup.trim()) return;
 
       var doc = new DOMParser().parseFromString(markup, 'text/html');
-      Array.prototype.forEach.call(doc.head.querySelectorAll('style'), function (node) {
+      // The PHP endpoint returns its placement styles in the response body.
+      // Move them into the real document head so responsive visibility rules apply.
+      Array.prototype.forEach.call(doc.querySelectorAll('style'), function (node) {
         document.head.appendChild(node.cloneNode(true));
       });
 
