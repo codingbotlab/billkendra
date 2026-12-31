@@ -11,6 +11,7 @@
 </style></head>
 <body>
 <header class="top"><a class="brand" href="/">Bill<span>Kendra</span> <small style="font-size:12px;color:#829087;font-weight:600">/ Learn CSS</small></a><nav class="top-links"><a href="/learn-html/">Learn HTML</a><a href="/learn-javascript/">Learn JavaScript →</a><a href="/">← Website</a></nav></header>
+<div id="bk-global-ad-slot" aria-label="Advertisement"></div>
 <div class="layout"><aside aria-label="CSS lessons"><h2>CSS Tutorial</h2><nav id="lessonNav"></nav></aside>
 <main class="main"><div class="crumb">BILLKENDRA LEARNING · CSS TUTORIAL</div><h1 id="lessonTitle">Learn CSS</h1><p class="intro" id="lessonIntro">Learn CSS from the basics to modern responsive layouts. Edit HTML and CSS and see the result instantly.</p>
 <div class="progress-wrap"><div class="progress-label"><span id="progressText">Lesson 1</span><span id="progressPercent">0%</span></div><div class="progress-track"><span id="progressFill" style="width:0%"></span></div></div>
@@ -70,7 +71,9 @@ function render(){
 function run(){
  const html=document.getElementById('htmlEditor').value;
  const css=document.getElementById('cssEditor').value.replace(/<\/style/gi,'<\\/style');
- const doc='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Arial,sans-serif;padding:18px;color:#17251f}'+css+'</style></head><body>'+html+'</body></html>';
+ const doc='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Arial,sans-serif;padding:18px;color:#17251f}'+css+'</style></head><body>'+html+'<script src="/assets/js/public-ads.js?v=20261231-1" defer></script>
+<script src="/includes/analytics.js?v=20261231-4" defer></script>
+</body></html>';
  document.getElementById('preview').srcdoc=doc;
 }
 nav.addEventListener('click',e=>{const a=e.target.closest('[data-i]');if(a){e.preventDefault();current=Number(a.dataset.i);render();run();}});
