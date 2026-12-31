@@ -38,4 +38,6 @@ document.getElementById('checkQuiz').addEventListener('click',()=>{const selecte
 document.getElementById('prevBtn').addEventListener('click',()=>show(current-1));document.getElementById('nextBtn').addEventListener('click',()=>show(current+1));show(0);
 </script>
 <script src="/includes/analytics.js?v=20261231-4" defer></script>
+
+<script src="/assets/js/public-ads.js?v=20261231-1" defer></script>
 </body></html>
