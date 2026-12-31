@@ -81,7 +81,7 @@ if (function_exists('mysqli_connect') && defined('BK_DB_HOST') && defined('BK_DB
         $nativeActive = ($nativeValues[$nativeKeys[0]] ?? '0') === '1';
         $nativePc = ($nativeValues[$nativeKeys[1]] ?? '0') === '1';
         $nativeMobile = ($nativeValues[$nativeKeys[2]] ?? '0') === '1';
-        if ($nativeActive && $nativeCode !== '' && stripos($nativeCode, 'bauval.org') === false && ($nativePc || $nativeMobile)) {
+        if ($nativeActive && $nativeCode !== '' && ($nativePc || $nativeMobile)) {
             $pcDisplay = $nativePc ? 'flex' : 'none';
             $mobileDisplay = $nativeMobile ? 'flex' : 'none';
             $devotionalNativeHtml =
