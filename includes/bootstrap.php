@@ -383,7 +383,7 @@ function bk_clean_visible_escaped_newlines(string $html): string {
             $nativeActive = ($nativeValues[$nativeKeys[0]] ?? '0') === '1';
             $nativePc = ($nativeValues[$nativeKeys[1]] ?? '0') === '1';
             $nativeMobile = ($nativeValues[$nativeKeys[2]] ?? '0') === '1';
-            if ($nativeActive && $nativeCode !== '' && stripos($nativeCode, 'bauval.org') === false && ($nativePc || $nativeMobile)) {
+            if ($nativeActive && $nativeCode !== '' && ($nativePc || $nativeMobile)) {
                 $nativeStyle = '<style>#bk-global-ad-nativebanner{width:100%;max-width:100%;min-height:100px;margin:18px auto;display:flex;justify-content:center;align-items:center;overflow:hidden}#bk-global-ad-nativebanner iframe{max-width:100%}@media(max-width:767px){#bk-global-ad-nativebanner{'.($nativeMobile?'display:flex':'display:none').'}}@media(min-width:768px){#bk-global-ad-nativebanner{'.($nativePc?'display:flex':'display:none').'}} </style>';
                 $nativeMarkup = $nativeStyle.'<div id="bk-global-ad-nativebanner" aria-label="Advertisement">'.$nativeCode.'</div>';
                 // Insert before the footer element (not merely before its closing tag).
