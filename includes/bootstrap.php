@@ -307,6 +307,16 @@ function bk_clean_visible_escaped_newlines(string $html): string {
     $isHtml = stripos($headers, 'application/json') === false
         && stripos($headers, 'text/csv') === false
         && (stripos($html, '<body') !== false);
+
+    // Load Google AdSense Auto ads once on eligible HTML pages.
+    // Existing pages with their own AdSense loader are left unchanged.
+    if (!$adExcluded && $isHtml && stripos($html, 'adsbygoogle.js?client=ca-pub-2855937003549868') === false) {
+        $adsenseTag = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2855937003549868" crossorigin="anonymous"></script>';
+        $headClose = strripos($html, '</head>');
+        if ($headClose !== false) {
+            $html = substr($html, 0, $headClose) . $adsenseTag . "\n" . substr($html, $headClose);
+        }
+    }
     if (!$adExcluded && $isHtml && stripos($html, 'id="bk-global-ad-728x90"') === false && stripos($html, 'id="bk-global-ad-320x50"') === false) {
         $adDb = $GLOBALS['db'] ?? null;
         if ($adDb instanceof mysqli && !$adDb->connect_errno) {
