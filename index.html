@@ -586,6 +586,23 @@ footer{background:#eaf5fb;border-color:#b8d3e2}
 @media(max-width:600px){.bk-universe{padding:63px 0 72px}.bk-universe-head{display:block;margin-bottom:28px}.bk-universe-head h2{font-size:36px}.bk-universe-head p{font-size:13px}.bk-universe-count{display:inline-block;margin-top:18px}.bk-universe-grid{grid-template-columns:1fr;gap:13px}.bk-universe-card{min-height:250px;padding:20px;--rx:5deg;--ry:-2deg}.bk-universe-icon-wrap{width:62px;height:62px;font-size:29px;margin:17px 0}.bk-universe-card h3{font-size:19px}}
 @media(prefers-reduced-motion:reduce){.bk-universe-card,.bk-universe-card.is-in,.bk-universe-card:hover{transform:none;opacity:1;filter:none;transition:none}.bk-universe-progress span{transition:none}}
 
+
+/* Organized landing-page navigation */
+.nav-group{position:relative;color:#53625a;font-size:14px}
+.nav-group>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.nav-group>summary::-webkit-details-marker{display:none}
+.nav-group>summary:after{content:"▾";font-size:11px;color:#7b887f}
+.nav-group[open]>summary,.nav-group>summary:hover{color:var(--green)}
+.nav-submenu{position:absolute;top:calc(100% + 15px);left:-14px;min-width:205px;padding:7px;background:#fff;border:1px solid var(--line);border-radius:11px;box-shadow:0 16px 36px #102b251c;display:grid;gap:2px;z-index:20}
+.nav-submenu a{padding:10px 11px;border-radius:7px;white-space:nowrap;color:#53625a}
+.nav-submenu a:hover{background:#edf5e9;color:var(--green)}
+@media(max-width:800px){
+ .nav-group{width:100%;border-bottom:1px solid #eff2ed}
+ .nav-group>summary{padding:12px 10px;justify-content:space-between;font-weight:650}
+ .nav-submenu{position:static;min-width:0;padding:3px 5px 8px;border:0;border-radius:0;box-shadow:none;background:#f8faf7;gap:0}
+ .nav-submenu a{padding:10px 13px 10px 22px;white-space:normal;border-bottom:0!important}
+ .nav-group[open]>summary:after{content:"▴"}
+}
 </style>
 </head>
 <body>
@@ -596,18 +613,37 @@ footer{background:#eaf5fb;border-color:#b8d3e2}
       <span class="brand-copy"><strong>BillKendra</strong><small>Billing &amp; Business Management</small></span>
     </a>
     <nav class="navlinks" id="mainNav" aria-label="Main navigation">
-      <a href="#features">Features</a>
+      <details class="nav-group">
+        <summary>Business</summary>
+        <div class="nav-submenu">
+          <a href="#features">Features</a>
+          <a href="#how">How it works</a>
+          <a href="#plans">Plans</a>
+          <a href="/pricing.php">Pricing</a>
+          <a href="#faq">FAQs</a>
+        </div>
+      </details>
       <a href="/tools/">Tools Center</a>
-      <a href="/learn-coding/">Learn Coding</a> <a href="/learn-computer-hindi/">कंप्यूटर हिंदी</a><a href="/learn-ms-word/">MS Word</a><a href="/learn-excel/">MS Excel</a><a href="/learn-powerpoint/">MS PowerPoint</a>
-      <a href="/blog/">Blog</a>
-      <a href="/devotional/">Devotional</a>
-      <a href="/worldtrends/">World Trends</a>
-      <a href="/movies/">Latest Movies</a>
-      <a href="/bill-guides/">Bill Payment Guides</a>
-      <a href="#how">How it works</a>
-      <a href="#plans">Plans</a>
-      <a href="/pricing.php">Pricing</a>
-      <a href="#faq">FAQs</a>
+      <details class="nav-group">
+        <summary>Learn</summary>
+        <div class="nav-submenu">
+          <a href="/learn-coding/">Learn Coding</a>
+          <a href="/learn-computer-hindi/">कंप्यूटर सीखें</a>
+          <a href="/learn-ms-word/">MS Word</a>
+          <a href="/learn-excel/">MS Excel</a>
+          <a href="/learn-powerpoint/">MS PowerPoint</a>
+          <a href="/blog/">Blog &amp; Guides</a>
+        </div>
+      </details>
+      <details class="nav-group">
+        <summary>Explore</summary>
+        <div class="nav-submenu">
+          <a href="/bill-guides/">Bill Payment Guides</a>
+          <a href="/devotional/">Devotional</a>
+          <a href="/worldtrends/">World Trends</a>
+          <a href="/movies/">Latest Movies</a>
+        </div>
+      </details>
       <a class="mobile-login" href="/login.php">Log in</a>
     </nav>
     <div class="header-actions">
