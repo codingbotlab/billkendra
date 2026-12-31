@@ -8,6 +8,9 @@
 .layout{max-width:none;width:100%}
 main,.main{max-width:none;width:100%;min-width:0}
 
+
+/* Full-width course pages: keep the lesson sidebar, expand the learning area. */
+.top-inner{max-width:none;width:100%}.layout{max-width:none;width:100%}main,.main{max-width:none;width:100%;min-width:0}
 </style></head><body>
 <header class="top"><div class="top-inner"><a class="brand" href="/">BILL<span>KENDRA</span> LEARNING</a><nav class="top-links"><a href="/learn-coding/">Learning Hub</a><a href="/learn-html/">HTML</a><a href="/learn-css/">CSS</a><a href="/learn-javascript/">JavaScript</a><a href="/learn-php/">PHP</a><a href="/learn-python/">Python</a><a href="/learn-java/">Java</a><a href="/learn-c/">C</a><a href="/learn-cpp/">C++</a><a href="/learn-csharp/">C#</a><a href="/learn-sql/">SQL</a><a href="/learn-computer-hindi/">कंप्यूटर</a><a href="/learn-ms-word/">Word</a><a href="/learn-excel/">Excel</a><a href="/learn-powerpoint/">PowerPoint</a><a href="/learn-ms-access/">Access</a><a href="/learn-ai/">AI</a><a href="/">Home</a></nav></div></header>
 <div class="layout"><aside><div class="side-head"><small>BILLKENDRA LEARNING · AI COURSE</small><strong>Artificial Intelligence</strong><div class="progress-label"><span>आपकी Progress</span><span id="progressText">0 / 100</span></div><div class="track"><span id="progressBar"></span></div></div><input id="search" type="search" placeholder="पाठ खोजें..."><div id="lessonList"></div></aside>
