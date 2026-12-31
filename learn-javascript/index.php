@@ -123,8 +123,11 @@ function run(){
  const html=document.getElementById('htmlEditor').value;
  const css=document.getElementById('cssEditor').value.replace(/<\/style/gi,'<\\/style');
  const js=document.getElementById('jsEditor').value.replace(/<\/script/gi,'<\\/script');
- const doc='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Arial,sans-serif;padding:18px;color:#17251f}'+css+'</style></head><body>'+html+'<script>'+js+'<\/script><script src="/assets/js/public-ads.js?v=20261231-1" defer><\/script><script src="/includes/analytics.js?v=20261231-4" defer><\/script></body></html>';
- document.getElementById('preview').srcdoc=doc;
+ const doc='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{min-height:100%;}body{font-family:Arial,sans-serif;padding:18px;color:#17251f;box-sizing:border-box}'+css+'</style></head><body>'+html+'<script>'+js+'<\/script></body></html>';
+ const frame=document.getElementById('preview');
+ frame.style.display='block';frame.style.width='100%';frame.style.minHeight='280px';frame.style.height='320px';
+ frame.setAttribute('title','JavaScript lesson live preview');
+ frame.srcdoc=doc;
 }
 // Lesson links use a full page navigation so the selected lesson always initializes from the URL.
 window.addEventListener('hashchange',()=>{const next=lessonIndexFromHash();if(next!==current){current=next;render();run();}});
