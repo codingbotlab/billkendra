@@ -44,8 +44,8 @@
 
       var nativeAd = doc.body.querySelector('#bk-global-ad-nativebanner');
       if (nativeAd) {
-        var footer = document.querySelector('footer');
-        if (footer && footer.parentNode) footer.parentNode.insertBefore(nativeAd, footer);
+        var main = document.querySelector('main');
+        if (main) main.appendChild(nativeAd);
         else document.body.appendChild(nativeAd);
         activateScripts(nativeAd);
       }
