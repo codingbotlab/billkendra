@@ -80,4 +80,6 @@ document.getElementById('prevBtn').addEventListener('click',()=>{if(current>0){c
 document.getElementById('nextBtn').addEventListener('click',()=>{if(current<lessons.length-1){current++;render();run();}});
 document.getElementById('checkQuiz').addEventListener('click',()=>{const pick=document.querySelector('input[name="quiz"]:checked'),f=document.getElementById('quizFeedback');f.textContent=!pick?'Choose an answer first.':Number(pick.value)===lessons[current].a?'Correct! Well done.':'Not quite. Review the lesson and try again.';f.style.color=!pick?'#6b7280':Number(pick.value)===lessons[current].a?'#176b4b':'#a34b25';});
 render();run();
-</script></body></html>
+</script>
+<script src="/assets/js/public-ads.js?v=20261231-1" defer></script>
+</body></html>
