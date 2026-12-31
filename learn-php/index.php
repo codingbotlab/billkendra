@@ -8,9 +8,10 @@
 @media(max-width:760px){.layout{grid-template-columns:1fr}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:9px 12px;overflow:visible}aside h2{display:none}#lessonNav{display:flex;overflow:auto;white-space:nowrap}.lesson-link{flex:none}.top{padding:0 13px}.links{gap:9px}.main{padding:25px 16px 48px}}@media(max-width:460px){.links a:not(:last-child){display:none}}
 </style></head><body>
 <header class="top"><a class="brand" href="/">Bill<span>Kendra</span> <small style="font-size:12px;color:#829087;font-weight:650">/ Learn PHP</small></a><nav class="links"><a href="/learn-html/">HTML</a><a href="/learn-css/">CSS</a><a href="/learn-javascript/">JavaScript</a><a href="/learn-coding/">All courses</a><a href="/">← Website</a></nav></header>
-<div id="bk-global-ad-slot" aria-label="Advertisement"></div>
+
 <div class="layout"><aside><h2>PHP Tutorial · 100 lessons</h2><nav id="lessonNav" aria-label="PHP lesson list"></nav></aside>
-<main class="main"><div class="crumb">BILLKENDRA LEARNING · PHP TUTORIAL</div><h1 id="lessonTitle">Learn PHP</h1><p class="intro" id="lessonIntro">Learn PHP step by step — from your first script to forms, databases, security and a mini project.</p>
+<main class="main">
+<div id="bk-global-ad-slot" aria-label="Advertisement"></div><div class="crumb">BILLKENDRA LEARNING · PHP TUTORIAL</div><h1 id="lessonTitle">Learn PHP</h1><p class="intro" id="lessonIntro">Learn PHP step by step — from your first script to forms, databases, security and a mini project.</p>
 <div class="progress"><div class="progress-label"><span id="progressText">Lesson 1 of 100</span><span id="progressPercent">1%</span></div><div class="track"><span id="progressFill"></span></div></div>
 <div id="lessonBody"></div>
 <section class="editor"><div class="editor-head">Try it yourself · PHP code editor</div><textarea id="codeEditor" spellcheck="false" aria-label="PHP code editor"></textarea><div class="actions"><button id="runBtn" type="button">▶ Show expected output</button><button class="secondary" id="resetBtn" type="button">Reset example</button><button class="secondary" id="copyBtn" type="button">Copy code</button></div><div class="output-head">Example output</div><div class="output" id="output" aria-live="polite">Hello, PHP!</div><div class="notice">Learning preview only: this page does not execute PHP entered in the browser. To run your own PHP code, use a PHP-enabled local server such as XAMPP or your own safe development environment.</div></section>
