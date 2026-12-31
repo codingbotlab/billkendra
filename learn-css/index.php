@@ -71,9 +71,7 @@ function render(){
 function run(){
  const html=document.getElementById('htmlEditor').value;
  const css=document.getElementById('cssEditor').value.replace(/<\/style/gi,'<\\/style');
- const doc='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Arial,sans-serif;padding:18px;color:#17251f}'+css+'</style></head><body>'+html+'
-
-</body></html>';
+ const doc='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Arial,sans-serif;padding:18px;color:#17251f}'+css+'</style></head><body>'+html+'</body></html>';
  document.getElementById('preview').srcdoc=doc;
 }
 nav.addEventListener('click',e=>{const a=e.target.closest('[data-i]');if(a){e.preventDefault();current=Number(a.dataset.i);render();run();}});
