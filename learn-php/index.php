@@ -33,4 +33,6 @@ document.addEventListener('keydown',e=>{if(e.altKey&&e.key==='ArrowRight'&&curre
 const match=location.hash.match(/lesson-(\d+)/);if(match)current=Math.min(99,Math.max(0,Number(match[1])-1));render();
 </script>
 <script src="/includes/analytics.js?v=20261231-4" defer></script>
+
+<script src="/assets/js/public-ads.js?v=20261231-1" defer></script>
 </body></html>
