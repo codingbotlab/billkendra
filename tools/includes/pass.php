@@ -219,17 +219,52 @@ function bk_tools_analytics_output(string $html): string {
     if (str_contains($headers, 'application/json') || str_contains($headers, 'text/csv')) return $html;
 
     $path = (string)(parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) ?? '');
-    if (!str_starts_with($path, '/tools/') || stripos($html, '/includes/analytics.js') !== false) return $html;
+    if (!str_starts_with($path, '/tools/')) return $html;
 
-    $tag = '<script src="/includes/analytics.js?v=20261229-3" defer></script>';
-    $bodyPosition = strripos($html, '</body>');
-    $htmlPosition = strripos($html, '</html>');
-    if ($bodyPosition !== false) {
-        return substr($html, 0, $bodyPosition) . $tag . "\n" . substr($html, $bodyPosition);
+    $base = basename($path);
+    $excluded = in_array($base, ['checkout.php','payment-verify.php','tool-access.php','pass-admin.php'], true);
+    $isHtml = stripos($html, '<body') !== false;
+    if (!$isHtml) return $html;
+
+    // Standalone tool pages do not use the main app output pipeline.
+    // Keep the Tools Center's own ad slot if it is already present.
+    if (!$excluded && stripos($html, 'bk-tools-ad-slot') === false
+        && stripos($html, 'bk-global-ad-slot') === false
+        && stripos($html, 'bk-global-ad-728x90') === false) {
+        $slot = '<div id="bk-global-ad-slot" aria-label="Advertisement"></div>';
+        $headerClose = strripos($html, '</header>');
+        if ($headerClose !== false) {
+            $insertAt = $headerClose + strlen('</header>');
+            $html = substr($html, 0, $insertAt) . "\n" . $slot . substr($html, $insertAt);
+        } else {
+            $bodyOpen = stripos($html, '<body');
+            $bodyEnd = $bodyOpen !== false ? strpos($html, '>', $bodyOpen) : false;
+            if ($bodyEnd !== false) {
+                $insertAt = $bodyEnd + 1;
+                $html = substr($html, 0, $insertAt) . "\n" . $slot . substr($html, $insertAt);
+            }
+        }
+        $adScript = '<script src="/assets/js/public-ads.js?v=20261231-1" defer></script>';
+        $bodyClose = strripos($html, '</body>');
+        if ($bodyClose !== false) $html = substr($html, 0, $bodyClose) . $adScript . "\n" . substr($html, $bodyClose);
     }
-    if ($htmlPosition !== false) {
-        return substr($html, 0, $htmlPosition) . $tag . "\n" . substr($html, $htmlPosition);
+
+    // Most tool pages already include AdSense manually; add it only when absent.
+    if (!$excluded && stripos($html, 'adsbygoogle.js?client=ca-pub-2855937003549868') === false) {
+        $adsense = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2855937003549868" crossorigin="anonymous"></script>';
+        $headClose = strripos($html, '</head>');
+        if ($headClose !== false) $html = substr($html, 0, $headClose) . $adsense . "\n" . substr($html, $headClose);
     }
+
+    // Use BillKendra's own Admin → Website Analytics tracker, not a GA4 ID.
+    if (!$excluded && stripos($html, '/includes/analytics.js') === false) {
+        $tag = '<script src="/includes/analytics.js?v=20261231-4" defer></script>';
+        $bodyPosition = strripos($html, '</body>');
+        $htmlPosition = strripos($html, '</html>');
+        if ($bodyPosition !== false) return substr($html, 0, $bodyPosition) . $tag . "\n" . substr($html, $bodyPosition);
+        if ($htmlPosition !== false) return substr($html, 0, $htmlPosition) . $tag . "\n" . substr($html, $htmlPosition);
+    }
+
     return $html;
 }
 
