@@ -516,6 +516,36 @@ footer{background:#eaf5fb;border-color:#b8d3e2}
 @media(max-width:430px){.tools-3d-stage{height:355px;transform:scale(.91);transform-origin:top center;margin-bottom:-28px}.tools-3d-card{width:135px;min-height:105px;padding:11px}.card-gst{top:22px}.card-qr{top:25px}.card-pdf,.card-profit{bottom:38px}.tools-3d-center{width:165px;height:145px}}
 @media(prefers-reduced-motion:reduce){.tools-3d-card{animation:none}}
 
+
+/* Learn Coding landing promotion */
+.coding-promo{position:relative;isolation:isolate;overflow:hidden;padding:82px 0;background:radial-gradient(ellipse at 76% 50%,#d7ebd6 0,transparent 42%),linear-gradient(120deg,#f2f7ef,#eaf3eb 55%,#f6f8f3)}
+.coding-promo:before,.coding-promo:after{content:"";position:absolute;z-index:-1;border:1px solid #176b4b1c;border-radius:50%;width:520px;height:520px;right:-160px;top:-290px;box-shadow:0 0 0 34px #176b4b06,0 0 0 70px #176b4b04}
+.coding-promo:after{width:680px;height:680px;right:-230px;top:-370px}
+.coding-promo-grid{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(28px,5vw,72px)}
+.coding-promo-copy{max-width:660px}.coding-kicker{display:flex;align-items:center;gap:9px;color:#176b4b;font-size:11px;font-weight:900;letter-spacing:1.4px}.coding-kicker span{width:8px;height:8px;border-radius:50%;background:#8cbf4e;box-shadow:0 0 0 5px #8cbf4e22}
+.coding-promo h2{font-size:clamp(34px,4.2vw,55px);line-height:1.06;letter-spacing:-2.2px;margin:18px 0;color:#172b20}.coding-promo h2 em{font-style:normal;color:#176b4b}
+.coding-promo-copy>p{max-width:620px;color:#52645a;font-size:16px;line-height:1.8;margin:0}
+.coding-promo-actions{display:flex;gap:11px;align-items:center;flex-wrap:wrap;margin:25px 0 21px}
+.coding-primary,.coding-secondary{display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:13px 18px;border-radius:9px;font-size:13px;font-weight:850;transition:.2s}
+.coding-primary{background:#176b4b;color:#fff;box-shadow:0 9px 20px #176b4b25}.coding-primary:hover{background:#10583c;transform:translateY(-2px)}
+.coding-secondary{border:1px solid #cbd9cd;background:#ffffffaa;color:#244332}.coding-secondary:hover{border-color:#176b4b;color:#176b4b}
+.coding-proof{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:#617268;font-size:11px;font-weight:750}.coding-proof i{width:4px;height:4px;border-radius:50%;background:#8aa091}
+.coding-visual{position:relative;min-height:355px;display:grid;place-items:center;perspective:1100px}.coding-glow{position:absolute;width:290px;height:290px;border-radius:50%;background:#a4d29b99;filter:blur(46px)}
+.coding-window{position:relative;z-index:2;width:min(100%,520px);border:1px solid #27473a;border-radius:16px;overflow:hidden;background:#13251f;box-shadow:0 28px 75px #163d2d32;transform:rotateY(-7deg) rotateX(3deg)}
+.coding-window-top{height:48px;display:flex;align-items:center;gap:12px;padding:0 16px;background:#1b3028;border-bottom:1px solid #ffffff13;color:#cfe0d3;font-size:11px}
+.coding-window-top>b{font-weight:700}.coding-window-top>small{margin-left:auto;color:#92b79f;font-size:9px;letter-spacing:1px}
+.coding-dots{display:flex;gap:5px}.coding-dots i{width:7px;height:7px;border-radius:50%;background:#e57f75}.coding-dots i:nth-child(2){background:#e9c46a}.coding-dots i:nth-child(3){background:#8bc58a}
+.coding-window-body{padding:22px 20px 20px;color:#dcece0;font:12px/1.8 ui-monospace,SFMono-Regular,Consolas,monospace}
+.coding-line{display:flex;gap:16px;white-space:nowrap;overflow:hidden}.coding-line>span{color:#70877a;user-select:none}.code-pink{color:#e89db3}.code-blue{color:#83b9ea}.code-yellow{color:#edce7a}.code-green{color:#a9d78a}.code-purple{color:#c5a5ed}
+.coding-output{display:grid;gap:4px;margin-top:19px;padding:16px 17px;border:1px solid #ffffff1c;border-radius:10px;background:#ffffff08;font-family:Inter,system-ui,sans-serif}
+.coding-output small{font-size:9px;letter-spacing:1.2px;color:#8ab89a;font-weight:900}.coding-output strong{font-size:22px;color:#fff}.coding-output span{font-size:11px;color:#a9bbb0}
+.coding-float{position:absolute;z-index:3;display:grid;gap:3px;min-width:82px;padding:12px 15px;border:1px solid #ffffffd9;border-radius:12px;background:#ffffffed;box-shadow:0 13px 30px #173b2922;transform:rotate(-5deg);animation:codingFloat 5.5s ease-in-out infinite}
+.coding-float b{font-size:16px;color:#176b4b}.coding-float small{font-size:9px;color:#64766a;font-weight:700}.coding-float-html{top:12px;left:-5px}.coding-float-css{right:-4px;top:78px;transform:rotate(5deg);animation-delay:-1.5s}.coding-float-js{bottom:0;left:12%;transform:rotate(4deg);animation-delay:-2.8s}
+@keyframes codingFloat{0%,100%{translate:0 0}50%{translate:0 -9px}}
+@media(max-width:900px){.coding-promo{padding:65px 0}.coding-promo-grid{grid-template-columns:1fr;gap:25px}.coding-promo-copy{max-width:760px}.coding-visual{min-height:330px;width:min(100%,680px);margin:auto}}
+@media(max-width:520px){.coding-promo{padding:54px 0}.coding-promo h2{letter-spacing:-1.5px}.coding-promo-copy>p{font-size:14px}.coding-visual{min-height:275px}.coding-window{transform:none;width:calc(100% - 16px)}.coding-window-body{padding:17px 12px}.coding-line{font-size:10px;gap:9px}.coding-output strong{font-size:19px}.coding-float{min-width:66px;padding:9px 11px}.coding-float-html{left:0;top:0}.coding-float-css{right:0;top:58px}.coding-float-js{bottom:-2px;left:7%}.coding-proof{gap:7px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.coding-float{animation:none}}
+
 </style>
 
 <style>
@@ -568,8 +598,7 @@ footer{background:#eaf5fb;border-color:#b8d3e2}
     <nav class="navlinks" id="mainNav" aria-label="Main navigation">
       <a href="#features">Features</a>
       <a href="/tools/">Tools Center</a>
-      <a href="/learn-html/">Learn HTML</a>
-      <a href="/learn-css/">Learn CSS</a>
+      <a href="/learn-coding/">Learn Coding</a>
       <a href="/blog/">Blog</a>
       <a href="/devotional/">Devotional</a>
       <a href="/worldtrends/">World Trends</a>
@@ -759,6 +788,37 @@ footer{background:#eaf5fb;border-color:#b8d3e2}
   </div>
  </div>
 </section>
+
+<section class="coding-promo" id="learn-coding">
+ <div class="site-wrap coding-promo-grid">
+  <div class="coding-promo-copy">
+   <div class="coding-kicker"><span></span> FREE CODING LEARNING HUB</div>
+   <h2>Learn to code.<br><em>Build something real.</em></h2>
+   <p>Start with HTML, style your pages with CSS, then make them interactive with JavaScript. Follow simple lessons, practise with code examples and test what you learn.</p>
+   <div class="coding-promo-actions">
+    <a class="coding-primary" href="/learn-coding/">Explore Learn Coding <span>↗</span></a>
+    <a class="coding-secondary" href="/learn-html/">Start with HTML</a>
+   </div>
+   <div class="coding-proof"><span>100 HTML lessons</span><i></i><span>100 CSS lessons</span><i></i><span>100 JavaScript lessons</span></div>
+  </div>
+  <div class="coding-visual" aria-label="Preview of HTML CSS and JavaScript learning">
+   <div class="coding-glow"></div>
+   <div class="coding-window">
+    <div class="coding-window-top"><span class="coding-dots"><i></i><i></i><i></i></span><b>your-first-webpage</b><small>LIVE PRACTICE</small></div>
+    <div class="coding-window-body">
+     <div class="coding-line"><span>01</span><code><b class="code-pink">&lt;h1&gt;</b>Build your first page<b class="code-pink">&lt;/h1&gt;</b></code></div>
+     <div class="coding-line"><span>02</span><code><b class="code-blue">.page</b> { <b class="code-yellow">color</b>: <b class="code-green">#176b4b</b>; }</code></div>
+     <div class="coding-line"><span>03</span><code><b class="code-purple">const</b> idea = <b class="code-green">'Keep learning!'</b>;</code></div>
+     <div class="coding-output"><small>PREVIEW</small><strong>Keep learning!</strong><span>Your first web page starts here.</span></div>
+    </div>
+   </div>
+   <div class="coding-float coding-float-html"><b>HTML</b><small>Structure</small></div>
+   <div class="coding-float coding-float-css"><b>CSS</b><small>Design</small></div>
+   <div class="coding-float coding-float-js"><b>JS</b><small>Interaction</small></div>
+  </div>
+ </div>
+</section>
+
 <section class="workflow" id="how"><div class="site-wrap workflow-grid"><div><div class="kicker">Get organised step by step</div><h2>A clearer workflow for your everyday business.</h2><p>Set up your workspace once, bring your products and parties together, then manage purchases, billing, stock movements, returns and reports from one connected system. You can build up your records gradually as your business grows.</p><a class="btn" href="register.php">Start with BillKendra →</a></div>
 <div class="steps"><div class="step"><span class="num">01</span><div><b>Create your business workspace</b><p>Register your account, enter your business details and set up your first branch.</p></div></div><div class="step"><span class="num">02</span><div><b>Set up business details</b><p>Add relevant contact, address and tax details to keep your business profile ready for billing.</p></div></div><div class="step"><span class="num">03</span><div><b>Add customers and suppliers</b><p>Save party contact details so you can link them with sales, purchases and account records.</p></div></div><div class="step"><span class="num">04</span><div><b>Build your product catalogue</b><p>Add product names, categories, variants, units, prices, tax details and opening stock as needed.</p></div></div><div class="step"><span class="num">05</span><div><b>Prepare barcode labels</b><p>Choose a barcode format and label layout, adjust print settings and print labels for your products.</p></div></div><div class="step"><span class="num">06</span><div><b>Record purchases and stock</b><p>Enter supplier invoices and purchase items to keep purchase history and stock records connected.</p></div></div><div class="step"><span class="num">07</span><div><b>Create sales bills and manage payments</b><p>Make customer invoices, record payment details and keep track of sales transactions.</p></div></div><div class="step"><span class="num">08</span><div><b>Manage returns, expenses and verification</b><p>Record returns and exchanges, enter business expenses and verify physical stock when required.</p></div></div><div class="step"><span class="num">09</span><div><b>Review reports and grow</b><p>Check sales, purchase, stock and party account reports, and organise staff or additional branches as your business expands.</p></div></div></div></div></section>
 <section id="plans"><div class="site-wrap">
