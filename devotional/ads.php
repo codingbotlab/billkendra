@@ -40,7 +40,7 @@ if (function_exists('mysqli_connect') && defined('BK_DB_HOST') && defined('BK_DB
             $active = ($values[$keys[0]] ?? '0') === '1';
             $showPc = ($values[$keys[1]] ?? '0') === '1';
             $showMobile = ($values[$keys[2]] ?? '0') === '1';
-            if (!$active || $code === '' || stripos($code, 'bauval.org') !== false || (!$showPc && !$showMobile)) continue;
+            if (!$active || $code === '' || (!$showPc && !$showMobile)) continue;
 
             $id = 'bk-devotional-ad-' . $adSize;
             $height = $adSize === '728x90' ? '90px' : '50px';
