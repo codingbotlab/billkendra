@@ -616,37 +616,8 @@ footer{background:#eaf5fb;border-color:#b8d3e2}
     </div>
   </div>
 </header>
-<div id="bk-global-ad-slot"></div>
-<script>
-(function(){
-  var slot=document.getElementById('bk-global-ad-slot');
-  if(!slot)return;
-  fetch('/ad-banner.php',{credentials:'same-origin',cache:'no-store'})
-    .then(function(r){if(!r.ok)throw new Error('Ad request failed');return r.text();})
-    .then(function(markup){
-      if(!markup.trim())return;
-      var doc=new DOMParser().parseFromString(markup,'text/html');
-      Array.prototype.forEach.call(doc.head.querySelectorAll('style'),function(node){document.head.appendChild(node.cloneNode(true));});
-      function activateScripts(wrap){
-        Array.prototype.forEach.call(wrap.querySelectorAll('script'),function(oldScript){
-          var script=document.createElement('script');
-          Array.prototype.forEach.call(oldScript.attributes,function(attr){script.setAttribute(attr.name,attr.value);});
-          script.text=oldScript.textContent;
-          oldScript.parentNode.replaceChild(script,oldScript);
-        });
-      }
-      var topWraps=doc.body.querySelectorAll('#bk-global-ad-728x90, #bk-global-ad-320x50');
-      Array.prototype.forEach.call(topWraps,function(wrap){slot.appendChild(wrap);activateScripts(wrap);});
-      var nativeWrap=doc.body.querySelector('#bk-global-ad-nativebanner');
-      if(nativeWrap){
-        var footer=document.querySelector('footer');
-        if(footer)footer.parentNode.insertBefore(nativeWrap,footer);
-        else document.body.appendChild(nativeWrap);
-        activateScripts(nativeWrap);
-      }
-    }).catch(function(){});
-})();
-</script>
+<div id="bk-global-ad-slot" aria-label="Advertisement"></div>
+<script src="/assets/js/public-ads.js?v=20261231-1" defer></script>
 <main>
 <section class="hero"><div class="site-wrap hero-grid">
 <div><div class="eyebrow"><span class="dot"></span> BUSINESS MANAGEMENT, MADE SIMPLE</div>
