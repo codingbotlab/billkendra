@@ -337,7 +337,7 @@ function bk_clean_visible_escaped_newlines(string $html): string {
                 $adActive = ($adValues[$adKeys[0]] ?? '0') === '1';
                 $adPc = ($adValues[$adKeys[1]] ?? '0') === '1';
                 $adMobile = ($adValues[$adKeys[2]] ?? '0') === '1';
-                if (!$adActive || $adCode === '' || stripos($adCode, 'bauval.org') !== false || (!$adPc && !$adMobile)) continue;
+                if (!$adActive || $adCode === '' || (!$adPc && !$adMobile)) continue;
                 $adId = 'bk-global-ad-'.$adSize;
                 $adHeight = $adSize === '728x90' ? '90px' : '50px';
                 $adWidth = $adSize === '728x90' ? '728px' : '320px';
