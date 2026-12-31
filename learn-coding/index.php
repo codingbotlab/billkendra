@@ -31,7 +31,7 @@ h1{font-size:clamp(40px,5.2vw,66px);letter-spacing:-3px;line-height:1.02;margin:
 </style>
 </head>
 <body>
-<header><div class="wrap head"><a class="brand" href="/">Bill<span>Kendra</span> <small style="font-size:11px;color:#77867b;font-weight:650">/ Learn Coding</small></a><nav aria-label="Course navigation"><a href="#courses">Courses</a><a href="/learn-html/">HTML</a><a href="/learn-css/">CSS</a><a href="/learn-javascript/">JavaScript</a><a href="/learn-php/">PHP</a><a href="/learn-python/">Python</a><a href="/learn-java/">Java</a><a href="/learn-c/">C</a><a class="home" href="/">← Website</a></nav></div></header>
+<header><div class="wrap head"><a class="brand" href="/">Bill<span>Kendra</span> <small style="font-size:11px;color:#77867b;font-weight:650">/ Learn Coding</small></a><nav aria-label="Course navigation"><a href="#courses">Courses</a><a href="/learn-html/">HTML</a><a href="/learn-css/">CSS</a><a href="/learn-javascript/">JavaScript</a><a href="/learn-php/">PHP</a><a href="/learn-python/">Python</a><a href="/learn-java/">Java</a><a href="/learn-c/">C</a><a href="/learn-cpp/">C++</a><a class="home" href="/">← Website</a></nav></div></header>
 <div id="bk-global-ad-slot" aria-label="Advertisement"></div>
 <main>
 <section class="hero"><div class="wrap hero-grid">
