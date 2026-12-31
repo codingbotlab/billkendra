@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#176b4b">
 <meta name="description" content="Learn HTML, CSS and JavaScript step by step with 300 free lessons, code examples, live previews and quizzes at BillKendra Learn Coding.">
 <meta name="robots" content="index,follow">
+<meta name="google-adsense-account" content="ca-pub-2855937003549868">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2855937003549868" crossorigin="anonymous"></script>
 <link rel="icon" href="/assets/icons/billkendra.svg" type="image/svg+xml">
 <title>Learn Coding – HTML, CSS &amp; JavaScript Tutorials | BillKendra</title>
 <style>
@@ -30,6 +32,7 @@ h1{font-size:clamp(40px,5.2vw,66px);letter-spacing:-3px;line-height:1.02;margin:
 </head>
 <body>
 <header><div class="wrap head"><a class="brand" href="/">Bill<span>Kendra</span> <small style="font-size:11px;color:#77867b;font-weight:650">/ Learn Coding</small></a><nav aria-label="Course navigation"><a href="#courses">Courses</a><a href="/learn-html/">HTML</a><a href="/learn-css/">CSS</a><a href="/learn-javascript/">JavaScript</a><a class="home" href="/">← Website</a></nav></div></header>
+<div id="bk-global-ad-slot" aria-label="Advertisement"></div>
 <main>
 <section class="hero"><div class="wrap hero-grid">
 <div><div class="kicker">Free learning paths · beginner friendly</div><h1>Learn coding.<br><span>One lesson at a time.</span></h1><p class="lead">Start building websites with three practical learning paths. Understand HTML structure, style pages with CSS and bring them to life with JavaScript — with examples, practice editors and quick quizzes.</p><div class="actions"><a class="btn" href="#courses">Choose a course <span>→</span></a><a class="btn light" href="/learn-html/">Start learning HTML</a></div><div class="meta">300 lessons · Code examples · Live practice · Quizzes</div></div>
@@ -44,4 +47,6 @@ h1{font-size:clamp(40px,5.2vw,66px);letter-spacing:-3px;line-height:1.02;margin:
 <section class="steps"><div class="wrap"><div class="section-title"><div class="kicker">A simple learning path</div><h2>Learn it. Try it. Build with it.</h2></div><div class="step-grid"><article class="step"><b>01 · STRUCTURE</b><h3>Start with HTML</h3><p>Learn how page content and meaning are organised.</p></article><article class="step"><b>02 · DESIGN</b><h3>Continue with CSS</h3><p>Make your pages readable, attractive and responsive.</p></article><article class="step"><b>03 · INTERACTION</b><h3>Move to JavaScript</h3><p>Respond to user actions and build useful browser projects.</p></article></div></div></section>
 </main>
 <footer class="note">Learn Coding by <a href="/">BillKendra</a> · Free tutorials for independent practice.</footer>
+<script src="/assets/js/public-ads.js?v=20261231-1" defer></script>
+<script src="/includes/analytics.js?v=20261231-4" defer></script>
 </body></html>
