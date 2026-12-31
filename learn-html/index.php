@@ -29,8 +29,8 @@ const lessons=[
 <body>
   <h1>Hello, world!</h1>
   <p>This is my first web page.</p>
-<script src="/assets/js/public-ads.js?v=20261231-1" defer></script>
-<script src="/includes/analytics.js?v=20261231-4" defer></script>
+
+
 </body>
 </html>`,q:"What does HTML stand for?",opts:["HyperText Markup Language","HighText Machine Language","Home Tool Markup Language"],a:0},
 {title:"HTML Editors & Structure",intro:"Create a clean HTML document and understand the head and body sections.",body:`<h2>Document structure</h2><ul><li><code>&lt;!doctype html&gt;</code> tells the browser to use modern HTML.</li><li><code>&lt;head&gt;</code> contains page information, title and metadata.</li><li><code>&lt;body&gt;</code> contains the content visitors see.</li></ul><p>Save a page with the .html extension, then open it in a browser.</p>`,code:`<!doctype html>
