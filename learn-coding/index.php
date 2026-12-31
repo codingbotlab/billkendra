@@ -28,6 +28,10 @@ h1{font-size:clamp(40px,5.2vw,66px);letter-spacing:-3px;line-height:1.02;margin:
 @media(max-width:850px){.hero-grid{grid-template-columns:1fr;gap:25px}.hero-art{min-height:290px}.courses{grid-template-columns:1fr}.course{min-height:0}.step-grid{grid-template-columns:1fr}.head nav{gap:13px}}
 @media(max-width:560px){.wrap{width:calc(100% - 28px)}.head nav a:not(.home){display:none}.hero{padding:55px 0}.hero-art{min-height:240px}.code-card{transform:none}.code-lines{font-size:10px;padding:14px}.path{padding:48px 0}.course{padding:21px}.section-title{text-align:left}.section-title .kicker{justify-content:flex-start}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.course{transition:none}.course:hover{transform:none}}
+
+/* Landing-page course menu: all links remain accessible on small screens. */
+@media(max-width:850px){.head nav{min-width:0;max-width:68vw;overflow-x:auto;flex-wrap:nowrap;white-space:nowrap}.head nav a{flex:0 0 auto}}
+@media(max-width:560px){header{height:auto;min-height:66px}.head{flex-wrap:wrap;gap:8px;padding-top:8px;padding-bottom:8px}.head nav{flex:1 1 100%;width:100%;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;white-space:nowrap;gap:13px;padding-bottom:5px}.head nav a{display:inline-flex!important;flex:0 0 auto;white-space:nowrap}}
 </style>
 </head>
 <body>
