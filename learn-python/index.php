@@ -27,4 +27,6 @@ $('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText($('codeEd
 $('checkQuiz').onclick=()=>{const r=document.querySelector('input[name="answer"]:checked');if(!r){$('quizFeedback').textContent='Choose an answer first.';return;}const ok=Number(r.value)===lessons[current].a;$('quizFeedback').textContent=ok?'Correct! Well done.':'Not quite — review the example and try again.';$('quizFeedback').style.color=ok?'#176b4b':'#a34b36';};
 const match=location.hash.match(/lesson-(\d+)/);if(match)current=Math.min(99,Math.max(0,Number(match[1])-1));render();
 </script><script src="/includes/analytics.js?v=20261231-4" defer></script>
+
+<script src="/assets/js/public-ads.js?v=20261231-1" defer></script>
 </body></html>
