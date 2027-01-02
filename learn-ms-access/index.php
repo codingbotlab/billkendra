@@ -29,18 +29,61 @@ const modules=[
 const lessons=[];
 modules.forEach(([moduleTitle,items],mi)=>items.forEach((title,ti)=>{const n=mi*10+ti+1;lessons.push({stage:mi,moduleTitle,title,topic:title,number:n});}));
 const $=id=>document.getElementById(id);let current=0;const storeKey="bk_access_course_progress_v1";let done=[];try{done=JSON.parse(localStorage.getItem(storeKey)||"[]")}catch(e){done=[]}
-function contentFor(l){const t=l.title;const explain=[
-"इस विषय को समझने के लिए पहले इसका उद्देश्य जानें। Access में database objects एक-दूसरे के साथ मिलकर काम करते हैं। सही design रखने से जानकारी व्यवस्थित रहती है और बाद में खोजना आसान होता है।",
-"काम शुरू करने से पहले अपनी जरूरत और data के प्रकार तय करें। एक छोटा अभ्यास database बनाएं और केवल जरूरी fields रखें। हर field का नाम स्पष्ट रखें ताकि दूसरे व्यक्ति को भी उसका अर्थ समझ आए।",
-"इस सुविधा का उपयोग करते समय सही object और सही view चुनना जरूरी है। बदलाव करने से पहले sample data पर प्रयोग करें, फिर परिणाम जाँचें।",
-"Database में consistency बनाए रखना इस concept का मुख्य उद्देश्य है। गलत या duplicate data से बचने के लिए नियम और validation सोच-समझकर लागू करें।"
-][l.stage%4];
-const steps=["अपने अभ्यास database की एक copy खोलें और संबंधित Table, Query, Form या Report चुनें।","Ribbon या Design View में इस विषय से जुड़ी setting/command पहचानें।","एक छोटा sample record या test condition इस्तेमाल करके बदलाव करें।","परिणाम जाँचें; यदि output सही न हो तो design और criteria दोबारा देखें।"];
-const examples=["उदाहरण के लिए Student Database में StudentID, नाम, कक्षा और प्रवेश तारीख जैसे fields रखे जा सकते हैं।","Inventory database में ProductID, ProductName, UnitPrice और StockQty जैसे fields उपयोगी हैं।","Sales database में Customer, Invoice और InvoiceDetails को अलग tables में रखना बेहतर रहता है।","किसी library database में Books, Members और IssueRecords को अलग-अलग objects के रूप में व्यवस्थित किया जा सकता है."];
-const tasks=["एक छोटा sample database बनाकर इस concept को लागू करें और कम-से-कम पाँच test records से जाँचें।","अपने अभ्यास data में इस सुविधा का उपयोग करें और पहले/बाद के परिणाम नोट करें।","एक नया उदाहरण तैयार करें और देखें कि गलत या खाली value आने पर क्या परिणाम मिलता है।","सीखे गए concept को Student या Inventory database में लागू करके save करें।"];
-const qs=["इस विषय का मुख्य उद्देश्य क्या है?","किस view या object में यह काम करना सबसे उपयुक्त होगा?","इस सुविधा को लागू करने से पहले किस बात की जाँच करनी चाहिए?","अभ्यास के बाद सही परिणाम की पुष्टि कैसे करेंगे?"];
-const ans=["इसका उद्देश्य database को व्यवस्थित, सही और उपयोग में आसान बनाना है।","काम के अनुसार सही Table, Query, Form या Report चुनें; design बदलने के लिए Design View उपयोगी है।","पहले backup/sample data लें और fields, data types तथा relationships की जाँच करें।","Sample records पर test करें और output को अपेक्षित परिणाम से मिलाएं।"];
-return {intro:t+" को Microsoft Access में सही तरीके से समझना और लागू करना सीखें। यह पाठ database design के practical workflow पर आधारित है। "+explain,steps:steps,example:examples[l.stage%4],task:tasks[l.number%4],question:qs[l.number%4],answer:ans[l.number%4]};}
+function contentFor(l){
+ const t=l.title, n=l.number;
+ let intro="",steps=[],example="",task="",question="",answer="";
+ const set=(i,s,e,ta,q,a)=>{intro=i;steps=s;example=e;task=ta;question=q;answer=a;};
+ if(/Primary Key|Foreign Key|Relationship|One-to-One|One-to-Many|Many-to-Many|Referential Integrity|Cascade|Relationship Diagram/i.test(t)){
+  set("Access में tables को जोड़ने का आधार key fields हैं। Primary Key हर record की पहचान करती है; Foreign Key दूसरी table की उस पहचान को संदर्भित करती है। Relationship बनाते समय दोनों fields के data type और field size compatible रखें। Referential Integrity गलत या orphan records रोकने में मदद करती है।",
+  ["Database Tools → Relationships खोलें और संबंधित tables जोड़ें।","Parent table की Primary Key को child table की matching Foreign Key पर drag करें।","Enforce Referential Integrity चुनें; Cascade विकल्प तभी चुनें जब उसके प्रभाव को समझते हों।","Relationship line पर 1 और ∞ देखकर cardinality जाँचें और test records से पुष्टि करें।"],
+  "Students(StudentID) और Enrollments(StudentID) में StudentID parent की Primary Key तथा Enrollments में Foreign Key होगी। इससे enrollment किसी मौजूद student से जुड़ा रहेगा।",
+  "Students और Enrollments नाम की दो tables बनाएं। एक student जोड़ें, उसके लिए enrollment जोड़ें, फिर ऐसा enrollment जोड़ने की कोशिश करें जिसका StudentID मौजूद नहीं है। परिणाम लिखें।",
+  "Referential Integrity लागू करने का मुख्य लाभ क्या है?","यह child table में ऐसे Foreign Key values रोकती है जिनका matching parent record मौजूद नहीं है।");
+ }else if(/Query|Criteria|Join|Totals|Group By|Count|Sum|Avg|Min|Max|Crosstab|Duplicate|Unmatched|Update Query|Append Query|Delete.*Query|Make-Table|Parameter/i.test(t)){
+  set("Query एक saved question है जो table या अन्य query से चुना हुआ data निकालती या बदलती है। Select Query data पढ़ती है; action queries records बदल सकती हैं, इसलिए Update, Append और Delete चलाने से पहले criteria और backup जाँचें।",
+  ["Create → Query Design चुनें और आवश्यक tables जोड़ें।","Output में चाहिए fields चुनें; Criteria row में सही condition लिखें।","Run (!) से पहले Design View में joins और criteria दोबारा जाँचें।","Datasheet result को sample records से मिलाएं और query को अर्थपूर्ण नाम से save करें।"],
+  "Orders table से केवल 2026 के orders देखने के लिए OrderDate field के Criteria में >=#1/1/2026# और <#1/1/2027# रखें। Date literal का format regional settings के अनुसार जाँचें।",
+  "एक Select Query बनाएं जो Orders में से किसी एक customer के records दिखाए। फिर criteria हटाकर दोनों परिणामों की तुलना करें।",
+  "Select Query और Action Query में मुख्य अंतर क्या है?","Select Query records दिखाती है; Action Query data जोड़, बदल या हटा सकती है।");
+ }else if(/Form|Text Box|Label|Combo Box|List Box|Check Box|Option Button|Toggle|Command Button|Navigation|Subform|Data Entry/i.test(t)){
+  set("Form users के लिए data entry और record review का interface है। Bound control किसी table या query field से जुड़ा होता है; unbound control calculation, instruction या navigation के लिए हो सकता है। सही control चुनने से गलत data entry कम होती है।",
+  ["Create → Form Wizard से source table/query चुनें।","जरूरी fields और layout चुनकर Finish करें।","Layout View में labels, widths और tab order सुधारें; Design View में Control Source जाँचें।","Form View में नया test record भरें और underlying table में save हुआ data verify करें।"],
+  "Customer form में CustomerName के लिए Text Box और State चुनने के लिए Combo Box उपयोग करें। Combo Box की Row Source में approved state list रखें ताकि spelling variations कम हों।",
+  "Customers table पर form बनाएं। एक नया customer दर्ज करें, फिर record को दोबारा खोलकर हर field की value जाँचें।",
+  "Bound Text Box का Control Source किससे जुड़ता है?","यह उस field या expression से जुड़ता है जिससे control data पढ़ता या लिखता है।");
+ }else if(/Report|Print|Page Setup|Margins|PDF|Labels|Calculated Control|Group and Sort/i.test(t)){
+  set("Report data को पढ़ने, group करने और print या PDF में साझा करने के लिए है। Report का Record Source पहले से तैयार query हो सकता है। Grouping, sorting और totals report को उपयोगी बनाते हैं; layout को Print Preview में जाँचना जरूरी है।",
+  ["Create → Report Wizard में table या query को Record Source चुनें।","जरूरी fields चुनें और grouping/sorting क्रम तय करें।","Design View में Group Header/Footer और calculated controls जाँचें।","Print Preview में page breaks, margins और totals verify करें; जरूरत हो तो PDF export करें।"],
+  "Monthly Sales report में InvoiceDate के month के अनुसार group करें और Amount पर Sum aggregate लगाएं। इससे प्रत्येक महीने की बिक्री का total दिखेगा।",
+  "Sales query से report बनाएं जिसमें month-wise grouping और amount total हो। Print Preview में देखें कि heading और total एक ही page पर पढ़ने योग्य हैं।",
+  "Report का Record Source क्या निर्धारित करता है?","यह तय करता है कि report को records किस table या query से मिलेंगे।");
+ }else if(/Import|Export|CSV|Excel|Linked Table|Macro|Macro Builder|OpenForm|OpenReport|Button|Startup|Trusted|Security|Password|Encryption|Backup|Compact|Split|Multi-user|Performance|Indexes|Documentation|Testing|Project/i.test(t)){
+  set("Access में automation और data exchange करते समय source format, permissions और recovery plan समझना जरूरी है। Import data की copy बनाता है; linked table बाहरी source से जुड़ी रहती है। Macro repetitive interface actions को automate कर सकता है, लेकिन destructive actions को test database में जाँचें।",
+  ["पहले source file की backup copy बनाएं और columns, data types तथा duplicate IDs जाँचें।","External Data tab से सही Import/Export या Link विकल्प चुनें।","Import wizard में field mapping, primary key और destination table verify करें।","कुछ records खोलकर values जाँचें और import steps या process notes save करें।"],
+  "Excel inventory sheet import करते समय ProductCode को Text रखना उपयोगी हो सकता है, ताकि 00125 जैसा leading zero न हटे। Import के बाद duplicate ProductCode और blank required fields जाँचें।",
+  "एक छोटी Excel/CSV sample file बनाएं जिसमें 5 products हों। उसे Access में import करें और ProductCode, quantity तथा price की values source से मिलाएं।",
+  "Import और Link में क्या अंतर है?","Import Access में data की copy बनाता है; Link बाहरी source से connection रखता है।");
+ }else if(/Data Type|Field Size|Format|Default Value|Required|Allow Zero|Validation|Input Mask|AutoNumber|Attachment|Hyperlink|Short Text|Long Text|Currency|Date\/Time|Number|Yes\/No/i.test(t)){
+  set("Field properties तय करती हैं कि table में किस तरह का data रखा जाएगा और कौन-सी values स्वीकार होंगी। सही data type storage और calculation दोनों को प्रभावित करता है। Field Size, Required, Default Value और Validation Rule को business rule के अनुसार सेट करें।",
+  ["Table को Design View में खोलें और field का वास्तविक उपयोग तय करें।","उस उपयोग के अनुकूल Data Type चुनें; numeric calculation के लिए Text field न रखें।","Field Properties में Field Size, Format, Required और Validation Rule सेट करें।","Datasheet View में सही, गलत, खाली और boundary values डालकर validation test करें।"],
+  "UnitPrice के लिए Currency data type चुनें; केवल दो decimal places की display जरूरत हो तो Format property तय करें। Quantity के लिए उपयुक्त Number field रखें।",
+  "Products table में ProductName, UnitPrice और StockQty fields बनाएं। गलत negative price रोकने के लिए Validation Rule >=0 लगाकर test करें।",
+  "Price जैसे monetary value के लिए Currency type क्यों उपयोगी है?","Currency fixed-precision monetary values के लिए बनाया गया है और floating-point rounding की समस्याएँ घटाता है।");
+ }else if(/Sort|Filter|Find|Replace|Record|Datasheet|Design View|Field Name|Table|Database|Access|Ribbon|Navigation Pane|ACCDB|MDB|Spreadsheet/i.test(t)){
+  set("MS Access relational database application है। इसमें tables records रखती हैं, queries data खोजती हैं, forms data entry आसान बनाते हैं और reports formatted output देती हैं। Table design में हर column का अर्थ स्पष्ट होना चाहिए और हर record की पहचान के लिए key रखना बेहतर है।",
+  ["Access खोलकर Blank Database चुनें और meaningful file name दें।","Create → Table Design में fields और उनके data types परिभाषित करें।","एक unique Primary Key सेट करें और table को स्पष्ट नाम से save करें।","Datasheet View में sample records जोड़ें; Sort, Filter और Find से data जाँचें।"],
+  "एक छोटे stock register में ProductID, ProductName, Category, UnitPrice और StockQty fields रखें। ProductID को Primary Key बनाएं ताकि दो products की पहचान एक जैसी न हो।",
+  "Inventory database बनाकर कम-से-कम पाँच sample products दर्ज करें। StockQty पर filter लगाएं ताकि केवल 10 से कम stock वाले products दिखें।",
+  "Access database में Table और Query का काम कैसे अलग है?","Table मूल records store करती है; Query उन records को filter, sort, join या calculate करके result देती है।");
+ }else{
+  set(t+" का उपयोग समझने के लिए इसे एक छोटे Student या Inventory database में लागू करें। पहले इसका उद्देश्य लिखें, फिर Access में संबंधित object और view पहचानें। केवल feature का नाम याद करने के बजाय यह जाँचें कि इससे data की accuracy, entry या reporting कैसे बेहतर होती है।",
+  ["Practice database की backup copy बनाएं।","इस lesson से संबंधित Access object खोलें और Design View में उसकी settings देखें।","पाँच sample records पर बदलाव या प्रक्रिया लागू करें।","परिणाम को source data से मिलाएं और एक छोटा note लिखें कि feature कब उपयोगी होगा।"],
+  "Inventory database में ProductID, ProductName, UnitPrice और StockQty के साथ काम करें। हर बदलाव के बाद दो records खोलकर data consistency जाँचें।",
+  "इस concept को Student या Inventory database में लागू करें और पाँच test cases लिखें: सामान्य value, खाली value, duplicate value, boundary value और गलत format।",
+  t+" का उपयोग करते समय सबसे जरूरी जाँच क्या है?","सही object, field settings और sample data पर परिणाम की पुष्टि करना जरूरी है।");
+ }
+ return {intro:intro,steps:steps,example:example,task:task,question:question,answer:answer};
+}
 function renderNav(filter=""){const nav=$("lessonNav");nav.innerHTML="";let shown=0;modules.forEach(([moduleTitle,arr],mi)=>{const matches=arr.map((title,ti)=>({title,index:mi*10+ti})).filter(x=>x.title.toLowerCase().includes(filter.toLowerCase())||("lesson "+(x.index+1)).includes(filter.toLowerCase()));if(!matches.length)return;const h=document.createElement("div");h.className="group-title";h.textContent=stages[mi]+" · "+moduleTitle;nav.appendChild(h);matches.forEach(x=>{shown++;const b=document.createElement("button");b.className="lesson-item"+(x.index===current?" active":"");b.innerHTML='<span class="num">'+(x.index+1)+'</span><span></span>'+(done.includes(x.index)?'<span class="tick">✓</span>':"");b.children[1].textContent=x.title;b.onclick=()=>show(x.index);nav.appendChild(b);});});if(!shown)nav.innerHTML='<div class="empty">कोई पाठ नहीं मिला। दूसरा शब्द खोजें।</div>';}
 function updateProgress(){$("progressCount").textContent=done.length+"/100";$("progressFill").style.width=(done.length)+"%";}
 function show(i){current=Math.max(0,Math.min(99,i));const l=lessons[current],d=contentFor(l);$("lessonStage").textContent=stages[l.stage]+" · पाठ "+l.number;$("lessonTitle").textContent=l.title;$("lessonIntro").textContent=d.intro;$("lessonSteps").innerHTML="";d.steps.forEach(s=>{const li=document.createElement("li");li.textContent=s;$("lessonSteps").appendChild(li)});$("lessonExample").textContent=d.example;$("lessonTask").textContent=d.task;$("lessonQuestion").textContent=d.question;$("lessonAnswer").textContent=d.answer;$("lessonAnswer").style.display="none";$("answerBtn").textContent="उत्तर देखें";$("prevBtn").disabled=current===0;$("nextBtn").disabled=current===99;$("completeBtn").classList.toggle("done",done.includes(current));$("completeBtn").textContent=done.includes(current)?"✓ पूरा किया गया":"✓ पाठ पूरा किया";renderNav($("search").value);updateProgress();}
