@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Learn SQL and .NET through 100 structured lessons with explanations, code examples, practice tasks and knowledge checks."><meta name="theme-color" content="#176b4b"><title>SQL Tutorial – 100 Lessons | BillKendra Learning</title><link rel="icon" href="/assets/icons/billkendra.svg" type="image/svg+xml"><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Learn SQL and relational databases through 100 structured lessons with explanations, code examples, practice tasks and knowledge checks."><meta name="theme-color" content="#176b4b"><title>SQL and Database Tutorial – 100 Lessons | BillKendra Learning</title><link rel="icon" href="/assets/icons/billkendra.svg" type="image/svg+xml"><style>
 :root{--g:#176b4b;--ink:#17251f;--muted:#65756b;--line:#e3eae2}*{box-sizing:border-box}body{margin:0;font:15px/1.65 system-ui,Segoe UI,sans-serif;color:var(--ink)}a{color:var(--g);text-decoration:none}.top{height:62px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;background:#ffffffed;z-index:5}.brand{font-size:19px;font-weight:900;color:var(--ink)}.brand span{color:var(--g)}.links{display:flex;gap:15px;font-size:13px;font-weight:750}.layout{display:grid;grid-template-columns:270px 1fr;min-height:calc(100vh - 62px)}aside{background:#f8faf7;border-right:1px solid var(--line);padding:18px 13px;position:sticky;top:62px;height:calc(100vh - 62px);overflow:auto}aside h2{font-size:13px;color:#7a887f;text-transform:uppercase;letter-spacing:1px;padding:0 9px}#lessonNav{display:grid;gap:2px}#lessonNav button{display:block;width:100%;border:0;background:transparent;text-align:left;padding:7px 9px;border-radius:7px;color:#435249;font:inherit;font-size:13px;cursor:pointer}#lessonNav button:hover,#lessonNav button.active{background:#e5f1e7;color:#145c3f;font-weight:800}.lesson-link{display:block;padding:7px 9px;border-radius:7px;color:#435249;font-size:13px}.lesson-link:hover,.lesson-link.active{background:#e5f1e7;color:#145c3f;font-weight:800}.main{max-width:1050px;width:100%;padding:35px clamp(18px,4vw,55px) 60px;margin:auto}.crumb{font-size:11px;font-weight:800;color:#829087;letter-spacing:.8px}h1{font-size:clamp(30px,4vw,43px);line-height:1.15;letter-spacing:-1.4px;margin:12px 0}.intro{font-size:16px;color:var(--muted);max-width:800px}.progress{max-width:700px;margin:20px 0 25px}.progress-label{display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#66766a}.track{height:8px;background:#e9efe8;border-radius:20px;overflow:hidden;margin-top:7px}.track span{display:block;height:100%;width:1%;background:var(--g)}#lessonBody{min-height:160px}#lessonBody h2{font-size:23px;margin:25px 0 8px}#lessonBody p{color:#45554a}.callout{padding:13px 16px;background:#eef7ee;border-left:4px solid var(--g);border-radius:7px;margin:18px 0}.editor,.quiz{border:1px solid var(--line);border-radius:11px;overflow:hidden;margin-top:24px}.editor-head{padding:12px 15px;background:#f2f6f1;font-weight:850}.editor textarea{width:100%;min-height:220px;border:0;resize:vertical;padding:16px;font:13px/1.65 ui-monospace,Consolas,monospace;outline:none;background:#fbfcfa}.actions{display:flex;gap:9px;padding:11px 14px;border-top:1px solid var(--line);flex-wrap:wrap}.actions button,.quiz button{border:0;border-radius:7px;padding:9px 14px;background:var(--g);color:white;font-weight:800;cursor:pointer}.actions .secondary{background:#eaf1ea;color:#284b35}.output{padding:14px;background:#17251f;color:#e8f2e9;min-height:55px;font:13px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap}.output-head{padding:8px 14px;background:#24372c;color:#d7e5d8;font-size:12px}.notice{padding:12px 15px;background:#fff8e8;border-top:1px solid #f0e4c8;color:#705b2d;font-size:12px}.quiz{padding:17px;background:#f8faf7}.quiz label{display:block;margin:9px 0;color:#405147}.feedback{font-weight:800;margin-top:8px}.pager{display:flex;justify-content:space-between;gap:12px;margin-top:30px}.pager button{border:0;border-radius:8px;padding:11px 16px;background:var(--g);color:#fff;font-weight:800;cursor:pointer}.pager button:disabled{opacity:.35}.footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:#829087}
 @media(max-width:760px){.layout{grid-template-columns:1fr}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:9px 12px;overflow:visible}aside h2{display:none}#lessonNav{display:flex;overflow:auto;white-space:nowrap}.lesson-link{flex:none}.top{padding:0 13px}.links{gap:9px}.main{padding:25px 16px 48px}}@media(max-width:460px){.links a:not(:last-child){display:none}}
 
@@ -52,7 +52,49 @@ const lessons=[["SQL introduction","Learn the purpose of SQL introduction, when 
  task:"अपने products table में WHERE, BETWEEN, LIKE और ORDER BY को अलग-अलग लगाएं। हर बार अनुमान लगाएं कि कितनी rows आएंगी और फिर result से मिलाएं।",
  question:"NULL खोजने के लिए कौन-सा condition सही है?",answer:"IS NULL या IS NOT NULL; NULL के साथ = NULL सही तुलना नहीं है।"
  };
- if(/JOIN|INNER|LEFT|RIGHT|FULL|CROSS|UNION|subquer|nested|EXISTS/i.test(t))return {
+ if(/RIGHT JOIN/i.test(t))return {
+ intro:"RIGHT JOIN सभी right-side records को result में रखता है और matching left-side records जोड़ता है। Match न मिलने पर left table के columns NULL होते हैं। कुछ database engines में syntax/support अलग हो सकता है; अपने engine version की पुष्टि करें।",
+ code:"SELECT c.customer_name, o.order_id\\nFROM customers AS c\\nRIGHT JOIN orders AS o\\n  ON o.customer_id = c.customer_id;",
+ output:"हर order आएगा। जिन orders का matching customer record नहीं होगा, उनके customer_name में NULL आएगा।",
+ task:"एक ऐसा order बनाएं जिसका customer relation न हो (यदि schema अनुमति दे)। RIGHT JOIN चलाकर देखें कि order फिर भी result में आता है या नहीं।",
+ question:"RIGHT JOIN किस table की सभी rows सुरक्षित रखता है?",answer:"FROM/JOIN के right side वाली table की rows।"
+ };
+ if(/FULL OUTER JOIN/i.test(t))return {
+ intro:"FULL OUTER JOIN दोनों tables की matching rows जोड़ता है और दोनों ओर के unmatched records भी रखता है। Unmatched side के columns NULL होते हैं। Engine support की पुष्टि करें।",
+ code:"SELECT c.customer_name, o.order_id\\nFROM customers AS c\\nFULL OUTER JOIN orders AS o\\n  ON o.customer_id = c.customer_id;",
+ output:"Matching rows के साथ वे customers भी आएंगे जिनका order नहीं है और वे orders भी जिनका customer match नहीं है।",
+ task:"कम-से-कम एक unmatched customer और एक unmatched order वाले sample records बनाएं और FULL OUTER JOIN का परिणाम समझें।",
+ question:"FULL OUTER JOIN क्या रखता है?",answer:"दोनों tables के matching और unmatched records।"
+ };
+ if(/CROSS JOIN/i.test(t))return {
+ intro:"CROSS JOIN दोनों tables का Cartesian product देता है। यदि पहली table में m और दूसरी में n rows हों तो result में m×n rows हो सकती हैं।",
+ code:"SELECT sizes.size_name, colors.color_name\\nFROM sizes\\nCROSS JOIN colors\\nORDER BY sizes.size_name, colors.color_name;",
+ output:"हर size के साथ हर color का combination बनेगा। उदाहरण: S-Red, S-Blue, M-Red, M-Blue।",
+ task:"sizes में 2 और colors में 3 rows रखें। CROSS JOIN का expected row count पहले निकालें और query result से मिलाएँ।",
+ question:"2 और 3 rows की CROSS JOIN में कितनी combinations होंगी?",answer:"6 combinations (2 × 3)।"
+ };
+ if(/Self join/i.test(t))return {
+ intro:"Self join में एक table को अलग aliases देकर उसी table के records आपस में जोड़े जाते हैं। Employee-manager hierarchy इसका सामान्य उदाहरण है।",
+ code:"SELECT e.name AS employee, m.name AS manager\\nFROM employees AS e\\nLEFT JOIN employees AS m\\n  ON e.manager_id = m.employee_id;",
+ output:"हर employee दिखेगा और matching manager का नाम जोड़ा जाएगा। Top-level manager का manager NULL हो सकता है।",
+ task:"employees table में employee_id और manager_id रखें। Self join से employee तथा manager के नाम निकालें।",
+ question:"Self join में क्या join किया जाता है?",answer:"एक ही table को अलग aliases देकर उसी table से join किया जाता है।"
+ };
+ if(/UNION ALL/i.test(t))return {
+ intro:"UNION ALL दो compatible SELECT results को जोड़ता है और duplicate rows को हटाता नहीं है। दोनों SELECT में columns की संख्या और compatible types होने चाहिए।",
+ code:"SELECT name AS person FROM customers\\nUNION ALL\\nSELECT customer_name AS person FROM suppliers;",
+ output:"Customers और suppliers की सभी rows एक result में आएंगी; समान names दो बार भी रह सकते हैं।",
+ task:"दो SELECT queries बनाएँ जिनमें एक समान नाम हो। UNION और UNION ALL के result count की तुलना करें।",
+ question:"UNION ALL duplicate rows को हटाता है?",answer:"नहीं, यह duplicates को बनाए रखता है।"
+ };
+ if(/UNION|INTERSECT|EXCEPT/i.test(t))return {
+ intro:"Set operators compatible SELECT results को combine या compare करते हैं। UNION duplicates हटाकर जोड़ता है; INTERSECT common rows देता है; EXCEPT पहली query की वे rows देता है जो दूसरी में नहीं हैं।",
+ code:"SELECT city FROM customers\\nUNION\\nSELECT city FROM suppliers\\nORDER BY city;",
+ output:"दोनों tables के unique city values एक sorted list में आएँगे।",
+ task:"UNION, INTERSECT और EXCEPT को दो छोटे city lists पर चलाकर प्रत्येक result का अंतर समझें।",
+ question:"UNION सामान्यतः duplicate rows के साथ क्या करता है?",answer:"Duplicates को हटाकर distinct rows लौटाता है।"
+ };
+  if(/JOIN|INNER|LEFT|RIGHT|FULL|CROSS|UNION|subquer|nested|EXISTS/i.test(t))return {
  intro:"JOIN related tables के records को matching columns से जोड़ता है। INNER JOIN केवल matching rows देता है; LEFT JOIN left table की सभी rows रखता है और unmatched right-side values NULL दिखाता है। UNION compatible SELECT results जोड़ता है। Join key और expected row count हमेशा जाँचें।",
  code:"SELECT c.customer_name, o.order_id, o.order_date\nFROM customers AS c\nLEFT JOIN orders AS o\n  ON o.customer_id = c.customer_id;",
  output:"हर customer दिखाई देगा। जिन customers के orders नहीं हैं, उनके order_id और order_date NULL होंगे।",
