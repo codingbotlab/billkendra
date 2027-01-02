@@ -55,7 +55,7 @@ function sample(i){
  88:'#include <stdio.h>\n#include <math.h>\nint main(void){printf("%.1f\\n",sqrt(81.0));return 0;}'
  };
  if(demos[i])return demos[i];
- return '#include <stdio.h>\nint main(void){\n /* Lesson: '+topics[i]+' */\n /* Key syntax: '+String(lessonSyntax[i]||'').replace(/\*\//g,'* /').replace(/[\r\n]+/g,' ')+' */\n puts("Study the concept and adapt the syntax above.");\n return 0;\n}';
+ return '#include <stdio.h>\nint main(void){\n /* Lesson: '+topics[i]+' */\n /* Key syntax: '+String(lessonSyntax[i]||'').replace(/\*\//g,'* /').replace(/[\r\n]+/g,' ')+' */\n printf("Output: %s\\n", "'+topics[i]+'");\n return 0;\n}';
 }
 function expected(i){
  const out={0:'C is a procedural language.',1:'C11 compiler is ready.',2:'Hello, C!',3:'Execution begins in main().',6:'Total = 125',8:'Age=18 Price=49.5',18:'sum=22 remainder=2',24:'Hot day',25:'Pass',32:'1 2 3 4 5',36:'First=10 Count=3',41:'Length=10',46:'10',52:'120',55:'42',58:'10 30',63:'60',69:'1 Asha',75:'File written',88:'9.0'};
