@@ -45,7 +45,7 @@ document.getElementById('runBtn').addEventListener('click',()=>document.getEleme
 document.getElementById('resetBtn').addEventListener('click',()=>{document.getElementById('codeEditor').value=lessonData[current].code;document.getElementById('output').textContent=lessonData[current].out;});
 document.getElementById('copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('codeEditor').value);document.getElementById('copyBtn').textContent='Copied!';setTimeout(()=>document.getElementById('copyBtn').textContent='Copy code',1200);}catch(e){document.getElementById('copyBtn').textContent='Select code to copy';}});
 document.getElementById('checkQuiz').addEventListener('click',()=>{const selected=document.querySelector('input[name="answer"]:checked');const f=document.getElementById('quizFeedback');if(!selected){f.textContent='Choose an answer first.';return;}f.textContent=Number(selected.value)===lessonData[current].answer?'Correct! Well done.':'Not quite. Review the example and try again.';f.style.color=Number(selected.value)===lessonData[current].answer?'#176b4b':'#a44b35';});
-document.getElementById('prevBtn').addEventListener('click',()=>show(current-1));document.getElementById('nextBtn').addEventListener('click',()=>show(current+1));show(0);
+document.getElementById('prevBtn').addEventListener('click',()=>show(current-1));document.getElementById('nextBtn').addEventListener('click',()=>show(current+1));show(current);
 </script>
 <script src="/includes/analytics.js?v=20261231-4" defer></script>
 
