@@ -73,7 +73,7 @@ function lessonIndexFromHash(){
  const index=Number(match[1])-1;
  return Number.isInteger(index)&&index>=0&&index<lessons.length?index:0;
 }
-let current=lessonIndexFromHash();
+let current=location.hash?lessonIndexFromHash():(Number(localStorage.getItem("bk_last_learn-javascript"))||lessonIndexFromHash());try{localStorage.setItem("bk_last_learn-javascript",String(current));}catch(e){}
 const nav=document.getElementById('lessonNav');
 function render(){
  const l=lessons[current],pct=Math.round((current+1)/lessons.length*100);
