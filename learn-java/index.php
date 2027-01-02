@@ -56,7 +56,7 @@ function javaGroup(i,name){
   question="What is the first valid Java array index?";
   answer="0";wrong1="1";wrong2="-1";
  }else if(i<=39){
-  code='static int square(int value){ return value*value; } public static void main(String[] args){ System.out.println(square(6)); }';
+  code='class Calculator { int square(int value){ return value*value; } } Calculator calc=new Calculator(); System.out.println(calc.square(6));';
   out="36";
   desc="Method practice: split logic into named operations with parameters and return values. This example relates to "+name+".";
   question="Which statement sends a value back from a method?";
