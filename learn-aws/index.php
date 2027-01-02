@@ -36,10 +36,10 @@ const examples=[
 "उदाहरण: multi-AZ design किसी एक availability zone की समस्या के बावजूद service उपलब्ध रखने में मदद कर सकता है।",
 "उदाहरण: final design में web tier, data tier, access roles, backup, monitoring और monthly budget सभी शामिल करें।"
 ];
-const $=id=>document.getElementById(id);let current=0;const storeKey="bk_aws_course_progress_v1";let done=[];try{done=JSON.parse(localStorage.getItem(storeKey)||"[]").filter(n=>Number.isInteger(n)&&n>=0&&n<100)}catch(e){done=[]}
+const $=id=>document.getElementById(id);let current=(()=>{try{const n=Number(localStorage.getItem("bk_last_learn-aws"));return Number.isInteger(n)&&n>=0?n:0}catch(e){return 0}})();const storeKey="bk_aws_course_progress_v1";let done=[];try{done=JSON.parse(localStorage.getItem(storeKey)||"[]").filter(n=>Number.isInteger(n)&&n>=0&&n<100)}catch(e){done=[]}
 function renderNav(filter=""){const nav=$("lessonNav");nav.innerHTML="";let count=0;modules.forEach((m,mi)=>{const matches=m[1].map((title,ti)=>({title,number:mi*10+ti+1,index:mi*10+ti})).filter(x=>x.title.toLowerCase().includes(filter.toLowerCase()));if(!matches.length)return;const h=document.createElement("div");h.className="group-title";h.textContent="MODULE "+(mi+1)+" · "+m[0];nav.append(h);matches.forEach(x=>{count++;const b=document.createElement("button");b.type="button";b.className="lesson-item"+(x.index===current?" active":"");b.innerHTML='<span class="num">'+x.number+'</span><span></span><span class="tick"></span>';b.children[1].textContent=x.title;b.children[2].textContent=done.includes(x.index)?"✓":"";b.addEventListener("click",()=>showLesson(x.index));nav.append(b)})});if(!count)nav.innerHTML='<div class="empty">कोई पाठ नहीं मिला।</div>'}
 function showLesson(index){
- current=Math.max(0,Math.min(99,index));
+ current=Math.max(0,Math.min(99,index));try{localStorage.setItem("bk_last_learn-aws",String(current));}catch(e){}
  const l=lessons[current], title=l.title;
  let intro="",steps=[],example="",task="",question="",answer="";
  const set=(i,s,e,t,q,a)=>{intro=i;steps=s;example=e;task=t;question=q;answer=a;};
