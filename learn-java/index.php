@@ -34,9 +34,85 @@ const examples=[
 ['// This is a single-line comment\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println("Ready");\n  }\n}','Ready','Which symbol starts a single-line Java comment?',['//','#','<!--'],0],
 ['public class Main {\n  public static void main(String[] args) {\n    System.out.print("Total: ");\n    System.out.println(12 + 8);\n  }\n}','Total: 20','Which class provides standard output?',['System','Scanner','String'],0]
 ];
-const lessonData=titles.map((name,i)=>{if(i<examples.length){const e=examples[i];return {name,desc:'Learn '+name.toLowerCase()+' with this focused Java example. Read each statement, edit the code and check the expected result.',code:e[0],out:e[1],question:e[2],options:e[3],answer:e[4]};}
-const safe=name.replace(/[^A-Za-z0-9 ]/g,'');
-return {name,desc:'Understand '+name+' in Java. Study the concept, notice how it fits into a Java program, and practise by changing the example before moving to the next lesson.',code:'public class Main {\n  public static void main(String[] args) {\n    String topic = "'+safe+'";\n    System.out.println("Practising: " + topic);\n  }\n}',out:'Practising: '+safe,question:'What is the best way to learn '+name+'?',options:['Read the example and practise changing it','Skip the code and guess','Remove the main method'],answer:0};});
+function javaGroup(i,name){
+ const common='public class Main { public static void main(String[] args) { ';
+ let code="",out="",desc="",question="",answer="",wrong1="A CSS declaration",wrong2="An HTML element";
+ if(i<=19){
+  code='int unitPrice=45, quantity=3; double taxRate=0.18; double total=unitPrice*quantity; System.out.println("Subtotal: "+total); System.out.println("With tax: "+(total*(1+taxRate)));';
+  out="Subtotal: 135.0\nWith tax: 159.3";
+  desc="Java fundamentals practice: primitive values, expressions and type-safe calculations. In this lesson, "+name+" is studied through a small price calculation.";
+  question="Which primitive Java type is suitable for decimal values?";
+  answer="double";wrong1="boolean";wrong2="char";
+ }else if(i<=29){
+  code='int marks=82; if(marks>=90) System.out.println("A"); else if(marks>=75) System.out.println("B"); else if(marks>=40) System.out.println("C"); else System.out.println("Fail");';
+  out="B";
+  desc="Control-flow practice: conditions and iteration decide which statements run. This example connects "+name+" with an ordered decision.";
+  question="What type must a Java if condition evaluate to?";
+  answer="boolean";wrong1="String";wrong2="double";
+ }else if(i<=34){
+  code='int[] marks={70,80,90}; int total=0; for(int mark:marks) total+=mark; System.out.println("Count: "+marks.length); System.out.println("Total: "+total);';
+  out="Count: 3\nTotal: 240";
+  desc="Array practice: a fixed-size collection stores values of one type. This lesson, "+name+", uses indexed and enhanced-for traversal.";
+  question="What is the first valid Java array index?";
+  answer="0";wrong1="1";wrong2="-1";
+ }else if(i<=39){
+  code='static int square(int value){ return value*value; } public static void main(String[] args){ System.out.println(square(6)); }';
+  out="36";
+  desc="Method practice: split logic into named operations with parameters and return values. This example relates to "+name+".";
+  question="Which statement sends a value back from a method?";
+  answer="return";wrong1="break";wrong2="continue";
+ }else if(i<=60){
+  code='static class Student { private String name; Student(String name){this.name=name;} String getName(){return name;} } public static void main(String[] args){ Student learner=new Student("Asha"); System.out.println(learner.getName()); }';
+  out="Asha";
+  desc="Object-oriented practice: classes define state and behaviour, while objects are instances. This example illustrates "+name+" with an encapsulated Student object.";
+  question="Which keyword creates an object instance?";
+  answer="new";wrong1="extends";wrong2="return";
+ }else if(i<=69){
+  code='java.util.ArrayList<String> topics=new java.util.ArrayList<>(); topics.add("Java"); topics.add("Collections"); System.out.println(topics.get(0)); System.out.println("Items: "+topics.size());';
+  out="Java\nItems: 2";
+  desc="Java data-structure practice: collections store groups of values and provide methods for access and iteration. This topic focuses on "+name+".";
+  question="Which method adds an element to an ArrayList?";
+  answer="add()";wrong1="append()";wrong2="insertHTML()";
+ }else if(i<=74){
+  code='try { int value=Integer.parseInt("42x"); System.out.println(value); } catch(NumberFormatException error) { System.out.println("Invalid number"); }';
+  out="Invalid number";
+  desc="Exception practice: handle a specific failure without hiding unrelated errors. This lesson connects "+name+" with safe error handling.";
+  question="Which block handles a matching exception?";
+  answer="catch";wrong1="finally only";wrong2="static";
+ }else if(i<=80){
+  code='java.io.BufferedReader reader=new java.io.BufferedReader(new java.io.StringReader("Java notes\\\\nSecond line")); try { System.out.println(reader.readLine()); System.out.println(reader.readLine()); } catch(java.io.IOException error) { System.out.println("Read failed"); }';
+  out="Java notes\nSecond line";
+  desc="Java platform practice: files, packages and APIs provide reusable services. This example demonstrates the core idea behind "+name+" without requiring an external database.";
+  question="Which Java package contains Path and Files?";
+  answer="java.nio.file";wrong1="java.awt";wrong2="java.applet";
+ }else if(i<=85){
+  code='java.util.List<Integer> values=java.util.Arrays.asList(1,2,3,4,5); long evenCount=values.stream().filter(n->n%2==0).count(); System.out.println("Even values: "+evenCount);';
+  out="Even values: 2";
+  desc="Modern Java practice: functional-style APIs can transform and filter data. This sample relates to "+name+".";
+  question="Which stream operation selects elements that match a condition?";
+  answer="filter()";wrong1="append()";wrong2="paint()";
+ }else if(i<=88){
+  code='Thread worker=new Thread(()->System.out.println("Worker task")); worker.start(); try { worker.join(); } catch(InterruptedException error) { Thread.currentThread().interrupt(); } System.out.println("Main finished");';
+  out="Worker task\nMain finished";
+  desc="Concurrency practice: a task can run on a separate thread. This lesson, "+name+", introduces safe thread coordination.";
+  question="Which Thread method starts a new thread of execution?";
+  answer="start()";wrong1="run() called directly";wrong2="beginCSS()";
+ }else if(i<=93){
+  code='String sql="SELECT name FROM students WHERE marks > ?"; System.out.println(sql); System.out.println("Bind the value with PreparedStatement.setInt(1, 60)");';
+  out="SELECT name FROM students WHERE marks > ?\nBind the value with PreparedStatement.setInt(1, 60)";
+  desc="Data integration practice: Java can represent structured data and communicate with relational databases. This lesson focuses on "+name+" and keeps input values separate from SQL text.";
+  question="Which JDBC interface supports parameterized SQL?";
+  answer="PreparedStatement";wrong1="Scanner";wrong2="Comparator";
+ }else{
+  code='java.util.List<String> tasks=new java.util.ArrayList<>(); tasks.add("Plan"); tasks.add("Build"); tasks.add("Test"); for(String task:tasks) System.out.println(task);';
+  out="Plan\nBuild\nTest";
+  desc="Project practice: combine classes, collections, methods and validation. This lesson applies those ideas to "+name+".";
+  question="Which collection is suitable for a list that can grow?";
+  answer="ArrayList";wrong1="A fixed-size primitive";wrong2="A CSS class";
+ }
+ return {name,desc,code:common+code+" } }",out,question,options:[answer,wrong1,wrong2],answer:0};
+}
+const lessonData=titles.map((name,i)=>{if(i<examples.length){const e=examples[i];return {name,desc:'Learn '+name.toLowerCase()+' with this focused Java example. Read each statement, edit the code and check the expected result.',code:e[0],out:e[1],question:e[2],options:e[3],answer:e[4]};}return javaGroup(i,name);});
 let current=(()=>{try{const n=Number(localStorage.getItem("bk_last_learn-java"));return Number.isInteger(n)&&n>=0?n:0}catch(e){return 0}})();
 const nav=document.getElementById('lessonNav');
 titles.forEach((t,i)=>{const a=document.createElement('a');a.href='#lessonTitle';a.className='lesson-link';a.textContent=(i+1)+'. '+t;a.addEventListener('click',e=>{e.preventDefault();show(i);});nav.appendChild(a);});
