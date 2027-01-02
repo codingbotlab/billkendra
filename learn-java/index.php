@@ -39,7 +39,7 @@ function javaGroup(i,name){
  let code="",out="",desc="",question="",answer="",wrong1="A CSS declaration",wrong2="An HTML element";
  if(i<=19){
   code='int unitPrice=45, quantity=3; double taxRate=0.18; double total=unitPrice*quantity; System.out.println("Subtotal: "+total); System.out.printf("With tax: %.2f%n",total*(1+taxRate));';
-  out="Subtotal: 135.0\nWith tax: 159.3";
+  out="Subtotal: 135.0\nWith tax: 159.30";
   desc="Java fundamentals practice: primitive values, expressions and type-safe calculations. In this lesson, "+name+" is studied through a small price calculation.";
   question="Which primitive Java type is suitable for decimal values?";
   answer="double";wrong1="boolean";wrong2="char";
