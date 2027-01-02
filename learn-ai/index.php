@@ -28,30 +28,6 @@ const modules=[
 ["जिम्मेदार AI",["Responsible AI क्या है?","Fairness और Bias","Privacy और Personal Data","Security और सुरक्षित उपयोग","Copyright और AI Content","गलत जानकारी पहचानना","Human Review क्यों जरूरी है?","Explainable AI","AI और रोजगार","AI के नैतिक सिद्धांत"]],
 ["Projects और भविष्य",["अपना पहला AI Use Case चुनें","FAQ Classifier का खाका","Sentiment Analysis का विचार","Recommendation System का खाका","Simple Rule-based Chatbot","Dataset का निरीक्षण Project","Prompt Library बनाना","AI Project का परीक्षण","Project Documentation","Final AI Learning Project"]]
 ];
-const descriptions=[
-"इस पाठ में विषय की परिभाषा, उसका उद्देश्य और वास्तविक उपयोग समझें।",
-"इस विषय को समझने के लिए पहले input, प्रक्रिया और output के संबंध को पहचानें।",
-"यह तकनीक किन समस्याओं को हल करती है और किन परिस्थितियों में उपयोगी है, इसे उदाहरण से समझें।",
-"व्यावहारिक काम में सही तरीका चुनने के लिए इस concept के चरण और सीमाएं जानें।",
-"इस concept को दूसरे AI concepts से जोड़कर समझें और उसके उपयोग की शर्तें पहचानें।",
-"एक छोटा उदाहरण देखकर समझें कि यह तकनीक किस प्रकार परिणाम तैयार करती है।",
-"इस विषय में quality, accuracy और context की भूमिका को समझना जरूरी है।",
-"इस lesson में सामान्य गलतियों, उनके प्रभाव और उनसे बचने के तरीकों पर ध्यान दें।",
-"वास्तविक उपयोग से पहले data, privacy और result verification की जरूरत समझें।",
-"अब सीखी गई बातों को छोटे अभ्यास और अपने शब्दों में explanation के जरिए जांचें।"
-];
-const examples=[
-"Input → AI प्रक्रिया → Output\nउदाहरण: सवाल → भाषा मॉडल → संभावित उत्तर",
-"उदाहरण: किसी दुकान की बिक्री का रिकॉर्ड एक dataset है। तारीख, उत्पाद और बिक्री उसके features हो सकते हैं।",
-"उदाहरण: पुराने labelled ईमेल से नया ईमेल spam है या नहीं, इसका अनुमान लगाया जा सकता है।",
-"उदाहरण: मॉडल को अलग training और test data पर जांचना चाहिए ताकि प्रदर्शन का निष्पक्ष अंदाजा मिले।",
-"उदाहरण: Neural Network कई layers के जरिए input में patterns सीखता है।",
-"उदाहरण: Prompt: 'इस अनुच्छेद का 3 बिंदुओं में सरल हिंदी सारांश दो।'",
-"उदाहरण: पहले उद्देश्य तय करें, फिर tool की privacy policy और output quality जांचें।",
-"उदाहरण: AI से मिली जानकारी को विश्वसनीय स्रोत से cross-check करें।",
-"उदाहरण: किसी dataset में एक समूह के उदाहरण कम हों तो परिणाम पक्षपाती हो सकता है।",
-"उदाहरण: समस्या → डेटा → तरीका → परीक्षण → सुधार → दस्तावेजीकरण"
-];
 const all=[];modules.forEach((m,mi)=>m[1].forEach((title,ti)=>all.push({title,mi,ti,num:all.length+1})));
 let current=(()=>{try{const n=Number(localStorage.getItem("bk_last_learn-ai"));return Number.isInteger(n)&&n>=0?n:0}catch(e){return 0}})();const doneKey='bk_ai_course_done_v1';let done=[];try{done=[...new Set(JSON.parse(localStorage.getItem(doneKey)||'[]').filter(n=>Number.isInteger(n)&&n>=1&&n<=100))]}catch(e){done=[]}
 const list=document.getElementById('lessonList'),content=document.getElementById('lessonContent'),search=document.getElementById('search');
