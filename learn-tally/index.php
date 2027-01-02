@@ -14,67 +14,60 @@ const stages=["इस भाग में Tally Prime का workspace, company 
 const modules=[["Tally Prime की शुरुआत",["Tally Prime क्या है और कहाँ उपयोग होता है?","Tally Prime के लिए System Requirements","Tally Prime Download और Installation","Tally Prime Interface और Navigation","Gateway of Tally समझना","Company और Data का अर्थ","नई Company बनाना","Company Features और Configuration","Company Alter और Select करना","Company Data का Backup और Restore"]],["Accounting की बुनियाद",["Accounting के मूल सिद्धांत","Assets, Liabilities, Capital, Income और Expenses","Debit और Credit का नियम","Accounting Equation समझना","Golden Rules of Accounting","Financial Year और Books Beginning Date","Groups क्या होते हैं?","Predefined और Primary Groups","Ledger क्या है?","Ledger बनाने के नियम और Naming"]],["Groups और Ledgers",["Capital और Loan Ledgers बनाना","Cash और Bank Ledgers","Sales और Purchase Ledgers","Direct और Indirect Expenses","Direct और Indirect Income","Sundry Debtors और Creditors","Duties and Taxes Group","Stock और Adjustment Ledgers","Ledger Alter, Display और Delete","Opening Balance और Ledger Verification"]],["Voucher और Accounting Entries",["Voucher क्या है? Voucher Types","Contra Voucher (F4)","Payment Voucher (F5)","Receipt Voucher (F6)","Journal Voucher (F7)","Sales Voucher (F8)","Purchase Voucher (F9)","Debit Note और Credit Note","Voucher Numbering और Narration","Day Book और Voucher Register"]],["Sales, Purchase और GST",["GST की बुनियादी जानकारी","GSTIN और Place of Supply","GST Ledgers बनाना","Intra-state और Inter-state Supply","CGST और SGST के साथ Sales Entry","IGST के साथ Sales Entry","GST Purchase Entry","Tax Inclusive और Exclusive Price","Sales Return और Purchase Return","GST Invoice Print और Verify"]],["Inventory और Stock",["Inventory Feature Enable करना","Stock Groups बनाना","Stock Categories का उपयोग","Stock Items बनाना","Units of Measurement","Godown और Locations","Opening Stock और Valuation","Purchase के साथ Stock Entry","Sales के साथ Stock Entry","Stock Summary और Reorder Analysis"]],["Banking और अन्य सुविधाएँ",["Bank Allocation और Bank Ledger","Cheque Details और Cheque Printing","Bank Reconciliation Statement","Cash Flow और Fund Flow","Cost Centres और Cost Categories","Budgets और Controls","Bill-wise Details और Outstanding","Interest Calculation का परिचय","Payroll Feature और Employee Groups","Employee और Salary Structure"]],["Reports और Financial Statements",["Trial Balance पढ़ना","Profit and Loss Account","Balance Sheet","Cash and Bank Books","Ledger Vouchers और Ledger Report","Sales Register और Purchase Register","Receivables और Payables","Stock Summary और Movement Analysis","Ratio Analysis और Cash Flow Report","Reports Export: PDF, Excel और Print"]],["Advanced Features और Data",["Tally में Data Import की तैयारी","Masters Import और XML का परिचय","Excel से Data Migration की योजना","Tally Data Export करना","Security Control और User Roles","TallyVault और Data Security","Edit Log और Audit Trail","Split Company Data","Data Repair और Error Handling","Multi-user और Remote Access की बुनियाद"]],["Practical Projects और Exam",["Project 1: नई Trading Company Setup","Project 2: Ledgers और Opening Balances","Project 3: Purchase और Payment Cycle","Project 4: Sales और Receipt Cycle","Project 5: GST Invoice और Tax Reports","Project 6: Inventory Purchase-Sales","Project 7: Bank Reconciliation","Project 8: Payroll का Sample Setup","Project 9: Monthly Financial Reports","Final Practice: Complete Business Accounts"]]];
 const lessons=modules.flatMap((m,mi)=>m[1].map((title,ti)=>({title,stage:mi,moduleTitle:m[0],number:mi*10+ti+1})));
 const $=id=>document.getElementById(id);let current=0;const storeKey="bk_tally_course_progress_v1";let done=[];try{done=JSON.parse(localStorage.getItem(storeKey)||"[]").filter(n=>Number.isInteger(n)&&n>=0&&n<100)}catch(e){done=[]}
-function contentFor(l){const topic=l.title,group=l.stage;const hints=[
-"इस विषय में पहले इसका उद्देश्य समझें, फिर Tally Prime में संबंधित menu या feature खोलकर sample company पर काम करें।",
-"Accounting में सही classification और debit-credit logic बहुत जरूरी है। Entry save करने से पहले दोनों पक्षों और ledger group को verify करें।",
-"Master बनाते समय नाम, group, tax settings और opening balance सही रखें। गलत master से आगे की reports प्रभावित हो सकती हैं।",
-"Voucher चुनने से पहले transaction का वास्तविक प्रकार पहचानें। Date, party ledger, amount, tax और narration save करने से पहले जाँचें।",
-"GST entry में supply का स्थान, registration details और लागू tax type की पुष्टि जरूरी है। गलत tax selection से invoice और reports गलत हो सकती हैं।",
-"Inventory में stock item, unit, location और valuation method एक-दूसरे से जुड़े होते हैं। Opening stock और movement की consistency रखें।",
-"Banking और payroll records संवेदनशील होते हैं। Access केवल अधिकृत लोगों को दें और हर reconciliation का supporting record रखें।",
-"Reports में date range और filters सही चुनें। किसी भी figure को final मानने से पहले ledger vouchers और source entries से मिलान करें।",
-"Data import/export से पहले backup लें और field mapping जाँचें। Security settings और audit trail से बदलावों की accountability बनी रहती है।",
-"Project को छोटे चरणों में पूरा करें: masters, opening balances, transactions, reconciliation और reports। हर चरण के बाद sample output जाँचें।"
-][group];
-const example=[
-"उदाहरण: एक छोटी किराना दुकान अपनी company में cash sales, supplier purchases और stock records रख सकती है।",
-"उदाहरण: यदि मालिक business में ₹50,000 लगाता है, तो Capital और Cash/Bank के प्रभाव को accounting rules के अनुसार record किया जाता है।",
-"उदाहरण: Customer को उधार बिक्री के लिए Sundry Debtors के अंतर्गत अलग party ledger रखा जाता है।",
-"उदाहरण: Supplier को bank से भुगतान दर्ज करने के लिए Payment Voucher उपयोग होता है; purchase invoice स्वयं Purchase Voucher में दर्ज होता है।",
-"उदाहरण: एक ही राज्य में पात्र taxable sale पर CGST और SGST लागू हो सकते हैं; दूसरे राज्य की supply में IGST का नियम लागू हो सकता है।",
-"उदाहरण: एक product का opening stock 20 pieces है; purchase और sale vouchers के बाद Stock Summary में closing quantity जाँची जा सकती है।",
-"उदाहरण: Bank statement में दिखी entry को Tally bank ledger से मिलाकर unreconciled transactions पहचानें।",
-"उदाहरण: Profit and Loss report चुनी हुई अवधि की income और expenses का सार देती है; Balance Sheet किसी तारीख की financial position दिखाती है।",
-"उदाहरण: Excel से masters import करने से पहले duplicate names, blank required fields और गलत number formats जाँचें।",
-"उदाहरण: Sample trading company में पहले ledgers बनाएँ, फिर purchase/sales vouchers डालें और अंत में Trial Balance व GST reports देखें।"
-][group];
-const action=[
-"Feature का नाम और उसका उपयोग अपनी भाषा में लिखें। फिर sample company में संबंधित screen खोलें और उपलब्ध options पहचानें।",
-"एक छोटा accounting example लिखें; debit और credit पक्ष अलग करें और जाँचें कि entry का कुल प्रभाव संतुलित है।",
-"कम-से-कम तीन sample masters बनाएं; सही group और आवश्यक settings verify करें।",
-"एक sample transaction दर्ज करें, save करने से पहले preview/summary देखें और बाद में Day Book में entry खोजें।",
-"दो sample invoices तैयार करें—एक local supply और एक inter-state scenario; लागू tax treatment को official guidance से verify करें।",
-"एक stock item बनाकर opening quantity डालें; फिर sample purchase और sale के बाद closing stock जाँचें।",
-"एक sample bank transaction या employee record पर काम करें; निजी या असली data का प्रयोग न करें।",
-"एक report खोलें, date range बदलें और उसकी figures को संबंधित ledger entries से cross-check करें।",
-"एक copy पर import/export या security setting का test करें; original company data पर प्रयोग न करें।",
-"इस project के लिए checklist बनाएं और सभी masters, transactions और reports को क्रम से पूरा करें।"
-][group];
-const question=[
-"इस feature का उपयोग किस काम के लिए किया जाता है?",
-"Accounting entry save करने से पहले क्या संतुलित होना चाहिए?",
-"Ledger बनाते समय कौन-सी setting सबसे महत्वपूर्ण है?",
-"किसी transaction के लिए voucher चुनने का आधार क्या होना चाहिए?",
-"GST tax type तय करने से पहले किन बातों की पुष्टि करनी चाहिए?",
-"Stock Summary की closing quantity किन records से प्रभावित होती है?",
-"Bank reconciliation का मुख्य उद्देश्य क्या है?",
-"Financial report देखते समय date range क्यों महत्वपूर्ण है?",
-"Bulk data import से पहले सबसे जरूरी सुरक्षा कदम क्या है?",
-"Project को पूरा मानने से पहले क्या verify करना चाहिए?"
-][group];
-const answer=[
-"इसका उद्देश्य Tally Prime में business data को सही तरीके से manage करने की प्रक्रिया का हिस्सा बनना है।",
-"Debit और Credit के कुल प्रभाव तथा चुने गए ledgers की correctness जाँचनी चाहिए।",
-"सही group, स्पष्ट नाम और लागू होने पर tax तथा opening balance settings।",
-"Transaction का वास्तविक प्रकार—जैसे payment, receipt, sale या purchase।",
-"GST registration, place of supply, transaction nature और वर्तमान लागू नियम।",
-"Opening stock और दर्ज purchase, sales तथा stock adjustment transactions।",
-"Bank statement और Tally bank ledger के transactions का मिलान करना।",
-"क्योंकि report की values منتخب अवधि کے حساب سے बदलتی ہیں; सही period से ही सही निष्कर्ष मिलता है।",
-"Original data का backup लेकर copy पर import test करना।",
-"Masters, entries, balances और reports का आपस में मिलान करके errors जाँचना।"
-][group];
-return {intro:topic+" को Tally Prime में step-by-step समझें। "+hints,steps:["इस पाठ का उद्देश्य और उससे जुड़ा accounting/business scenario पहचानें।","Tally Prime में संबंधित menu, master, voucher या report खोलें।","ऊपर दिए गए sample पर काम करें और हर field/option का अर्थ समझें।","Save करने के बाद Day Book, ledger या report में परिणाम verify करें।"],example,task:action,question,answer};}
+function contentFor(l){
+ const t=l.title;let intro,steps,example,task,question,answer;
+ const set=(i,s,e,ta,q,a)=>{intro=i;steps=s;example=e;task=ta;question=q;answer=a;};
+ if(/GST|CGST|SGST|IGST|HSN|SAC|e-invoice|E-Invoice|e-Way|GSTR|tax/i.test(t)){
+  set("GST configuration और voucher entry में tax rate से पहले transaction की प्रकृति समझना जरूरी है। Registration type, place of supply, goods/services classification, HSN/SAC और invoice date tax treatment को प्रभावित कर सकते हैं। Tally में tax ledgers और GST details को business की वास्तविक स्थिति के अनुसार configure करें; संदेह होने पर वर्तमान GST portal/CA guidance verify करें।",
+  ["Company GST details और registration type की पुष्टि करें।","Party ledger तथा stock/service item में आवश्यक GSTIN, HSN/SAC और tax classification जाँचें।","Local और inter-state sample invoice अलग-अलग बनाकर tax breakup देखें।","GSTR reports को voucher register से मिलाएं; वास्तविक filing से पहले official portal पर validate करें।"],
+  "एक ही राज्य के भीतर eligible taxable sale में सामान्यतः CGST और SGST components दिख सकते हैं; inter-state taxable supply में IGST लागू हो सकता है। Actual treatment place-of-supply rules पर निर्भर करता है।",
+  "एक dummy company में दो sample sales दर्ज करें—एक intra-state और एक inter-state। दोनों के tax breakup और GST report में असर की तुलना करें।",
+  "Local और inter-state supply में tax type चुनने का आधार क्या है?","मुख्य आधार supplier और place-of-supply की स्थिति तथा लागू GST rules हैं; केवल customer के नाम से tax type तय नहीं होता।");
+ }else if(/Voucher|Payment|Receipt|Contra|Journal|Purchase|Sales|Credit Note|Debit Note|Delivery Note|Order|Day Book/i.test(t)){
+  set("Voucher किसी business transaction का accounting record है। पहले transaction का source document पढ़ें, फिर सही voucher type चुनें। Party ledger, sales/purchase ledger, item details, tax, date और narration आपस में मेल खाने चाहिए। Save करने के बाद Day Book में entry दोबारा खोलकर verify करें।",
+  ["Invoice, receipt, payment advice या bank record जैसे source document की जानकारी लें।","Transaction को Payment, Receipt, Contra, Journal, Sales या Purchase में classify करें।","Date, party, ledger, amount, inventory और tax details भरें।","Voucher save करके Day Book और संबंधित ledger balance में उसका असर जाँचें।"],
+  "Supplier को bank से ₹8,000 भुगतान करना Payment Voucher का उदाहरण है। Supplier से सामान खरीदने का invoice Purchase Voucher में record होता है; दोनों transactions अलग हैं।",
+  "Dummy company में एक cash receipt, एक bank payment और एक credit sale दर्ज करें। हर voucher को Day Book और ledger में trace करें।",
+  "Supplier को bank से भुगतान दर्ज करने के लिए सामान्यतः कौन-सा voucher type उपयोग होगा?","Payment Voucher; जबकि supplier से माल खरीदने का invoice Purchase Voucher में दर्ज किया जाता है।");
+ }else if(/Ledger|Group|Chart of Accounts|Capital|Debtor|Creditor|Opening Balance|Master|Cost Centre|Budget/i.test(t)){
+  set("Ledger account transactions को सही accounting head में classify करता है। Ledger का group उसकी Balance Sheet या Profit & Loss में presentation तय करता है। Opening balance डालते समय debit/credit side और cut-off date की पुष्टि करें; गलत group से reports गलत दिख सकती हैं।",
+  ["Gateway of Tally → Create → Ledger खोलें।","Ledger name और सही group चुनें; party ledger हो तो आवश्यक mailing/GST details भरें।","Opening balance हो तो trial balance या verified opening statement से मिलाएं।","एक test voucher दर्ज करें और ledger report तथा Trial Balance में उसका असर देखें।"],
+  "Customer से मिलने वाली रकम का ledger सामान्यतः Sundry Debtors group में और supplier को देय रकम Sundry Creditors group में रखा जाता है।",
+  "तीन ledgers बनाएं: Cash, एक customer और एक supplier। उन्हें सही groups में रखें और sample sales/purchase entries के बाद balances जाँचें।",
+  "Ledger का Group क्यों महत्वपूर्ण है?","Group तय करता है कि ledger किस accounting category और financial report में दिखाई देगा।");
+ }else if(/Inventory|Stock|Godown|Unit|Batch|Serial|BOM|Price List|Reorder|Manufactur|Stock Journal|Physical Stock/i.test(t)){
+  set("Inventory records में item master, unit, location/godown और stock movement का संबंध होता है। Quantity के साथ valuation भी महत्वपूर्ण है। Opening stock और हर purchase, sales, transfer या adjustment को सही item तथा godown से जोड़ें; physical count से differences की जाँच करें।",
+  ["Inventory features enable करें और unit of measurement बनाएं।","Stock Item में item name, group, unit और लागू tax details भरें।","Godown/location आवश्यक हो तो बनाएं और opening quantity/value सावधानी से दर्ज करें।","Purchase, sales और stock journal entries के बाद Stock Summary तथा item movement report जाँचें।"],
+  "यदि opening stock 25 pieces है, फिर 10 pieces खरीदे और 8 बेचे, तो अन्य adjustment न होने पर expected closing quantity 27 pieces होगी।",
+  "एक dummy stock item बनाएं। 25 opening pieces, 10 purchase और 8 sales दर्ज करके closing quantity को manually calculate कर Tally report से मिलाएं।",
+  "Stock Summary की closing quantity किन चीजों से बनती है?","Opening stock और अवधि के सभी purchase, sales, transfer तथा adjustment movements से।");
+ }else if(/Bank|Reconciliation|Cheque|Payment Advice|Payroll|Employee|Salary|Attendance|TDS|TCS/i.test(t)){
+  set("Banking और payroll features में accurate supporting records तथा access control जरूरी हैं। Bank reconciliation Tally entries और bank statement की dates/amounts का मिलान करता है; payroll में employee, attendance, pay components और statutory settings की correctness आवश्यक है।",
+  ["Practice के लिए dummy bank/employee data इस्तेमाल करें।","Bank ledger या employee master में आवश्यक details configure करें।","Statement/attendance record से transactions import या enter करें।","Unmatched entries की सूची बनाएं; कारण समझे बिना adjustment voucher न डालें।"],
+  "Bank statement में 12 तारीख का cheque debit दिखता है लेकिन Tally में entry 14 तारीख को है; reconciliation में date difference समझना होगा, इसे duplicate payment न मानें।",
+  "एक dummy bank ledger और पाँच sample transactions बनाएं। उनमें से एक transaction की date अलग रखें और reconciliation status समझाएं।",
+  "Bank reconciliation का उद्देश्य क्या है?","Bank statement और books में दर्ज transactions का मिलान करके unmatched या timing differences पहचानना।");
+ }else if(/Report|Trial Balance|Profit|Balance Sheet|Cash Flow|Ratio|Outstanding|Stock Summary|Audit|MIS/i.test(t)){
+  set("Tally reports तभी उपयोगी हैं जब source vouchers, ledgers और date filters सही हों। Trial Balance debit-credit totals जाँचता है; Profit & Loss अवधि की income/expenses दिखाता है; Balance Sheet किसी तारीख की assets, liabilities और capital position बताती है। Report को source ledger तक drill-down करके verify करें।",
+  ["Gateway of Tally → Display/Reports में आवश्यक report खोलें।","सही period या as-on date चुनें।","किसी total पर drill-down करके vouchers और ledger balances जाँचें।","Report export करने से पहले filters, opening balances और unreconciled items review करें।"],
+  "Profit & Loss एक अवधि जैसे 1-Apr से 31-Mar तक income और expenses का summary है; Balance Sheet 31-Mar की financial position दिखाती है।",
+  "Dummy company में एक sale, एक expense और एक capital entry दर्ज करें। Trial Balance, Profit & Loss और Balance Sheet खोलकर तीनों का संबंध समझाएं।",
+  "Profit & Loss और Balance Sheet में मुख्य अंतर क्या है?","Profit & Loss अवधि के परिणाम दिखाती है; Balance Sheet एक निश्चित तारीख की financial position दिखाती है।");
+ }else if(/Import|Export|Backup|Restore|Security|User|Password|Data Split|Company|Configuration|Project/i.test(t)){
+  set("Company setup और data management में consistency, security और recoverability को प्राथमिकता दें। Import से पहले field mapping तथा duplicate masters जाँचें। Backup को अलग सुरक्षित स्थान पर रखें और restore प्रक्रिया को test करें। User permissions को job role के अनुसार सीमित करें।",
+  ["Original company data का backup लें और backup location/date note करें।","Import या configuration के लिए पहले duplicate practice company बनाएं।","Field mapping, units, groups और opening balances को verify करें।","Process के बाद Trial Balance, stock summary और sample vouchers cross-check करें।"],
+  "Excel से ledger import करने से पहले ledger name, group और opening balance columns साफ करें; duplicate names और गलत debit/credit signs import errors दे सकते हैं।",
+  "पाँच dummy ledgers की spreadsheet बनाएं। Practice company में import करें और import से पहले/बाद ledger list तथा Trial Balance की तुलना करें।",
+  "Bulk import से पहले सबसे जरूरी कदम क्या है?","Original company का verified backup लेकर पहले practice copy में import test करना।");
+ }else{
+  set(t+" को Tally Prime में सीखते समय उसका business purpose, सही menu और accounting impact समझें। केवल screen पर विकल्प देखना पर्याप्त नहीं है—एक dummy company में छोटा transaction बनाकर देखें कि ledger, voucher और reports पर क्या असर पड़ता है।",
+  ["Dummy company खोलें और lesson से संबंधित Gateway/feature menu पहचानें।","एक छोटा realistic business scenario लिखें और सही master या voucher चुनें।","Entry save करने से पहले date, ledger, amount, tax और narration verify करें।","Day Book तथा संबंधित ledger/report में परिणाम जाँचें।"],
+  "एक छोटे retailer के उदाहरण में cash, customer, supplier और stock records साथ काम करते हैं। हर transaction को सही voucher और ledger से जोड़ना जरूरी है।",
+  "इस topic पर आधारित एक dummy transaction बनाएं। उसका source document, selected voucher, ledger impact और report result चार बिंदुओं में लिखें।",
+  t+" सीखने के बाद किस बात की पुष्टि करनी चाहिए?","यह कि सही menu/voucher चुना गया और transaction का असर संबंधित ledger तथा report में सही दिखाई दे रहा है।");
+ }
+ return {intro,steps,example,task,question,answer};
+}
 function renderNav(filter=""){const nav=$("lessonNav");nav.innerHTML="";let shown=0;modules.forEach(([moduleTitle,arr],mi)=>{const matches=arr.map((title,ti)=>({title,index:mi*10+ti})).filter(x=>x.title.toLowerCase().includes(filter.toLowerCase())||("lesson "+(x.index+1)).includes(filter.toLowerCase()));if(!matches.length)return;const h=document.createElement("div");h.className="group-title";h.textContent="स्तर "+(mi+1)+" · "+moduleTitle;nav.appendChild(h);matches.forEach(x=>{shown++;const b=document.createElement("button");b.className="lesson-item"+(x.index===current?" active":"");b.innerHTML='<span class="num">'+(x.index+1)+'</span><span></span>'+(done.includes(x.index)?'<span class="tick">✓</span>':"");b.children[1].textContent=x.title;b.onclick=()=>show(x.index);nav.appendChild(b);});});if(!shown)nav.innerHTML='<div class="empty">कोई पाठ नहीं मिला। दूसरा शब्द खोजें।</div>';}
 function updateProgress(){$("progressCount").textContent=done.length+"/100";$("progressFill").style.width=done.length+"%";}
 function show(i){current=Math.max(0,Math.min(99,i));const l=lessons[current],d=contentFor(l);$("lessonStage").textContent="स्तर "+(l.stage+1)+" · "+l.moduleTitle+" · पाठ "+l.number;$("lessonTitle").textContent=l.title;$("lessonIntro").textContent=d.intro;$("lessonSteps").innerHTML="";d.steps.forEach(s=>{const li=document.createElement("li");li.textContent=s;$("lessonSteps").appendChild(li)});$("lessonExample").textContent=d.example;$("lessonTask").textContent=d.task;$("lessonQuestion").textContent=d.question;$("lessonAnswer").textContent=d.answer;$("lessonAnswer").style.display="none";$("answerBtn").textContent="उत्तर देखें";$("prevBtn").disabled=current===0;$("nextBtn").disabled=current===99;$("completeBtn").classList.toggle("done",done.includes(current));$("completeBtn").textContent=done.includes(current)?"✓ पूरा किया गया":"✓ पाठ पूरा किया";renderNav($("search").value);updateProgress();}
