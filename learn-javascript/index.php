@@ -33,6 +33,6 @@
 <div class="footer">Free JavaScript lessons and hands-on practice by BillKendra. Code runs inside a sandboxed preview and does not access the parent website.</div>
 
 </main></div>
-<script src="/learn-javascript/tutorial.js?v=20261231-6"></script>
+<script src="/learn-javascript/tutorial.js?v=20270102-1"></script>
 
 </body></html>
