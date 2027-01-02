@@ -38,7 +38,7 @@ function javaGroup(i,name){
  const common='public class Main { public static void main(String[] args) { ';
  let code="",out="",desc="",question="",answer="",wrong1="A CSS declaration",wrong2="An HTML element";
  if(i<=19){
-  code='int unitPrice=45, quantity=3; double taxRate=0.18; double total=unitPrice*quantity; System.out.println("Subtotal: "+total); System.out.println("With tax: "+(total*(1+taxRate)));';
+  code='int unitPrice=45, quantity=3; double taxRate=0.18; double total=unitPrice*quantity; System.out.println("Subtotal: "+total); System.out.printf("With tax: %.2f%n",total*(1+taxRate));';
   out="Subtotal: 135.0\nWith tax: 159.3";
   desc="Java fundamentals practice: primitive values, expressions and type-safe calculations. In this lesson, "+name+" is studied through a small price calculation.";
   question="Which primitive Java type is suitable for decimal values?";
@@ -62,7 +62,7 @@ function javaGroup(i,name){
   question="Which statement sends a value back from a method?";
   answer="return";wrong1="break";wrong2="continue";
  }else if(i<=60){
-  code='static class Student { private String name; Student(String name){this.name=name;} String getName(){return name;} } public static void main(String[] args){ Student learner=new Student("Asha"); System.out.println(learner.getName()); }';
+  code='class Student { private String name; Student(String name){this.name=name;} String getName(){return name;} } Student learner=new Student("Asha"); System.out.println(learner.getName());';
   out="Asha";
   desc="Object-oriented practice: classes define state and behaviour, while objects are instances. This example illustrates "+name+" with an encapsulated Student object.";
   question="Which keyword creates an object instance?";
@@ -80,12 +80,13 @@ function javaGroup(i,name){
   question="Which block handles a matching exception?";
   answer="catch";wrong1="finally only";wrong2="static";
  }else if(i<=80){
-  code='java.io.BufferedReader reader=new java.io.BufferedReader(new java.io.StringReader("Java notes\\\\nSecond line")); try { System.out.println(reader.readLine()); System.out.println(reader.readLine()); } catch(java.io.IOException error) { System.out.println("Read failed"); }';
-  out="Java notes\nSecond line";
-  desc="Java platform practice: files, packages and APIs provide reusable services. This example demonstrates the core idea behind "+name+" without requiring an external database.";
-  question="Which Java package contains Path and Files?";
-  answer="java.nio.file";wrong1="java.awt";wrong2="java.applet";
- }else if(i<=85){
+  if(i===75){code='java.io.File file=new java.io.File("notes.txt"); System.out.println(file.getName()); System.out.println(file.isAbsolute());';out="notes.txt\nfalse";desc="The File class represents a path and exposes file metadata. This lesson introduces Java file-handling concepts.";question="Which class represents a file-system path in the java.io API?";answer="File";wrong1="Scanner";wrong2="Thread";}
+  else if(i===76){code='java.io.BufferedReader reader=new java.io.BufferedReader(new java.io.StringReader("Java notes\\nSecond line")); try { System.out.println(reader.readLine()); System.out.println(reader.readLine()); } catch(java.io.IOException error) { System.out.println("Read failed"); }';out="Java notes\nSecond line";desc="BufferedReader reads text efficiently line by line. StringReader supplies an in-memory sample so the preview does not depend on a local file.";question="Which method reads the next line?";answer="readLine()";wrong1="writeLine()";wrong2="nextFile()";}
+  else if(i===77){code='java.io.StringWriter writer=new java.io.StringWriter(); writer.write("Monthly report"); writer.write(" - complete"); System.out.println(writer.toString());';out="Monthly report - complete";desc="Writer classes send character data to a destination. StringWriter demonstrates the write API in memory; a file writer can be used for disk output.";question="Which method writes character data?";answer="write()";wrong1="readLine()";wrong2="getPath()";}
+  else if(i===78){code='String packageName="com.example.billing"; String className="Invoice"; System.out.println(packageName+"."+className);';out="com.example.billing.Invoice";desc="Packages group related classes and reduce naming conflicts. The package declaration is placed at the top of a Java source file.";question="What does a Java package primarily group?";answer="Related classes and interfaces";wrong1="Only local variables";wrong2="CSS selectors";}
+  else if(i===79){code='java.util.ArrayList<String> modules=new java.util.ArrayList<>(); modules.add("java.util"); modules.add("java.time"); System.out.println(modules.get(0));';out="java.util";desc="Import statements make classes available by simple name. The fully qualified name identifies the package and class.";question="Which keyword makes a class available by simple name?";answer="import";wrong1="include";wrong2="using";}
+  else{code='java.util.Locale locale=java.util.Locale.ROOT; System.out.println("java api".toUpperCase(locale));';out="JAVA API";desc="The Java API is the documented set of packages and classes provided by the platform. Check method contracts and version availability.";question="What is the Java API?";answer="The documented platform library";wrong1="A CSS framework";wrong2="A database file";}
+ }}else if(i<=85){
   code='java.util.List<Integer> values=java.util.Arrays.asList(1,2,3,4,5); long evenCount=values.stream().filter(n->n%2==0).count(); System.out.println("Even values: "+evenCount);';
   out="Even values: 2";
   desc="Modern Java practice: functional-style APIs can transform and filter data. This sample relates to "+name+".";
@@ -98,12 +99,12 @@ function javaGroup(i,name){
   question="Which Thread method starts a new thread of execution?";
   answer="start()";wrong1="run() called directly";wrong2="beginCSS()";
  }else if(i<=93){
-  code='String sql="SELECT name FROM students WHERE marks > ?"; System.out.println(sql); System.out.println("Bind the value with PreparedStatement.setInt(1, 60)");';
-  out="SELECT name FROM students WHERE marks > ?\nBind the value with PreparedStatement.setInt(1, 60)";
-  desc="Data integration practice: Java can represent structured data and communicate with relational databases. This lesson focuses on "+name+" and keeps input values separate from SQL text.";
-  question="Which JDBC interface supports parameterized SQL?";
-  answer="PreparedStatement";wrong1="Scanner";wrong2="Comparator";
- }else{
+  if(i===89){code='String json="{\\\"name\\\":\\\"Asha\\\",\\\"active\\\":true}"; System.out.println(json); System.out.println("JSON stores structured data as text");';out="{\"name\":\"Asha\",\"active\":true}\nJSON stores structured data as text";desc="JSON represents data with objects, arrays, strings, numbers, booleans and null. Java applications commonly use a JSON library to parse complete documents.";question="What is JSON primarily used to represent?";answer="Structured data as text";wrong1="Compiled bytecode";wrong2="A CSS selector";}
+  else if(i===90){code='System.out.println("JDBC provides Connection, DriverManager, Statement and ResultSet APIs");';out="JDBC provides Connection, DriverManager, Statement and ResultSet APIs";desc="JDBC is Java's standard API for connecting to relational databases. A database-specific driver supplies the connection implementation.";question="What does JDBC provide?";answer="Java database connectivity APIs";wrong1="Browser event handling";wrong2="CSS layout";}
+  else if(i===91){code='String url="jdbc:sqlite:sample.db"; System.out.println(url.startsWith("jdbc:")); System.out.println("Use DriverManager.getConnection(url) with a driver");';out="true\nUse DriverManager.getConnection(url) with a driver";desc="A JDBC URL identifies the database and driver. DriverManager.getConnection obtains a Connection; keep credentials outside source code.";question="Which method obtains a JDBC Connection?";answer="DriverManager.getConnection()";wrong1="Statement.open()";wrong2="Scanner.connect()";}
+  else if(i===92){code='String sql="SELECT name, marks FROM students WHERE marks > ?"; System.out.println(sql);';out="SELECT name, marks FROM students WHERE marks > ?";desc="A JDBC query uses SQL text and a statement object. ResultSet provides the rows returned by a SELECT query.";question="Which JDBC interface represents query result rows?";answer="ResultSet";wrong1="Comparator";wrong2="Runnable";}
+  else{code='String sql="INSERT INTO students(name, marks) VALUES (?, ?)"; System.out.println(sql); System.out.println("Bind with setString(1, name) and setInt(2, marks)");';out="INSERT INTO students(name, marks) VALUES (?, ?)\nBind with setString(1, name) and setInt(2, marks)";desc="PreparedStatement binds values to SQL placeholders. It separates query structure from data and helps prevent SQL injection.";question="Which interface supports parameterized JDBC statements?";answer="PreparedStatement";wrong1="Scanner";wrong2="Comparator";}
+ }}else{
   code='java.util.List<String> tasks=new java.util.ArrayList<>(); tasks.add("Plan"); tasks.add("Build"); tasks.add("Test"); for(String task:tasks) System.out.println(task);';
   out="Plan\nBuild\nTest";
   desc="Project practice: combine classes, collections, methods and validation. This lesson applies those ideas to "+name+".";
