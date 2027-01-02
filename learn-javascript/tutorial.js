@@ -76,6 +76,7 @@ function lessonIndexFromHash(){
 let current=location.hash?lessonIndexFromHash():(Number(localStorage.getItem("bk_last_learn-javascript"))||lessonIndexFromHash());try{localStorage.setItem("bk_last_learn-javascript",String(current));}catch(e){}
 const nav=document.getElementById('lessonNav');
 function render(){
+ current=Math.max(0,Math.min(lessons.length-1,Number(current)||0));try{localStorage.setItem('bk_last_learn-javascript',String(current));}catch(e){}
  const l=lessons[current],pct=Math.round((current+1)/lessons.length*100);
  document.getElementById('progressText').textContent='Lesson '+(current+1)+' of '+lessons.length;
  document.getElementById('progressPercent').textContent=pct+'%';
