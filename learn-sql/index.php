@@ -115,6 +115,97 @@ const lessons=[["SQL introduction","Learn the purpose of SQL introduction, when 
  task:"एक index बनाएं और EXPLAIN/EXPLAIN QUERY PLAN से query plan देखें। फिर test transaction में update करके ROLLBACK चलाएं।",
  question:"ROLLBACK क्या करता है?",answer:"यह current uncommitted transaction के changes वापस करता है।"
  };
+ if(/wildcard/i.test(t))return {
+ intro:"SQL LIKE pattern में % किसी भी length के characters और _ ठीक एक character के लिए wildcard हैं। Wildcard को pattern में सही जगह रखें और case-sensitivity/collation engine के अनुसार जाँचें।",
+ code:"SELECT name FROM products\\nWHERE name LIKE 'Pen%';\\nSELECT name FROM products\\nWHERE name LIKE '_ook';",
+ output:"पहली query Pen से शुरू होने वाले नाम देती है। दूसरी query चार अक्षर वाले ऐसे नाम ढूँढती है जिनके अंतिम तीन अक्षर ook हैं।",
+ task:"Pen%, %book और _ook patterns आजमाएँ। हर pattern के लिए कौन-से records match होने चाहिए, पहले लिखें।",
+ question:"LIKE pattern में % क्या दर्शाता है?",answer:"शून्य या अधिक characters की कोई भी sequence।"
+ };
+ if(/Arithmetic in SELECT/i.test(t))return {
+ intro:"SELECT expression में arithmetic operators से हर row पर calculated value निकाली जा सकती है। Column aliases result को readable बनाते हैं। Division by zero और NULL values का behaviour engine के अनुसार जाँचें।",
+ code:"SELECT product_name,\\n       quantity * unit_price AS line_total,\\n       unit_price - discount AS net_price\\nFROM order_items;",
+ output:"हर order item के लिए line_total और net_price calculated columns आएँगे। Actual values table data पर निर्भर हैं।",
+ task:"quantity और unit_price columns पर multiplication लगाएँ। फिर tax_rate का उपयोग करके tax-inclusive amount निकालें।",
+ question:"Calculated result को नाम देने के लिए कौन-सा keyword आम है?",answer:"AS alias देता है, जैसे quantity * price AS total।"
+ };
+ if(/ROUND function/i.test(t))return {
+ intro:"ROUND numeric expression को चुने हुए decimal places तक round करता है। Tie-breaking और negative precision जैसे cases SQL engine के अनुसार बदल सकते हैं।",
+ code:"SELECT ROUND(12.3456, 2) AS rounded_value;\\nSELECT ROUND(149.7) AS nearest_integer;",
+ output:"rounded_value: 12.35\\nnearest_integer: 150",
+ task:"ROUND(19.876,1), ROUND(19.876,2) और ROUND(19.876,0) चलाकर तुलना करें।",
+ question:"ROUND(12.3456, 2) का सामान्य परिणाम क्या है?",answer:"12.35"
+ };
+ if(/String concatenation/i.test(t))return {
+ intro:"String concatenation दो या अधिक text values जोड़ती है। SQLite और PostgreSQL में || सामान्य है; MySQL में CONCAT() उपयोग किया जाता है। NULL handling engine/function के अनुसार समझें।",
+ code:"SELECT first_name || ' ' || last_name AS full_name\\nFROM customers;",
+ output:"full_name column में first_name, space और last_name जुड़े हुए दिखाई देंगे।",
+ task:"customer code और customer name जोड़कर display_label बनाएं। अपने SQL engine के अनुसार || या CONCAT() चुनें।",
+ question:"SQLite/PostgreSQL में strings जोड़ने के लिए कौन-सा operator आम है?",answer:"||"
+ };
+ if(/LENGTH function/i.test(t))return {
+ intro:"LENGTH string या text value की length देता है। SQLite में LENGTH text characters गिनता है, जबकि MySQL में LENGTH bytes और CHAR_LENGTH characters लौटाता है।",
+ code:"SELECT name, LENGTH(name) AS character_count\\nFROM products;",
+ output:"हर product name के साथ उसकी length आएगी। Non-ASCII text में engine-specific byte/character फर्क जाँचें।",
+ task:"products के नामों की length निकालें और सबसे लंबे नाम को ORDER BY length DESC से खोजें।",
+ question:"MySQL में characters गिनने के लिए कौन-सा function उपयोगी है?",answer:"CHAR_LENGTH()"
+ };
+ if(/TRIM function/i.test(t))return {
+ intro:"TRIM text के आरम्भ और अंत से unwanted spaces या चुने हुए characters हटाता है। LTRIM और RTRIM केवल एक side साफ करते हैं।",
+ code:"SELECT TRIM('   BillKendra   ') AS cleaned;\\nSELECT LTRIM('   SQL') AS left_cleaned;\\nSELECT RTRIM('SQL   ') AS right_cleaned;",
+ output:"cleaned: BillKendra\\nleft_cleaned: SQL\\nright_cleaned: SQL",
+ task:"किसी text column पर TRIM लगाएँ और original तथा cleaned values साथ में दिखाएँ।",
+ question:"दोनों सिरों के spaces हटाने के लिए कौन-सा function है?",answer:"TRIM()"
+ };
+ if(/SUBSTRING function/i.test(t))return {
+ intro:"SUBSTRING text का एक हिस्सा निकालता है। Start position और length का exact syntax SQL dialect के अनुसार थोड़ा अलग हो सकता है।",
+ code:"SELECT SUBSTRING('BillKendra', 1, 4) AS short_name;",
+ output:"short_name: Bill",
+ task:"एक sample string से पहले चार characters और बीच के चार characters निकालें। अपने engine में position indexing verify करें।",
+ question:"SUBSTRING का उपयोग किसलिए होता है?",answer:"String से चुने हुए position और length का हिस्सा निकालने के लिए।"
+ };
+ if(/CURRENT_DATE/i.test(t))return {
+ intro:"CURRENT_DATE current session/database date देता है। इसका timezone और evaluation time database engine/session settings पर निर्भर हो सकता है।",
+ code:"SELECT CURRENT_DATE AS today;\\nSELECT CURRENT_TIMESTAMP AS current_time;",
+ output:"today में current date और current_time में current date/time लौटेगा।",
+ task:"Orders table में CURRENT_DATE से आज के orders खोजें; date column type और timezone assumptions जाँचें।",
+ question:"CURRENT_DATE क्या लौटाता है?",answer:"Current SQL session/database date।"
+ };
+ if(/Extract date parts/i.test(t))return {
+ intro:"Date parts निकालने से year, month या day के आधार पर reporting आसान होती है। SQL dialect अलग functions उपयोग कर सकता है: SQLite में strftime और कई engines में EXTRACT।",
+ code:"SELECT strftime('%Y', '2027-01-02') AS year_part,\\n       strftime('%m', '2027-01-02') AS month_part,\\n       strftime('%d', '2027-01-02') AS day_part;",
+ output:"year_part: 2027\\nmonth_part: 01\\nday_part: 02",
+ task:"अपने database engine में date से year और month निकालें। SQLite में strftime; supported engines में EXTRACT(YEAR FROM date) आजमाएँ।",
+ question:"SQLite में date का year निकालने के लिए कौन-सा format specifier है?",answer:"%Y"
+ };
+ if(/CASE expression/i.test(t))return {
+ intro:"CASE SQL में conditional expression है। पहली matching WHEN branch का result देता है और ELSE optional fallback देता है।",
+ code:"SELECT product_name, price,\\n CASE WHEN price >= 100 THEN 'Premium'\\n      WHEN price >= 50 THEN 'Standard'\\n      ELSE 'Basic' END AS price_band\\nFROM products;",
+ output:"हर product के लिए price के आधार पर Premium, Standard या Basic label आएगा।",
+ task:"products को price range के अनुसार तीन categories में बाँटें। Boundary values जैसे 49.99, 50 और 100 test करें।",
+ question:"CASE expression में कौन-सा keyword condition branch शुरू करता है?",answer:"WHEN"
+ };
+ if(/COALESCE/i.test(t))return {
+ intro:"COALESCE arguments में से पहली non-NULL value लौटाता है। Optional database values के लिए fallback display बनाना इसका सामान्य उपयोग है।",
+ code:"SELECT customer_name,\\n       COALESCE(phone, 'Not provided') AS contact_number\\nFROM customers;",
+ output:"phone मौजूद हो तो वही दिखेगा; NULL होने पर Not provided दिखेगा।",
+ task:"discount या phone column में NULL rows रखें और COALESCE से display fallback दें।",
+ question:"COALESCE कौन-सी value चुनता है?",answer:"दिए गए arguments में पहली non-NULL value।"
+ };
+ if(/Multiple CTEs/i.test(t))return {
+ intro:"एक query में कई Common Table Expressions (CTEs) define कर सकते हैं। Comma से अलग CTEs एक दूसरे को बाद में reference कर सकते हैं।",
+ code:"WITH product_totals AS (\\n SELECT category_id, COUNT(*) AS item_count\\n FROM products GROUP BY category_id\\n),\\nlarge_categories AS (\\n SELECT category_id FROM product_totals WHERE item_count >= 2\\n)\\nSELECT * FROM large_categories;",
+ output:"उन category_id values की सूची आएगी जिनमें कम-से-कम दो products हैं।",
+ task:"पहले CTE में monthly sales total निकालें; दूसरे CTE में केवल वे months चुनें जिनकी sales target से ऊपर हैं।",
+ question:"एक WITH clause में कई CTEs किससे अलग किए जाते हैं?",answer:"Comma से।"
+ };
+ if(/EXPLAIN query plan/i.test(t))return {
+ intro:"EXPLAIN query planner का चुना हुआ execution plan दिखाता है। SQLite में EXPLAIN QUERY PLAN से scans और index usage देख सकते हैं; अन्य engines में syntax अलग हो सकता है।",
+ code:"EXPLAIN QUERY PLAN\\nSELECT product_id, name\\nFROM products\\nWHERE product_id = 10;",
+ output:"SQLite query plan में table/index lookup का तरीका दिखेगा। Exact text schema और engine version पर निर्भर है।",
+ task:"एक बार बिना index और फिर relevant index बनाकर EXPLAIN QUERY PLAN चलाएँ। Plan में SEARCH और SCAN जैसे संकेतों की तुलना करें।",
+ question:"EXPLAIN QUERY PLAN किसलिए उपयोग होता है?",answer:"यह समझने के लिए कि database query को कैसे execute करने की योजना बना रहा है।"
+ };
  return {
  intro:t+" SQL में एक अलग database operation या design concept सिखाता है। इसे products, customers और orders जैसे छोटे relational dataset पर अभ्यास करें। पहले query का उद्देश्य तय करें, फिर syntax लिखें और result को sample records से verify करें। अपने database engine की documentation में dialect-specific syntax जाँचें।",
  code:"SELECT product_id, name, price\nFROM products\nORDER BY product_id;",
