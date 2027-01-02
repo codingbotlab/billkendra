@@ -42,112 +42,8 @@ const moduleGuides=[
 {range:"Lessons 93–100 · Modern C++ and projects",goal:"Apply modern C++ habits, debug systematically and combine concepts in small maintainable projects.",steps:"Compile with warnings enabled, test normal and edge cases, use RAII, and separate input, processing and output responsibilities.",mistake:"A program that works for one sample input is not necessarily correct for empty, invalid or unusually large input."}
 ];
 function moduleOf(i){return Math.min(9,Math.floor(i/10));}
-function lessonDetail(i){
- const t=topics[i],m=moduleGuides[moduleOf(i)];
- const specifics={
- "C++ Introduction":"C++ is a compiled, general-purpose language used for systems, applications and performance-sensitive software. The standard library provides reusable tools for strings, containers, algorithms and input/output.",
- "Install a C++ Compiler":"Install a compiler such as GCC, Clang or MSVC and confirm its version from a terminal. Keep the compiler and editor separate: the editor writes source files, while the compiler translates them.",
- "Your First C++ Program":"A minimal console program includes iostream, defines int main(), writes output with std::cout and returns a status code. The main function is the normal entry point.",
- "C++ Program Structure":"A source file can contain headers, declarations, functions and main(). Keep includes near the top and put reusable functions outside main so their purpose is clear.",
- "C++ Syntax":"C++ is case-sensitive; statements usually end in semicolons and blocks use braces. Compiler diagnostics identify many syntax mistakes and often point near the first place parsing failed.",
- "Comments":"Use // for a single-line note and /* ... */ for a block note. Explain intent and non-obvious decisions rather than restating each line of code.",
- "Output with cout":"std::cout writes formatted output to the standard output stream. The insertion operator << can chain values, text and manipulators such as std::endl.",
- "Input with cin":"std::cin reads formatted input into variables. Check the stream state after reading so invalid input does not silently leave a program using stale values.",
- "Variables":"A variable names a stored object with a type and lifetime. Initialise it when it is declared and choose a name that communicates its role.",
- "Constants":"Use const when a value should not be modified after initialisation. Use constexpr when a value is required to be usable in constant expressions.",
- "Data Types":"Common built-in types include int, double, char and bool. Choose a type based on the meaning and range of the value, not merely on habit.",
- "Type Modifiers":"Modifiers such as signed, unsigned, short and long change integer types. Prefer fixed-width types from cstdint when an exact width is part of an interface.",
- "Strings":"std::string represents a sequence of characters and supports concatenation, comparison, searching and size queries. Include the string header.",
- "Boolean Type":"bool stores true or false and is commonly used in conditions. Comparison and logical expressions produce boolean results.",
- "Type Conversion":"Conversions can be implicit or explicit. Use static_cast when a conversion should be visible, and check that narrowing does not lose important information.",
- "Operators":"Operators combine values into expressions. Understand operand types and precedence, and add parentheses when they make the intended grouping clearer.",
- "Arithmetic Operators":"The arithmetic operators include +, -, *, / and %. The remainder operator is for integer operands; division between integers performs integer division.",
- "Assignment Operators":"Assignment stores a value in an object. Compound forms such as += combine an operation with assignment and can make updates concise.",
- "Comparison Operators":"Operators such as ==, !=, < and >= compare values and return bool. Use == for equality; a single = performs assignment.",
- "Logical Operators":"&&, || and ! combine or invert boolean conditions. The && and || operators short-circuit, so the right operand may not be evaluated.",
- "Increment and Decrement":"++ and -- adjust a numeric object by one. Prefix and postfix forms differ in the value produced by the expression, which matters inside larger expressions.",
- "Operator Precedence":"Precedence determines how an expression is grouped. Prefer parentheses for clarity instead of relying on readers to memorise a long precedence table.",
- "if Statement":"An if statement runs a block when its condition converts to true. Use braces even for a one-statement body to make later edits safer.",
- "if else Statement":"An if/else chooses between two paths. Ensure the condition expresses the actual business rule and test values on both sides of its boundary.",
- "else if Ladder":"An else-if chain checks conditions in order and runs the first matching branch. Put more specific conditions before broader conditions when they overlap.",
- "switch Statement":"A switch selects a case based on an integral or enumeration value. Use break when fall-through is not intended and include a default case when appropriate.",
- "Ternary Operator":"The conditional operator condition ? a : b selects one of two expressions. Use it for short value selection, not as a replacement for complex control flow.",
- "while Loop":"A while loop checks its condition before each iteration. Update the state used by the condition so the loop can eventually finish.",
- "do while Loop":"A do-while loop executes its body at least once and checks the condition afterward. It is useful when an initial interaction must happen before validation.",
- "for Loop":"A for loop groups initialisation, continuation condition and update in one place. Keep the loop variable's scope as small as possible.",
- "Nested Loops":"A nested loop places one loop inside another, often for rows and columns or pairwise comparisons. Track each loop variable independently.",
- "break and continue":"break exits the nearest loop or switch; continue skips to the next loop iteration. Use them sparingly so the main control flow stays easy to follow.",
- "Arrays":"A built-in array stores a fixed number of elements of one type. Its size is fixed, and all elements are accessed through zero-based indexes.",
- "Loop Through Arrays":"A range-based for loop visits each element without manually managing an index. Use a reference in the loop variable when elements need to be modified.",
- "Multidimensional Arrays":"A two-dimensional built-in array can represent rows and columns. Keep each dimension's valid range clear when traversing the structure.",
- "Strings and String Methods":"Useful std::string operations include size(), empty(), find(), substr(), append() and erase(). Check find() against std::string::npos.",
- "Functions":"A function packages a named operation so it can be called from different parts of a program. Declare a clear return type and keep the task focused.",
- "Function Parameters":"Parameters receive information from a caller. Pass small values by value, and consider const references for larger read-only objects.",
- "Return Values":"A return statement sends a result back to the caller. Return a value with a type that communicates success or the calculated result.",
- "Function Overloading":"Overloaded functions share a name but have different parameter lists. The compiler selects a viable overload from the argument types.",
- "Default Arguments":"A default argument supplies a value when the caller omits that argument. Place parameters with defaults after parameters that must be supplied.",
- "Recursion":"A recursive function calls itself to solve a smaller version of a problem. Define a base case and ensure each recursive call moves toward it.",
- "Scope of Variables":"Scope controls where a name can be used. Prefer local variables and avoid shadowing names when it makes code difficult to understand.",
- "References":"A reference is an alias for an existing object and must be initialised when declared. A const reference can provide read-only access without copying.",
- "Pointers":"A pointer stores an object's address. Use nullptr for an empty pointer and only dereference a pointer when it refers to a live valid object.",
- "Pointer Arithmetic":"Pointer arithmetic is constrained to elements within the same array object and its one-past-the-end position. Never dereference the one-past pointer.",
- "Dynamic Memory":"Dynamic storage has a lifetime managed separately from a local variable's scope. Prefer standard containers and smart pointers to direct manual ownership.",
- "new and delete":"new allocates an object and delete releases an object created with new. Pair allocation and release correctly; modern C++ usually favours RAII instead.",
- "Structures":"A struct groups related values into one type. Its members are public by default, which can suit simple data aggregates.",
- "Enumerations":"An enum class defines a scoped set of named values. It avoids accidental implicit conversion and keeps related choices together.",
- "Unions":"A union allows members to share storage, but only one member is active at a time. Use safer abstractions such as std::variant for many application cases.",
- "Object-Oriented Programming":"Object-oriented design groups state and behaviour into types. Use classes when an object needs invariants and a controlled interface.",
- "Classes and Objects":"A class defines a type; an object is an instance of that type. Members describe state and member functions define behaviour.",
- "Access Specifiers":"public, private and protected control member access. Keep implementation details private and expose only operations callers need.",
- "Constructors":"A constructor establishes a valid initial state when an object is created. Prefer member-initialiser lists and initialise members in declaration order.",
- "Destructors":"A destructor runs when an object's lifetime ends and releases resources owned by it. RAII types use this to provide reliable cleanup.",
- "this Pointer":"Inside a non-static member function, this points to the object on which the function was called. It can disambiguate a member from a parameter.",
- "Encapsulation":"Encapsulation protects an object's invariants by controlling how state is changed. Validate updates through member functions rather than exposing mutable data indiscriminately.",
- "Getters and Setters":"Accessors provide controlled read or update operations. A setter should validate input when the class has rules that must remain true.",
- "Inheritance":"Inheritance derives a new class from a base class to model a genuine is-a relationship. Prefer composition when one type merely uses another.",
- "Types of Inheritance":"C++ supports public, protected and private inheritance, as well as multiple inheritance. Public inheritance is the usual form for substitutable derived types.",
- "Function Overriding":"A derived class overrides a virtual base function with a matching signature. Mark the function override so the compiler can check the intent.",
- "Polymorphism":"Runtime polymorphism lets code call an overridden virtual function through a base interface. Use references or pointers when dynamic dispatch is needed.",
- "Virtual Functions":"A virtual function enables dynamic dispatch. A virtual destructor is important when objects may be deleted through a base-class pointer.",
- "Abstract Classes":"A class with a pure virtual function is abstract and cannot be instantiated directly. It can define a common interface for derived classes.",
- "Friend Functions":"A friend function can access a class's private and protected members. Use friendship narrowly because it increases coupling.",
- "Static Members":"A static data member belongs to the class rather than to each object. Static member functions do not have a this pointer.",
- "Operator Overloading":"Operator overloading gives an operator meaningful behaviour for a user-defined type. Preserve familiar expectations and avoid surprising side effects.",
- "Templates":"Templates allow functions and classes to work with multiple types. The compiler instantiates a suitable version when a template is used.",
- "Function Templates":"A function template describes a family of functions. Template argument deduction often lets the compiler infer the type from arguments.",
- "Class Templates":"A class template defines a family of types, such as a reusable container. Specify template arguments when creating an instance if deduction is unavailable.",
- "STL Introduction":"The Standard Template Library provides containers, iterators and algorithms. Combining these components reduces handwritten loops and data-structure code.",
- "Vectors":"std::vector is a dynamic contiguous sequence with size() and push_back(). Use at() for bounds-checked access when that is useful.",
- "Arrays in STL":"std::array stores a fixed-size sequence with standard container operations. Its size is part of its type and it works with standard algorithms.",
- "Lists and Deques":"std::list provides linked-list operations; std::deque supports efficient insertion at both ends. Choose based on the operations your program needs.",
- "Stacks and Queues":"std::stack and std::queue adapt another container to expose restricted last-in-first-out or first-in-first-out operations.",
- "Maps and Sets":"std::map and std::set keep keys ordered; unordered variants use hashing. Select a map when each key needs an associated value.",
- "Iterators":"Iterators provide a common way to traverse container elements. Use begin() and end() as a half-open range and avoid using invalidated iterators.",
- "Algorithms Library":"The algorithms header provides operations such as sort, find, count and transform. Prefer these tested building blocks over repeated custom loops.",
- "Lambda Expressions":"A lambda creates an unnamed function object, optionally capturing surrounding values. Capture by value or reference deliberately and avoid dangling references.",
- "Exception Handling":"Exceptions report failures that cannot be handled locally. Throw meaningful exception types and catch them at a layer that can respond appropriately.",
- "try catch":"A try block contains code that may throw; catch handlers respond to matching exception types. Catch by const reference for polymorphic exception objects.",
- "File Handling":"std::ifstream and std::ofstream provide file input and output. Check whether a file opened successfully before using the stream.",
- "Read Files":"Read a file line by line with std::getline for text records. Handle missing files and malformed lines as normal input conditions.",
- "Write Files":"Write text through an output stream and check its state when reliability matters. Choose append mode when existing content should be preserved.",
- "Namespaces":"Namespaces group names and prevent collisions. Prefer qualified names or narrow using declarations instead of importing an entire namespace globally in headers.",
- "Header Files":"Headers declare interfaces that other source files need. Use include guards or #pragma once and avoid defining non-inline global objects in headers.",
- "Preprocessor Directives":"Preprocessor directives run before compilation and include files or conditionally compile code. Prefer constexpr and language features over macros where possible.",
- "C++ Standard Library":"The standard library includes containers, algorithms, strings, streams and utilities. Use documented standard facilities rather than non-portable extensions.",
- "Date and Time":"The chrono library represents durations and time points with types. Use typed durations to avoid confusing units such as seconds and milliseconds.",
- "Random Numbers":"The random library separates engines from distributions. Seed an engine appropriately and use a distribution to express the required range.",
- "Smart Pointers":"std::unique_ptr expresses exclusive ownership; std::shared_ptr shares ownership. Use std::weak_ptr to observe shared objects without extending their lifetime.",
- "Modern C++ Basics":"Modern C++ adds features such as auto, range-based loops, move semantics and smart pointers. Use them to express intent while keeping types understandable.",
- "Const Correctness":"const documents and enforces read-only access. Mark member functions const when they do not modify the observable state of the object.",
- "Debugging Basics":"Reproduce a bug, reduce it to a small case, inspect variables and use breakpoints or sanitizers. Fix the cause rather than hiding the symptom.",
- "Common C++ Errors":"Frequent issues include missing headers, type mismatches, out-of-range access and lifetime mistakes. Read the first relevant compiler diagnostic and test a minimal example.",
- "Safe C++ Practices":"Initialise objects, respect bounds, use RAII, validate external input and enable compiler warnings. Avoid raw owning pointers where standard ownership types work.",
- "Mini Project: Calculator":"Build a console calculator that reads two numbers and an operation, validates input, handles division by zero and prints a clearly formatted result.",
- "Mini Project: Student Manager":"Create a small student record manager using a struct or class and a vector. Add, list and search records while checking user input.",
- "C++ Revision and Next Steps":"Review types, control flow, functions, classes, containers and algorithms. Build a small project, compile with warnings and read the relevant standard-library documentation."
- };
- return specifics[t]||("This lesson focuses on "+t.toLowerCase()+". Connect the idea to the surrounding C++ features, inspect the example, and test how changing one part affects the program.");
-}
+const hindiLessons=["C++ एक compiled, general-purpose भाषा है। इसका उपयोग operating systems, desktop software, games और तेज़ applications बनाने में होता है।","Compiler source code को machine-executable program में बदलता है। GCC, Clang और MSVC प्रमुख C++ compilers हैं; editor और compiler अलग-अलग tools हैं।","हर सामान्य C++ console program का entry point main() होता है। iostream header से cout लेकर स्क्रीन पर text दिखाया जा सकता है।","Source file में headers, declarations, functions और main() व्यवस्थित रखे जाते हैं। छोटे functions program को पढ़ने और test करने में आसान बनाते हैं।","C++ case-sensitive है: score और Score अलग नाम हैं। Statements के अंत में semicolon और code blocks के लिए braces लगते हैं।","// से single-line और /* ... */ से block comment लिखते हैं। Comment में कारण और जरूरी context लिखें, obvious code दोहराएँ नहीं।","std::cout standard output stream है। << insertion operator से text, numbers और variables एक ही statement में print किए जा सकते हैं।","std::cin keyboard से formatted input पढ़ता है। Input पढ़ने के बाद stream state जाँचें ताकि गलत input पर program गलत data इस्तेमाल न करे।","Variable किसी typed object को नाम देता है। Declaration के समय meaningful नाम रखें और value initialise करें।","const object को बाद में बदलने से रोकता है। constexpr उन values के लिए है जिन्हें compile time पर constant expression की तरह उपयोग करना हो।","int, double, char और bool सामान्य built-in types हैं। Type का चुनाव value की प्रकृति और संभावित range देखकर करें।","signed, unsigned, short और long integer types के रूप बदलते हैं। Exact-width की जरूरत हो तो cstdint के fixed-width types उपयोग करें।","std::string text को संभालने का सुरक्षित और सुविधाजनक standard type है। इसमें जोड़ना, तुलना, खोज और substring निकालना संभव है।","bool केवल true या false रखता है। Conditions और logical expressions का परिणाम अक्सर bool होता है।","Implicit conversion compiler अपने आप करता है; explicit conversion में static_cast साफ़ इरादा दिखाता है। Narrowing से data खो सकता है।","Operators values पर calculation, comparison या logical operation करते हैं। Parentheses लगाकर expression का क्रम स्पष्ट रखें।","+, -, *, / और % arithmetic operators हैं। दो integers की division में fractional हिस्सा हट जाता है; % remainder देता है।","= value assign करता है; +=, -= और *= जैसे compound operators operation के बाद result वापस उसी variable में रखते हैं।","==, !=, <, >, <= और >= दो values की तुलना करते हैं और bool result देते हैं। = assignment है, equality नहीं।","&& का अर्थ AND, || का अर्थ OR और ! का अर्थ NOT है। && तथा || short-circuit करते हैं यानी जरूरत न हो तो दूसरा operand नहीं चलता।","++ value एक बढ़ाता है और -- एक घटाता है। Prefix और postfix में expression का लौटाया गया value अलग हो सकता है।","Operator precedence तय करती है कि expression किस क्रम में evaluate होगा। जटिल expression में parentheses readability बढ़ाते हैं।","if condition true होने पर उसका block चलाता है। Condition में comparison लिखें और braces का उपयोग करें।","if/else दो वैकल्पिक रास्तों में से एक चुनता है। Boundary values पर दोनों branches जाँचें।","else-if ladder कई conditions को क्रम से जाँचती है और पहली true condition का block चलाती है।","switch एक expression के आधार पर case चुनता है। हर case के बाद break लगाएँ जब fall-through जानबूझकर न चाहिए।","Conditional या ternary operator condition ? value1 : value2 के रूप में दो values में से एक चुनता है। इसे छोटे expressions तक सीमित रखें।","while loop पहले condition जाँचता है और true रहने तक body दोहराता है। Loop variable को update करना जरूरी है।","do-while body को कम-से-कम एक बार चलाता है और condition बाद में जाँचता है।","for loop में initialisation, condition और update एक ही जगह लिखे जाते हैं। Counting और निश्चित repetitions के लिए उपयोगी है।","Nested loop के अंदर दूसरा loop चलता है। Rows-columns, tables और pair comparisons में इसका उपयोग होता है।","break सबसे नजदीकी loop या switch से बाहर निकालता है। continue मौजूदा iteration छोड़कर अगली iteration पर ले जाता है।","Built-in array समान type के fixed-size elements रखता है। Index शून्य से शुरू होता है और आखिरी valid index size-1 है।","Range-based for loop array या container के हर element पर चलता है। Element बदलना हो तो reference variable लें।","2D array rows और columns में data रखता है। दोनों dimensions की सीमा के अंदर ही index access करें।","std::string के size(), empty(), find(), substr(), append() और erase() जैसे methods text संभालते हैं।","Function नाम वाला reusable code block है। Parameters input लेते हैं और return value result देती है।","Parameters function को input देते हैं। छोटे values by value और बड़े read-only objects अक्सर const reference से pass किए जाते हैं।","return statement function का result caller को देता है। Return type ऐसा चुनें जो result का अर्थ साफ़ बताए।","Function overloading में एक नाम के कई functions होते हैं, लेकिन उनके parameter types या संख्या अलग होती है।","Default argument caller द्वारा value न देने पर इस्तेमाल होता है। Default वाले parameters को parameter list के अंत में रखें।","Recursion में function खुद को छोटे problem के लिए call करता है। Base case होना चाहिए ताकि calls अंततः रुकें।","Scope तय करता है कि variable का नाम कहाँ उपलब्ध है। Local scope रखें और अनावश्यक global variables से बचें।","Reference किसी मौजूदा object का alias है और declaration के समय initialise होना चाहिए। const reference read-only access देता है।","Pointer किसी object का memory address रखता है। Empty pointer के लिए nullptr उपयोग करें और dereference से पहले validity सुनिश्चित करें।","Pointer arithmetic केवल उसी array के elements और one-past-end position तक वैध है। One-past pointer को dereference न करें।","Dynamic storage का lifetime local scope से अलग हो सकता है। Modern C++ में ownership के लिए containers और smart pointers प्राथमिकता दें।","new object allocate करता है और delete उसे release करता है। दोनों का सही pair जरूरी है; सामान्य code में RAII विकल्प बेहतर है।","struct संबंधित fields को एक user-defined type में जोड़ता है। struct के members default रूप से public होते हैं।","enum class सीमित named choices को type-safe तरीके से दर्शाता है। इससे अलग enums के समान नामों का टकराव कम होता है।","union members एक ही memory storage साझा करते हैं और एक समय पर केवल एक active member होता है। कई विकल्पों के लिए std::variant सुरक्षित विकल्प है।","Object-oriented programming में data और उससे जुड़े functions को class में रखा जाता है। Class invariants को नियंत्रित कर सकती है।","Class एक नया type परिभाषित करती है और object उस class का instance होता है। Members state और behaviour बताते हैं।","public, private और protected access नियंत्रित करते हैं। Internal data को private रखकर public methods से सुरक्षित access दें।","Constructor object बनते समय उसे valid initial state देता है। Member initializer list से members initialise करें।","Destructor object lifetime समाप्त होने पर resources release करता है। RAII इसी सिद्धांत से cleanup को automatic बनाता है।","Non-static member function में this वर्तमान object का pointer है। यह member और उसी नाम के parameter में फर्क स्पष्ट कर सकता है।","Encapsulation object के data और invariants को नियंत्रित रखता है। State को सीधे बदलने के बजाय validated methods दें।","Getter value पढ़ने और setter value बदलने का controlled तरीका देते हैं। Setter में आवश्यक validation लागू करें।","Inheritance derived class को base class की functionality लेने देता है। केवल वास्तविक is-a relationship में public inheritance चुनें।","Public, protected और private inheritance access बदलते हैं; multiple inheritance में एक से अधिक base classes हो सकती हैं।","Overriding में derived class base के virtual function का अपना implementation देती है। override keyword signature जाँचने में मदद करता है।","Polymorphism से base interface के जरिए derived implementation चल सकता है। Runtime dispatch के लिए virtual functions और references/pointers उपयोग होते हैं।","virtual function runtime dispatch सक्षम करता है। Base pointer से derived object delete करना हो तो base destructor virtual होना चाहिए।","Pure virtual function वाली class abstract होती है और उसका object सीधे नहीं बनाया जा सकता। वह derived classes के लिए interface देती है।","friend function class के private/protected members access कर सकता है। Friendship सीमित रखें क्योंकि इससे coupling बढ़ती है।","static data member class के सभी objects के बीच साझा होता है। Static member function के पास this pointer नहीं होता।","Operator overloading user-defined type के लिए operator का अर्थ तय करती है। Operator का व्यवहार सामान्य अपेक्षा के अनुरूप रखें।","Templates generic functions और classes बनाने देते हैं। Compiler जरूरत के अनुसार इस्तेमाल किए गए types के लिए instantiation करता है।","Function template एक ही logic को कई types पर लागू करता है। अक्सर compiler arguments से template type infer कर लेता है।","Class template generic class type बनाती है, जैसे reusable container। Object बनाते समय आवश्यक template arguments दें।","STL में containers, iterators और algorithms मिलकर data को store और process करते हैं। यह बार-बार data structures लिखने की जरूरत घटाता है।","std::vector dynamic contiguous sequence है। push_back से element जोड़ें और size() से मौजूदा elements की संख्या लें।","std::array fixed-size sequence है जो standard container interface देती है। इसका size type का हिस्सा होता है।","std::list linked list है और std::deque दोनों सिरों पर efficient insertion देता है। Container operation के अनुसार चुनें।","std::stack LIFO और std::queue FIFO access देते हैं। इनके push, pop, top/front operations क्रमशः सीमित होते हैं।","std::map और std::set keys को sorted रखते हैं; unordered variants hashing उपयोग करते हैं। Key से value चाहिए तो map चुनें।","Iterator container के elements पर चलने का सामान्य तरीका है। begin() से end() तक half-open range होती है।","algorithm header में sort, find, count और transform जैसे tested algorithms हैं। Standard algorithms अक्सर handwritten loops से स्पष्ट होते हैं।","Lambda एक unnamed function object है। Capture तय करता है कि बाहर के variables value से आएँगे या reference से।","Exception ऐसे failure को report करती है जिसे local स्तर पर संभालना संभव नहीं। Meaningful exception type throw करें और उचित स्तर पर catch करें।","try block में संभावित throwing code और catch block में उसका handling होता है। Polymorphic exceptions को const reference से catch करें।","ifstream file पढ़ता है और ofstream file लिखता है। उपयोग से पहले जाँचें कि file stream सफलतापूर्वक खुली है।","getline से text file को line-by-line पढ़ सकते हैं। Missing file और malformed line को normal input errors की तरह संभालें।","ofstream से file में text लिखें। Append mode पुराने content को मिटाए बिना अंत में नया content जोड़ता है।","Namespace नामों को समूह में रखता है और collisions घटाता है। Headers में using namespace std से बचें।","Header file declarations साझा करती है। Include guards या pragma once रखें और header में अनावश्यक global definitions न लिखें।","Preprocessor directives compilation से पहले include या conditional compilation करते हैं। जहाँ संभव हो macros की जगह constexpr और language features लें।","C++ Standard Library में strings, containers, algorithms, streams और utilities शामिल हैं। Portable code के लिए standard facilities चुनें।","chrono library typed durations और time points देती है। Seconds और milliseconds जैसे units को स्पष्ट types में रखें।","random library में engine numbers बनाता है और distribution अपेक्षित range देता है। सही distribution चुनें और engine seed करें।","unique_ptr exclusive ownership और shared_ptr shared ownership दर्शाता है। weak_ptr shared object का निरीक्षण करता है पर ownership नहीं बढ़ाता।","Modern C++ में auto, range-for, move semantics और smart pointers जैसे features हैं। इन्हें readability और ownership स्पष्ट करने के लिए उपयोग करें।","const read-only intent दिखाता है। जो member function object की observable state नहीं बदलता उसे const mark करें।","Debugging में bug reproduce करें, छोटा example बनाएँ, breakpoints से state देखें और sanitizers/warnings का उपयोग करें।","आम errors में missing header, type mismatch, invalid index और lifetime bug आते हैं। सबसे पहले relevant compiler diagnostic पढ़ें।","Safe C++ के लिए initialise करें, bounds जाँचें, RAII अपनाएँ, input validate करें और compiler warnings चालू रखें।","Calculator project में दो numbers और operator पढ़ें, invalid input तथा division by zero संभालें और result दिखाएँ।","Student Manager project में struct/class और vector से records जोड़ें, list करें और search करें। Input validation भी करें।","Revision में types, control flow, functions, classes, containers और algorithms दोहराएँ। छोटा project बनाकर warnings और edge cases जाँचें।"];
+function lessonDetail(i){return hindiLessons[i]||"इस पाठ में "+topics[i]+" की मूल अवधारणा और उसका उपयोग समझें।";}
 function sample(i){
  const t=topics[i];
  const snippets={
@@ -211,16 +107,121 @@ function expected(i){return ({0:'Hello, C++!',2:'Hello, C++!',6:'Total: 125',7:'
 function render(){
  current=Math.max(0,Math.min(99,Number(current)||0));
  try{localStorage.setItem("bk_last_learn-cpp",String(current));}catch(e){}
- const t=topics[current],m=moduleGuides[moduleOf(current)],detail=lessonDetail(current);
+ const t=topics[current],m=moduleGuides[moduleOf(current)],detail=lessonDetail(current),code=sample(current),out=expected(current);
  titleEl.textContent=t;
  introEl.textContent=detail;
- document.getElementById('progressText').textContent='Lesson '+(current+1)+' of 100';
+ document.getElementById('progressText').textContent='पाठ '+(current+1)+' / 100';
  document.getElementById('progressPercent').textContent=(current+1)+'%';
  document.getElementById('progressFill').style.width=(current+1)+'%';
- bodyEl.innerHTML='<p>'+esc(detail)+'</p><div class="callout"><strong>'+esc(m.range)+'</strong><br>'+esc(m.goal)+'</div><h2>How to practise</h2><p>'+esc(m.steps)+'</p><h2>Important point</h2><p>'+esc(m.mistake)+'</p><h2>Try it yourself</h2><p>Modify the example for “'+esc(t)+'”. Change one thing at a time, compile again, and explain why the output changed. Also test one boundary or invalid-input case where relevant.</p><h2>Lesson checklist</h2><ul><li>Explain the main idea in your own words.</li><li>Identify the important C++ syntax used here.</li><li>Make one working change to the example.</li><li>Check compiler warnings and test an edge case.</li></ul>';
- editor.value=sample(current);output.textContent=expected(current);
- document.getElementById('quizQuestion').textContent='Which statement best describes “'+t+'”?';
- document.getElementById('quizOptions').innerHTML=[detail,'It is a CSS property for page layout.','It is an HTML element used to format a webpage.'].map((v,i)=>'<label><input type="radio" name="answer" value="'+i+'"> '+esc(v)+'</label>').join('');
+ const syntaxMap={
+ 0:'भाषा → source file (.cpp) → compiler → executable → output',
+ 1:'g++ -std=c++17 main.cpp -o app',
+ 2:'#include <iostream> · int main() · std::cout · return 0;',
+ 3:'#include → declarations → functions → int main()',
+ 4:'statement;  { code block }  // comment',
+ 5:'// single line    /* multiple lines */',
+ 6:'std::cout << "Text" << value << "\\\\n";',
+ 7:'int value{};  if (std::cin >> value) { /* use value */ }',
+ 8:'type variableName = initialValue;',
+ 9:'const int limit = 10;  constexpr double rate = 0.18;',
+ 12:'std::string name = "Asha";  name.size();  name.find("sh");',
+ 13:'bool ready = true;  if (ready) { /* ... */ }',
+ 14:'double average = static_cast<double>(total) / count;',
+ 17:'value += 5;  value -= 2;  value *= 3;',
+ 18:'a == b · a != b · a < b · a >= b',
+ 19:'conditionA && conditionB · conditionA || conditionB · !conditionA',
+ 20:'++count;  count++;  --count;  count--;',
+ 21:'(condition) ? valueIfTrue : valueIfFalse',
+ 22:'if (condition) { ... }',
+ 23:'if (condition) { ... } else { ... }',
+ 24:'if (a) { ... } else if (b) { ... } else { ... }',
+ 25:'switch (choice) { case 1: ...; break; default: ...; }',
+ 26:'result = condition ? first : second;',
+ 27:'while (condition) { updateState(); }',
+ 28:'do { work(); } while (condition);',
+ 29:'for (int i = 0; i < limit; ++i) { ... }',
+ 30:'for (int row=0; row<rows; ++row) { for (int col=0; col<cols; ++col) { ... } }',
+ 31:'break;  continue;',
+ 32:'int values[3] = {10, 20, 30};  values[0];',
+ 33:'for (int value : values) { std::cout << value; }',
+ 34:'int grid[2][3] = {{1,2,3},{4,5,6}};',
+ 35:'text.size(); text.empty(); text.find("x"); text.substr(0, 2);',
+ 36:'returnType functionName(parameters) { /* ... */ }',
+ 37:'void show(const std::string& text) { ... }',
+ 38:'int add(int a, int b) { return a + b; }',
+ 39:'int print(int);  int print(double);',
+ 40:'void greet(std::string name = "Guest");',
+ 41:'int factorial(int n) { if (n <= 1) return 1; return n * factorial(n-1); }',
+ 42:'{ int localValue = 5; } // localValue scope ends here',
+ 43:'int score = 10; int& alias = score;',
+ 44:'int value = 10; int* pointer = &value; // *pointer accesses value',
+ 45:'pointer + offset  // only within the same array range',
+ 46:'Prefer std::vector<T> / std::unique_ptr<T> for managed lifetime.',
+ 47:'auto object = std::make_unique<Type>(arguments);',
+ 48:'struct Point { int x; int y; };',
+ 49:'enum class State { waiting, done };',
+ 50:'std::variant<int, std::string> value;',
+ 51:'class Type { /* data + member functions */ };',
+ 52:'Type object;  // instance of Type',
+ 53:'public:  private:  protected:',
+ 54:'Type() : member(initialValue) {}',
+ 55:'~Type() { /* release owned resource */ }',
+ 56:'this->member = value;',
+ 57:'private data + validated public methods',
+ 58:'int getValue() const;  void setValue(int value);',
+ 59:'class Child : public Parent { ... };',
+ 60:'class Derived : public BaseA, public BaseB { ... };',
+ 61:'void draw() const override;',
+ 62:'Base& item = derivedObject; item.draw();',
+ 63:'virtual void draw() const; virtual ~Base() = default;',
+ 64:'virtual void run() = 0;',
+ 65:'friend void inspect(const Type& value);',
+ 66:'static int objectCount;  static int count();',
+ 67:'Type operator+(const Type& rhs) const;',
+ 68:'template <typename T> T larger(T a, T b);',
+ 69:'template <typename T> T larger(T a, T b) { return a < b ? b : a; }',
+ 70:'template <typename T> class Box { T value; };',
+ 71:'#include <vector> · #include <algorithm>',
+ 72:'std::vector<int> values{1, 2}; values.push_back(3);',
+ 73:'std::array<int, 3> values{1, 2, 3};',
+ 74:'std::list<int> · std::deque<int>',
+ 75:'std::stack<int> · std::queue<int>',
+ 76:'std::map<std::string, int> scores;',
+ 77:'for (auto it = values.begin(); it != values.end(); ++it) { ... }',
+ 78:'std::sort(values.begin(), values.end());',
+ 79:'auto twice = [factor](int n) { return n * factor; };',
+ 80:'throw std::runtime_error("message");',
+ 81:'try { work(); } catch (const std::exception& e) { ... }',
+ 82:'std::ifstream input("data.txt");',
+ 83:'while (std::getline(input, line)) { ... }',
+ 84:'std::ofstream output("data.txt", std::ios::app);',
+ 85:'namespace app { /* declarations */ }',
+ 86:'#ifndef HEADER_NAME_H · #define HEADER_NAME_H · #endif',
+ 87:'#include <header> · #if · #ifdef · #pragma once',
+ 88:'#include <string> · <vector> · <algorithm> · <chrono>',
+ 89:'using Clock = std::chrono::steady_clock;',
+ 90:'std::mt19937 engine(seed); std::uniform_int_distribution<int> dist(1, 6);',
+ 91:'auto item = std::make_unique<Type>();',
+ 92:'auto value = expression;  for (const auto& item : items) { ... }',
+ 93:'int get() const { return value; }',
+ 94:'-Wall -Wextra -Wpedantic -g',
+ 95:'Read compiler error → isolate small case → inspect types/lifetime/index.',
+ 96:'Initialise · validate · bounds-check · RAII · warnings · tests',
+ 97:'read operands → validate operator → calculate → print result',
+ 98:'vector<Student> → add → list → find → validate input',
+ 99:'plan → implement → compile → test edge cases → refactor'
+ };
+ const syntax=syntaxMap[current]||'इस पाठ के example में संबंधित C++ keyword और standard-library feature को पहचानें।';
+ const lines=code.split('\n').filter(x=>x.trim());
+ const walkthrough=lines.slice(0,7).map((line,i)=>'<li><code>'+esc(line)+'</code> — '+(line.includes('#include')?'यह आवश्यक standard header शामिल करता है।':line.includes('main')?'यहीं से program का execution शुरू होता है।':line.includes('cout')?'यह output stream पर जानकारी दिखाता है।':line.includes('cin')?'यह user input पढ़ता है।':line.includes('return')?'यह function से control/result लौटाता है।':line.includes('//')?'यह comment है; compiler इसे execute नहीं करता।':'यह statement इस उदाहरण की मुख्य प्रक्रिया का हिस्सा है।')+'</li>').join('');
+ const exercise='खुद अभ्यास: '+t+' के example में एक बदलाव करें। फिर input या initial value बदलकर output का अनुमान लगाएँ और compiler से जाँचें।';
+ bodyEl.innerHTML='<h2>1. अवधारणा समझें</h2><p>'+esc(detail)+'</p><div class="callout"><strong>इस पाठ का लक्ष्य:</strong> '+esc(m.goal)+'</div><h2>2. Syntax और उसका अर्थ</h2><pre><code>'+esc(syntax)+'</code></pre><p>'+esc(m.steps)+'</p><h2>3. पूरा C++ उदाहरण</h2><p>नीचे दिया गया code इस विषय का शुरुआती अभ्यास है। इसे .cpp file में compile करके चलाएँ।</p><pre><code>'+esc(code)+'</code></pre><h2>4. Code को पढ़ें</h2><ol>'+walkthrough+'</ol><h2>5. Expected output / परिणाम</h2><pre><code>'+esc(out)+'</code></pre><p>यह इस lesson के editor में दिया गया expected-output reference है। अलग input या बदलाव करने पर परिणाम बदल सकता है।</p><h2>6. सामान्य गलती</h2><p>'+esc(m.mistake)+'</p><h2>7. खुद करके देखें</h2><p>'+esc(exercise)+'</p><h2>8. सीखने की जाँच</h2><ul><li>क्या आप concept बिना notes देखे समझा सकते हैं?</li><li>क्या आप example में एक बदलाव करके compile कर सकते हैं?</li><li>क्या आपने एक boundary या गलत input case जाँचा?</li></ul>';
+ editor.value=code;output.textContent=out;
+ const q='“'+t+'” में कौन-सी बात सही है?';
+ const correct=detail;
+ const distractors=['यह केवल HTML page बनाने का तरीका है।','यह CSS में रंग और layout बदलने का नियम है।'];
+ document.getElementById('quizQuestion').textContent=q;
+ document.getElementById('quizOptions').innerHTML=[correct,...distractors].map((v,i)=>'<label><input type="radio" name="answer" value="'+i+'"> '+esc(v)+'</label>').join('');
  document.getElementById('quizFeedback').textContent='';
  document.getElementById('prevBtn').disabled=current===0;
  document.getElementById('nextBtn').disabled=current===99;
