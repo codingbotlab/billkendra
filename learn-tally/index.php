@@ -24,8 +24,7 @@ function contentFor(l){
   "अपने computer में Settings → System → About खोलकर Windows edition/version, System type और RAM लिखें। फिर This PC में free disk space देखें। इन details को Tally Solutions की current official requirements से compare करें। कोई भी upgrade खरीदने से पहले official compatibility confirm करें।",
   "TallyPrime install करने से पहले कौन-सी जानकारी verify करनी चाहिए?","Windows version और 64-bit compatibility, processor, RAM, available storage तथा जरूरत पड़ने पर network requirements को Tally Solutions की current official specifications से verify करना चाहिए।");
  }
- const set=(i,s,e,ta,q,a)=>{intro=i;steps=s;example=e;task=ta;question=q;answer=a;};
- if(/GST|CGST|SGST|IGST|HSN|SAC|e-invoice|E-Invoice|e-Way|GSTR|tax/i.test(t)){
+ else if(/GST|CGST|SGST|IGST|HSN|SAC|e-invoice|E-Invoice|e-Way|GSTR|tax/i.test(t)){
   set("GST configuration और voucher entry में tax rate से पहले transaction की प्रकृति समझना जरूरी है। Registration type, place of supply, goods/services classification, HSN/SAC और invoice date tax treatment को प्रभावित कर सकते हैं। Tally में tax ledgers और GST details को business की वास्तविक स्थिति के अनुसार configure करें; संदेह होने पर वर्तमान GST portal/CA guidance verify करें।",
   ["Company GST details और registration type की पुष्टि करें।","Party ledger तथा stock/service item में आवश्यक GSTIN, HSN/SAC और tax classification जाँचें।","Local और inter-state sample invoice अलग-अलग बनाकर tax breakup देखें।","GSTR reports को voucher register से मिलाएं; वास्तविक filing से पहले official portal पर validate करें।"],
   "एक ही राज्य के भीतर eligible taxable sale में सामान्यतः CGST और SGST components दिख सकते हैं; inter-state taxable supply में IGST लागू हो सकता है। Actual treatment place-of-supply rules पर निर्भर करता है।",
