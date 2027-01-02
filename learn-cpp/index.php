@@ -83,7 +83,7 @@ const cppKnownOutputs={
 89:'Unix timestamp in seconds (value changes with runtime)',
 90:'Random integer from 1 to 6 (value varies)',
 91:'42',
-92:'Plan\\nBuild\\nTest'
+92:'Plan\nBuild\nTest'
 };
 function sample(i){
  const t=topics[i];
