@@ -86,7 +86,7 @@ function javaGroup(i,name){
   else if(i===78){code='String packageName="com.example.billing"; String className="Invoice"; System.out.println(packageName+"."+className);';out="com.example.billing.Invoice";desc="Packages group related classes and reduce naming conflicts. The package declaration is placed at the top of a Java source file.";question="What does a Java package primarily group?";answer="Related classes and interfaces";wrong1="Only local variables";wrong2="CSS selectors";}
   else if(i===79){code='java.util.ArrayList<String> modules=new java.util.ArrayList<>(); modules.add("java.util"); modules.add("java.time"); System.out.println(modules.get(0));';out="java.util";desc="Import statements make classes available by simple name. The fully qualified name identifies the package and class.";question="Which keyword makes a class available by simple name?";answer="import";wrong1="include";wrong2="using";}
   else{code='java.util.Locale locale=java.util.Locale.ROOT; System.out.println("java api".toUpperCase(locale));';out="JAVA API";desc="The Java API is the documented set of packages and classes provided by the platform. Check method contracts and version availability.";question="What is the Java API?";answer="The documented platform library";wrong1="A CSS framework";wrong2="A database file";}
- }}else if(i<=85){
+ }else if(i<=85){
   code='java.util.List<Integer> values=java.util.Arrays.asList(1,2,3,4,5); long evenCount=values.stream().filter(n->n%2==0).count(); System.out.println("Even values: "+evenCount);';
   out="Even values: 2";
   desc="Modern Java practice: functional-style APIs can transform and filter data. This sample relates to "+name+".";
